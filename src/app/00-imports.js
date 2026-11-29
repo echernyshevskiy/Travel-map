@@ -73,6 +73,18 @@ import {
 import { getAllCityVisits, uniqueCityVisits, distinctCityKeys } from '../lib/visits.js';
 import { SYNC_META, itemJson, mergeKind, parseTokenExpiry } from '../lib/sync-merge.js';
 import { gtlExtract } from '../lib/timeline-parse.js';
+import {
+  gtlFindFlights,
+  flightJumps,
+  mergeFound,
+  nearestAirport,
+  parseFlightText,
+  sameFlight,
+  tripRanges,
+  pickTrip,
+  tripOrderFor,
+  tripHops
+} from '../lib/flight-find.js';
 import { travelerProfile } from '../lib/traveler.js';
 import { parseSeaShapes, seaNear, seaUnits, seaBasin } from '../lib/seas.js';
 import { plugCompat, emergencyLines, timeDiffInfo, formatDiff } from '../lib/country-travel.js';

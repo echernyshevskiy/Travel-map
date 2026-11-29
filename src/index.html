@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v2.90
+  Версия: v2.91
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -250,6 +250,7 @@ window.addEventListener('unhandledrejection', function(e){
           <label for="fieldFlightNo">Рейс <span class="u-dim-italic">(необязательно, друзьям не показывается)</span></label>
           <input type="text" id="fieldFlightNo" maxlength="16" placeholder="SU 30" autocomplete="off">
           <div class="hint" id="flightHint">С пересадкой — отдельной записью на каждый перелёт. Название по умолчанию — «Город — Город».</div>
+          <div class="hint"><button type="button" class="link-btn" id="openFlightFinderBtn">Много перелётов? Найти в истории Google Maps, по поездкам или списком →</button></div>
         </div>
 
         <div id="editWaypointsField" style="display:none;">
@@ -651,7 +652,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">клик по любой стране — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);opacity:0.55;" id="legendVersion">v2.90</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);opacity:0.55;" id="legendVersion">v2.91</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -770,6 +771,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="import-tabs" role="tablist">
       <button type="button" role="tab" data-imp-tab="photo" aria-selected="true">Из фотографий</button>
       <button type="button" role="tab" data-imp-tab="gtl" aria-selected="false">Из истории Google Maps</button>
+      <button type="button" role="tab" data-imp-tab="flights" aria-selected="false">Перелёты</button>
     </div>
     <div id="impPhotoPane">
     <div class="modal-sub">Файлы не загружаются и никуда не отправляются — читаются только дата съёмки и координаты, если они есть.</div>
@@ -799,6 +801,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="file-drop" id="gtlDrop">Нажмите, чтобы выбрать файл истории (.json)</div>
         <input type="file" id="gtlInput" accept=".json,application/json" multiple style="display:none;">
         <div class="hint" id="gtlStatus"></div>
+        <div class="hint" id="gtlFlightsHint" style="display:none;"></div>
         <progress id="gtlProgress" class="photo-progress" max="1" value="0" style="display:none;"></progress>
         <div class="gtl-filters" id="gtlFilters" style="display:none;">
           <select id="gtlYear" aria-label="Год"></select>
@@ -806,6 +809,23 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
       </div>
       <div id="gtlResults"></div>
+    </div>
+    </div>
+    <div id="impFlightPane" style="display:none;">
+    <div class="modal-sub">Найденные перелёты собираются в один список: отметьте нужные и добавьте разом. То, что уже есть в журнале, не отмечено; поездка подставляется по датам. Файлы читаются прямо в браузере.</div>
+    <div class="table-wrap">
+      <div style="padding:4px 20px 12px;">
+        <div class="flt-sources">
+          <button type="button" class="cancel-edit u-mt0" id="fltGtlBtn">Из истории Google Maps…</button>
+          <button type="button" class="cancel-edit u-mt0" id="fltTripsBtn">Подсказать по поездкам</button>
+        </div>
+        <input type="file" id="fltGtlInput" accept=".json,application/json" multiple style="display:none;">
+        <label for="fltText">Быстрый ввод <span class="u-dim-italic">(дата, коды аэропортов, рейс — по дню на строку)</span></label>
+        <textarea id="fltText" rows="3" spellcheck="false" placeholder="2026-09-12 SVO TGD SU 30&#10;2026-09-20 TGD IST SVO&#10;2019-05 SVO LED"></textarea>
+        <button type="button" class="cancel-edit u-mt0" id="fltParseBtn">Разобрать</button>
+        <div class="hint" id="fltStatus"></div>
+      </div>
+      <div id="fltResults"></div>
     </div>
     </div>
   </div>
