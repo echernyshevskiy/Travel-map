@@ -276,13 +276,18 @@ async function handleGtlFiles(files) {
   const bar = document.getElementById('gtlProgress');
   bar.style.display = 'block';
   bar.value = 0;
-  const samples = [];
+  const samples = [],
+    flightSegs = [];
+  document.getElementById('gtlFlightsHint').style.display = 'none';
   for (let i = 0; i < list.length; i++) {
     status.textContent = `Читаю ${list[i].name}${list.length > 1 ? ` (${i + 1} из ${list.length})` : ''}…`;
     await new Promise(r => setTimeout(r, 0));
     try {
       const text = await list[i].text();
-      const pts = gtlExtract(JSON.parse(text));
+      const obj = JSON.parse(text);
+      const pts = gtlExtract(obj);
+      // перелёты из того же файла — для вкладки «Перелёты» (34b-flight-finder.js)
+      gtlFindFlights(obj).forEach(f => flightSegs.push(f));
       for (let j = 0; j < pts.length; j++) samples.push(pts[j]);
     } catch (e) {
       toast(`Не удалось прочитать ${list[i].name}: это не выгрузка хронологии`);
@@ -298,6 +303,8 @@ async function handleGtlFiles(files) {
   status.textContent = `Точек: ${samples.length.toLocaleString('ru-RU')}. Собираю поездки…`;
   await new Promise(r => setTimeout(r, 0));
   gtlTrips = gtlBuildTrips(samples);
+  fltGtlFound = { segs: flightSegs, pts: samples };
+  gtlShowFlightsHint(mergeFound([...flightSegs, ...flightJumps(samples)]).length);
   bar.value = 1;
   setTimeout(() => {
     bar.style.display = 'none';
@@ -316,6 +323,16 @@ async function handleGtlFiles(files) {
   status.textContent = gtlSummary;
   renderGtl();
   gtlNameUnknown();
+}
+function gtlShowFlightsHint(n) {
+  const el = document.getElementById('gtlFlightsHint');
+  el.style.display = n ? '' : 'none';
+  if (!n) return;
+  el.innerHTML = `✈ В истории есть перелёты: ${n}. <button type="button" class="link-btn" id="gtlToFlights">Посмотреть и добавить в журнал →</button>`;
+  document.getElementById('gtlToFlights').addEventListener('click', () => {
+    document.querySelector('[data-imp-tab="flights"]').click();
+    fltShowTimeline(fltGtlFound.segs, fltGtlFound.pts);
+  });
 }
 async function applyGtl() {
   if (READ_ONLY) return;
@@ -391,6 +408,7 @@ document.querySelectorAll('[data-imp-tab]').forEach(b =>
     document.querySelectorAll('[data-imp-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     document.getElementById('impPhotoPane').style.display = tab === 'photo' ? '' : 'none';
     document.getElementById('impGtlPane').style.display = tab === 'gtl' ? '' : 'none';
+    document.getElementById('impFlightPane').style.display = tab === 'flights' ? '' : 'none';
   })
 );
 document.getElementById('gtlDrop').addEventListener('click', () => document.getElementById('gtlInput').click());

@@ -183,8 +183,16 @@ function buildFlightEntry(common) {
     b = flightPick.to;
   if (!a || !b) return { error: 'Выберите аэропорты «Откуда» и «Куда»' };
   if (a.code === b.code) return { error: 'Аэропорты «Откуда» и «Куда» совпадают' };
+  const flightNo = document.getElementById('fieldFlightNo').value;
+  return { entry: flightEntryFor(a, b, common, flightNo) };
+}
+// запись-перелёт между аэропортами a и b (из справочника); и для формы, и для «Найденных перелётов»
+function flightEntryFor(a, b, common, flightNo) {
   const coords = greatCircle([a.lat, a.lng], [b.lat, b.lng], 64);
-  const flightNo = document.getElementById('fieldFlightNo').value.trim().replace(/\s+/g, ' ').slice(0, 16);
+  const no = String(flightNo || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 16);
   const entry = Object.assign({}, common, {
     id: genId(),
     type: 'route',
@@ -206,8 +214,8 @@ function buildFlightEntry(common) {
     waypointCountryKeys: [a.countryKey, b.countryKey],
     isEstimated: false
   });
-  if (flightNo) entry.flightNo = flightNo;
-  return { entry };
+  if (no) entry.flightNo = no;
+  return entry;
 }
 
 // показать поля перелёта вместо источника маршрута (GPX / по городам)

@@ -2621,6 +2621,43 @@ label.gtl-row small {
   padding: 4px 8px;
   flex: 1;
 }
+/* найденные перелёты */
+.flt-sources {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.flt-sources button {
+  flex: 1 1 180px;
+}
+#fltText {
+  font-family: 'Courier Prime', monospace;
+  font-size: var(--fs-3);
+  resize: vertical;
+}
+.flt-main {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.flt-main b {
+  font-family: 'Courier Prime', monospace;
+  font-weight: 700;
+}
+.flt-row select {
+  width: auto;
+  max-width: 45%;
+  margin: 0;
+  padding: 3px 6px;
+  font-size: var(--fs-2);
+}
+.flt-bulk {
+  font-size: var(--fs-3);
+  color: var(--text-dim);
+}
+.flt-bulk .link-btn {
+  margin: 0;
+}
 /* ---------- коллекции ---------- */
 .coll-group {
   margin: 16px 0 8px;
