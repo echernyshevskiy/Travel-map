@@ -2517,6 +2517,16 @@ details.sea-all > summary {
   font-size: var(--fs-2);
   margin-top: 6px;
 }
+/* вкладка окна импорта — колонка на всю оставшуюся высоту окна: прокручивается
+   её .table-wrap, а не обрезается (иначе длинный список поездок не долистать) */
+#impPhotoPane,
+#impGtlPane,
+#impFlightPane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 .import-tabs {
   display: flex;
   gap: 6px;

@@ -12,7 +12,12 @@ let gtlTrips = [];
 let gtlShown = 30;
 // город из справочника для точки — по сетке 1°, без перебора всех 4,7 тыс. городов
 let gtlGrid = null;
-function gtlNearestCity(lat, lng, maxKm) {
+// Насколько далеко от центра точка ещё «в этом городе»: у Москвы и Калуги —
+// пригороды и аэропорт, у маленького города — только он сам. Иначе дача в 20 км
+// от Дедовска называлась бы Дедовском; такая точка остаётся без названия, и его
+// подбирает геокодер — с настоящим именем деревни или посёлка
+const gtlCityRadiusKm = pop => (pop >= 1000 ? 25 : pop >= 300 ? 15 : pop >= 100 ? 10 : 6);
+function gtlNearestCity(lat, lng, maxKm, byPop) {
   if (!gtlGrid) {
     gtlGrid = new Map();
     getWorldCities().forEach(c => {
@@ -29,6 +34,7 @@ function gtlNearestCity(lat, lng, maxKm) {
     for (let j = -1; j <= 1; j++) {
       (gtlGrid.get(la + i + ':' + (lo + j)) || []).forEach(c => {
         const d = haversine([lat, lng], [c.lat, c.lng]);
+        if (byPop && d > gtlCityRadiusKm(c.pop || 0)) return;
         if (d < bestD) {
           bestD = d;
           best = c;
@@ -55,7 +61,7 @@ function gtlBuildTrips(samples) {
       cur = null;
       return;
     }
-    const c = gtlNearestCity(p.lat, p.lng, GTL_CITY_KM);
+    const c = gtlNearestCity(p.lat, p.lng, GTL_CITY_KM, true);
     const key = c ? 'c:' + c.name + ':' + c.lat.toFixed(2) : 'g:' + Math.round(p.lat * 4) / 4 + ':' + Math.round(p.lng * 4) / 4;
     if (cur && cur.key === key && p.t - cur.end < 18 * 3600000) {
       cur.end = Math.max(cur.end, p.end);
@@ -173,7 +179,12 @@ function renderGtl() {
   const ranges = tripRanges(allEntries);
   gtlTrips.forEach(t => {
     const lng = t.places[0] ? t.places[0].lng : 0;
-    t.existing = overlapTrip(ranges, localDateAt(t.from, lng), localDateAt(t.to, lng));
+    t.existing = overlapTrip(
+      ranges,
+      localDateAt(t.from, lng),
+      localDateAt(t.to, lng),
+      t.places.map(p => [p.lat, p.lng])
+    );
   });
   let list = gtlTrips.filter(t => year === 'all' || new Date(t.from).getFullYear() === +year);
   if (hide) list = list.filter(t => t.places.some(p => !p.known) || t.countries.some(c => !c.known));
@@ -285,7 +296,7 @@ async function gtlNameUnknown() {
       p.named = true;
       status.textContent = `Определяю названия мест: ${i + 1} из ${todo.length}…`;
       try {
-        const r = await reverseGeocode(p.lat, p.lng);
+        const r = await reverseGeocode(p.lat, p.lng, true);
         if (r && r.name) {
           p.name = r.name;
           if (r.countryKey) p.countryKey = r.countryKey;
