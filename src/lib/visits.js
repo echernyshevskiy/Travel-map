@@ -1,9 +1,12 @@
 // Визиты в города: из отметок городов и остановок маршрутов, уникальность
 // (один город в одном месяце — один визит) и счёт уникальных городов. unit/visits.test.js.
+import { isFlight } from './format.js';
 
 // Каждое посещение города — как отдельная запись «Город», так и каждая
 // именованная точка ручного маршрута (например, автотрип через несколько
 // городов). Не схлопывает дубликаты — это делает вызывающий код там, где нужно.
+// Перелёт — не визит: его концы — аэропорты, в том числе пересадок (Доха,
+// Стамбул по пути), а город, куда прилетели, отмечается отдельно.
 export function getAllCityVisits(entries) {
   const visits = [];
   entries.forEach(e => {
@@ -21,7 +24,7 @@ export function getAllCityVisits(entries) {
         month: e.month || null,
         trip: e.trip || ''
       });
-    } else if (e.type === 'route' && e.waypointNames) {
+    } else if (e.type === 'route' && e.waypointNames && !isFlight(e)) {
       e.waypointNames.forEach((name, i) => {
         const coord = e.waypointCoords && e.waypointCoords[i];
         const countryKey = (e.waypointCountryKeys && e.waypointCountryKeys[i]) || null;

@@ -262,6 +262,22 @@ function computeDiagnostics() {
     });
   });
 
+  // Перелёт без поездки, а по датам рядом есть поездка: перелёты часто вносят
+  // отдельно (из календаря, списком) и забывают привязать. Уверенно — если
+  // перелёт в датах поездки ± 2 дня или в том же месяце, что поездка без точных
+  // дат; до недели — тоже предлагается, но без «привязать все»
+  const dismissedNow = readDismissedPairs();
+  const ranges = tripRanges(allEntries);
+  const flightTrips = allEntries
+    .filter(e => isFlight(e) && !e.trip && e.status !== 'wishlist' && !dismissedNow.has(pairKey('рейс:' + e.id, 'поездка')))
+    .map(e => {
+      const t = nearestTrip(ranges, { dateFrom: e.dateFrom || null, year: e.year, month: e.month || null }, 7);
+      return t ? { entry: e, ...t, sure: Math.abs(t.off) <= 2 } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => (b.entry.dateFrom || `${b.entry.year}`).localeCompare(a.entry.dateFrom || `${a.entry.year}`));
+  const flightHasTrip = new Set(flightTrips.map(f => f.entry.id));
+
   // Похоже на одну поездку. Точных дат в записях нет — только год и месяц,
   // поэтому «рядом по времени» = тот же месяц. Одного этого мало: в один месяц
   // могли быть две разные поездки, поэтому внутри месяца ещё делим по географии.
@@ -269,7 +285,8 @@ function computeDiagnostics() {
   const tripSuggestions = [];
   const byMonth = {};
   allEntries.forEach(e => {
-    if (e.trip || e.status === 'wishlist' || !e.year || !e.month) return;
+    // перелёт, для которого нашлась поездка, — в разделе выше, не в новой поездке
+    if (e.trip || e.status === 'wishlist' || !e.year || !e.month || flightHasTrip.has(e.id)) return;
     const k = `${e.year}-${e.month}`;
     (byMonth[k] = byMonth[k] || []).push(e);
   });
@@ -350,7 +367,10 @@ function computeDiagnostics() {
 
   const dupeGroups = {};
   allEntries.forEach(e => {
-    const key = `${e.type}|${e.name.trim().toLowerCase()}|${e.year}|${e.month || 'none'}`;
+    // перелёт туда-обратно по одному маршруту в один месяц — обычное дело:
+    // у перелётов с точной датой дубль — только тот же день
+    const day = isFlight(e) && e.dateFrom ? '|' + e.dateFrom : '';
+    const key = `${e.type}|${e.name.trim().toLowerCase()}|${e.year}|${e.month || 'none'}${day}`;
     (dupeGroups[key] = dupeGroups[key] || []).push(e);
   });
   const duplicateGroups = Object.values(dupeGroups).filter(group => group.length > 1);
@@ -483,6 +503,7 @@ function computeDiagnostics() {
     missingCountryYears,
     routesNoWpCountry,
     tripSuggestions,
+    flightTrips,
     typeLabel
   };
 }
@@ -507,7 +528,8 @@ function countDiagnosticsIssues() {
       d.duplicateGroups.length +
       d.noCountry.length +
       d.missingCountryYears.length +
-      d.routesNoWpCountry.length
+      d.routesNoWpCountry.length +
+      d.flightTrips.length
     );
   } catch (err) {
     logError('подсчёт замечаний проверки', err);
@@ -559,6 +581,7 @@ function renderDiagnostics() {
     missingCountryYears,
     routesNoWpCountry,
     tripSuggestions,
+    flightTrips,
     typeLabel
   } = computeDiagnostics();
 
@@ -717,6 +740,30 @@ function renderDiagnostics() {
   if (dismissedCount && !READ_ONLY) {
     html += `<div class="u-pad-modal-sm">
       <button class="cancel-edit u-mt0" id="restorePairsBtn">Показать скрытое (${dismissedCount})</button>
+    </div>`;
+  }
+  const flightOff = f =>
+    f.by === 'month'
+      ? 'тот же месяц, у поездки нет точных дат'
+      : f.off === 0
+        ? 'в датах поездки'
+        : `${Math.abs(f.off)} дн. ${f.off < 0 ? 'до начала' : 'после конца'} поездки`;
+  html += buildDiagSection(
+    'Перелёт без поездки',
+    'Перелёт не привязан к поездке, а по датам рядом есть поездка. Привязанный перелёт виден на странице поездки и встаёт в неё по дате.',
+    flightTrips,
+    'Все перелёты, у которых рядом по датам есть поездка, к ней привязаны.',
+    (
+      f,
+      i
+    ) => `<div class="diag-row u-cur-default"><span class="u-cur-pointer" data-diag-id="${f.entry.id}">${escapeHtml(f.entry.name)}${f.entry.airports ? ` <small class="u-dim">${escapeHtml(f.entry.airports.join(' → '))}</small>` : ''}</span>
+      <div class="diag-row-meta">${escapeHtml(f.entry.dateFrom ? formatDateRange(f.entry.dateFrom) : `${monthLabel(f.entry.month) || ''} ${f.entry.year}`.trim())} · «${escapeHtml(f.trip)}» · ${escapeHtml(flightOff(f))}</div>
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-flighttrip="${i}">Привязать к «${escapeHtml(f.trip)}»</button><button data-flightnotrip="${i}" title="Перелёт не из этой поездки — больше не показывать">Не из поездки</button></div>`}</div>`
+  );
+  const sureFlights = flightTrips.filter(f => f.sure).length;
+  if (sureFlights > 1 && !READ_ONLY) {
+    html += `<div style="padding:0 20px 14px;margin-top:-8px;">
+      <button class="cancel-edit u-mt0" id="flightTripAllBtn">Привязать все ${sureFlights} — в датах поездки ± 2 дня</button>
     </div>`;
   }
   html += buildDiagSection(
@@ -968,6 +1015,55 @@ function renderDiagnostics() {
       rebuildAll();
       renderDiagnostics();
       if (saved) showUndoToast(`Отмечена страна: ${ruName}, ${m.year}`);
+    });
+  });
+
+  // привязать перелёты к поездкам: место в поездке — по дате (tripOrderFor)
+  const attachFlights = async list => {
+    if (!list.length) return;
+    recordBulkAction(
+      list.length > 1 ? `привязку перелётов (${list.length})` : 'привязку перелёта',
+      list.map(f => f.entry),
+      ['trip', 'tripOrder'],
+      []
+    );
+    list
+      .slice()
+      .sort((a, b) => (a.entry.dateFrom || '').localeCompare(b.entry.dateFrom || ''))
+      .forEach(f => {
+        f.entry.tripOrder = tripOrderFor(
+          allEntries.filter(x => x.trip === f.trip),
+          f.entry.dateFrom || null
+        );
+        f.entry.trip = f.trip;
+      });
+    const saved = await saveData();
+    rebuildAll();
+    renderDiagnostics();
+    updateDiagnosticsBadge();
+    if (saved) showUndoToast(list.length > 1 ? `Привязано перелётов: ${list.length}` : `Перелёт привязан к «${list[0].trip}»`);
+  };
+  container.querySelectorAll('[data-flighttrip]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = flightTrips[+btn.dataset.flighttrip];
+      btn.disabled = true;
+      if (f) attachFlights([f]);
+    });
+  });
+  const allFlightsBtn = container.querySelector('#flightTripAllBtn');
+  if (allFlightsBtn)
+    allFlightsBtn.addEventListener('click', () => {
+      allFlightsBtn.disabled = true;
+      attachFlights(flightTrips.filter(f => f.sure));
+    });
+  container.querySelectorAll('[data-flightnotrip]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = flightTrips[+btn.dataset.flightnotrip];
+      if (!f) return;
+      dismissPair('рейс:' + f.entry.id, 'поездка');
+      renderDiagnostics();
+      updateDiagnosticsBadge();
+      toast('Больше не показываю — вернуть можно кнопкой «Показать скрытое»');
     });
   });
 

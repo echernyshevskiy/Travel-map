@@ -82,6 +82,7 @@ import {
   sameFlight,
   tripRanges,
   pickTrip,
+  nearestTrip,
   tripOrderFor,
   tripHops
 } from '../lib/flight-find.js';

@@ -51,6 +51,34 @@ describe('uniqueCityVisits', () => {
   });
 });
 
+describe('перелёты — не визиты в города', () => {
+  it('концы перелёта (аэропорты, пересадки) не считаются городами', () => {
+    const v = getAllCityVisits([
+      {
+        type: 'route',
+        activity: 'flight',
+        waypointNames: ['Москва', 'Доха'],
+        waypointCoords: [
+          [55.97, 37.41],
+          [25.27, 51.6]
+        ],
+        year: 2024
+      },
+      {
+        type: 'route',
+        activity: 'car',
+        waypointNames: ['Казань', 'Самара'],
+        waypointCoords: [
+          [55.8, 49.1],
+          [53.2, 50.1]
+        ],
+        year: 2024
+      }
+    ]);
+    expect(v.map(x => x.name)).toEqual(['Казань', 'Самара']);
+  });
+});
+
 describe('distinctCityKeys', () => {
   it('одно название без разных стран — один город', () => {
     const k = distinctCityKeys([{ name: 'Москва', countryKey: 'Россия' }, { name: 'москва' }]);

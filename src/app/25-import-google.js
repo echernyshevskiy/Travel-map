@@ -121,9 +121,9 @@ function gtlKnownPlace(p) {
   const d = new Date(p.from),
     y = d.getFullYear(),
     m = d.getMonth() + 1;
+  // тот же месяц ± 1, в том числе через Новый год (декабрь — январь); без месяца — тот же год
   const near = getAllCityVisits(allEntries.filter(e => e.status !== 'wishlist')).some(v => {
-    if (v.year !== y) return false;
-    if (v.month && Math.abs(v.month - m) > 1) return false;
+    if (v.month ? Math.abs(v.year * 12 + v.month - (y * 12 + m)) > 1 : v.year !== y) return false;
     if (v.lat != null && haversine([v.lat, v.lng], [p.lat, p.lng]) <= 30) return true;
     return p.name && normSearch(v.name) === normSearch(p.name);
   });
