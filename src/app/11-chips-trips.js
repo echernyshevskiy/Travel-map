@@ -1,7 +1,16 @@
+// Группа фильтра, где выбор ничего не меняет, не показывается: у всех записей
+// одно и то же значение (или его нет ни у кого). Один вариант при записях без
+// значения — уже выбор («только с Power of Running»), группа видна.
+function setFilterGroupShown(container, shown) {
+  const sec = container.closest('.section');
+  if (sec) sec.classList.toggle('filter-empty', !shown);
+}
+
 function buildYearChips() {
   const years = [...new Set(allEntries.map(e => e.year))].sort((a, b) => b - a);
   const container = document.getElementById('yearChips');
   container.innerHTML = '';
+  setFilterGroupShown(container, years.length > 1 || activeYears.size > 0);
   const allChip = document.createElement('div');
   allChip.className = 'chip' + (activeYears.size === 0 ? ' active' : '');
   allChip.textContent = 'Все';
@@ -25,15 +34,18 @@ function buildYearChips() {
   });
 }
 
-function buildFixedChips(containerId, options, activeSet) {
+// values — значения этого поля у записей: чипы рисуются только для них
+function buildFixedChips(containerId, allOptions, activeSet, values) {
   const container = document.getElementById(containerId);
   container.innerHTML = '';
+  const options = values ? presentOptions(allOptions, values, activeSet) : allOptions;
+  setFilterGroupShown(container, activeSet.size > 0 || (options.length > 0 && (!values || new Set(values).size > 1)));
   const allChip = document.createElement('div');
   allChip.className = 'chip' + (activeSet.size === 0 ? ' active' : '');
   allChip.textContent = 'Все';
   allChip.addEventListener('click', () => {
     activeSet.clear();
-    buildFixedChips(containerId, options, activeSet);
+    buildFixedChips(containerId, allOptions, activeSet, values);
     applyFilters();
   });
   container.appendChild(allChip);
@@ -44,7 +56,7 @@ function buildFixedChips(containerId, options, activeSet) {
     chip.addEventListener('click', () => {
       if (activeSet.has(o.key)) activeSet.delete(o.key);
       else activeSet.add(o.key);
-      buildFixedChips(containerId, options, activeSet);
+      buildFixedChips(containerId, allOptions, activeSet, values);
       applyFilters();
     });
     container.appendChild(chip);
@@ -86,8 +98,9 @@ function buildTripChips() {
   const container = document.getElementById('tripChips');
   const trips = [...new Set(allEntries.map(e => e.trip).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
   container.innerHTML = '';
+  // без поездок группа не нужна: что такое тег «Поездка», объясняет форма
+  setFilterGroupShown(container, trips.length > 0);
   if (trips.length === 0) {
-    container.innerHTML = `<div class="hint">Пока нет отметок с тегом «Поездка». Добавьте его в форме при создании записи, чтобы сгруппировать несколько мест в одну поездку.</div>`;
     clearTripCard();
     return;
   }

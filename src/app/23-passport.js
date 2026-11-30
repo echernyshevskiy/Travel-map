@@ -592,6 +592,7 @@ function computeDiagnosticsBadgeNow() {
   const existing = btn.querySelector('.diag-badge');
   if (existing) existing.remove();
   if (n > 0) btn.insertAdjacentHTML('beforeend', `<span class="diag-badge">${n}</span>`);
+  updateMoreDataDot();
 }
 
 function renderDiagnostics() {

@@ -112,7 +112,7 @@ test.describe('D1: подложка «Подробная»', () => {
     await page.evaluate(() => map.setView([55.75, 37.62], 13, { animate: false }));
     await vectorReady(page);
     if (info.project.name === 'desktop') await page.click('#stab-data');
-    else await page.evaluate(() => mnavShow('more'));
+    else await page.evaluate(() => (mnavShow('more'), setMoreDataOpen(true))); // v3.00: раздел свёрнут
     await page.locator('#offlineMapSection').scrollIntoViewIfNeeded();
     const before = requests.length;
     await page.click('#offlineMapDownloadBtn');
@@ -136,7 +136,7 @@ test.describe('D1: подложка «Подробная»', () => {
   test('скачивание недоступно, пока не включена «Подробная»', async ({ page }, info) => {
     const { errors } = await openApp(page, { mocks });
     if (info.project.name === 'desktop') await page.click('#stab-data');
-    else await page.evaluate(() => mnavShow('more'));
+    else await page.evaluate(() => (mnavShow('more'), setMoreDataOpen(true))); // v3.00: раздел свёрнут
     await expect(page.locator('#offlineMapDownloadBtn')).toBeDisabled();
     await expect(page.locator('#offlineMapStatus')).toContainText('Включите «Подробную»');
     await expectNoErrors(errors);

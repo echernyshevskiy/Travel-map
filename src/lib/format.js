@@ -96,6 +96,23 @@ export function pluralVisits(n) {
   return 'визитов';
 }
 
+// «отметка / отметки / отметок» — для счётчика в фильтрах
+export function recordsWord(n) {
+  const mod10 = n % 10,
+    mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'отметка';
+  if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) return 'отметки';
+  return 'отметок';
+}
+
+// Варианты фильтра, которые есть в данных: чип без единой записи ничего не
+// отбирает, только занимает место. Выбранный вариант остаётся, даже если записей
+// с ним больше нет, — иначе снять выбор было бы нечем.
+export function presentOptions(options, values, active) {
+  const have = new Set(values);
+  return options.filter(o => have.has(o.key) || (active && active.has(o.key)));
+}
+
 export function monthsWord(n) {
   const t = n % 10,
     h = n % 100;

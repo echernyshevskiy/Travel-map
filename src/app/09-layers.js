@@ -422,17 +422,22 @@ function rebuildAll() {
   syncLayers();
   T('слои');
   buildYearChips();
-  buildFixedChips('monthChips', MONTHS, activeMonths);
-  buildFixedChips('purposeChips', PURPOSES, activePurposes);
-  buildFixedChips('companyChips', COMPANIES, activeCompanies);
-  buildFixedChips('communityChips', COMMUNITIES, activeCommunities);
-  // беговые сообщества — частный случай: раздел фильтра виден, только если хоть
-  // у одной записи сообщество указано (у нового человека его не должно быть видно)
-  const communitySection = document.getElementById('communityFilterSection');
-  if (communitySection) communitySection.style.display = allEntries.some(e => e.community) ? '' : 'none';
-  buildFixedChips('seasonChips', SEASONS, activeSeasons);
-  buildFixedChips('activityChips', ACTIVITIES, activeActivities);
-  buildFixedChips('statusChips', STATUSES, activeStatuses);
+  // в фильтрах — только то, что есть в данных (те же поля, что проверяет passesFilter)
+  [
+    ['monthChips', MONTHS, activeMonths, e => e.month],
+    ['purposeChips', PURPOSES, activePurposes, e => e.purpose],
+    ['companyChips', COMPANIES, activeCompanies, e => e.company],
+    ['communityChips', COMMUNITIES, activeCommunities, e => e.community],
+    ['seasonChips', SEASONS, activeSeasons, e => e.season],
+    ['statusChips', STATUSES, activeStatuses, e => e.status || 'visited']
+  ].forEach(([id, options, active, field]) => buildFixedChips(id, options, active, allEntries.map(field)));
+  // активность фильтрует только маршруты — и варианты считаем по маршрутам
+  buildFixedChips(
+    'activityChips',
+    ACTIVITIES,
+    activeActivities,
+    allEntries.filter(e => e.type === 'route').map(e => e.activity)
+  );
   buildTripChips();
   updateTripDatalist();
   updateTimelineRange();

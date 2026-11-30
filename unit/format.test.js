@@ -9,6 +9,8 @@ import {
   fmtDelta,
   daysWord,
   pluralVisits,
+  recordsWord,
+  presentOptions,
   monthsWord,
   cleanPlaceName,
   looksLikeAdminArea,
@@ -185,5 +187,21 @@ describe('minOf / maxOf', () => {
     big[123_456] = 9999;
     expect(maxOf(big)).toBe(9999);
     expect(() => Math.max(...Array.from({ length: 2_000_000 }, () => 1))).toThrow();
+  });
+});
+
+describe('recordsWord', () => {
+  it('склоняет «отметка»', () => {
+    expect([1, 2, 5, 11, 12, 21, 24, 111].map(recordsWord)).toEqual(['отметка', 'отметки', 'отметок', 'отметок', 'отметок', 'отметка', 'отметки', 'отметок']);
+  });
+});
+
+describe('presentOptions', () => {
+  const opts = [{ key: 1 }, { key: 2 }, { key: 3 }];
+  it('оставляет только варианты из данных', () => {
+    expect(presentOptions(opts, [3, 1, 1, undefined], new Set()).map(o => o.key)).toEqual([1, 3]);
+  });
+  it('выбранный вариант без данных остаётся', () => {
+    expect(presentOptions(opts, [1], new Set([2])).map(o => o.key)).toEqual([1, 2]);
   });
 });

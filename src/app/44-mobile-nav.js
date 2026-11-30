@@ -78,6 +78,38 @@ function mnavApplyMode() {
   }
   if (on !== was) setTimeout(() => map.invalidateSize(), 60);
 }
+// «Данные и настройки» во вкладке «Ещё»: синхронизация, копии, дом, карта без
+// сети, проверка данных и журнал нужны редко, поэтому свёрнуты в один раздел.
+// Раскрытие запоминается. Когда внутри есть что проверить (замечания проверки
+// данных или ошибка синхронизации), у свёрнутого заголовка горит точка.
+const MORE_DATA_KEY = 'travel-map-more-data-open';
+function setMoreDataOpen(open) {
+  document.body.classList.toggle('more-data-open', open);
+  const t = document.getElementById('moreDataToggle');
+  if (t) t.setAttribute('aria-expanded', String(open));
+}
+function updateMoreDataDot() {
+  const dot = document.getElementById('moreDataDot');
+  if (!dot) return;
+  const syncDot = document.getElementById('mnavSyncDot');
+  dot.hidden = !(document.querySelector('#openDiagnosticsBtn .diag-badge') || (syncDot && syncDot.classList.contains('on')));
+}
+(function setupMoreData() {
+  const t = document.getElementById('moreDataToggle');
+  if (!t) return;
+  let open = false;
+  try {
+    open = localStorage.getItem(MORE_DATA_KEY) === '1';
+  } catch (e) {
+    /* хранилище недоступно — раздел свёрнут */
+  }
+  setMoreDataOpen(open);
+  t.addEventListener('click', () => {
+    const next = !document.body.classList.contains('more-data-open');
+    setMoreDataOpen(next);
+    prefSet(MORE_DATA_KEY, next ? '1' : '0');
+  });
+})();
 function updateMnavBadge() {
   const dot = document.getElementById('mnavFilterDot');
   if (dot) dot.classList.toggle('on', !!anyFilterActive());
@@ -95,6 +127,7 @@ function updateMnavBadge() {
     });
   });
   document.getElementById('mnavCloseBtn').addEventListener('click', () => mnavShow('map'));
+  document.getElementById('filterApplyBtn').addEventListener('click', () => mnavShow('map'));
   // смахивание шапки панели вниз закрывает её
   const head = document.getElementById('mnavSheetHead');
   let y0 = null;

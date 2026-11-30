@@ -28,12 +28,14 @@ const CLEAN = [
 ];
 
 test.describe('A4: меню «Ещё» и проверка данных', () => {
-  test('«Ещё»: три группы, все кнопки на месте и открывают свои окна', async ({ page }, info) => {
+  // v3.00: группы стали ступенями — частое сверху, «Итоги», свёрнутые «Данные и настройки»
+  // (порядок проверяет tests/v300.spec.js); здесь — что ни одна кнопка не потерялась
+  test('«Ещё»: все кнопки на месте и открывают свои окна', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'вкладка «Ещё» есть только на телефоне');
     const { errors } = await openApp(page);
     await page.click('[data-mtab-btn="more"]');
+    await page.click('#moreDataToggle');
     const slot = page.locator('#moreActionsSlot');
-    await expect(slot.locator('.more-group-title')).toHaveText(['Данные', 'Итоги', 'Фото, квиз и бег']);
     // число кнопок прежнее: 6 кнопок шапки + 10 пунктов «Итогов» (выпадающая кнопка «Итоги ▾» скрыта)
     const ids = await slot.locator('button.header-btn:visible, button.header-menu-item:visible').evaluateAll(bs => bs.map(b => b.id));
     expect(ids.sort()).toEqual([
@@ -54,17 +56,6 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
       'openTableBtn',
       'openTravelerBtn'
     ]);
-    // группы идут по порядку: каждая кнопка ниже своего подзаголовка и выше следующего
-    const tops = await page.evaluate(() =>
-      Object.fromEntries(
-        [...document.querySelectorAll('#moreActionsSlot .more-group-title, #moreActionsSlot button')].map(el => [el.id, el.getBoundingClientRect().top])
-      )
-    );
-    for (const id of ['openTableBtn', 'openPhotoImportBtn', 'openDiagnosticsBtn', 'openChangelogBtn'])
-      (expect(tops[id]).toBeGreaterThan(tops.moreGroupData), expect(tops[id]).toBeLessThan(tops.moreGroupSummary));
-    for (const id of ['openPassportBtn', 'openRecapBtn', 'exportSnapshotBtn'])
-      (expect(tops[id]).toBeGreaterThan(tops.moreGroupSummary), expect(tops[id]).toBeLessThan(tops.moreGroupOther));
-    for (const id of ['openGalleryBtn', 'openQuizBtn', 'openRunningBtn']) expect(tops[id]).toBeGreaterThan(tops.moreGroupOther);
     // каждая кнопка открывает окно
     for (const id of ids) {
       if (!(await page.locator('#' + id).isVisible())) await page.click('[data-mtab-btn="more"]');
