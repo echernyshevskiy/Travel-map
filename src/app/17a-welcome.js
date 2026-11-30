@@ -51,7 +51,7 @@ function openAddFromEmpty() {
   });
   document.getElementById('mapWelcomeHomeBtn').addEventListener('click', () => {
     mnavShow('more');
-    setMoreDataOpen(true); // на телефоне «Дом» — в свёрнутых «Данных и настройках» (v2.96)
+    setMoreDataOpen(true); // на телефоне «Дом» — в свёрнутых «Данных и настройках» (v3.00)
     const section = document.getElementById('homeSection');
     const change = document.getElementById('homeChangeBtn');
     const editor = document.getElementById('homeEditor');
