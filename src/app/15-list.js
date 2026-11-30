@@ -47,8 +47,24 @@ let listShown = 0;
 let listLastYear = null;
 let listYearCounts = new Map();
 let listMoreObserver = null;
+let listGhostIds = new Set();
+
+function entryGhostRowHtml(entry) {
+  // высота — как у удалённой строки, до пикселя: ниже ничего не сдвигается
+  const h = lastAction && lastAction.rowHeight;
+  const size = h ? ` style="height:${Math.round(h)}px;"` : '';
+  return `<div class="entry-row entry-ghost" data-ghost-id="${escapeAttr(entry.id)}"${size}>
+    <div class="dot ${entry.type}" style="background:${entry.color};"></div>
+    <div class="entry-main">
+      <div class="entry-name">${escapeHtml(entry.name)}</div>
+      <div class="entry-meta">удалено</div>
+    </div>
+    <button type="button" class="ghost-restore" data-act="restore" aria-label="Вернуть «${escapeAttr(entry.name)}»">Вернуть</button>
+  </div>`;
+}
 
 function entryRowHtml(entry) {
+  if (listGhostIds.has(entry.id)) return entryGhostRowHtml(entry);
   const extras = [
     seasonLabel(entry.season),
     companyLabel(entry.company),
@@ -96,7 +112,8 @@ function appendListRows(container) {
     const entry = listVisible[listShown];
     if (entry.year !== listLastYear) {
       listLastYear = entry.year;
-      parts.push(`<div class="entry-year-head">${entry.year}<span>${listYearCounts.get(entry.year) || 0}</span></div>`);
+      // год, где осталась только строка «удалено», — без «0»
+      parts.push(`<div class="entry-year-head">${entry.year}<span>${listYearCounts.get(entry.year) || ''}</span></div>`);
     }
     parts.push(entryRowHtml(entry));
   }
@@ -131,11 +148,21 @@ function showMoreEntries(container) {
   appendListRows(container);
 }
 
+// Только что удалённая из списка запись остаётся на своём месте строкой
+// «Удалено · Вернуть», пока доступна отмена: список не прыгает, и второе касание
+// той же точки не удаляет следующую запись (v2.97).
+function listGhostEntries() {
+  if (READ_ONLY || !lastAction || lastAction.type !== 'delete' || !lastAction.ghost) return [];
+  return lastAction.items.map(it => it.entry);
+}
+
 function renderList(precomputedVisible) {
   const container = document.getElementById('entryList');
-  const visible = (precomputedVisible || allEntries.filter(passesFilter)).slice().sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
+  const real = precomputedVisible || allEntries.filter(passesFilter);
+  const ghosts = listGhostEntries();
+  const visible = real.concat(ghosts).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
   const lc = document.getElementById('listSwitchCount');
-  if (lc) lc.textContent = visible.length ? String(visible.length) : '';
+  if (lc) lc.textContent = real.length ? String(real.length) : '';
   listVisible = [];
   listShown = 0;
   listLastYear = null;
@@ -159,7 +186,8 @@ function renderList(precomputedVisible) {
   listVisible = visible;
   // счётчик по годам одним проходом
   listYearCounts = new Map();
-  visible.forEach(e => listYearCounts.set(e.year, (listYearCounts.get(e.year) || 0) + 1));
+  real.forEach(e => listYearCounts.set(e.year, (listYearCounts.get(e.year) || 0) + 1));
+  listGhostIds = new Set(ghosts.map(e => e.id));
   container.innerHTML = '';
   appendListRows(container);
 }
@@ -168,6 +196,18 @@ function renderList(precomputedVisible) {
 document.getElementById('entryList').addEventListener('click', async ev => {
   const row = ev.target.closest('.entry-row');
   if (!row) return;
+  if (row.dataset.ghostId) {
+    if (ev.target.closest('[data-act="restore"]')) {
+      ev.stopPropagation();
+      // «Вернуть» стоит там же, где был «✕»: второе касание двойного тапа
+      // не должно сразу отменять удаление — пропускаем касания в первые 0,5 с
+      if (ev.detail > 0 && lastAction && Date.now() - (lastAction.at || 0) < 500) return;
+      await undoLastAction();
+      // с клавиатуры — фокус на вернувшуюся строку, а не в никуда
+      if (ev.detail === 0) focusListRowAction(row.dataset.ghostId, 'del');
+    }
+    return;
+  }
   const entry = allEntries.find(e => e.id === row.dataset.entryId);
   if (!entry) return;
   const actEl = ev.target.closest('[data-act]');
@@ -183,8 +223,19 @@ document.getElementById('entryList').addEventListener('click', async ev => {
     await saveData();
     rebuildAll();
   } else if (act === 'edit') startEdit(entry);
-  else if (act === 'del') deleteEntry(entry.id);
+  else if (act === 'del') {
+    await deleteEntry(entry.id, { fromList: true, rowHeight: row.getBoundingClientRect().height });
+    // с клавиатуры (Enter / пробел) фокус пропал бы вместе с кнопкой — ставим на «Вернуть»
+    if (ev.detail === 0) focusListRowAction(entry.id, 'restore');
+  }
 });
+
+function focusListRowAction(id, act) {
+  const list = document.getElementById('entryList');
+  const row = [...list.querySelectorAll('.entry-row')].find(r => (r.dataset.entryId || r.dataset.ghostId) === id);
+  const btn = row && row.querySelector(`[data-act="${act}"]`);
+  if (btn) btn.focus();
+}
 
 let routeAnimLayer = null;
 let routeAnimTimer = null;
@@ -402,9 +453,9 @@ function startEdit(entry) {
   );
 }
 
-let lastAction = null; // { type:'delete', items:[{entry,index}], tripsToCleanup:Set } | { type:'edit', id, snapshot }
+let lastAction = null; // { type:'delete', items:[{entry,index}], tripsToCleanup:Set, ghost? } | { type:'edit', id, snapshot }
 
-async function deleteEntry(id) {
+async function deleteEntry(id, opts = {}) {
   if (READ_ONLY) {
     toast('Это read-only версия — удаление недоступно');
     return;
@@ -412,16 +463,31 @@ async function deleteEntry(id) {
   const entry = allEntries.find(e => e.id === id);
   if (!entry) return;
   // без подтверждения: удаление одной записи сразу отменяемо кнопкой «Отменить»
-  // в тосте (7 секунд), системный диалог тут только мешает
+  // в сообщении (10 секунд, на паузе, пока его трогают), системный диалог тут только мешает
   map.closePopup();
   const index = allEntries.findIndex(e => e.id === id);
   const removed = allEntries[index];
   allEntries = allEntries.filter(e => e.id !== id);
   decodedCoordsCache.delete(id);
-  lastAction = { type: 'delete', items: [{ entry: removed, index }], tripsToCleanup: removed.trip ? new Set([removed.trip]) : new Set() };
+  setLastAction({
+    type: 'delete',
+    items: [{ entry: removed, index }],
+    tripsToCleanup: removed.trip ? new Set([removed.trip]) : new Set(),
+    ghost: !!opts.fromList,
+    rowHeight: opts.rowHeight || 0,
+    at: Date.now()
+  });
   const saved = await saveData();
+  if (!saved) {
+    // не записалось (другая вкладка, полное хранилище) — saveData уже объяснил
+    // почему; запись возвращаем, иначе она пропала бы с экрана, оставшись в данных
+    allEntries.splice(Math.min(index, allEntries.length), 0, removed);
+    lastAction = null;
+    rebuildAll();
+    return;
+  }
   rebuildAll();
-  if (saved) showUndoToast(`Удалено: ${removed.name}`);
+  showUndoToast(`Удалено: ${removed.name}`);
 }
 
 // «Хочу посетить» → «Я был»: раньше менялся только статус, и у записи оставался
