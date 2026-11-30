@@ -10,10 +10,11 @@ import js from '@eslint/js';
 import globals from 'globals';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import escapedHtml from './eslint-html-rule.mjs';
 import { checkStyles } from './style-check.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.join(ROOT, 'src/app');
 
 const rules = {
