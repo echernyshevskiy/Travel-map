@@ -11,8 +11,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // папки и файлы, которые сайту не нужны
-const SKIP_DIRS = ['src', 'tests', 'unit', 'scripts', 'docs', '.github', '.githooks', 'node_modules'];
-const SKIP_FILES = /^(package(-lock)?\.json|[\w.-]+\.config\.(m?js|cjs)|\.[\w.-]+|README\.md|DEVELOPMENT\.md)$/;
+const SKIP_DIRS = ['src', 'tests', 'unit', 'scripts', 'docs', '.github', '.githooks', '.impeccable', 'node_modules'];
+const SKIP_FILES = /^(package(-lock)?\.json|[\w.-]+\.config\.(m?js|cjs)|\.[\w.-]+|README\.md|DEVELOPMENT\.md|PRODUCT\.md|DESIGN\.md)$/;
 // собранные файлы — с диска, даже если в репозитории их нет
 const BUILT = ['index.html', 'friends/index.html', 'friends/sw.js'];
 // папки, которые сборка заполняет сама (шрифты из @fontsource, библиотека карты):

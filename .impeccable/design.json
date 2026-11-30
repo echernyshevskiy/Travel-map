@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T15:59:59+00:00",
+  "title": "Design System: Карта путешествий",
+  "extensions": {
+    "colorMeta": {
+      "atlas-paper": {
+        "role": "neutral",
+        "displayName": "Бумага атласа",
+        "canonical": "oklch(87.0% 0.042 91.7)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29261d",
+          "#4b4533",
+          "#6f664b",
+          "#91896f",
+          "#b4ae9c",
+          "#d4d1c7",
+          "#f1eee7"
+        ]
+      },
+      "page-cream": {
+        "role": "neutral",
+        "displayName": "Страница",
+        "canonical": "oklch(90.4% 0.033 91.7)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#29261f",
+          "#4a4536",
+          "#6d6651",
+          "#908975",
+          "#b3aea0",
+          "#d4d1c9",
+          "#f0eee8"
+        ]
+      },
+      "pressed-card": {
+        "role": "neutral",
+        "displayName": "Плотный картон",
+        "canonical": "oklch(82.7% 0.053 92.6)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#2a261a",
+          "#4c452d",
+          "#716643",
+          "#938968",
+          "#b5ae97",
+          "#d5d1c4",
+          "#f1eee5"
+        ]
+      },
+      "pencil-rule": {
+        "role": "neutral",
+        "displayName": "Карандашная линейка",
+        "canonical": "oklch(78.0% 0.056 92.2)",
+        "tonalRamp": [
+          "#0d0b05",
+          "#2a2619",
+          "#4d452b",
+          "#716540",
+          "#948965",
+          "#b6ae95",
+          "#d5d1c3",
+          "#f2eee4"
+        ]
+      },
+      "forest-ink": {
+        "role": "neutral",
+        "displayName": "Лесные чернила",
+        "canonical": "oklch(33.4% 0.031 150.1)",
+        "tonalRamp": [
+          "#090c09",
+          "#222823",
+          "#3d493f",
+          "#5a6b5d",
+          "#7d8e80",
+          "#a6b2a8",
+          "#ccd3cd",
+          "#ebf0ec"
+        ]
+      },
+      "faded-ink": {
+        "role": "neutral",
+        "displayName": "Выцветшие чернила",
+        "canonical": "oklch(43.6% 0.037 91.1)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29261e",
+          "#4a4535",
+          "#6e664e",
+          "#918972",
+          "#b3ae9e",
+          "#d4d1c8",
+          "#f1eee8"
+        ]
+      },
+      "rust-pencil": {
+        "role": "primary",
+        "displayName": "Ржавый карандаш",
+        "canonical": "oklch(49.9% 0.105 47.9)",
+        "tonalRamp": [
+          "#140803",
+          "#381f12",
+          "#65371e",
+          "#96512b",
+          "#b97654",
+          "#d1a28a",
+          "#e6cabd",
+          "#feeae0"
+        ]
+      },
+      "rust-deep": {
+        "role": "primary",
+        "displayName": "Глубокая ржавчина",
+        "canonical": "oklch(44.4% 0.092 47.8)",
+        "tonalRamp": [
+          "#130804",
+          "#362015",
+          "#623924",
+          "#905535",
+          "#b4795b",
+          "#cda48f",
+          "#e4cbbf",
+          "#fceae2"
+        ]
+      },
+      "moss-ink": {
+        "role": "secondary",
+        "displayName": "Мох",
+        "canonical": "oklch(41.7% 0.038 146.2)",
+        "tonalRamp": [
+          "#090c09",
+          "#222922",
+          "#3c493c",
+          "#586c59",
+          "#7c8f7d",
+          "#a5b2a5",
+          "#ccd3cc",
+          "#ebf0eb"
+        ]
+      },
+      "moss-deep": {
+        "role": "secondary",
+        "displayName": "Глубокий мох",
+        "canonical": "oklch(34.2% 0.030 148.5)",
+        "tonalRamp": [
+          "#090c09",
+          "#222823",
+          "#3d483f",
+          "#5b6b5d",
+          "#7e8e80",
+          "#a6b1a8",
+          "#cdd3cd",
+          "#ebf0ec"
+        ]
+      },
+      "sealing-red": {
+        "role": "tertiary",
+        "displayName": "Сургуч",
+        "canonical": "oklch(48.5% 0.132 30.2)",
+        "tonalRamp": [
+          "#170604",
+          "#3e1b15",
+          "#6f2d24",
+          "#a44235",
+          "#c86a5b",
+          "#dd9b8f",
+          "#eec6bf",
+          "#ffe7e1"
+        ]
+      },
+      "cream-on-accent": {
+        "role": "neutral",
+        "displayName": "Сливки",
+        "canonical": "oklch(94.3% 0.027 90.9)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#282620",
+          "#494539",
+          "#6c6654",
+          "#8f8978",
+          "#b2aea2",
+          "#d3d1ca",
+          "#f0eee9"
+        ]
+      },
+      "chart-sea": {
+        "role": "neutral",
+        "displayName": "Морская вода",
+        "canonical": "oklch(89.3% 0.019 180.2)",
+        "tonalRamp": [
+          "#090c0b",
+          "#222827",
+          "#3d4845",
+          "#5b6a66",
+          "#7e8d89",
+          "#a6b0ae",
+          "#cdd2d1",
+          "#ebefee"
+        ]
+      },
+      "medal-gold": {
+        "role": "tertiary",
+        "displayName": "Медное золото",
+        "canonical": "oklch(72.8% 0.138 89.7)",
+        "tonalRamp": [
+          "#110a00",
+          "#322400",
+          "#5a4100",
+          "#856000",
+          "#a78405",
+          "#c3ac6d",
+          "#ddd0ae",
+          "#f7eed5"
+        ]
+      },
+      "passport-burgundy": {
+        "role": "tertiary",
+        "displayName": "Паспортный бордо",
+        "canonical": "oklch(38.0% 0.134 21.6)",
+        "tonalRamp": [
+          "#170505",
+          "#3e1a1a",
+          "#702c2d",
+          "#a54043",
+          "#c96867",
+          "#de9996",
+          "#eec6c3",
+          "#ffe6e5"
+        ]
+      },
+      "passport-gilt": {
+        "role": "tertiary",
+        "displayName": "Золотое тиснение",
+        "canonical": "oklch(79.8% 0.091 85.0)",
+        "tonalRamp": [
+          "#100a02",
+          "#2f250f",
+          "#554216",
+          "#7e611e",
+          "#a0854b",
+          "#bfac85",
+          "#dbd0ba",
+          "#f5eede"
+        ]
+      }
+    },
+    "darkTheme": {
+      "atlas-paper": "#14150f",
+      "page-cream": "#1c1d15",
+      "pressed-card": "#262819",
+      "pencil-rule": "#3a3b2c",
+      "forest-ink": "#e8e0c8",
+      "faded-ink": "#93906e",
+      "rust-pencil": "#d9944f",
+      "rust-deep": "#b87538",
+      "moss-ink": "#7a9686",
+      "moss-deep": "#6b8778",
+      "sealing-red": "#c1543e",
+      "cream-on-accent": "#14150f",
+      "chart-sea": "#18201e"
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Крупные числа, заставка при запуске."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Название в шапке, заголовки окон."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Заголовки разделов, главная кнопка."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Поля ввода, кнопки, вкладки на компьютере."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Списки, текст окон, кнопки шапки и карты."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Названия разделов прописными, подписи полей."
+      },
+      "figures": {
+        "displayName": "Figures",
+        "purpose": "Счётчики, статистика, легенда — машинопись."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Самые мелкие пометки, источники, версия."
+      }
+    },
+    "shadows": [
+      {
+        "name": "map-popup",
+        "value": "0 3px 14px rgb(0 0 0 / 0.35)",
+        "purpose": "Всплывающая карточка места на карте."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -10px 30px rgb(24 18 10 / 0.28)",
+        "purpose": "Шторка панели на телефоне."
+      },
+      {
+        "name": "tab-bar",
+        "value": "0 -2px 12px rgb(24 18 10 / 0.1)",
+        "purpose": "Нижние вкладки над картой."
+      },
+      {
+        "name": "float-button",
+        "value": "0 2px 8px rgb(43 59 46 / 0.18)",
+        "purpose": "Круглые плавающие кнопки."
+      },
+      {
+        "name": "modal-scrim",
+        "value": "rgb(24 18 10 / 0.72)",
+        "purpose": "Затемнение под окнами (фон, не тень)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "0.12s",
+        "purpose": "Смена состояния кнопок-переключателей."
+      },
+      {
+        "name": "collapse",
+        "value": "transform 0.15s ease",
+        "purpose": "Поворот треугольника сворачиваемого раздела."
+      },
+      {
+        "name": "sheet",
+        "value": "transform 0.24s ease",
+        "purpose": "Выезд шторки на телефоне; при prefers-reduced-motion — без анимации."
+      },
+      {
+        "name": "fade",
+        "value": "opacity 0.35s ease",
+        "purpose": "Исчезновение заставки при запуске."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-small",
+        "value": "480px"
+      },
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "phone-tabs",
+        "value": "768px (при высоте от 601px)"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "phone-landscape",
+        "value": "orientation: landscape, высота до 600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Главная кнопка «Сохранить»",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Единственное главное действие формы; ржавая заливка на всю ширину панели.",
+      "html": "<button class=\"ds-btn-primary\">Сохранить</button>",
+      "css": ".ds-btn-primary{width:280px;padding:10px;background:var(--amber, #924e28);color:var(--on-accent, #f3ecd8);border:none;border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:16px;font-weight:600;cursor:pointer;transition:background .12s,transform .08s} .ds-btn-primary:hover{background:var(--amber-dim, #7c4222)} .ds-btn-primary:active{transform:translateY(1px)} .ds-btn-primary:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+    },
+    {
+      "name": "Кнопка шапки",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Разделы в шапке на компьютере: «Таблица отметок», «Итоги», «Квиз».",
+      "html": "<button class=\"ds-btn-secondary\">Таблица отметок</button>",
+      "css": ".ds-btn-secondary{background:var(--panel-raised, #d2c6a0);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);padding:7px 14px;border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap} .ds-btn-secondary:hover{border-color:var(--amber-dim, #7c4222)} .ds-btn-secondary:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+    },
+    {
+      "name": "Переключатель «Тип»",
+      "kind": "custom",
+      "refersTo": "segment",
+      "description": "Ряд равных кнопок; выбранная залита ржавчиной.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-btn\">Страна</button><button class=\"ds-seg-btn is-on\" aria-pressed=\"true\">Город</button><button class=\"ds-seg-btn\">Маршрут</button></div>",
+      "css": ".ds-seg{display:flex;gap:6px;width:300px} .ds-seg-btn{flex:1;padding:8px 4px;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text-dim, #59513a);border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px;cursor:pointer;transition:all .12s} .ds-seg-btn:hover{color:var(--text, #2b3b2e)} .ds-seg-btn.is-on{background:var(--amber, #924e28);border-color:var(--amber, #924e28);color:var(--on-accent, #f3ecd8)} .ds-seg-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+    },
+    {
+      "name": "Кнопки на карте",
+      "kind": "button",
+      "refersTo": "map-toggle",
+      "description": "Полупрозрачные ярлыки поверх карты, от 40 px; включённый режим — глубокий мох.",
+      "html": "<div class=\"ds-map-row\"><button class=\"ds-map-btn\" aria-label=\"Тёмная тема\">🌙</button><button class=\"ds-map-btn\">🌍 Глобус</button><button class=\"ds-map-btn is-on\" aria-pressed=\"true\">Контуры</button></div>",
+      "css": ".ds-map-row{display:flex;gap:8px;padding:12px;background:var(--map-sea, #cfe0dc)} .ds-map-btn{min-width:40px;min-height:40px;background:rgba(231,223,199,.95);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px;padding:7px 12px;border-radius:4px;cursor:pointer} .ds-map-btn:hover{background:var(--panel-raised, #d2c6a0)} .ds-map-btn.is-on{background:var(--sage-dim, #2e3d30);border-color:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8)} .ds-map-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+    },
+    {
+      "name": "Поле ввода",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Поле «вдавлено» в лист: фон темнее панели, рамка ржавеет в фокусе.",
+      "html": "<label class=\"ds-label\">Город<input class=\"ds-input\" type=\"text\" placeholder=\"Начните вводить название…\"></label>",
+      "css": ".ds-label{display:block;width:300px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:12px;color:var(--text-dim, #59513a)} .ds-input{display:block;width:100%;margin-top:4px;box-sizing:border-box;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);border-radius:3px;padding:8px 10px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:14px} .ds-input::placeholder{color:var(--text-dim, #59513a)} .ds-input:focus{outline:none;border-color:var(--amber-dim, #7c4222)}"
+    },
+    {
+      "name": "Чипы фильтров",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Курсивные ярлыки фильтров; выбранный — глубокая ржавчина.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-on\">Отдых</button><button class=\"ds-chip\">Работа</button><button class=\"ds-chip\">С семьёй</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:6px} .ds-chip{padding:5px 10px;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-style:italic;font-size:12px;color:var(--text-dim, #59513a);cursor:pointer} .ds-chip:hover{color:var(--text, #2b3b2e)} .ds-chip.is-on{background:var(--amber-dim, #7c4222);border-color:var(--amber-dim, #7c4222);color:var(--on-accent, #f3ecd8)} .ds-chip:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+    },
+    {
+      "name": "Окно",
+      "kind": "card",
+      "refersTo": "modal-panel",
+      "description": "Вклеенный лист: страница с рамкой, заголовок Playfair курсивом, линейка под шапкой.",
+      "html": "<div class=\"ds-modal\"><div class=\"ds-modal-head\"><h2>Итоги года</h2><button aria-label=\"Закрыть\">×</button></div><div class=\"ds-modal-body\">Стран <b>12</b> · Городов <b>48</b></div></div>",
+      "css": ".ds-modal{width:360px;background:var(--panel, #e7dfc7);border:1px solid var(--line, #c4b78f);border-radius:6px;color:var(--text, #2b3b2e);overflow:hidden} .ds-modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line, #c4b78f)} .ds-modal-head h2{margin:0;font-family:'Twemoji Country Flags', 'Playfair Display', serif;font-style:italic;font-weight:700;font-size:20px} .ds-modal-head button{background:none;border:none;color:var(--text-dim, #59513a);font-size:20px;cursor:pointer} .ds-modal-head button:hover{color:var(--text, #2b3b2e)} .ds-modal-body{padding:16px 20px;font-family:'Twemoji Country Flags', 'Courier Prime', monospace;font-size:12px;color:var(--text-dim, #59513a)} .ds-modal-body b{color:var(--text, #2b3b2e)}"
+    },
+    {
+      "name": "Нижние вкладки (телефон)",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Пять вкладок внизу экрана; выбранная — ржавая с чертой сверху.",
+      "html": "<nav class=\"ds-mnav\"><button class=\"ds-mnav-btn is-on\" aria-selected=\"true\">Карта</button><button class=\"ds-mnav-btn\">Список</button><button class=\"ds-mnav-btn\">Фильтры</button><button class=\"ds-mnav-btn\">Добавить</button><button class=\"ds-mnav-btn\">Ещё</button></nav>",
+      "css": ".ds-mnav{display:flex;width:380px;height:58px;background:var(--panel, #e7dfc7);border-top:1px solid var(--line, #c4b78f);box-shadow:0 -2px 12px rgba(24,18,10,.1)} .ds-mnav-btn{flex:1;position:relative;background:none;border:none;color:var(--text-dim, #59513a);font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:12px;cursor:pointer} .ds-mnav-btn.is-on{color:var(--amber, #924e28)} .ds-mnav-btn.is-on::before{content:'';position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--amber, #924e28)} .ds-mnav-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:-2px}"
+    },
+    {
+      "name": "Всплывающее сообщение",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Пилюля глубокого мха вверху по центру; может нести «Отменить».",
+      "html": "<div class=\"ds-toast\">Отмечено: Казань · <u>Отменить</u></div>",
+      "css": ".ds-toast{display:inline-block;background:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8);padding:8px 16px;border-radius:20px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Дорожный атлас путешественника",
+    "overview": "Приложение — это старый атлас, в котором хозяин ведёт свои пометки: тёплая бумага, тёмно-зелёные чернила, ржавый карандаш для того, что важно сейчас, и мох для того, что уже отмечено. Карта занимает почти весь экран и остаётся главным героем; панели, окна и кнопки лежат на ней как вклеенные листы и бумажные ярлыки, а не как стеклянные плашки поверх веб-приложения.\n\nПлотность — рабочая, как у атласа с полями: много сведений, мелкие машинописные цифры, курсивные заголовки, тонкие линейки-разделители. Украшение живёт в типографике и бумаге (лёгкая штриховка шапки, курсив Playfair, моноширинные подписи), а не в рамках и текстурах поверх интерфейса. Паспорт со штампами, обложка и итоги года — места, где атлас позволяет себе больше материала: бордовая обложка, золото, оттиски печатей.\n\nЭлементы управления должны ощущаться **осязаемыми, как штамп** (решение владельца): нажатие — это оттиск, выбранное состояние — плотная заливка чернилами, а не подсветка. Сейчас большинство элементов плоские; новые и дорабатываемые элементы двигаются в эту сторону через состояние «вдавлено» и плотные заливки, а не через объёмные тени. Отвергнутый ориентир, подтверждённый владельцем: облик типового приложения — белый фон, синие кнопки, скруглённые карточки с мягкими тенями.",
+    "keyCharacteristics": [
+      "Тёплая бумажная палитра в светлой теме и «ночной атлас» (тёмная олива, свет лампы) в тёмной; тема по умолчанию — как в системе.",
+      "Три шрифта с чёткими ролями: Playfair Display курсивом — заголовки, EB Garamond — текст и кнопки, Courier Prime — цифры, подписи, легенда.",
+      "Почти прямые углы (3–4 px), тонкие линейки 1 px, тени только у того, что действительно парит над картой.",
+      "Ржавый акцент для действия и текущего выбора, мох — для «отмечено» и подтверждений.",
+      "Телефон первым: нижние вкладки, шторка снизу, кнопки на карте от 40 px."
+    ],
+    "rules": [
+      {
+        "name": "Правило двух карандашей",
+        "body": "Ржавый — для действия и текущего выбора, мох — для отмеченного и подтверждённого. Третьего яркого акцента в интерфейсе нет; сургуч — только для опасного.",
+        "section": "colors"
+      },
+      {
+        "name": "Правило одной переменной",
+        "body": "Новый цвет появляется сначала как переменная в `:root` (и, если нужно, в `[data-theme='dark']`), полупрозрачность — через каналы `--*-rgb`: `rgb(var(--ink-rgb) / 0.18)`. Голый hex в правилах не проходит проверку.",
+        "section": "colors"
+      },
+      {
+        "name": "Правило контраста",
+        "body": "Любой текст — не ниже 4,5 : 1 в обеих темах; если оттенок не проходит, его затемняют (светлая тема) или осветляют (тёмная), а не уменьшают шрифт.",
+        "section": "colors"
+      },
+      {
+        "name": "Правило шкалы",
+        "body": "Размер текста — только из шкалы `--fs-1…--fs-7` (11, 12, 13, 14, 16, 20, 24 px). Мельче 11 px текста нет; декоративные цифры и значки от 26 px задаются числом.",
+        "section": "typography"
+      },
+      {
+        "name": "Правило машинки",
+        "body": "Всё, что считают, — цифры, километры, коды аэропортов, легенда — набирается Courier Prime. Всё, что читают, — Garamond. Заголовки окон — только Playfair курсивом.",
+        "section": "typography"
+      },
+      {
+        "name": "Правило вклеенного листа",
+        "body": "Панели и окна лежат на карте как вклеенные листы: рамка 1 px цвета линейки и фон страницы. Тень получает только то, что действительно движется или парит.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do держать карту главным героем: новые панели — вклеенные листы по краям или шторка снизу, а не плашки по центру карты.",
+      "Do брать цвета, размеры текста и слои только из переменных (`--amber`, `--fs-*`, `--z-*`); новый цвет — сначала переменная, и для тёмной темы тоже.",
+      "Do набирать цифры и счётчики Courier Prime, заголовки окон — Playfair курсивом, остальное — EB Garamond, всегда с `'Twemoji Country Flags'` впереди.",
+      "Do проверять каждый новый элемент в светлой и тёмной теме, на телефоне (412 × 860) и компьютере (1366 × 900).",
+      "Do показывать нажатие и выбор как оттиск или плотную заливку чернилами.",
+      "Do делать кнопки на карте и в нижней панели не меньше 40 px."
+    ],
+    "donts": [
+      "Don't превращать атлас в типовое приложение: белый фон, синие кнопки, скруглённые карточки с мягкими тенями (отвергнуто владельцем).",
+      "Don't вводить третий яркий акцент рядом с ржавчиной и мхом; сургуч — только для опасного.",
+      "Don't ставить текст мельче 11 px или с контрастом ниже 4,5 : 1.",
+      "Don't давать тень плоским панелям и разделам; тень — только у парящего над картой.",
+      "Don't подключать шрифты, значки или картинки со сторонних сайтов."
+    ]
+  }
+}

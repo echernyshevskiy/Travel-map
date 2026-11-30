@@ -27,7 +27,10 @@ describe('файлы сайта', () => {
     'vite.config.mjs',
     'playwright.config.js',
     'README.md',
-    'DEVELOPMENT.md'
+    'DEVELOPMENT.md',
+    'PRODUCT.md',
+    'DESIGN.md',
+    '.impeccable/design.json'
   ];
   it('сайту — только нужное, собранные файлы — всегда', () => {
     expect(siteFiles(tracked)).toEqual([
