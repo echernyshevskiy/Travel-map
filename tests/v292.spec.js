@@ -109,3 +109,26 @@ test('привязку можно отменить одним действием
   await expect.poll(() => page.evaluate(() => allEntries.filter(e => e.activity === 'flight' && e.trip).length)).toBe(0);
   await expectNoErrors(errors);
 });
+
+test('перелёты не считаются городами; импорт истории: «уже есть» через Новый год, но не по перелёту', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
+  const manila = { ...city('m1', 'Манила', 14.6, 120.98, 'Филиппины', 2017, 12, null, null, 1), countryKey: 'Philippines' };
+  const { errors } = await openApp(page, {
+    entries: [manila, flight('f1', 'SVO', 'IST', 2025, 6, '2025-06-12'), flight('f9', 'SVO', 'IST', 2025, 6, '2025-06-20')]
+  });
+  const r = await page.evaluate(() => {
+    const v = allEntries.filter(e => e.status !== 'wishlist');
+    return {
+      cities: distinctCityKeys(getAllCityVisits(v)).size,
+      // город с декабря 2017 — «уже есть» и для визита 3 января 2018
+      manilaJan: gtlKnownPlace({ from: Date.parse('2018-01-03T10:00:00Z'), lat: 14.61, lng: 120.99, name: 'Manila' }),
+      manilaMar: gtlKnownPlace({ from: Date.parse('2018-03-03T10:00:00Z'), lat: 14.61, lng: 120.99, name: 'Manila' }),
+      // перелёт в Стамбул не делает Стамбул посещённым городом
+      istanbul: gtlKnownPlace({ from: Date.parse('2025-06-13T10:00:00Z'), lat: 41.2, lng: 28.8, name: 'Стамбул' }),
+      // два перелёта по одному маршруту в один месяц — не дубль
+      dupes: computeDiagnostics().duplicateGroups.length
+    };
+  });
+  expect(r).toEqual({ cities: 1, manilaJan: true, manilaMar: false, istanbul: false, dupes: 0 });
+  await expectNoErrors(errors);
+});

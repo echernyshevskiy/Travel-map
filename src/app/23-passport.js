@@ -367,7 +367,10 @@ function computeDiagnostics() {
 
   const dupeGroups = {};
   allEntries.forEach(e => {
-    const key = `${e.type}|${e.name.trim().toLowerCase()}|${e.year}|${e.month || 'none'}`;
+    // перелёт туда-обратно по одному маршруту в один месяц — обычное дело:
+    // у перелётов с точной датой дубль — только тот же день
+    const day = isFlight(e) && e.dateFrom ? '|' + e.dateFrom : '';
+    const key = `${e.type}|${e.name.trim().toLowerCase()}|${e.year}|${e.month || 'none'}${day}`;
     (dupeGroups[key] = dupeGroups[key] || []).push(e);
   });
   const duplicateGroups = Object.values(dupeGroups).filter(group => group.length > 1);
