@@ -1136,7 +1136,7 @@ details.sea-all > summary {
   max-width: 80%;
   text-align: center;
 }
-/* сообщение с отменой (v2.97): текст и настоящая кнопка, а не мелкая ссылка */
+/* сообщение с отменой (v2.99): текст и настоящая кнопка, а не мелкая ссылка */
 .toast.has-undo {
   align-items: center;
   gap: 14px;

@@ -150,7 +150,7 @@ function showMoreEntries(container) {
 
 // Только что удалённая из списка запись остаётся на своём месте строкой
 // «Удалено · Вернуть», пока доступна отмена: список не прыгает, и второе касание
-// той же точки не удаляет следующую запись (v2.97).
+// той же точки не удаляет следующую запись (v2.99).
 function listGhostEntries() {
   if (READ_ONLY || !lastAction || lastAction.type !== 'delete' || !lastAction.ghost) return [];
   return lastAction.items.map(it => it.entry);
