@@ -6,10 +6,11 @@ import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { packGeoExact } from './src/lib/geo-pack.js';
 
-const ROOT = path.dirname(new URL(import.meta.url).pathname);
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
 // Шрифт флагов (78 КБ) — отдельным файлом fonts/flags.woff2: он нужен только
 // там, где система не рисует флаги-эмодзи (Chrome и Edge на Windows), и раньше,

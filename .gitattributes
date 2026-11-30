@@ -1,0 +1,20 @@
+# Переводы строк — LF в любой ОС.
+# Сборка встраивает исходники в index.html как есть, а проверка «Тесты» на
+# GitHub (Linux) сравнивает его с репозиторием. С core.autocrlf=true (по
+# умолчанию в Git для Windows) исходники выгружались бы с CRLF, и собранный на
+# Windows index.html отличался бы от сборки на GitHub.
+# text=auto: Git сам отличает текст от двоичных файлов; двоичные не трогает.
+* text=auto eol=lf
+
+# Двоичные файлы — явно, чтобы их не приняли за текст
+*.png binary
+*.jpg binary
+*.JPG binary
+*.jpeg binary
+*.webp binary
+*.heic binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pbf binary
+*.zip binary
