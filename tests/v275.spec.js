@@ -102,7 +102,7 @@ test.describe('B1: журнал ошибок', () => {
     await page.click('#errorLogCopyBtn');
     await expect.poll(() => page.evaluate(() => window.__copied)).toContain('для копирования 7731');
     const copied = await page.evaluate(() => window.__copied);
-    expect(copied).toMatch(/^Карта путешествий v2\.\d+/);
+    expect(copied).toMatch(/^Карта путешествий v\d+\.\d+/); // любой номер — с v3.00 первая цифра сменилась
     await page.click('#errorLogClearBtn');
     await expect(errSection(page)).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('travel-map-errlog'))).toBe(null);
