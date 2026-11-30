@@ -419,13 +419,16 @@ function rebuildAll() {
   syncLayers();
   T('слои');
   buildYearChips();
-  buildFixedChips('monthChips', MONTHS, activeMonths);
-  buildFixedChips('purposeChips', PURPOSES, activePurposes);
-  buildFixedChips('companyChips', COMPANIES, activeCompanies);
-  buildFixedChips('communityChips', COMMUNITIES, activeCommunities);
-  buildFixedChips('seasonChips', SEASONS, activeSeasons);
-  buildFixedChips('activityChips', ACTIVITIES, activeActivities);
-  buildFixedChips('statusChips', STATUSES, activeStatuses);
+  // в фильтрах — только то, что есть в данных (те же поля, что проверяет passesFilter)
+  [
+    ['monthChips', MONTHS, activeMonths, e => e.month],
+    ['purposeChips', PURPOSES, activePurposes, e => e.purpose],
+    ['companyChips', COMPANIES, activeCompanies, e => e.company],
+    ['communityChips', COMMUNITIES, activeCommunities, e => e.community],
+    ['seasonChips', SEASONS, activeSeasons, e => e.season],
+    ['activityChips', ACTIVITIES, activeActivities, e => (e.type === 'route' ? e.activity : undefined)],
+    ['statusChips', STATUSES, activeStatuses, e => e.status || 'visited']
+  ].forEach(([id, options, active, field]) => buildFixedChips(id, options, active, allEntries.map(field)));
   buildTripChips();
   updateTripDatalist();
   updateTimelineRange();

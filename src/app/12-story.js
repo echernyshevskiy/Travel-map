@@ -291,7 +291,14 @@ function applyFilters() {
   // именно здесь, а не в rebuildAll: клики по чипам фильтров вызывают applyFilters(),
   // полная перерисовка при этом не запускается
   const resetBtn = document.getElementById('resetFiltersBtn');
-  if (resetBtn) resetBtn.style.display = anyFilterActive() ? 'block' : 'none';
+  const filtering = !!anyFilterActive();
+  if (resetBtn) resetBtn.style.display = filtering ? '' : 'none';
+  const countEl = document.getElementById('filterCount');
+  if (countEl) {
+    const n = visible.length,
+      m = allEntries.length;
+    countEl.textContent = filtering ? `Показано ${n} ${recordsWord(n)} из ${m}` : m ? `Всего ${m} ${recordsWord(m)}` : '';
+  }
   updateMnavBadge();
   T('прочее');
   T.end();

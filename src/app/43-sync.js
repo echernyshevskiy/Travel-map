@@ -439,6 +439,7 @@ function renderSyncStatus() {
   if (!cfg) {
     box.innerHTML = 'Не подключено — данные только на этом устройстве';
     if (dot) dot.classList.remove('on');
+    updateMoreDataDot();
     return;
   }
   const pending = +cfg.pending || 0;
@@ -481,6 +482,7 @@ function renderSyncStatus() {
   box.classList.add(cls || 'plain');
   box.innerHTML = `${main}${tokenSoon ? `<br>${escapeHtml(tokenLine)}` : ''}<small>${escapeHtml(cfg.repo)} · ${SYNC_FILE}${tokenLine && !tokenSoon ? ' · ' + escapeHtml(tokenLine) : ''}</small>`;
   if (dot) dot.classList.toggle('on', syncState === 'error' || tokenSoon || (pending > 0 && syncState !== 'running'));
+  updateMoreDataDot();
 }
 
 async function connectSync() {

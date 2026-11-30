@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v2.94
+  Версия: v2.96
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -113,17 +113,17 @@ window.addEventListener('unhandledrejection', function(e){
       <span>Маршрутов <b id="statRoutes">0</b></span>
       <span>Всего км <b id="statKm">0</b></span>
     </div>
-    <!-- подзаголовки групп видны только во вкладке «Ещё» на телефоне; порядок кнопок там задаёт CSS -->
-    <p class="section-title more-group-title" id="moreGroupData" role="heading" aria-level="3">Данные</p>
+    <!-- Подзаголовки видны только во вкладке «Ещё» на телефоне; порядок кнопок там задаёт CSS.
+         Сверху без подзаголовка — частое, ниже «Итоги», в самом низу свёрнутые «Данные и настройки». -->
     <p class="section-title more-group-title" id="moreGroupSummary" role="heading" aria-level="3">Итоги</p>
-    <p class="section-title more-group-title" id="moreGroupOther" role="heading" aria-level="3">Фото, квиз и бег</p>
+    <button type="button" class="more-data-toggle" id="moreDataToggle" aria-expanded="false">Данные и настройки<span class="more-data-dot" id="moreDataDot" hidden><span class="sr-only">— есть что проверить</span></span></button>
     <button id="openTableBtn" class="header-btn">Таблица отметок</button>
     <div class="header-menu-wrap">
       <button id="openSummaryMenu" class="header-btn" aria-haspopup="true" aria-expanded="false">Итоги ▾</button>
       <div class="header-menu" id="summaryMenu" style="display:none;">
         <button id="openPassportBtn" class="header-menu-item">Паспорт</button>
-        <button id="openCalendarBtn" class="header-menu-item">Календарь</button>
         <button id="openRecapBtn" class="header-menu-item">Год в путешествиях</button>
+        <button id="openCalendarBtn" class="header-menu-item">Календарь</button>
         <button id="openMilestonesBtn" class="header-menu-item">Вехи</button>
         <button id="openTravelerBtn" class="header-menu-item">Тип путешественника</button>
         <button id="openDiaryBtn" class="header-menu-item">Дневник</button>
@@ -419,8 +419,15 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
 
+    <!-- сколько отметок отобрано и сброс — над группами, чтобы результат был виден до карты -->
+    <div class="section u-flex0" data-mtab="filters">
+      <div class="filter-summary">
+        <p class="filter-count" id="filterCount" aria-live="polite"></p>
+        <button type="button" class="filter-reset" id="resetFiltersBtn" style="display:none;">Сбросить все</button>
+      </div>
+    </div>
+
     <div class="section" data-mtab="filters">
-      <button class="cancel-edit" id="resetFiltersBtn" style="margin-top:0;display:none;">Сбросить все фильтры</button>
       <p class="section-title">Фильтр по году</p>
       <div class="chips" id="yearChips"></div>
     </div>
@@ -475,6 +482,11 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="chip active" id="ruRegionsChip" title="Закрасить регионы России, где вы были">Регионы России</div>
         <div class="chip" id="heatChip" title="Все треки одним слоем: чем чаще ходили, тем ярче. При приближении — исследованные квадраты">Тепловая карта</div>
       </div>
+    </div>
+
+    <!-- только на телефоне: шторка закрывает карту, а результат фильтра — на ней -->
+    <div class="filter-apply" id="filterApply" data-mtab="filters">
+      <button type="button" class="save-btn" id="filterApplyBtn">Показать на карте</button>
     </div>
 
     <div class="section u-flex0" id="syncSection" data-mtab="more">
@@ -652,7 +664,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">клик по любой стране — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);opacity:0.55;" id="legendVersion">v2.94</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);opacity:0.55;" id="legendVersion">v2.96</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>

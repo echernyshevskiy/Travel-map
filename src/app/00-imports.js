@@ -58,6 +58,8 @@ import {
   fmtDelta,
   daysWord,
   pluralVisits,
+  recordsWord,
+  presentOptions,
   monthsWord,
   cleanPlaceName,
   looksLikeAdminArea,

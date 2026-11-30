@@ -131,7 +131,7 @@ test.describe('B6: дом в настройках', () => {
   const waitReady = page => page.waitForFunction(() => document.documentElement.dataset.ready === '1' && !!window.__travelMap);
   const openHomeEditor = async (page, info) => {
     if (info.project.name === 'desktop') await page.click('#stab-data');
-    else await page.evaluate(() => mnavShow('more'));
+    else await page.evaluate(() => (mnavShow('more'), setMoreDataOpen(true))); // v2.96: раздел свёрнут
     await page.locator('#homeChangeBtn').scrollIntoViewIfNeeded();
     await page.click('#homeChangeBtn');
   };
