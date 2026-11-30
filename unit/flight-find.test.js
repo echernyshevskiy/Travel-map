@@ -8,6 +8,7 @@ import {
   sameFlight,
   tripRanges,
   pickTrip,
+  nearestTrip,
   tripOrderFor,
   tripHops,
   localDateOf
@@ -211,6 +212,13 @@ describe('поездки: даты, выбор поездки, место в п�
     expect(pickTrip(r, { dateFrom: '2015-08-20', year: 2015, month: 8 })).toBe('Старое');
     // месяц поездки с датами — только по датам
     expect(pickTrip(r, { dateFrom: '2026-05-20', year: 2026, month: 5 })).toBeNull();
+  });
+  it('nearestTrip: насколько далеко от поездки и как найдено; дальше предела — нет', () => {
+    expect(nearestTrip(r, { dateFrom: '2026-06-30' })).toEqual({ trip: 'Алтай', off: 0, by: 'dates' });
+    expect(nearestTrip(r, { dateFrom: '2026-06-25' }, 7)).toEqual({ trip: 'Алтай', off: -5, by: 'dates' });
+    expect(nearestTrip(r, { dateFrom: '2026-06-25' }, 2)).toBeNull();
+    expect(nearestTrip(r, { dateFrom: '2026-07-12' }, 7)).toEqual({ trip: 'Алтай', off: 3, by: 'dates' });
+    expect(nearestTrip(r, { dateFrom: '2015-08-03', year: 2015, month: 8 })).toEqual({ trip: 'Старое', off: 0, by: 'month' });
   });
   it('место в поездке: перед первой остановкой, что начинается в этот день или позже', () => {
     const alt = entries.filter(e => e.trip === 'Алтай');

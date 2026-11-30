@@ -247,6 +247,14 @@ export function tripRanges(entries) {
 // возвращение на следующий день); из нескольких — самая короткая. Без точной
 // даты — единственная поездка того же месяца
 export function pickTrip(ranges, f) {
+  const t = nearestTrip(ranges, f, 2);
+  return t ? t.trip : null;
+}
+// Ближайшая по датам поездка: { trip, off, by }. off — сколько дней перелёт до
+// начала поездки (меньше нуля) или после её конца (больше нуля), 0 — в её датах;
+// by: 'dates' — по датам, 'month' — по месяцу. Дальше maxDays — не предлагается.
+// Из нескольких — ближайшая, при равенстве — самая короткая.
+export function nearestTrip(ranges, f, maxDays = 2) {
   const d = f.dateFrom && parseIsoDate(f.dateFrom);
   let best = null,
     bestKey = Infinity;
@@ -254,12 +262,12 @@ export function pickTrip(ranges, f) {
     if (!d || !r.from) return;
     const from = parseIsoDate(r.from).t,
       to = parseIsoDate(r.to || r.from).t;
-    const off = d.t < from ? (from - d.t) / DAY : d.t > to ? (d.t - to) / DAY : 0;
-    if (off > 2) return;
-    const key = off * 1000 + (to - from) / DAY;
+    const off = d.t < from ? -Math.round((from - d.t) / DAY) : d.t > to ? Math.round((d.t - to) / DAY) : 0;
+    if (Math.abs(off) > maxDays) return;
+    const key = Math.abs(off) * 1000 + (to - from) / DAY;
     if (key < bestKey) {
       bestKey = key;
-      best = name;
+      best = { trip: name, off, by: 'dates' };
     }
   });
   if (best) return best;
@@ -271,7 +279,7 @@ export function pickTrip(ranges, f) {
   const same = Object.entries(ranges).filter(
     ([, r]) => (!d || !r.from) && (month ? r.months.has(`${year}-${month}`) : [...r.months].some(m => m.startsWith(year + '-')))
   );
-  return same.length === 1 ? same[0][0] : null;
+  return same.length === 1 ? { trip: same[0][0], off: 0, by: 'month' } : null;
 }
 
 // место перелёта в поездке: перед первой записью, которая начинается позже
