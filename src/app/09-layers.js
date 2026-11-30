@@ -360,6 +360,9 @@ function syncLayers() {
 // остаётся в памяти и продолжает отфильтровывать вообще всё, а снять его уже нечем.
 // Поэтому перед перерисовкой чистим выбор от того, чего в данных больше нет.
 function pruneStaleFilters() {
+  // раздел «Сообщество» прячется, когда сообществ нет ни у одной записи, —
+  // оставшийся от прежних данных выбор тогда отсеял бы всё, а снять его негде
+  if (activeCommunities.size && !allEntries.some(e => e.community)) activeCommunities.clear();
   const years = new Set(allEntries.map(e => e.year));
   [...activeYears].forEach(y => {
     if (!years.has(y)) activeYears.delete(y);
@@ -426,9 +429,15 @@ function rebuildAll() {
     ['companyChips', COMPANIES, activeCompanies, e => e.company],
     ['communityChips', COMMUNITIES, activeCommunities, e => e.community],
     ['seasonChips', SEASONS, activeSeasons, e => e.season],
-    ['activityChips', ACTIVITIES, activeActivities, e => (e.type === 'route' ? e.activity : undefined)],
     ['statusChips', STATUSES, activeStatuses, e => e.status || 'visited']
   ].forEach(([id, options, active, field]) => buildFixedChips(id, options, active, allEntries.map(field)));
+  // активность фильтрует только маршруты — и варианты считаем по маршрутам
+  buildFixedChips(
+    'activityChips',
+    ACTIVITIES,
+    activeActivities,
+    allEntries.filter(e => e.type === 'route').map(e => e.activity)
+  );
   buildTripChips();
   updateTripDatalist();
   updateTimelineRange();
@@ -438,6 +447,7 @@ function rebuildAll() {
   updateStats();
   renderNewCountriesChart();
   renderGlance();
+  renderWelcome();
   updateRunningButton();
   updateDiagnosticsBadge();
   T('сводка и значки');

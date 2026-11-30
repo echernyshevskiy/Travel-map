@@ -148,7 +148,12 @@ function renderList(precomputedVisible) {
       const btn = document.getElementById('emptyResetFiltersBtn');
       if (btn) btn.addEventListener('click', resetAllFilters);
     } else if (allEntries.length === 0) {
-      container.innerHTML = `<div class="empty-state">${READ_ONLY ? 'В этой карте пока нет отметок.' : 'Пока нет ни одной отметки.<br>Добавьте страну, город или маршрут через форму выше.'}</div>`;
+      // «через форму выше» было неправдой: форма — в соседней вкладке (и на телефоне, и на компьютере)
+      container.innerHTML = READ_ONLY
+        ? `<div class="empty-state">В этой карте пока нет отметок.</div>`
+        : `<div class="empty-state">Пока нет ни одной отметки.<br>Отметьте страну, город или маршрут — они появятся здесь по годам.<br><button type="button" class="save-btn empty-add-btn" id="emptyAddBtn">Добавить отметку</button></div>`;
+      const add = document.getElementById('emptyAddBtn');
+      if (add) add.addEventListener('click', openAddFromEmpty);
     } else {
       container.innerHTML = `<div class="empty-state">Пока нет отметок под текущий фильтр.</div>`;
     }

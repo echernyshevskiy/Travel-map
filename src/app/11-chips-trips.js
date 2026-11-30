@@ -1,5 +1,6 @@
-// Группа фильтра, где выбирать не из чего (один вариант или ни одного), не
-// показывается: «Все» и единственный чип отбирают одно и то же.
+// Группа фильтра, где выбор ничего не меняет, не показывается: у всех записей
+// одно и то же значение (или его нет ни у кого). Один вариант при записях без
+// значения — уже выбор («только с Power of Running»), группа видна.
 function setFilterGroupShown(container, shown) {
   const sec = container.closest('.section');
   if (sec) sec.classList.toggle('filter-empty', !shown);
@@ -38,7 +39,7 @@ function buildFixedChips(containerId, allOptions, activeSet, values) {
   const container = document.getElementById(containerId);
   container.innerHTML = '';
   const options = values ? presentOptions(allOptions, values, activeSet) : allOptions;
-  setFilterGroupShown(container, options.length > 1 || activeSet.size > 0);
+  setFilterGroupShown(container, activeSet.size > 0 || (options.length > 0 && (!values || new Set(values).size > 1)));
   const allChip = document.createElement('div');
   allChip.className = 'chip' + (activeSet.size === 0 ? ' active' : '');
   allChip.textContent = 'Все';

@@ -447,7 +447,7 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="chips" id="companyChips"></div>
     </div>
 
-    <div class="section" data-mtab="filters">
+    <div class="section" data-mtab="filters" id="communityFilterSection">
       <p class="section-title">Сообщество</p>
       <div class="chips" id="communityChips"></div>
     </div>
@@ -649,6 +649,23 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="mg-compact" id="mapGlanceCompact"></div>
       <div class="mg-full" id="mapGlanceFull"></div>
     </div>
+    <section class="map-welcome" id="mapWelcome" aria-labelledby="mapWelcomeTitle" hidden>
+      <button type="button" class="map-welcome-close" id="mapWelcomeClose" aria-label="Скрыть подсказку" title="Скрыть подсказку">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <svg class="map-welcome-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2.6"/>
+        <circle cx="20" cy="20" r="13" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M20 9.5l2.6 10.5L20 30.5l-2.6-10.5z" fill="currentColor" fill-opacity="0.85"/>
+        <path d="M9.5 20H14M26 20h4.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+      </svg>
+      <h2 class="map-welcome-title" id="mapWelcomeTitle">Ваша карта пока пуста</h2>
+      <p class="map-welcome-text">Отмечайте страны, города и маршруты — по ним сами соберутся итоги, статистика и паспорт со штампами.</p>
+      <button type="button" class="map-welcome-add" id="mapWelcomeAdd">Отметить первое место</button>
+      <p class="map-welcome-alt">Уже вели карту? <button type="button" class="link-btn" id="mapWelcomeImport">Загрузить из файла</button></p>
+      <p class="map-welcome-home">Дом: <b id="mapWelcomeHome"></b> · <button type="button" class="link-btn" id="mapWelcomeHomeBtn">изменить</button></p>
+      <p class="map-welcome-note">Отметки хранятся только в этом браузере.</p>
+    </section>
     <div class="legend" id="legend">
       <button class="legend-toggle" id="legendToggle" aria-expanded="true" aria-controls="legendBody" title="Свернуть легенду">
         <span>Легенда</span><span class="legend-chevron">▾</span>
