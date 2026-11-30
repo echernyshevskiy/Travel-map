@@ -266,10 +266,9 @@ function computeDiagnostics() {
   // отдельно (из календаря, списком) и забывают привязать. Уверенно — если
   // перелёт в датах поездки ± 2 дня или в том же месяце, что поездка без точных
   // дат; до недели — тоже предлагается, но без «привязать все»
-  const dismissedNow = readDismissedPairs();
   const ranges = tripRanges(allEntries);
   const flightTrips = allEntries
-    .filter(e => isFlight(e) && !e.trip && e.status !== 'wishlist' && !dismissedNow.has(pairKey('рейс:' + e.id, 'поездка')))
+    .filter(e => isFlight(e) && !e.trip && e.status !== 'wishlist' && !dismissed.has(pairKey('рейс:' + e.id, 'поездка')))
     .map(e => {
       const t = nearestTrip(ranges, { dateFrom: e.dateFrom || null, year: e.year, month: e.month || null }, 7);
       return t ? { entry: e, ...t, sure: Math.abs(t.off) <= 2 } : null;
@@ -374,6 +373,36 @@ function computeDiagnostics() {
     (dupeGroups[key] = dupeGroups[key] || []).push(e);
   });
   const duplicateGroups = Object.values(dupeGroups).filter(group => group.length > 1);
+
+  // Одно место дважды: две отметки городов ближе 15 км в один месяц, но с разными
+  // названиями — «Сочи» вручную и «Адлер» из истории, «Петербург» и «Санкт-Петербург».
+  // Одинаковые названия — это «Возможные дубли» выше; разные месяцы — разные визиты
+  const SAME_SPOT_KM = 15;
+  const spotByMonth = {};
+  allEntries.forEach(e => {
+    if (e.type !== 'city' || e.status === 'wishlist' || !e.year || !e.month || !isFinite(e.lat) || !isFinite(e.lng)) return;
+    (spotByMonth[`${e.year}-${e.month}`] = spotByMonth[`${e.year}-${e.month}`] || []).push(e);
+  });
+  const sameSpot = [];
+  const seenSpot = new Set();
+  Object.values(spotByMonth).forEach(list => {
+    for (let i = 0; i < list.length; i++)
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i],
+          b = list[j];
+        const na = normSearch(a.name),
+          nb = normSearch(b.name);
+        if (na === nb) continue;
+        // скрытая пара — по названиям в алфавитном порядке, чтобы не зависеть от порядка записей
+        const [x, y] = [na, nb].sort();
+        const key = x + '|' + y + '|' + a.year + '-' + a.month;
+        if (seenSpot.has(key) || dismissed.has(pairKey('место:' + x, y))) continue;
+        const km = haversine([a.lat, a.lng], [b.lat, b.lng]);
+        if (km > SAME_SPOT_KM) continue;
+        seenSpot.add(key);
+        sameSpot.push({ a, b, km, names: [x, y] });
+      }
+  });
 
   // точки маршрута, стоящие подозрительно далеко от остальных точек ТОГО ЖЕ маршрута —
   // типичный симптом неоднозначного геокодирования (например, «Дублин, Ирландия» превратился
@@ -504,6 +533,7 @@ function computeDiagnostics() {
     routesNoWpCountry,
     tripSuggestions,
     flightTrips,
+    sameSpot,
     typeLabel
   };
 }
@@ -529,7 +559,8 @@ function countDiagnosticsIssues() {
       d.noCountry.length +
       d.missingCountryYears.length +
       d.routesNoWpCountry.length +
-      d.flightTrips.length
+      d.flightTrips.length +
+      d.sameSpot.length
     );
   } catch (err) {
     logError('подсчёт замечаний проверки', err);
@@ -582,6 +613,7 @@ function renderDiagnostics() {
     routesNoWpCountry,
     tripSuggestions,
     flightTrips,
+    sameSpot,
     typeLabel
   } = computeDiagnostics();
 
@@ -698,6 +730,26 @@ function renderDiagnostics() {
     'Явных дублей не найдено.',
     group =>
       `<div class="diag-row" data-diag-id="${group[0].id}">${escapeHtml(group[0].name)}<div class="diag-row-meta">${monthLabel(group[0].month) ? monthLabel(group[0].month) + ' ' : ''}${group[0].year} · ${typeLabel(group[0]) /* html-ok: typeLabel — постоянные подписи типа */} · ${group.length} записи</div></div>`
+  );
+  html += buildDiagSection(
+    'Одно место дважды',
+    'Два города ближе 15 км друг от друга в один месяц, но под разными названиями — например, одно внесено вручную, другое из истории Google Maps. Если это одно место, откройте лишнюю запись и удалите её.',
+    sameSpot,
+    'Нет городов, внесённых дважды под разными названиями.',
+    (o, i) => `<div class="diag-row u-cur-default">
+      <span class="u-cur-pointer" data-diag-id="${o.a.id}">${escapeHtml(o.a.name)}</span> · <span class="u-cur-pointer" data-diag-id="${o.b.id}">${escapeHtml(o.b.name)}</span>
+      <div class="diag-row-meta">${escapeHtml(`${monthLabel(o.a.month) || o.a.month} ${o.a.year}`)} · ${o.km < 1 ? 'меньше 1' : Math.round(o.km)} км друг от друга${
+        o.a.trip || o.b.trip
+          ? ` · ${escapeHtml(
+              [o.a.trip, o.b.trip]
+                .filter(Boolean)
+                .map(t => '«' + t + '»')
+                .join(', ')
+            )}`
+          : ''
+      }</div>
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-samespot="${i}" title="Это разные места — больше не показывать">Это разные места</button></div>`}
+    </div>`
   );
   html += buildDiagSection(
     'Города без определённой страны',
@@ -1056,6 +1108,15 @@ function renderDiagnostics() {
       allFlightsBtn.disabled = true;
       attachFlights(flightTrips.filter(f => f.sure));
     });
+  container.querySelectorAll('[data-samespot]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const o = sameSpot[+btn.dataset.samespot];
+      if (!o) return;
+      dismissPair('место:' + o.names[0], o.names[1]);
+      renderDiagnostics();
+      updateDiagnosticsBadge();
+    });
+  });
   container.querySelectorAll('[data-flightnotrip]').forEach(btn => {
     btn.addEventListener('click', () => {
       const f = flightTrips[+btn.dataset.flightnotrip];

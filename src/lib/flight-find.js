@@ -282,6 +282,34 @@ export function nearestTrip(ranges, f, maxDays = 2) {
   return same.length === 1 ? { trip: same[0][0], off: 0, by: 'month' } : null;
 }
 
+// Уже внесённая поездка на те же дни — для импорта истории: места поездки из
+// истории (с from по to, 'ГГГГ-ММ-ДД') кладутся в неё, а не в новую. Даты
+// пересекаются (± 1 день: приехали вечером, уехали утром) — берётся поездка с
+// наибольшим пересечением; у поездки без точных дат — тот же месяц, если такая одна
+export function overlapTrip(ranges, from, to) {
+  const a = parseIsoDate(from),
+    b = parseIsoDate(to || from);
+  if (!a || !b) return null;
+  let best = null,
+    bestKey = -Infinity;
+  Object.entries(ranges).forEach(([name, r]) => {
+    if (!r.from) return;
+    const rf = parseIsoDate(r.from).t,
+      rt = parseIsoDate(r.to || r.from).t;
+    if (a.t > rt + DAY || b.t < rf - DAY) return;
+    const overlap = Math.min(b.t, rt) - Math.max(a.t, rf);
+    const key = overlap - (rt - rf) / 1000;
+    if (key > bestKey) {
+      bestKey = key;
+      best = name;
+    }
+  });
+  if (best) return best;
+  const months = new Set([`${a.y}-${a.m}`, `${b.y}-${b.m}`]);
+  const same = Object.entries(ranges).filter(([, r]) => !r.from && [...months].some(m => r.months.has(m)));
+  return same.length === 1 ? same[0][0] : null;
+}
+
 // место перелёта в поездке: перед первой записью, которая начинается позже
 // (или в тот же день — прилетели и поселились), иначе в конце
 export function tripOrderFor(tripEntries, dateFrom) {

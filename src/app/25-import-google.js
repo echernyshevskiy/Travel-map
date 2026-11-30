@@ -165,6 +165,12 @@ function renderGtl() {
       known: gtlKnownCountry(k, t.from)
     }));
   });
+  // поездка на те же дни уже внесена — места пойдут в неё, а не в новую
+  const ranges = tripRanges(allEntries);
+  gtlTrips.forEach(t => {
+    const lng = t.places[0] ? t.places[0].lng : 0;
+    t.existing = overlapTrip(ranges, localDateAt(t.from, lng), localDateAt(t.to, lng));
+  });
   let list = gtlTrips.filter(t => year === 'all' || new Date(t.from).getFullYear() === +year);
   if (hide) list = list.filter(t => t.places.some(p => !p.known) || t.countries.some(c => !c.known));
   const total = list.length;
@@ -192,8 +198,12 @@ function renderGtl() {
         });
         return `<div class="gtl-trip"><div class="gtl-trip-head"><b>${t.countries.map(c => countryFlag(c.key)).join('')} ${escapeHtml(gtlFmtRange(t.from, t.to))}</b>
       <span>мест: ${t.places.length}</span></div>${rows.join('')}
-      <label class="gtl-tripname"><input type="checkbox" data-gtl-trip="${ti}" ${t.places.length > 1 ? 'checked' : ''}> поездка
-        <input type="text" data-gtl-tripname="${ti}" value="${escapeAttr(t.tripName || gtlTripTitle(t))}"></label></div>`;
+      <label class="gtl-tripname"><input type="checkbox" data-gtl-trip="${ti}" ${t.places.length > 1 || t.existing ? 'checked' : ''}> поездка
+        <input type="text" data-gtl-tripname="${ti}" value="${escapeAttr(t.tripName != null ? t.tripName : t.existing || gtlTripTitle(t))}"></label>${
+          t.existing && (t.tripName == null || t.tripName === t.existing)
+            ? '<div class="hint gtl-existing">Эта поездка уже есть — места добавятся в неё по датам.</div>'
+            : ''
+        }</div>`;
       })
       .join('') +
     `<div class="u-pad-modal-top">
@@ -341,7 +351,7 @@ async function applyGtl() {
   const base = { photos: [], purpose: 'tourism', status: 'visited', favorite: false };
   gtlTrips.forEach((t, ti) => {
     const tripOn = box.querySelector(`[data-gtl-trip="${ti}"]`);
-    const tripName = tripOn && tripOn.checked ? (t.tripName || gtlTripTitle(t)).trim() || null : null;
+    const tripName = tripOn && tripOn.checked ? (t.tripName != null ? t.tripName : t.existing || gtlTripTitle(t)).trim() || null : null;
     const note = `Из истории Google Maps: ${gtlFmtRange(t.from, t.to)}`;
     (t.countries || []).forEach((c, ci) => {
       const cb = box.querySelector(`[data-gtl-c="${ti}:${ci}"]`);
@@ -370,6 +380,9 @@ async function applyGtl() {
       const cb = box.querySelector(`[data-gtl-p="${ti}:${pi}"]`);
       if (!cb || !cb.checked || !p.name) return;
       const d = new Date(p.from);
+      // точные даты — местные, по долготе места (как у фото)
+      const dateFrom = localDateAt(p.from, p.lng),
+        dateTo = localDateAt(p.to, p.lng);
       const e = {
         ...base,
         id: genId(),
@@ -378,15 +391,21 @@ async function applyGtl() {
         lat: p.lat,
         lng: p.lng,
         countryKey: p.countryKey || null,
-        year: d.getFullYear(),
-        month: d.getMonth() + 1,
-        season: seasonForMonth(d.getMonth() + 1),
+        year: dateFrom ? +dateFrom.slice(0, 4) : d.getFullYear(),
+        month: dateFrom ? +dateFrom.slice(5, 7) : d.getMonth() + 1,
+        season: seasonForMonth(dateFrom ? +dateFrom.slice(5, 7) : d.getMonth() + 1),
         color: DEFAULT_COLOR.city,
         notes: `Из истории Google Maps: ${gtlFmtRange(p.from, p.to)}`
       };
+      if (dateFrom) {
+        e.dateFrom = dateFrom;
+        if (dateTo && dateTo > dateFrom) e.dateTo = dateTo;
+      }
       if (tripName) {
+        // в уже внесённую поездку — на своё место по дате, в новую — по порядку
+        const inTrip = allEntries.filter(x => x.trip === tripName);
         e.trip = tripName;
-        e.tripOrder = nextTripOrder(tripName);
+        e.tripOrder = inTrip.length ? tripOrderFor(inTrip, dateFrom) : nextTripOrder(tripName);
       }
       allEntries.push(e);
       created.push(e.id);

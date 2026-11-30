@@ -9,6 +9,7 @@ import {
   tripRanges,
   pickTrip,
   nearestTrip,
+  overlapTrip,
   tripOrderFor,
   tripHops,
   localDateOf
@@ -219,6 +220,15 @@ describe('поездки: даты, выбор поездки, место в п�
     expect(nearestTrip(r, { dateFrom: '2026-06-25' }, 2)).toBeNull();
     expect(nearestTrip(r, { dateFrom: '2026-07-12' }, 7)).toEqual({ trip: 'Алтай', off: 3, by: 'dates' });
     expect(nearestTrip(r, { dateFrom: '2015-08-03', year: 2015, month: 8 })).toEqual({ trip: 'Старое', off: 0, by: 'month' });
+  });
+  it('overlapTrip: поездка из истории попадает в уже внесённую по пересечению дат', () => {
+    expect(overlapTrip(r, '2026-06-29', '2026-07-05')).toBe('Алтай');
+    // приехали на следующий день после конца — ещё та же
+    expect(overlapTrip(r, '2026-07-10', '2026-07-12')).toBe('Алтай');
+    expect(overlapTrip(r, '2026-07-11', '2026-07-12')).toBeNull();
+    // поездка без точных дат — по месяцу
+    expect(overlapTrip(r, '2015-08-10', '2015-08-12')).toBe('Старое');
+    expect(overlapTrip(r, 'плохо', null)).toBeNull();
   });
   it('место в поездке: перед первой остановкой, что начинается в этот день или позже', () => {
     const alt = entries.filter(e => e.trip === 'Алтай');

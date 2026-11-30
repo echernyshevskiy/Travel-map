@@ -6426,3 +6426,6 @@ body.stabs.stab-list #sidebar > #entryList {
     margin-bottom: -10px;
   }
 }
+.gtl-existing {
+  margin: 4px 0 0;
+}
