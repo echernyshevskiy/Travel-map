@@ -787,6 +787,148 @@ textarea {
 body.quiz-map .map-glance {
   display: none !important;
 }
+/* первый запуск: подсказка на пустой карте (17a-welcome.js) — вклеенный лист
+   на месте сводки, которой пока нет */
+.map-welcome {
+  position: absolute;
+  bottom: 76px;
+  left: 16px;
+  z-index: var(--z-map-ui);
+  width: min(372px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 16px 18px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 3px 14px rgb(var(--shade-rgb) / 0.18);
+  color: var(--text);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+}
+.map-welcome > :not(.map-welcome-mark):not(.map-welcome-title):not(.map-welcome-close) {
+  grid-column: 1 / -1;
+}
+.map-welcome[hidden],
+body.quiz-map .map-welcome {
+  display: none;
+}
+.map-welcome-mark {
+  color: var(--amber);
+}
+.map-welcome-title {
+  margin: 0 30px 0 0;
+  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-6);
+  line-height: 1.2;
+}
+.map-welcome-text {
+  margin: 10px 0 12px;
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.map-welcome-add {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  background: var(--amber);
+  border: none;
+  border-radius: 3px;
+  color: var(--on-accent);
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-size: var(--fs-5);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    transform 0.08s,
+    box-shadow 0.08s;
+}
+.map-welcome-add:hover {
+  background: var(--amber-dim);
+}
+/* нажатие — как оттиск штампа: кнопка вдавливается, а не подсвечивается */
+.map-welcome-add:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgb(var(--shade-rgb) / 0.28);
+}
+.map-welcome-add:focus-visible,
+.map-welcome-close:focus-visible,
+.map-welcome .link-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.map-welcome-alt,
+.map-welcome-home {
+  margin: 10px 0 0;
+  font-size: var(--fs-3);
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+.map-welcome-home {
+  margin-top: 4px;
+}
+.map-welcome-home b {
+  color: var(--text);
+  font-weight: 600;
+}
+.map-welcome .link-btn {
+  margin: 0;
+}
+.map-welcome-note {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-size: var(--fs-1);
+  color: var(--text-dim);
+}
+.map-welcome-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.map-welcome-close:hover {
+  color: var(--text);
+  background: var(--panel-raised);
+}
+@media (max-width: 768px) {
+  /* на телефоне — во всю ширину, над свёрнутой легендой */
+  .map-welcome {
+    left: 8px;
+    right: 8px;
+    bottom: 116px;
+    width: auto;
+    padding: 14px 14px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-welcome-add {
+    transition: none;
+  }
+}
+.empty-state .empty-add-btn {
+  width: auto;
+  margin-top: 12px;
+  padding: 9px 20px;
+  font-size: var(--fs-4);
+}
 .legend-body > div.legend-credits {
   display: block;
   margin-top: 6px;

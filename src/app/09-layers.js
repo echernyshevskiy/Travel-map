@@ -360,6 +360,9 @@ function syncLayers() {
 // остаётся в памяти и продолжает отфильтровывать вообще всё, а снять его уже нечем.
 // Поэтому перед перерисовкой чистим выбор от того, чего в данных больше нет.
 function pruneStaleFilters() {
+  // раздел «Сообщество» прячется, когда сообществ нет ни у одной записи, —
+  // оставшийся от прежних данных выбор тогда отсеял бы всё, а снять его негде
+  if (activeCommunities.size && !allEntries.some(e => e.community)) activeCommunities.clear();
   const years = new Set(allEntries.map(e => e.year));
   [...activeYears].forEach(y => {
     if (!years.has(y)) activeYears.delete(y);
@@ -423,6 +426,10 @@ function rebuildAll() {
   buildFixedChips('purposeChips', PURPOSES, activePurposes);
   buildFixedChips('companyChips', COMPANIES, activeCompanies);
   buildFixedChips('communityChips', COMMUNITIES, activeCommunities);
+  // беговые сообщества — частный случай: раздел фильтра виден, только если хоть
+  // у одной записи сообщество указано (у нового человека его не должно быть видно)
+  const communitySection = document.getElementById('communityFilterSection');
+  if (communitySection) communitySection.style.display = allEntries.some(e => e.community) ? '' : 'none';
   buildFixedChips('seasonChips', SEASONS, activeSeasons);
   buildFixedChips('activityChips', ACTIVITIES, activeActivities);
   buildFixedChips('statusChips', STATUSES, activeStatuses);
@@ -435,6 +442,7 @@ function rebuildAll() {
   updateStats();
   renderNewCountriesChart();
   renderGlance();
+  renderWelcome();
   updateRunningButton();
   updateDiagnosticsBadge();
   T('сводка и значки');
