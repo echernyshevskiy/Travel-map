@@ -934,6 +934,13 @@ function renderDiagnostics() {
         clearTimeout(timer);
         timer = setTimeout(() => run(false), 150);
       });
+      // Enter — в сеть, как в остальных полях поиска места
+      inp.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        clearTimeout(timer);
+        run(true);
+      });
       sug.addEventListener('click', e => {
         const el = e.target.closest('[data-place-pick]');
         if (el) diagReplacePlace(o, found[+el.dataset.placePick]);

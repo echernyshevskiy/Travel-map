@@ -167,6 +167,8 @@ async function updateWorldSuggest(q, online) {
   suggestOnline.world = online || normSearch(q).length < 3 ? null : () => updateWorldSuggest(q, true);
   renderWorldSuggest(q, null);
   if (!online || navigator.onLine === false) return;
+  const box = document.getElementById('worldSuggest');
+  if (box) box.insertAdjacentHTML('beforeend', '<div class="suggest-empty">Ищу в сети…</div>');
   try {
     const res = await queryNominatimSettlements(q, null, { networkOnly: true });
     if (seq !== worldSuggestSeq) return;

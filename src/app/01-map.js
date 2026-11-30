@@ -66,7 +66,9 @@ function applyStartView() {
   else {
     const phone = phoneStartView();
     if (phone) map.setView(phone.center, phone.zoom, { animate: false });
-    else map.fitBounds(WORLD_VIEW_BOUNDS);
+    // без анимации: вид ниже читается сразу, а с анимацией (небольшая смена
+    // масштаба) он был бы ещё прежним — и «общий вид» запомнил бы старое место
+    else map.fitBounds(WORLD_VIEW_BOUNDS, { animate: false });
   }
   const c = map.getCenter();
   startView = { lat: c.lat, lng: c.lng, z: map.getZoom() };

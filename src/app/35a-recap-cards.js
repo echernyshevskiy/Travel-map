@@ -234,7 +234,14 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
   ctx.lineTo(W * 0.82, y);
   ctx.stroke();
   y += 62;
-  // до пяти строк: шаг ужимается, чтобы не наехать на подпись внизу
+  // до пяти строк: шаг ужимается, чтобы не наехать на подпись внизу. Лишние
+  // убираем с наименее важных (темп бега, «чаще всего»), а не моря в конце
+  const DROP = ['лучший темп бега', 'чаще всего', 'набор высоты'];
+  for (const label of DROP) {
+    if (hi.length <= 5) break;
+    const i = hi.findIndex(h => h[0] === label);
+    if (i >= 0) hi.splice(i, 1);
+  }
   const rows = hi.slice(0, 5);
   // строка морей может занять две строки — учитываем это в шаге
   const extra = rows.length && rows[rows.length - 1][0].startsWith('моря') ? 46 : 0;
@@ -369,7 +376,12 @@ function renderRecapTemplates() {
       } catch (e) {
         /* не запомнится — не страшно */
       }
-      renderRecapTemplates();
+      // отмечаем выбранный на месте, не пересоздавая кнопки: иначе фокус клавиатуры теряется
+      box.querySelectorAll('[data-template]').forEach(x => {
+        const on = x.dataset.template === recapTemplate;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
       updateRecapPreview();
     });
     box.appendChild(b);
@@ -377,6 +389,10 @@ function renderRecapTemplates() {
 }
 let recapPreviewSeq = 0,
   recapPreviewUrl = null;
+// готовая картинка предпросмотра — для «Поделиться» без ожидания: Safari на
+// iPhone разрешает navigator.share только сразу после нажатия, а не после
+// долгой отрисовки
+let recapPreviewFile = null;
 async function updateRecapPreview() {
   const seq = ++recapPreviewSeq;
   const img = document.getElementById('recapPreview');
@@ -385,12 +401,14 @@ async function updateRecapPreview() {
   if (seq !== recapPreviewSeq) return;
   if (recapPreviewUrl) URL.revokeObjectURL(recapPreviewUrl);
   recapPreviewUrl = null;
+  recapPreviewFile = null;
   if (!cv) {
     img.hidden = true;
     return;
   }
   const blob = await canvasBlob(cv);
   if (seq !== recapPreviewSeq || !blob) return;
+  recapPreviewFile = { key: `${year}|${recapTemplate}`, file: new File([blob], `travel-map-${year}-${recapTemplate}.png`, { type: 'image/png' }) };
   recapPreviewUrl = URL.createObjectURL(blob);
   img.src = recapPreviewUrl;
   img.className = 'recap-preview' + (recapTemplate === 'square' ? ' is-square' : '');
@@ -433,7 +451,9 @@ document.getElementById('recapDownload').addEventListener('click', async () => {
   toast('Картинка сохранена');
 });
 document.getElementById('recapShare').addEventListener('click', async () => {
-  const file = await recapCardFile();
+  const year = parseInt(document.getElementById('recapYear').value, 10);
+  const ready = recapPreviewFile && recapPreviewFile.key === `${year}|${recapTemplate}` ? recapPreviewFile.file : null;
+  const file = ready || (await recapCardFile());
   if (!file) return;
   try {
     await navigator.share({ files: [file], title: 'Год в путешествиях' });

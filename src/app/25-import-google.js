@@ -118,9 +118,10 @@ function gtlBuildTrips(samples) {
 // уже отмечено? Город — рядом (30 км) или с тем же названием в тот же месяц ±1;
 // страна — запись страны в том же году
 function gtlKnownPlace(p) {
-  const d = new Date(p.from),
-    y = d.getFullYear(),
-    m = d.getMonth() + 1;
+  // месяц визита — по местному времени места, а не часам устройства (Новый год в другом поясе)
+  const day = localDateAt(p.from, p.lng) || new Date(p.from).toISOString().slice(0, 10);
+  const y = +day.slice(0, 4),
+    m = +day.slice(5, 7);
   // тот же месяц ± 1, в том числе через Новый год (декабрь — январь); без месяца — тот же год
   const near = getAllCityVisits(allEntries.filter(e => e.status !== 'wishlist')).some(v => {
     if (v.month ? Math.abs(v.year * 12 + v.month - (y * 12 + m)) > 1 : v.year !== y) return false;
@@ -129,8 +130,8 @@ function gtlKnownPlace(p) {
   });
   return near;
 }
-function gtlKnownCountry(k, from) {
-  const y = new Date(from).getFullYear();
+function gtlKnownCountry(k, from, lng) {
+  const y = +(localDateAt(from, lng) || new Date(from).toISOString()).slice(0, 4);
   return allEntries.some(e => e.type === 'country' && e.countryKey === k && e.status !== 'wishlist' && e.year === y);
 }
 const gtlFmtRange = (a, b) => {
@@ -160,10 +161,13 @@ function renderGtl() {
     t.places.forEach(p => {
       p.known = gtlKnownPlace(p);
     });
-    t.countries = [...new Set(t.places.map(p => p.countryKey).filter(k => k && k !== HOME_COUNTRY_KEY))].map(k => ({
-      key: k,
-      known: gtlKnownCountry(k, t.from)
-    }));
+    // дата страны — первый день в ней, а не начало поездки (Казань 28 декабря →
+    // Тбилиси 3 января: Грузия — январь нового года); галочка, снятая вручную, сохраняется
+    const prev = new Map((t.countries || []).map(c => [c.key, c]));
+    t.countries = [...new Set(t.places.map(p => p.countryKey).filter(k => k && k !== HOME_COUNTRY_KEY))].map(k => {
+      const first = t.places.filter(p => p.countryKey === k).reduce((a, p) => (p.from < a.from ? p : a));
+      return { key: k, from: first.from, lng: first.lng, known: gtlKnownCountry(k, first.from, first.lng), on: prev.has(k) ? prev.get(k).on : undefined };
+    });
   });
   // поездка на те же дни уже внесена — места пойдут в неё, а не в новую
   const ranges = tripRanges(allEntries);
@@ -187,18 +191,18 @@ function renderGtl() {
         t.countries.forEach((c, ci) => {
           if (hide && c.known) return;
           rows.push(
-            `<label class="gtl-row${c.known ? ' known' : ''}"><input type="checkbox" data-gtl-c="${ti}:${ci}" ${c.known ? '' : 'checked'}> ${countryFlag(c.key)} <span style="flex:1;">${escapeHtml(COUNTRY_RU[c.key] || c.key)} — страна</span>${c.known ? '<small>уже есть</small>' : ''}</label>`
+            `<label class="gtl-row${c.known ? ' known' : ''}"><input type="checkbox" data-gtl-c="${ti}:${ci}" ${(c.on != null ? c.on : !c.known) ? 'checked' : ''}> ${countryFlag(c.key)} <span style="flex:1;">${escapeHtml(COUNTRY_RU[c.key] || c.key)} — страна</span>${c.known ? '<small>уже есть</small>' : ''}</label>`
           );
         });
         t.places.forEach((p, pi) => {
           if (hide && p.known) return;
-          rows.push(`<div class="gtl-row${p.known ? ' known' : ''}"><input type="checkbox" data-gtl-p="${ti}:${pi}" ${p.known || !p.name ? '' : 'checked'} aria-label="Добавить">
+          rows.push(`<div class="gtl-row${p.known ? ' known' : ''}"><input type="checkbox" data-gtl-p="${ti}:${pi}" ${(p.on != null ? p.on : !p.known && !!p.name) ? 'checked' : ''} aria-label="Добавить">
         <input type="text" data-gtl-name="${ti}:${pi}" value="${escapeAttr(p.name || '')}" placeholder="${p.named ? escapeAttr('впишите название' + (p.hint ? ' (' + p.hint + ')' : '')) : 'определяю место…'}">
         <small>${escapeHtml(gtlFmtRange(p.from, p.to))}${p.known ? ' · уже есть' : ''}</small></div>`);
         });
         return `<div class="gtl-trip"><div class="gtl-trip-head"><b>${t.countries.map(c => countryFlag(c.key)).join('')} ${escapeHtml(gtlFmtRange(t.from, t.to))}</b>
       <span>мест: ${t.places.length}</span></div>${rows.join('')}
-      <label class="gtl-tripname"><input type="checkbox" data-gtl-trip="${ti}" ${t.places.length > 1 || t.existing ? 'checked' : ''}> поездка
+      <label class="gtl-tripname"><input type="checkbox" data-gtl-trip="${ti}" ${(t.tripOn != null ? t.tripOn : t.places.length > 1 || !!t.existing) ? 'checked' : ''}> поездка
         <input type="text" data-gtl-tripname="${ti}" value="${escapeAttr(t.tripName != null ? t.tripName : t.existing || gtlTripTitle(t))}"></label>${
           t.existing && (t.tripName == null || t.tripName === t.existing)
             ? '<div class="hint gtl-existing">Эта поездка уже есть — места добавятся в неё по датам.</div>'
@@ -213,9 +217,10 @@ function renderGtl() {
   box.querySelectorAll('[data-gtl-name]').forEach(inp =>
     inp.addEventListener('input', () => {
       const [ti, pi] = inp.dataset.gtlName.split(':').map(Number);
-      gtlTrips[ti].places[pi].name = inp.value.trim();
+      const p = gtlTrips[ti].places[pi];
+      p.name = inp.value.trim();
       const cb = box.querySelector(`[data-gtl-p="${ti}:${pi}"]`);
-      if (cb && inp.value.trim()) cb.checked = true;
+      if (cb && p.name) cb.checked = p.on = true;
     })
   );
   box.querySelectorAll('[data-gtl-tripname]').forEach(inp =>
@@ -232,11 +237,35 @@ function renderGtl() {
     });
   document.getElementById('gtlApply').addEventListener('click', applyGtl);
 }
-// названия для мест вне справочника (деревни, нацпарки) — у геокодера, по одному
-let gtlNaming = false;
+// галочки запоминаются в gtlTrips: список перерисовывается («Показать ещё»,
+// фильтры, названия мест по ходу), и снятая галочка не должна вернуться
+document.getElementById('gtlResults').addEventListener('change', e => {
+  const d = e.target.dataset || {};
+  if (d.gtlC) {
+    const [ti, ci] = d.gtlC.split(':').map(Number);
+    gtlTrips[ti].countries[ci].on = e.target.checked;
+  } else if (d.gtlP) {
+    const [ti, pi] = d.gtlP.split(':').map(Number);
+    gtlTrips[ti].places[pi].on = e.target.checked;
+  } else if (d.gtlTrip) gtlTrips[+d.gtlTrip].tripOn = e.target.checked;
+});
+// названия для мест вне справочника (деревни, нацпарки) — у геокодера, по одному.
+// Новый запрос во время работы не теряется: после текущего прохода — ещё один;
+// новый файл обрывает проход по старому (gtlRun)
+let gtlNaming = false,
+  gtlNamingAgain = false,
+  gtlRun = 0;
 async function gtlNameUnknown() {
-  if (gtlNaming) return;
+  if (gtlNaming) {
+    gtlNamingAgain = true;
+    return;
+  }
   gtlNaming = true;
+  const run = gtlRun;
+  let pending = false;
+  // поле, в котором сейчас печатают, не перерисовываем — иначе пропадёт фокус
+  const typing = () =>
+    document.activeElement && document.activeElement.closest && document.activeElement.closest('#gtlResults') && document.activeElement.type === 'text';
   try {
     const year = document.getElementById('gtlYear').value;
     const todo = [];
@@ -251,6 +280,7 @@ async function gtlNameUnknown() {
       );
     const status = document.getElementById('gtlStatus');
     for (let i = 0; i < todo.length; i++) {
+      if (run !== gtlRun) return;
       const p = todo[i];
       p.named = true;
       status.textContent = `Определяю названия мест: ${i + 1} из ${todo.length}…`;
@@ -268,11 +298,19 @@ async function gtlNameUnknown() {
         const c = gtlNearestCity(p.lat, p.lng, 150);
         if (c && (!p.countryKey || c.countryKey === p.countryKey)) p.hint = `рядом: ${c.name}, ${Math.round(haversine([p.lat, p.lng], [c.lat, c.lng]))} км`;
       }
-      if (i % 3 === 2 || i === todo.length - 1) renderGtl();
+      if (i % 3 === 2 || i === todo.length - 1) {
+        if (typing()) pending = true;
+        else renderGtl();
+      }
     }
+    if (pending) renderGtl();
     status.textContent = gtlSummary;
   } finally {
     gtlNaming = false;
+    if (gtlNamingAgain) {
+      gtlNamingAgain = false;
+      if (run === gtlRun) gtlNameUnknown();
+    }
   }
 }
 let gtlSummary = '';
@@ -283,6 +321,8 @@ async function handleGtlFiles(files) {
   document.getElementById('gtlResults').innerHTML = '';
   gtlTrips = [];
   gtlShown = 30;
+  gtlRun++;
+  gtlNamingAgain = false;
   const bar = document.getElementById('gtlProgress');
   bar.style.display = 'block';
   bar.value = 0;
@@ -349,6 +389,8 @@ async function applyGtl() {
   const box = document.getElementById('gtlResults');
   const created = [];
   const base = { photos: [], purpose: 'tourism', status: 'visited', favorite: false };
+  // страна за год — одна отметка, даже если за раз добавляются две поездки в неё
+  const countryYears = new Set();
   gtlTrips.forEach((t, ti) => {
     const tripOn = box.querySelector(`[data-gtl-trip="${ti}"]`);
     const tripName = tripOn && tripOn.checked ? (t.tripName != null ? t.tripName : t.existing || gtlTripTitle(t)).trim() || null : null;
@@ -356,16 +398,20 @@ async function applyGtl() {
     (t.countries || []).forEach((c, ci) => {
       const cb = box.querySelector(`[data-gtl-c="${ti}:${ci}"]`);
       if (!cb || !cb.checked) return;
-      const d = new Date(t.from);
+      const day = localDateAt(c.from, c.lng) || new Date(c.from).toISOString().slice(0, 10);
+      const year = +day.slice(0, 4),
+        month = +day.slice(5, 7);
+      if (countryYears.has(c.key + '|' + year)) return;
+      countryYears.add(c.key + '|' + year);
       const e = {
         ...base,
         id: genId(),
         type: 'country',
         name: COUNTRY_RU[c.key] || c.key,
         countryKey: c.key,
-        year: d.getFullYear(),
-        month: d.getMonth() + 1,
-        season: seasonForMonth(d.getMonth() + 1),
+        year,
+        month,
+        season: seasonForMonth(month),
         color: DEFAULT_COLOR.country,
         notes: note
       };
@@ -638,39 +684,49 @@ document.getElementById('editWaypointSearch').addEventListener('input', e => {
 });
 async function searchEditWaypoint(q, online) {
   const box = document.getElementById('editWaypointSuggest');
-  {
-    try {
-      // смещаем поиск к соседним точкам маршрута — как при создании,
-      // чтобы не подхватить одноимённый город на другом континенте
-      const entry = allEntries.find(x => x.id === editingId);
-      let bias = null;
-      if (entry && Array.isArray(entry.waypointCoords)) {
-        const near = entry.waypointCoords.find((c, j) => c && c[0] != null && j !== editWaypointIndex);
-        if (near) bias = near;
-      }
-      const seq = ++suggestSeq.waypoint;
-      const quick = localCitySearch(q, 8, bias).map(cityAsMatch);
-      suggestOnline.waypoint = online ? null : () => searchEditWaypoint(q, true);
-      if (quick.length || !online) {
-        editWaypointMatches = quick;
-        renderEditWaypointSuggest();
-      }
-      if (!online) return;
-      const res = await queryNominatimSettlements(q, bias).catch(err => {
-        if (quick.length) return [];
-        throw err;
-      });
-      if (seq !== suggestSeq.waypoint) return;
-      editWaypointMatches = mergeSettlementMatches(res, quick);
-      renderEditWaypointSuggest();
-      clearServiceIssue('поиск городов');
-    } catch (err) {
-      box.innerHTML = `<div class="suggest-empty">Нет соединения — попробуйте позже</div>`;
-      box.style.display = 'block';
-      reportServiceIssue('поиск городов');
+  try {
+    // смещаем поиск к соседним точкам маршрута — как при создании,
+    // чтобы не подхватить одноимённый город на другом континенте
+    const entry = allEntries.find(x => x.id === editingId);
+    let bias = null;
+    if (entry && Array.isArray(entry.waypointCoords)) {
+      const near = entry.waypointCoords.find((c, j) => c && c[0] != null && j !== editWaypointIndex);
+      if (near) bias = near;
     }
+    const seq = ++suggestSeq.waypoint;
+    const quick = localCitySearch(q, 8, bias).map(cityAsMatch);
+    suggestOnline.waypoint = online ? null : () => searchEditWaypoint(q, true);
+    if (quick.length || !online) {
+      editWaypointMatches = quick;
+      renderEditWaypointSuggest();
+    }
+    if (!online) return;
+    if (!quick.length) box.innerHTML = '';
+    box.insertAdjacentHTML('beforeend', '<div class="suggest-empty">Ищу в сети…</div>');
+    box.style.display = 'block';
+    const res = await queryNominatimSettlements(q, bias).catch(err => {
+      if (quick.length) return [];
+      throw err;
+    });
+    if (seq !== suggestSeq.waypoint) return;
+    editWaypointMatches = mergeSettlementMatches(res, quick);
+    renderEditWaypointSuggest();
+    clearServiceIssue('поиск городов');
+  } catch (err) {
+    box.innerHTML = `<div class="suggest-empty">Нет соединения — попробуйте позже</div>`;
+    box.style.display = 'block';
+    reportServiceIssue('поиск городов');
   }
 }
+// Enter — искать в сети, как в остальных полях поиска места
+document.getElementById('editWaypointSearch').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const q = e.target.value.trim();
+  if (editWaypointIndex < 0 || q.length < 2) return;
+  clearTimeout(editWaypointTimer);
+  searchEditWaypoint(q, true);
+});
 
 // выпадающее меню «Итоги»
 (function setupSummaryMenu() {

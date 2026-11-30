@@ -487,6 +487,10 @@ function askVisitedWhen(list) {
           .join(', ')}${list.length > 4 ? '…' : ''} — когда?`;
   document.getElementById('visitedYear').value = now.getFullYear();
   monthSel.value = String(now.getMonth() + 1);
+  // другой год — текущий месяц к нему не относится («был в 2019» ≠ «в ноябре 2019»)
+  document.getElementById('visitedYear').oninput = e => {
+    if (+e.target.value !== now.getFullYear()) monthSel.value = '';
+  };
   document.getElementById('visitedDate').value = '';
   // поездка: если у всех записей одна — подставляем её
   const trips = [...new Set(list.map(e => e.trip || ''))];

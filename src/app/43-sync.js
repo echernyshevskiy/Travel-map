@@ -345,6 +345,9 @@ async function syncNow(opts) {
   opts = opts || {};
   const cfg = readSyncConfig();
   if (READ_ONLY || !cfg) return false;
+  // данные изменили в другой вкладке: эта вкладка не сохраняет (02-storage.js) —
+  // и в облако свою устаревшую копию тоже не отправляет; синхронизирует та вкладка
+  if (changedElsewhere) return false;
   if (syncRunning) {
     syncAgain = true;
     return syncRunning;
