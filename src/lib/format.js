@@ -79,6 +79,15 @@ export function daysWord(n) {
   return 'дней';
 }
 
+// «1 перелёт», «3 перелёта», «21 перелёт», «11 перелётов»
+export function flightsWord(n) {
+  const mod10 = n % 10,
+    mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'перелёт';
+  if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) return 'перелёта';
+  return 'перелётов';
+}
+
 export function pluralVisits(n) {
   const mod10 = n % 10,
     mod100 = n % 100;
@@ -235,8 +244,8 @@ export function normalizeEntryShape(e) {
     else if (codes.some((c, i) => c !== e.airports[i]) || codes.length !== e.airports.length) set('airports', codes);
   }
   if (e.flightNo != null) {
-    const no = typeof e.flightNo === 'string' ? e.flightNo.trim().replace(/\s+/g, ' ').slice(0, 16) : '';
-    set('flightNo', no || undefined);
+    const no = typeof e.flightNo === 'string' ? cleanFlightNo(e.flightNo) : '';
+    if (no !== e.flightNo) set('flightNo', no || undefined);
   }
   if (e.photos != null && !Array.isArray(e.photos)) set('photos', typeof e.photos === 'string' && e.photos ? [e.photos] : []);
   if (Array.isArray(e.photos) && e.photos.some(p => typeof p !== 'string'))
@@ -320,3 +329,9 @@ export function maxOf(arr) {
 // Перелёт — это маршрут с занятием «перелёт»: его километры не складываются с
 // пройденными и проеханными, а треки не «исследуют» клетки и регионы по пути.
 export const isFlight = e => !!e && e.type === 'route' && e.activity === 'flight';
+// номер рейса: без лишних пробелов, не длиннее 16 знаков (форма, импорт, загрузка)
+export const cleanFlightNo = s =>
+  String(s || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 16);

@@ -109,7 +109,10 @@ async function loadData() {
     allEntries = JSON.parse(JSON.stringify(BAKED_ENTRIES))
       .filter(e => isUsableEntry(e) && !e.hidden)
       .map(e => {
+        // те же личные поля, что не пропускает сборка (PRIVATE_ENTRY в scripts/build-friends.mjs)
         delete e.notes;
+        delete e.docLinkUrl;
+        delete e.flightNo;
         return e;
       });
     tripMeta = JSON.parse(JSON.stringify(BAKED_TRIP_META));

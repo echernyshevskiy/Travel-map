@@ -189,10 +189,7 @@ function buildFlightEntry(common) {
 // запись-перелёт между аэропортами a и b (из справочника); и для формы, и для «Найденных перелётов»
 function flightEntryFor(a, b, common, flightNo) {
   const coords = greatCircle([a.lat, a.lng], [b.lat, b.lng], 64);
-  const no = String(flightNo || '')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .slice(0, 16);
+  const no = cleanFlightNo(flightNo);
   const entry = Object.assign({}, common, {
     id: genId(),
     type: 'route',

@@ -472,7 +472,10 @@ let editWaypointTimer = null;
 const WAYPOINT_GEOMETRY_FIELDS = ['waypointNames', 'waypointCoords', 'waypointCountryKeys', 'coordsEncoded', 'segBreaks', 'distanceKm', 'isEstimated', 'name'];
 // записанный трек (GPX: профиль высот, дни в пути, время) — не «маршрут по
 // городам»: его линию по остановкам не перестраиваем, остановки — лишь подписи
+// перелёт — как записанный трек: его дуга строится по аэропортам, перестраивать её
+// по дорогам (OSRM) или прямой нельзя
 function hasRecordedTrack(e) {
+  if (isFlight(e)) return true;
   return (
     !e.isEstimated &&
     !!e.coordsEncoded &&

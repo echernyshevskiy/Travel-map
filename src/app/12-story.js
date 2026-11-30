@@ -74,9 +74,12 @@ function openTripStory(tripName) {
         .forEach(e => {
           const coords = getEntryCoords(e);
           if (coords.length < 2) return;
-          storyRouteLayers[e.id] = L.polyline(entryDrawCoords(e), { color: e.color, weight: 3, opacity: 0.9, dashArray: e.isEstimated ? '8,5' : null }).addTo(
-            storyMap
-          );
+          storyRouteLayers[e.id] = L.polyline(entryDrawCoords(e), {
+            color: e.color,
+            weight: 3,
+            opacity: 0.9,
+            dashArray: isFlight(e) ? '2,7' : e.isEstimated ? '8,5' : null
+          }).addTo(storyMap);
         });
       if (points.length) {
         storyPathLayer = L.polyline(points, { color: '#A6592E', weight: 2, dashArray: '6,7', opacity: 0.8 }).addTo(storyMap);
@@ -229,6 +232,9 @@ function passesFilter(entry) {
       parts.push(COUNTRY_RU[entry.countryKey] || entry.countryKey, entry.countryKey);
     }
     if (Array.isArray(entry.waypointNames)) parts.push(entry.waypointNames.join(' '));
+    // перелёт находится по коду аэропорта и номеру рейса (SVO, SU 30)
+    if (Array.isArray(entry.airports)) parts.push(entry.airports.join(' '));
+    if (entry.flightNo) parts.push(entry.flightNo);
     if (Array.isArray(entry.waypointCountryKeys)) {
       entry.waypointCountryKeys.forEach(k => {
         if (k) parts.push(COUNTRY_RU[k] || k);

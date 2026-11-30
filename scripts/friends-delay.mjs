@@ -49,9 +49,20 @@ export function delayedSets({ entries, races, days, now = new Date() }) {
   if (!(days > 0)) return empty;
   const cutoff = cutoffDate(days, now);
   const today = cutoffDate(0, now);
+  // Запись только с годом (у отметки страны месяц часто не указан) считается
+  // длящейся до конца года — одна такая в поездке скрывала бы всю поездку до
+  // января. Если в поездке есть записи с месяцем или датой, конец такой записи —
+  // конец поездки по ним; без поездки — по-прежнему конец года (осторожнее)
+  const fine = e => ISO.test(e.dateTo || '') || ISO.test(e.dateFrom || '') || (Number(e.month) >= 1 && Number(e.month) <= 12);
+  const tripEnd = {};
+  (entries || []).forEach(e => {
+    if (!e || !e.trip || !fine(e)) return;
+    const end = entryEndDate(e);
+    if (end && (!tripEnd[e.trip] || end > tripEnd[e.trip])) tripEnd[e.trip] = end;
+  });
   const recent = e => {
     if (e.status === 'wishlist') return false;
-    const end = entryEndDate(e);
+    const end = !fine(e) && e.trip && tripEnd[e.trip] ? tripEnd[e.trip] : entryEndDate(e);
     return !!end && end > cutoff;
   };
   const trips = new Set((entries || []).filter(e => e && e.trip && recent(e)).map(e => e.trip));

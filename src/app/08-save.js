@@ -295,7 +295,8 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
         countryKey: entry.countryKey,
         hidden: entry.hidden,
         dateFrom: entry.dateFrom,
-        dateTo: entry.dateTo
+        dateTo: entry.dateTo,
+        flightNo: entry.flightNo
       };
       entry.name = name || entry.name;
       entry.year = year;
@@ -321,10 +322,15 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
       if (entry.type === 'route') {
         // перелёт остаётся перелётом (линия — дуга между аэропортами), меняется только номер рейса
         if (isFlight(entry)) {
-          const no = document.getElementById('fieldFlightNo').value.trim().replace(/\s+/g, ' ').slice(0, 16);
+          const no = cleanFlightNo(document.getElementById('fieldFlightNo').value);
           if (no) entry.flightNo = no;
           else delete entry.flightNo;
-        } else entry.activity = document.getElementById('fieldActivity').value;
+        } else {
+          // и обычный маршрут перелётом не становится: у него нет аэропортов, а
+          // вернуть занятие потом нельзя (у перелёта выбор занятия закрыт)
+          const act = document.getElementById('fieldActivity').value;
+          if (act !== 'flight') entry.activity = act;
+        }
         entry.trackDays = parseInt(document.getElementById('fieldTrackDays').value) || entry.trackDays || 1;
         entry.terrain = entry.activity === 'running' ? document.getElementById('fieldTerrain').value : undefined;
       }
@@ -580,6 +586,7 @@ function exitEditMode(fullReset) {
   resetEntryFormFields();
   document.getElementById('fieldActivity').value = 'hiking';
   document.getElementById('fieldActivity').disabled = false;
+  document.querySelector('#fieldActivity option[value="flight"]').disabled = false;
   resetFlightForm();
   document.getElementById('fieldTerrain').value = 'road';
   document.getElementById('fieldTrackDays').value = 1;

@@ -178,7 +178,11 @@ const entries = all
 // владельца: публикуем пустую карту, иначе старая версия так и висела бы на сайте
 if (all.length === 0) fail('в данных нет ни одной записи — версию для друзей не перезаписываю');
 if (entries.length === 0) console.log('Все записи скрыты от друзей — публикуется пустая карта');
-if (delayed.cutoff)
+// Журналы Actions публичного репозитория видит кто угодно: «отложено 5 записей,
+// 1 поездка» там означало бы «владелец сейчас в поездке». В сборке сайта
+// (friends.yml: FRIENDS_QUIET_LOG=1) — только сколько опубликовано
+const QUIET = process.env.FRIENDS_QUIET_LOG === '1';
+if (delayed.cutoff && !QUIET)
   console.log(
     `Задержка публикации ${DELAY_DAYS} дн. (позже ${delayed.cutoff} — пока не видно): записей ${delayed.entryIds.size}, поездок ${delayed.trips.size}, стартов ${delayed.raceIds.size}`
   );
@@ -221,6 +225,8 @@ html = replaceOnce(html, /<title>[^<]*<\/title>/, '<title>Travel Map</title>', '
 }
 html = html.replace(/(<meta (?:property="og:image"|name="twitter:image") content="[^"]*\/)icon-512\.png">/g, '$1friends/icon-512.png">');
 html = replaceOnce(html, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="Travel Map">', 'og:title');
+// превью ссылки в мессенджерах берут то og:, то twitter: — заголовок одинаковый
+html = replaceOnce(html, /<meta name="twitter:title" content="[^"]*">/, '<meta name="twitter:title" content="Travel Map">', 'twitter:title');
 html = replaceOnce(
   html,
   /<meta property="og:description" content="[^"]*">/,
@@ -262,6 +268,8 @@ if (before === html) {
   process.exit(0);
 }
 fs.writeFileSync(OUT, html);
-console.log(
-  `Версия для друзей обновлена: записей ${entries.length} (скрыто ${all.length - entries.length}, из них отложено ${delayed.entryIds.size}), убрано ссылок ${removedLinks}, стартов ${races.length}, описаний поездок ${Object.keys(tripMeta).length}${savedAt ? ', данные от ' + savedAt.slice(0, 10) : ''}`
-);
+if (QUIET) console.log(`Версия для друзей обновлена: опубликовано записей ${entries.length}`);
+else
+  console.log(
+    `Версия для друзей обновлена: записей ${entries.length} (скрыто ${all.length - entries.length}, из них отложено ${delayed.entryIds.size}), убрано ссылок ${removedLinks}, стартов ${races.length}, описаний поездок ${Object.keys(tripMeta).length}${savedAt ? ', данные от ' + savedAt.slice(0, 10) : ''}`
+  );

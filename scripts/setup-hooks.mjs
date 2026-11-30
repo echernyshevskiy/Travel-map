@@ -1,7 +1,7 @@
 // Включает проверки перед коммитом из папки .githooks (сейчас — поиск
 // секретов gitleaks). Запускается само при `npm install` / `npm ci`.
-// В CI не нужно: там коммиты делает сборка сайта, а секреты проверяет
-// отдельный шаг в .github/workflows/tests.yml.
+// В CI не нужно: там никто не коммитит (сайт публикуется архивом), а
+// секреты проверяет отдельный шаг в .github/workflows/tests.yml.
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 

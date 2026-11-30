@@ -32,17 +32,19 @@ on:
   push:
     branches: [main]
 
+# Права по шагам: сборке приложения (сторонние пакеты из npm) не достаются ни
+# токен данных, ни право публиковать сайт. Токен видит только задание, где
+# работают одни встроенные модули Node (scripts/build-friends.mjs и его
+# зависимости), публикует — отдельное задание.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: site-build
   cancel-in-progress: false
 
 jobs:
-  build:
+  app:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -54,12 +56,37 @@ jobs:
       - run: npm ci
       - name: Собрать index.html из src/
         run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-build
+          path: |
+            index.html
+            fonts/
+            vendor/
+          retention-days: 1
+
+  site:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Взять собранное приложение
+        uses: actions/download-artifact@v4
+        with:
+          name: app-build
+          path: .
       - name: Собрать версию для друзей
         run: node scripts/build-friends.mjs
         env:
           DATA_REPO: ${{ vars.DATA_REPO }}
           DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
           FRIENDS_DELAY_DAYS: ${{ vars.FRIENDS_DELAY_DAYS }}
+          # журнал публичный: без числа скрытых и отложенных записей
+          FRIENDS_QUIET_LOG: '1'
       - name: Сложить сайт
         run: node scripts/site-files.mjs _site
       - uses: actions/upload-pages-artifact@v4
@@ -67,9 +94,12 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
+    needs: site
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

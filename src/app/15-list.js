@@ -371,6 +371,8 @@ function startEdit(entry) {
     document.getElementById('fieldActivity').value = entry.activity || 'hiking';
     // перелёт нельзя превратить в поход: у него нет трека, только дуга между аэропортами
     document.getElementById('fieldActivity').disabled = isFlight(entry);
+    // и обратно: поход в перелёт при правке не превращается (нет аэропортов)
+    document.querySelector('#fieldActivity option[value="flight"]').disabled = !isFlight(entry);
     document.getElementById('fieldFlightNo').value = entry.flightNo || '';
     document.getElementById('fieldTrackDays').value = entry.trackDays || 1;
     document.getElementById('fieldTerrain').value = entry.terrain || guessTerrain(entry.distanceKm, entry.elevationGain);

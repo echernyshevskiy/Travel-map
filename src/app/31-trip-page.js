@@ -221,8 +221,9 @@ function renderTripPage() {
   // страны поездки с флагами
   const keys = [...new Set(s.entries.map(e => e.countryKey).filter(Boolean))];
   const routeKeys = [];
+  // страны пересадок (Доха по пути) — не страны поездки
   s.entries.forEach(e =>
-    (e.waypointCountryKeys || []).forEach(k => {
+    (isFlight(e) ? [] : e.waypointCountryKeys || []).forEach(k => {
       if (k && !routeKeys.includes(k)) routeKeys.push(k);
     })
   );
@@ -246,6 +247,8 @@ function renderTripPage() {
   if (s.countries > 0) stats.push([s.countries, 'стран']);
   if (s.routesCount > 0) stats.push([s.routesCount, 'маршрутов']);
   if (s.totalKm > 0) stats.push([s.totalKm.toFixed(0), 'км']);
+  // перелёты — отдельно, с пройденными не складываются
+  if (s.flightsCount > 0) stats.push([Math.round(s.flightKm).toLocaleString('ru-RU'), `км в воздухе · ${s.flightsCount} ${flightsWord(s.flightsCount)}`]);
   if (s.totalElevation > 0) stats.push([Math.round(s.totalElevation).toLocaleString('ru-RU'), 'м набора']);
   if (photos.length) stats.push([photos.length, 'фото']);
 

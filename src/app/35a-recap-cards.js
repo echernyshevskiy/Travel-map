@@ -32,8 +32,9 @@ const CARD = {
   frame: 'rgba(160,140,95,0.30)'
 };
 
+// картинка — чтобы делиться: места «Не показывать друзьям» на карте не рисуются
 function recapEntriesOf(year) {
-  return allEntries.filter(e => e.year === year && e.status !== 'wishlist');
+  return allEntries.filter(e => e.year === year && e.status !== 'wishlist' && !e.hidden);
 }
 
 // рамка, фон, подпись внизу — общие для всех шаблонов
@@ -91,7 +92,7 @@ function recapBounds(entries) {
       const main = polys.slice().sort((a, b) => b[0].length - a[0].length)[0];
       main[0].forEach(c => add(c[1], c[0]));
     } else if (e.type === 'city') add(e.lat, e.lng);
-    else if (e.type === 'route') (getEntryCoords(e) || []).forEach(c => add(c[0], c[1]));
+    else if (e.type === 'route') (getEntryCoords(e) || []).forEach(c => add(c[0], wrapLng(c[1])));
   });
   if (minLat > maxLat) return { minLat: -55, maxLat: 75, minLng: -170, maxLng: 190 };
   const padLat = Math.max((maxLat - minLat) * 0.15, 2.5),
@@ -142,10 +143,12 @@ function drawRecapMap(ctx, entries, newCountries, x0, y0, x1, y1) {
   entries
     .filter(e => e.type === 'route')
     .forEach(e => {
-      const brk = new Set(entryBreaks(e));
+      const coords = getEntryCoords(e) || [];
+      // перелёт через линию перемены дат — с обрывом у края, а не через всю карту
+      const brk = new Set([...entryBreaks(e), ...antimeridianBreaks(coords)]);
       ctx.beginPath();
-      (getEntryCoords(e) || []).forEach((c, i) => {
-        const [x, y] = proj(c[0], c[1]);
+      coords.forEach((c, i) => {
+        const [x, y] = proj(c[0], wrapLng(c[1]));
         if (i === 0 || brk.has(i)) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
@@ -282,7 +285,7 @@ function drawRecapMapCard(ctx, W, H, r, year) {
       [r.countries.length, 'стран'],
       [r.cities.size, 'городов'],
       [r.trips.size, 'поездок'],
-      [kmText(r.km + (r.flightKm || 0)), 'км в пути']
+      [kmText(r.km), 'км в пути']
     ],
     90,
     W - 90,
@@ -317,7 +320,7 @@ function drawRecapSquareCard(ctx, W, H, r, year) {
     [
       [r.countries.length, 'стран'],
       [r.cities.size, 'городов'],
-      [kmText(r.km + (r.flightKm || 0)), 'км']
+      [kmText(r.km), 'км']
     ],
     560,
     W - 90,

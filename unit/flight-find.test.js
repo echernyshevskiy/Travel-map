@@ -236,6 +236,9 @@ describe('поездки: даты, выбор поездки, место в п�
     expect(tripOrderFor(alt, '2026-07-01')).toBe(1.5);
     expect(tripOrderFor(alt, '2026-07-12')).toBe(3);
     expect(tripOrderFor(alt, null)).toBe(3);
+    // стыковка в один день: второй перелёт — после первого, но перед городом этого дня
+    const withFlight = [...alt, { type: 'route', activity: 'flight', trip: 'Алтай', dateFrom: '2026-06-30', tripOrder: 0.5 }];
+    expect(tripOrderFor(withFlight, '2026-06-30')).toBe(0.75);
   });
 });
 

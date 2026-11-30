@@ -39,6 +39,20 @@ describe('отложенная публикация', () => {
     expect([...d.raceIds]).toEqual(['r1']);
     expect(d.cutoff).toBe('2026-11-18');
   });
+  it('запись только с годом: в поездке с датами — до конца поездки, без поездки — до конца года', () => {
+    const entries = [
+      // летняя поездка давно закончилась; страна за год без месяца не держит её до января
+      { id: 'c', trip: 'Лето', dateFrom: '2026-07-03', dateTo: '2026-07-10' },
+      { id: 'k', trip: 'Лето', year: 2026, type: 'country' },
+      // поездка только из записей с годом — осторожно, до конца года
+      { id: 'y', trip: 'Без дат', year: 2026 },
+      { id: 'solo', year: 2026 },
+      { id: 'past', year: 2025 }
+    ];
+    const d = delayedSets({ entries, races: [], days: 7, now: NOW });
+    expect([...d.entryIds].sort()).toEqual(['solo', 'y']);
+    expect([...d.trips]).toEqual(['Без дат']);
+  });
   it('N = 0 — выключено', () => {
     const d = delayedSets({ entries: [{ id: 'yday', dateFrom: '2026-11-24' }], races: [], days: 0, now: NOW });
     expect(d.entryIds.size).toBe(0);

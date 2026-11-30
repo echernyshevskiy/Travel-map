@@ -342,7 +342,7 @@ function computeDiagnostics() {
       noteMissing(e.countryKey, e.year, e.name);
       if (e.countryKey && !missingMap[`${e.countryKey}|${e.year}`]) return;
       if (missingMap[`${e.countryKey}|${e.year}`] && !missingMap[`${e.countryKey}|${e.year}`].source) missingMap[`${e.countryKey}|${e.year}`].source = e;
-    } else if (e.type === 'route' && e.waypointCountryKeys && e.waypointNames) {
+    } else if (e.type === 'route' && !isFlight(e) && e.waypointCountryKeys && e.waypointNames) {
       e.waypointCountryKeys.forEach((k, i) => {
         noteMissing(k, e.year, e.waypointNames[i]);
         const key = `${k}|${e.year}`;
@@ -358,6 +358,7 @@ function computeDiagnostics() {
   const routesNoWpCountry = allEntries.filter(
     e =>
       e.type === 'route' &&
+      !isFlight(e) &&
       e.status !== 'wishlist' &&
       Array.isArray(e.waypointNames) &&
       e.waypointNames.length > 0 &&
@@ -411,7 +412,7 @@ function computeDiagnostics() {
   // и для компактной поездки по одному городу, и для растянутого автотрипа через полстраны
   const outlierWaypoints = [];
   allEntries.forEach(e => {
-    if (e.type !== 'route' || !e.waypointCoords || e.waypointNames.length < 3) return;
+    if (e.type !== 'route' || isFlight(e) || !e.waypointCoords || e.waypointNames.length < 3) return;
     const pts = e.waypointCoords.map((c, i) => (c ? { i, lat: c[0], lng: c[1] } : null)).filter(Boolean);
     if (pts.length < 3) return;
     const centroid = [pts.reduce((s, p) => s + p.lat, 0) / pts.length, pts.reduce((s, p) => s + p.lng, 0) / pts.length];
@@ -447,7 +448,7 @@ function computeDiagnostics() {
           wpIndex: null
         });
       }
-    } else if (e.type === 'route' && e.waypointCoords && e.waypointCountryKeys) {
+    } else if (e.type === 'route' && !isFlight(e) && e.waypointCoords && e.waypointCountryKeys) {
       e.waypointCoords.forEach((c, i) => {
         const savedKey = e.waypointCountryKeys[i];
         if (!c || c[0] == null || !savedKey) return;
@@ -473,7 +474,7 @@ function computeDiagnostics() {
   // остаются в стороне от линии — скорее всего, геокодер нашёл не то место
   const farStops = [];
   allEntries.forEach(e => {
-    if (e.type !== 'route' || e.isEstimated || !Array.isArray(e.waypointCoords) || !Array.isArray(e.waypointNames)) return;
+    if (e.type !== 'route' || isFlight(e) || e.isEstimated || !Array.isArray(e.waypointCoords) || !Array.isArray(e.waypointNames)) return;
     const segs = entrySegments(e).filter(s => s.length >= 2);
     if (!segs.length || segs.reduce((n, s) => n + s.length, 0) <= e.waypointCoords.length) return;
     e.waypointCoords.forEach((c, i) => {
@@ -487,7 +488,7 @@ function computeDiagnostics() {
   const adminNames = [];
   allEntries.forEach(e => {
     if (e.type === 'city' && looksLikeAdminArea(e.name)) adminNames.push({ entry: e, i: null, name: e.name, clean: cleanPlaceName(e.name) });
-    if (e.type === 'route' && Array.isArray(e.waypointNames))
+    if (e.type === 'route' && !isFlight(e) && Array.isArray(e.waypointNames))
       e.waypointNames.forEach((n, i) => {
         if (n && looksLikeAdminArea(n)) adminNames.push({ entry: e, i, name: n, clean: cleanPlaceName(n) });
       });
@@ -508,7 +509,7 @@ function computeDiagnostics() {
   };
   allEntries.forEach(e => {
     if (e.type === 'city') checkCenter(e, null, e.name, e.lat, e.lng, e.countryKey);
-    else if (e.type === 'route' && Array.isArray(e.waypointNames))
+    else if (e.type === 'route' && !isFlight(e) && Array.isArray(e.waypointNames))
       e.waypointNames.forEach((n, i) => {
         const c = (e.waypointCoords || [])[i];
         if (c) checkCenter(e, i, n, c[0], c[1], (e.waypointCountryKeys || [])[i]);

@@ -258,8 +258,16 @@ function globeBuildData() {
       });
       const fine = pick(GLOBE_ROUTE_PTS_IDLE);
       fine.coarse = pick(GLOBE_ROUTE_PTS_MOVING);
-      routes.push({ entry: e, color: e.color || DEFAULT_COLOR.route, dashed: !!e.isEstimated, coarse: fine.coarse, fine, prep: globePrep(fine) });
-      if (Array.isArray(e.waypointCoords) && Array.isArray(e.waypointNames)) {
+      routes.push({
+        entry: e,
+        color: e.color || DEFAULT_COLOR.route,
+        dashed: !!e.isEstimated || isFlight(e),
+        coarse: fine.coarse,
+        fine,
+        prep: globePrep(fine)
+      });
+      // концы перелёта — аэропорты и пересадки, не остановки: без подписей
+      if (!isFlight(e) && Array.isArray(e.waypointCoords) && Array.isArray(e.waypointNames)) {
         const at = routeStopCoords(e);
         e.waypointNames.forEach((n, i) => {
           const name = (n || '').trim(),
@@ -1074,7 +1082,7 @@ function globeCountryCard(key) {
   const tripLast = new Map();
   allEntries.forEach(e => {
     if (!e.trip) return;
-    if (e.countryKey !== key && !(e.type === 'route' && (e.waypointCountryKeys || []).includes(key))) return;
+    if (e.countryKey !== key && !(e.type === 'route' && !isFlight(e) && (e.waypointCountryKeys || []).includes(key))) return;
     const t = (e.year || 0) * 12 + (e.month || 0);
     if (t > (tripLast.get(e.trip) ?? -1)) tripLast.set(e.trip, t);
   });

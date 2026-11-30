@@ -190,11 +190,7 @@ function renderTripCard(tripName) {
   if (s.cities > 0) stats.push([`городов`, s.cities]);
   if (s.routesCount > 0) stats.push([`маршрутов`, s.routesCount]);
   if (s.totalKm > 0) stats.push([`км пройдено`, s.totalKm.toFixed(1)]);
-  if (s.flightsCount > 0)
-    stats.push([
-      `км в воздухе`,
-      `${Math.round(s.flightKm).toLocaleString('ru-RU')} (${s.flightsCount} ${s.flightsCount === 1 ? 'перелёт' : s.flightsCount < 5 ? 'перелёта' : 'перелётов'})`
-    ]);
+  if (s.flightsCount > 0) stats.push([`км в воздухе`, `${Math.round(s.flightKm).toLocaleString('ru-RU')} (${s.flightsCount} ${flightsWord(s.flightsCount)})`]);
   if (s.totalElevation > 0) stats.push([`набор высоты`, `${Math.round(s.totalElevation)} м`]);
   if (s.totalDurationMin > 0) stats.push([`в движении`, formatDuration(s.totalDurationMin)]);
   if (s.photosCount > 0) stats.push([`фото/видео`, s.photosCount]);
@@ -229,7 +225,7 @@ function renderTripCard(tripName) {
           : ''
       }
       <div class="trip-stats">
-        ${stats.map(([label, val]) => `<div class="trip-stat"><span>${label}</span><b>${val}</b></div>`).join('')}
+        ${stats.map(([label, val]) => `<div class="trip-stat"><span>${label /* html-ok: постоянные подписи */}</span><b>${val /* html-ok: числа и слова сводки поездки */}</b></div>`).join('')}
       </div>
       ${buildActivityBreakdownHtml(s.byActivity)}
       ${
