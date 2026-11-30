@@ -63,6 +63,13 @@ npm run test:unit     # модульные тесты src/lib
 npx playwright install chromium && npm test
 ```
 
+**Windows.** Переводы строк закреплены в `.gitattributes` (`eol=lf`): исходники выгружаются с LF при любом
+`core.autocrlf`, поэтому собранный на Windows `index.html` совпадает со сборкой на GitHub (проверка «Тесты»
+сравнивает их). Двоичные файлы (картинки, шрифты) помечены там же и не меняются. В клоне, сделанном до v2.98 с
+`core.autocrlf=true`, файлы могли остаться с CRLF — перевыгрузите их один раз, когда нет незакоммиченных правок:
+`git rm -r -q --cached .` и `git reset --hard`. Корень проекта скрипты находят через `fileURLToPath(import.meta.url)` —
+`new URL(import.meta.url).pathname` на Windows даёт путь вида `/C:/…` и ломает сборку.
+
 ## Куда класть новый код
 
 - Вычисление без DOM, карты и глобального состояния (расстояния, разбор файлов,
