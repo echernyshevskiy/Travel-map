@@ -81,3 +81,38 @@ test('место в 7 км от маленького города — не эт�
   expect(r.find(t => t.names.includes('Калуга'))).toBeTruthy();
   await expectNoErrors(errors);
 });
+
+// Сторож: у каждого окна прокручиваемая часть (.table-wrap) лежит в колонке,
+// которая не растёт выше окна. Обёртка без flex и min-height: 0 между
+// .modal-panel и .table-wrap обрезала бы длинный список без прокрутки, как
+// было со вкладками окна импорта
+test('во всех окнах прокручиваемая часть не обрезается обёрткой', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'стили одни и те же');
+  await openApp(page);
+  const bad = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('.modal-panel').forEach(panel => {
+      const m = panel.closest('.modal-overlay');
+      const was = m.style.display;
+      m.style.display = 'flex';
+      panel.querySelectorAll('.table-wrap').forEach(tw => {
+        // спрятанные вкладки окна показываем на время проверки
+        const restore = [];
+        for (let el = tw; el && el !== panel; el = el.parentElement)
+          if (el.style.display === 'none') {
+            restore.push(el);
+            el.style.display = '';
+          }
+        for (let el = tw.parentElement; el && el !== panel; el = el.parentElement) {
+          const c = getComputedStyle(el);
+          const ok = (c.display === 'flex' && c.flexDirection === 'column' && c.minHeight === '0px') || /auto|scroll/.test(c.overflowY);
+          if (!ok) out.push(`${m.id}: #${el.id || el.className}`);
+        }
+        restore.forEach(el => (el.style.display = 'none'));
+      });
+      m.style.display = was;
+    });
+    return out;
+  });
+  expect(bad).toEqual([]);
+});
