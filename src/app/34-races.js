@@ -223,7 +223,7 @@ function bindRaceRowActions(box) {
       const id = b.dataset.raceDel;
       const gone = races.find(x => x.id === id);
       races = races.filter(x => x.id !== id);
-      lastAction = { type: 'races', snapshot: gone ? [gone] : [], removed: true };
+      setLastAction({ type: 'races', snapshot: gone ? [gone] : [], removed: true });
       const saved = await saveData();
       renderRaces();
       if (saved) showUndoToast(`Старт удалён: ${gone ? gone.name : ''}`);

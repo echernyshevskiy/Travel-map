@@ -143,10 +143,15 @@ document.getElementById('bulkDelete').addEventListener('click', async () => {
       decodedCoordsCache.delete(e.id);
     }
   });
+  const before = allEntries;
   allEntries = allEntries.filter(e => !selectedIds.has(e.id));
-  selectedIds.clear();
-  lastAction = { type: 'delete', items: removedItems, tripsToCleanup: affectedTrips };
+  setLastAction({ type: 'delete', items: removedItems, tripsToCleanup: affectedTrips });
   const saved = await saveData();
+  if (!saved) {
+    // не записалось — saveData объяснил почему; записи и выбор возвращаем как были
+    allEntries = before;
+    lastAction = null;
+  } else selectedIds.clear();
   rebuildAll();
   renderTable();
   if (saved) showUndoToast(`Удалено записей: ${n}`);
