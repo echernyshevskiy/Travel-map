@@ -233,7 +233,11 @@ export function tripRanges(entries) {
   const out = {};
   entries.forEach(e => {
     if (!e || !e.trip || e.status === 'wishlist') return;
-    const r = out[e.trip] || (out[e.trip] = { from: null, to: null, months: new Set() });
+    const r = out[e.trip] || (out[e.trip] = { from: null, to: null, months: new Set(), pts: [] });
+    // где была поездка (города и точки маршрутов, без аэропортов) — чтобы не
+    // приписать ей поездку из истории в другом краю (overlapTrip)
+    if (e.type === 'city' && isFinite(e.lat) && isFinite(e.lng)) r.pts.push([e.lat, e.lng]);
+    else if (e.type === 'route' && !isFlight(e) && Array.isArray(e.waypointCoords)) e.waypointCoords.forEach(c => c && r.pts.push(c));
     if (e.dateFrom && parseIsoDate(e.dateFrom)) {
       if (!r.from || e.dateFrom < r.from) r.from = e.dateFrom;
       const end = endOf(e);
@@ -285,8 +289,16 @@ export function nearestTrip(ranges, f, maxDays = 2) {
 // Уже внесённая поездка на те же дни — для импорта истории: места поездки из
 // истории (с from по to, 'ГГГГ-ММ-ДД') кладутся в неё, а не в новую. Даты
 // пересекаются (± 1 день: приехали вечером, уехали утром) — берётся поездка с
-// наибольшим пересечением; у поездки без точных дат — тот же месяц, если такая одна
-export function overlapTrip(ranges, from, to) {
+// наибольшим пересечением; у поездки без точных дат — тот же месяц, если такая одна.
+// pts — места из истории: если даты лишь соприкасаются (или совпал только месяц),
+// а места дальше NEAR_KM от мест поездки — это другая поездка (вернулись из
+// Черногории и на следующий день поехали на дачу)
+const NEAR_KM = 300;
+function nearTrip(r, pts) {
+  if (!pts || !pts.length || !r.pts || !r.pts.length) return true;
+  return pts.some(p => r.pts.some(q => haversine(p, q) <= NEAR_KM));
+}
+export function overlapTrip(ranges, from, to, pts) {
   const a = parseIsoDate(from),
     b = parseIsoDate(to || from);
   if (!a || !b) return null;
@@ -298,6 +310,8 @@ export function overlapTrip(ranges, from, to) {
       rt = parseIsoDate(r.to || r.from).t;
     if (a.t > rt + DAY || b.t < rf - DAY) return;
     const overlap = Math.min(b.t, rt) - Math.max(a.t, rf);
+    // общий хотя бы один полный день — та же поездка; меньше — только если рядом
+    if (overlap < DAY && !nearTrip(r, pts)) return;
     const key = overlap - (rt - rf) / 1000;
     if (key > bestKey) {
       bestKey = key;
@@ -307,7 +321,7 @@ export function overlapTrip(ranges, from, to) {
   if (best) return best;
   const months = new Set([`${a.y}-${a.m}`, `${b.y}-${b.m}`]);
   const same = Object.entries(ranges).filter(([, r]) => !r.from && [...months].some(m => r.months.has(m)));
-  return same.length === 1 ? same[0][0] : null;
+  return same.length === 1 && nearTrip(same[0][1], pts) ? same[0][0] : null;
 }
 
 // место перелёта в поездке: перед первой записью, которая начинается позже

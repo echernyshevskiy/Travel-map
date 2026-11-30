@@ -230,6 +230,22 @@ describe('поездки: даты, выбор поездки, место в п�
     expect(overlapTrip(r, '2015-08-10', '2015-08-12')).toBe('Старое');
     expect(overlapTrip(r, 'плохо', null)).toBeNull();
   });
+  it('overlapTrip: только соприкасаются даты — та же поездка, лишь если места рядом', () => {
+    const tr = tripRanges([
+      { type: 'city', trip: 'Черногория', lat: 42.43, lng: 19.26, year: 2026, month: 10, dateFrom: '2026-10-05', dateTo: '2026-10-15' },
+      { type: 'city', trip: 'Без дат', lat: 42.43, lng: 19.26, year: 2025, month: 10 }
+    ]);
+    const dacha = [[55.93, 36.9]];
+    const kotor = [[42.42, 18.77]];
+    // вернулись 15-го, на дачу 16-го — не Черногория
+    expect(overlapTrip(tr, '2026-10-16', '2026-10-18', dacha)).toBeNull();
+    expect(overlapTrip(tr, '2026-10-16', '2026-10-18', kotor)).toBe('Черногория');
+    // общий полный день — та же поездка, где бы ни были места
+    expect(overlapTrip(tr, '2026-10-14', '2026-10-18', dacha)).toBe('Черногория');
+    // только месяц — тоже лишь рядом
+    expect(overlapTrip(tr, '2025-10-10', '2025-10-12', dacha)).toBeNull();
+    expect(overlapTrip(tr, '2025-10-10', '2025-10-12', kotor)).toBe('Без дат');
+  });
   it('место в поездке: перед первой остановкой, что начинается в этот день или позже', () => {
     const alt = entries.filter(e => e.trip === 'Алтай');
     expect(tripOrderFor(alt, '2026-06-30')).toBe(0.5);

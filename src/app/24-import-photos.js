@@ -136,12 +136,16 @@ function nearestLocalCity(lat, lng, maxKm) {
   });
   return best;
 }
-async function reverseGeocode(lat, lng) {
+// exactOnly — без запасного «ближайший город в 40 км», когда сети нет: импорту
+// истории лучше оставить место без названия с подсказкой «рядом: …», чем
+// назвать дачу соседним городком
+async function reverseGeocode(lat, lng, exactOnly) {
   // r2: — ответы с подробностью до посёлка (раньше zoom=10 давал сельсоветы и районы)
   const key = 'r2:' + lat.toFixed(2) + ',' + lng.toFixed(2);
   const cached = geoCacheGet(key);
   if (cached !== undefined) return cached;
   const offline = () => {
+    if (exactOnly) return null;
     const c = nearestLocalCity(lat, lng, 40);
     return c ? { name: c.name, countryKey: c.countryKey } : null;
   };
