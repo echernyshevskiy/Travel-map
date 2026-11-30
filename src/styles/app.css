@@ -1756,6 +1756,10 @@ details.sea-all > summary {
 .recap-preview.is-square {
   aspect-ratio: 1;
 }
+/* нет отметок за год — картинки нет (display: block выше иначе пересилил бы hidden) */
+.recap-preview[hidden] {
+  display: none;
+}
 .recap-share-btns {
   display: flex;
   gap: 8px;
@@ -6425,4 +6429,7 @@ body.stabs.stab-list #sidebar > #entryList {
   .section-title.collapsible.collapsed {
     margin-bottom: -10px;
   }
+}
+.gtl-existing {
+  margin: 4px 0 0;
 }

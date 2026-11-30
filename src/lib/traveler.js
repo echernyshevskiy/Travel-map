@@ -27,7 +27,11 @@ export function travelerProfile(entries, opts = {}) {
     });
     return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
   };
-  const keyed = all.map(keyOf).filter(Boolean);
+  // страна перелёта — это аэропорты (и пересадки), а не поездка
+  const keyed = all
+    .filter(e => !isFlight(e))
+    .map(keyOf)
+    .filter(Boolean);
   const abroad = keyed.filter(k => k !== homeKey).length;
   const countries = new Set(keyed.filter(k => k !== homeKey));
   const continents = new Set(keyed.map(continentOf).filter(Boolean));

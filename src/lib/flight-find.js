@@ -5,15 +5,15 @@
 // unit/flight-find.test.js.
 import { haversine } from './geo.js';
 import { gtlParseLL, gtlParseTime } from './timeline-parse.js';
-import { parseIsoDate, localDateAt } from './format.js';
+import { parseIsoDate, localDateAt, isFlight } from './format.js';
 
 // переезд считается перелётом по скорости, если он длиннее и быстрее этого.
 // Скорость — от ухода с одной стоянки до прихода на следующую, то есть с
 // дорогой в аэропорт и ожиданием: у рейса на 1500–2000 км это ~300 км/ч. Поезд
 // «от двери до двери» медленнее 250 км/ч даже по скоростной линии. Короткие
 // рейсы так не найти — их находит отметка «полёт» в самой истории
-export const JUMP_MIN_KM = 400;
-export const JUMP_MIN_KMH = 300;
+const JUMP_MIN_KM = 400;
+const JUMP_MIN_KMH = 300;
 const JUMP_LONG_KM = 600; // от 600 км хватает 250 км/ч
 const JUMP_LONG_KMH = 250;
 const fastJump = (km, h) => km >= JUMP_MIN_KM && h > 0 && km / h >= (km >= JUMP_LONG_KM ? JUMP_LONG_KMH : JUMP_MIN_KMH);
@@ -282,13 +282,43 @@ export function nearestTrip(ranges, f, maxDays = 2) {
   return same.length === 1 ? { trip: same[0][0], off: 0, by: 'month' } : null;
 }
 
+// Уже внесённая поездка на те же дни — для импорта истории: места поездки из
+// истории (с from по to, 'ГГГГ-ММ-ДД') кладутся в неё, а не в новую. Даты
+// пересекаются (± 1 день: приехали вечером, уехали утром) — берётся поездка с
+// наибольшим пересечением; у поездки без точных дат — тот же месяц, если такая одна
+export function overlapTrip(ranges, from, to) {
+  const a = parseIsoDate(from),
+    b = parseIsoDate(to || from);
+  if (!a || !b) return null;
+  let best = null,
+    bestKey = -Infinity;
+  Object.entries(ranges).forEach(([name, r]) => {
+    if (!r.from) return;
+    const rf = parseIsoDate(r.from).t,
+      rt = parseIsoDate(r.to || r.from).t;
+    if (a.t > rt + DAY || b.t < rf - DAY) return;
+    const overlap = Math.min(b.t, rt) - Math.max(a.t, rf);
+    const key = overlap - (rt - rf) / 1000;
+    if (key > bestKey) {
+      bestKey = key;
+      best = name;
+    }
+  });
+  if (best) return best;
+  const months = new Set([`${a.y}-${a.m}`, `${b.y}-${b.m}`]);
+  const same = Object.entries(ranges).filter(([, r]) => !r.from && [...months].some(m => r.months.has(m)));
+  return same.length === 1 ? same[0][0] : null;
+}
+
 // место перелёта в поездке: перед первой записью, которая начинается позже
 // (или в тот же день — прилетели и поселились), иначе в конце
 export function tripOrderFor(tripEntries, dateFrom) {
   const list = tripEntries.filter(e => e.type !== 'country').sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
   const max = list.reduce((m, e) => Math.max(m, e.tripOrder || 0), 0);
   if (!dateFrom) return max + 1;
-  const i = list.findIndex(e => e.dateFrom && e.dateFrom >= dateFrom);
+  // перелёты того же дня уже стоят раньше (их вносят по порядку: SVO→IST, потом
+  // IST→TGD) — новая запись встаёт после них, но перед городом этого дня
+  const i = list.findIndex(e => e.dateFrom && (e.dateFrom > dateFrom || (e.dateFrom === dateFrom && !isFlight(e))));
   if (i < 0) return max + 1;
   const next = list[i].tripOrder || 0;
   const prev = i > 0 ? list[i - 1].tripOrder || 0 : next - 1;

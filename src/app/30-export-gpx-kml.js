@@ -127,7 +127,8 @@ function buildGpx() {
       parts.push(`    <name>${gpxEscape(e.name)}</name>`);
       if (desc) parts.push(`    <desc>${gpxEscape(desc)}</desc>`);
       parts.push('    <trkseg>');
-      const gpxBreaks = new Set(entryBreaks(e));
+      // перелёт через линию перемены дат — двумя кусками, долготы в −180…180
+      const gpxBreaks = new Set([...entryBreaks(e), ...antimeridianBreaks(coords)]);
       coords.forEach((c, i) => {
         if (c[0] == null || c[1] == null) return;
         if (gpxBreaks.has(i)) {
@@ -142,7 +143,7 @@ function buildGpx() {
           if (typeof v === 'number' && isFinite(v)) ele = v;
         }
         parts.push(
-          `      <trkpt lat="${c[0] /* html-ok: координаты — числа из трека */}" lon="${c[1] /* html-ok: координаты — числа из трека */}">${ele != null ? `<ele>${ele.toFixed(1)}</ele>` : ''}${i === 0 && t ? `<time>${t}</time>` : ''}</trkpt>`
+          `      <trkpt lat="${c[0] /* html-ok: координаты — числа из трека */}" lon="${wrapLng(c[1]) /* html-ok: координаты — числа из трека */}">${ele != null ? `<ele>${ele.toFixed(1)}</ele>` : ''}${i === 0 && t ? `<time>${t}</time>` : ''}</trkpt>`
         );
       });
       parts.push('    </trkseg>');
@@ -194,7 +195,7 @@ function kmlColor(hex, alpha) {
   return (alpha || 'ff') + rgb.slice(4, 6) + rgb.slice(2, 4) + rgb.slice(0, 2);
 }
 function kmlCoord(lat, lng, ele) {
-  return `${(+lng).toFixed(6)},${(+lat).toFixed(6)}${ele != null && isFinite(ele) ? ',' + Math.round(ele) : ''}`;
+  return `${wrapLng(+lng).toFixed(6)},${(+lat).toFixed(6)}${ele != null && isFinite(ele) ? ',' + Math.round(ele) : ''}`;
 }
 function kmlPolygons(geometry) {
   const polys = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
@@ -325,9 +326,13 @@ function buildKml() {
         .filter(Boolean)
         .join(' · ');
       const style = `<Style><LineStyle><color>${kmlColor(e.color)}</color><width>3</width></LineStyle></Style>`;
-      const lines = entrySegments(e).map(
-        seg => `<LineString><tessellate>1</tessellate><coordinates>${seg.map(c => kmlCoord(c[0], c[1], c[2])).join(' ')}</coordinates></LineString>`
-      );
+      const lines = entrySegments(e)
+        .flatMap(seg => {
+          // кусок через линию перемены дат — делим, иначе линия пройдёт через весь мир
+          const br = antimeridianBreaks(seg);
+          return br.length ? [0, ...br].map((from, k) => seg.slice(from, br[k] ?? seg.length)) : [seg];
+        })
+        .map(seg => `<LineString><tessellate>1</tessellate><coordinates>${seg.map(c => kmlCoord(c[0], c[1], c[2])).join(' ')}</coordinates></LineString>`);
       routeMarks.push(kmlPlacemark(e.name, desc, null, lines.length > 1 ? `<MultiGeometry>${lines.join('')}</MultiGeometry>` : lines[0], style));
       counts.routes++;
     });

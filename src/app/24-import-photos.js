@@ -234,6 +234,52 @@ function renderPhotoClusters() {
     const idx = parseInt(input.dataset.photoName, 10);
     const box = results.querySelector(`[data-photo-suggest="${idx}"]`);
     let timer = null;
+    // при наборе — встроенный справочник; в сеть (Nominatim) — только по строке
+    // «Искать в сети» или Enter: правила Nominatim запрещают автодополнение
+    const run = async online => {
+      const q = input.value.trim();
+      if (q.length < 2) {
+        box.style.display = 'none';
+        return;
+      }
+      const seq = ++suggestSeq.photo;
+      suggestOnline.photo = online ? null : () => run(true);
+      if (online) {
+        box.innerHTML = '<div class="suggest-empty">Ищу в сети…</div>';
+        box.style.display = 'block';
+      }
+      let matches;
+      try {
+        matches = online ? await queryNominatimSettlements(q) : localCitySearch(q, 8).map(cityAsMatch);
+      } catch (err) {
+        if (seq !== suggestSeq.photo) return;
+        box.innerHTML = `<div class="suggest-empty">Нет соединения — попробуйте позже</div>`;
+        box.style.display = 'block';
+        reportServiceIssue('поиск городов');
+        return;
+      }
+      if (seq !== suggestSeq.photo) return;
+      if (online) clearServiceIssue('поиск городов');
+      box.innerHTML = matches.length
+        ? matches.map((m, j) => `<div class="suggest-item" data-pick="${j}">${escapeHtml(m.full)}</div>`).join('')
+        : `<div class="suggest-empty">${online ? 'Ничего не найдено' : 'В справочнике не найдено'}</div>`;
+      box.style.display = 'block';
+      box.querySelectorAll('[data-pick]').forEach(el => {
+        el.addEventListener('click', () => {
+          const m = matches[parseInt(el.dataset.pick, 10)];
+          const cl = photoClusters[idx];
+          if (!cl) return;
+          cl.place = m.name;
+          cl.lat = m.lat;
+          cl.lng = m.lng;
+          cl.countryKey = m.countryKey || findAnyCountryKeyByRuName(m.country, m.countryCode);
+          input.value = m.name;
+          box.style.display = 'none';
+          renderPhotoClusters(); // перерисовываем: место найдено, проверка на дубли могла измениться
+        });
+      });
+      offerOnlineSearch(box, 'photo');
+    };
     input.addEventListener('input', () => {
       const q = input.value.trim();
       const cluster = photoClusters[idx];
@@ -244,43 +290,14 @@ function renderPhotoClusters() {
         cluster.countryKey = null;
       }
       clearTimeout(timer);
-      if (q.length < 2) {
-        box.style.display = 'none';
-        return;
+      timer = setTimeout(() => run(false), 150);
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && suggestOnline.photo) {
+        e.preventDefault();
+        clearTimeout(timer);
+        run(true);
       }
-      timer = setTimeout(async () => {
-        try {
-          const seq = ++suggestSeq.photo;
-          const matches = await queryNominatimSettlements(q);
-          if (seq !== suggestSeq.photo) return;
-          if (matches.length === 0) {
-            box.innerHTML = `<div class="suggest-empty">Ничего не найдено</div>`;
-            box.style.display = 'block';
-            return;
-          }
-          box.innerHTML = matches.map((m, j) => `<div class="suggest-item" data-pick="${j}">${escapeHtml(m.full)}</div>`).join('');
-          box.style.display = 'block';
-          box.querySelectorAll('[data-pick]').forEach(el => {
-            el.addEventListener('click', () => {
-              const m = matches[parseInt(el.dataset.pick, 10)];
-              const cl = photoClusters[idx];
-              if (!cl) return;
-              cl.place = m.name;
-              cl.lat = m.lat;
-              cl.lng = m.lng;
-              cl.countryKey = findAnyCountryKeyByRuName(m.country, m.countryCode);
-              input.value = m.name;
-              box.style.display = 'none';
-              renderPhotoClusters(); // перерисовываем: место найдено, проверка на дубли могла измениться
-            });
-          });
-          clearServiceIssue('поиск городов');
-        } catch (err) {
-          box.innerHTML = `<div class="suggest-empty">Нет соединения — попробуйте позже</div>`;
-          box.style.display = 'block';
-          reportServiceIssue('поиск городов');
-        }
-      }, 700);
     });
   });
 }

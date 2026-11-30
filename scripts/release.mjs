@@ -83,6 +83,7 @@ async function main() {
   };
 
   const current = readVersion(readFileSync('src/index.html', 'utf8'));
+  if (!current) throw new Error('в src/index.html не найдена строка «Версия: vX.YY»');
   const headSha = execFileSync('git', ['rev-parse', 'HEAD']).toString().trim();
   const prs = await all('/pulls?state=closed&sort=updated&direction=desc');
   const tags = (await all('/tags')).map(t => t.name);
@@ -93,30 +94,40 @@ async function main() {
   }
   // «последним» GitHub должен показывать самую новую версию, а не ту, что создана последней
   const newest = [...tags.filter(t => VERSION_RE.test(t)), ...plan.map(p => p.version)].sort(cmpVersion).pop();
+  // Релиз сначала создаётся черновиком (у черновика ещё нет тега), к нему
+  // прикладывается файл, и только потом он публикуется. Сорвалась загрузка —
+  // тега нет, и следующий запуск доделает этот же черновик, а не пропустит версию
+  const drafts = dry ? [] : (await all('/releases')).filter(r => r.draft);
   for (const item of plan) {
     console.log(`${dry ? '[проба] ' : ''}${item.version} → ${item.sha.slice(0, 7)}${item.pr ? ` (PR #${item.pr})` : ''}`);
     if (dry) continue;
-    const rel = await api('/releases', {
-      method: 'POST',
-      body: JSON.stringify({
-        tag_name: item.version,
-        target_commitish: item.sha,
-        name: item.title,
-        body: releaseBody(item, repo),
-        make_latest: item.version === newest ? 'true' : 'false'
-      })
-    });
+    const rel =
+      drafts.find(r => r.tag_name === item.version) ||
+      (await api('/releases', {
+        method: 'POST',
+        body: JSON.stringify({
+          tag_name: item.version,
+          target_commitish: item.sha,
+          name: item.title,
+          body: releaseBody(item, repo),
+          draft: true
+        })
+      }));
     let html = null;
     try {
       html = execFileSync('git', ['show', `${item.sha}:index.html`], { maxBuffer: 64 * 1024 * 1024 });
     } catch (e) {
       console.log(`  index.html в ${item.sha.slice(0, 7)} нет — релиз без вложения`);
     }
-    if (html) {
-      const name = `travel-map-${item.version}.html`;
+    const name = `travel-map-${item.version}.html`;
+    if (html && !(rel.assets || []).some(a => a.name === name)) {
       const url = rel.upload_url.replace(/\{.*\}$/, '') + `?name=${encodeURIComponent(name)}`;
       await api(url, { method: 'POST', headers: { 'content-type': 'text/html' }, body: html });
     }
+    await api(`/releases/${rel.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ draft: false, make_latest: item.version === newest ? 'true' : 'false' })
+    });
   }
 }
 

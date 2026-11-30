@@ -371,6 +371,8 @@ function startEdit(entry) {
     document.getElementById('fieldActivity').value = entry.activity || 'hiking';
     // перелёт нельзя превратить в поход: у него нет трека, только дуга между аэропортами
     document.getElementById('fieldActivity').disabled = isFlight(entry);
+    // и обратно: поход в перелёт при правке не превращается (нет аэропортов)
+    document.querySelector('#fieldActivity option[value="flight"]').disabled = !isFlight(entry);
     document.getElementById('fieldFlightNo').value = entry.flightNo || '';
     document.getElementById('fieldTrackDays').value = entry.trackDays || 1;
     document.getElementById('fieldTerrain').value = entry.terrain || guessTerrain(entry.distanceKm, entry.elevationGain);
@@ -485,6 +487,10 @@ function askVisitedWhen(list) {
           .join(', ')}${list.length > 4 ? '…' : ''} — когда?`;
   document.getElementById('visitedYear').value = now.getFullYear();
   monthSel.value = String(now.getMonth() + 1);
+  // другой год — текущий месяц к нему не относится («был в 2019» ≠ «в ноябре 2019»)
+  document.getElementById('visitedYear').oninput = e => {
+    if (+e.target.value !== now.getFullYear()) monthSel.value = '';
+  };
   document.getElementById('visitedDate').value = '';
   // поездка: если у всех записей одна — подставляем её
   const trips = [...new Set(list.map(e => e.trip || ''))];

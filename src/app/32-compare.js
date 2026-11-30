@@ -135,7 +135,12 @@ document.addEventListener('keydown', e => {
   if (open.length === 0) return;
   const top = open[open.length - 1]; // последнее в разметке лежит выше
   if (top.id === 'storyModal') return;
-  top.style.display = 'none';
+  // закрываем тем же крестиком, что и «Назад» (dialogCloseByBack): у окон-вопросов
+  // («Добавить или заменить?», «Когда были?») крестик отвечает «отмена» — без
+  // него вопрос так и висел бы без ответа
+  const btn = top.querySelector('[id^="close"]');
+  if (btn) btn.click();
+  if (top.style.display !== 'none') top.style.display = 'none';
   syncModalAria();
 });
 // метки обновляем при любом изменении видимости окон

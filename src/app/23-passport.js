@@ -266,10 +266,9 @@ function computeDiagnostics() {
   // отдельно (из календаря, списком) и забывают привязать. Уверенно — если
   // перелёт в датах поездки ± 2 дня или в том же месяце, что поездка без точных
   // дат; до недели — тоже предлагается, но без «привязать все»
-  const dismissedNow = readDismissedPairs();
   const ranges = tripRanges(allEntries);
   const flightTrips = allEntries
-    .filter(e => isFlight(e) && !e.trip && e.status !== 'wishlist' && !dismissedNow.has(pairKey('рейс:' + e.id, 'поездка')))
+    .filter(e => isFlight(e) && !e.trip && e.status !== 'wishlist' && !dismissed.has(pairKey('рейс:' + e.id, 'поездка')))
     .map(e => {
       const t = nearestTrip(ranges, { dateFrom: e.dateFrom || null, year: e.year, month: e.month || null }, 7);
       return t ? { entry: e, ...t, sure: Math.abs(t.off) <= 2 } : null;
@@ -343,7 +342,7 @@ function computeDiagnostics() {
       noteMissing(e.countryKey, e.year, e.name);
       if (e.countryKey && !missingMap[`${e.countryKey}|${e.year}`]) return;
       if (missingMap[`${e.countryKey}|${e.year}`] && !missingMap[`${e.countryKey}|${e.year}`].source) missingMap[`${e.countryKey}|${e.year}`].source = e;
-    } else if (e.type === 'route' && e.waypointCountryKeys && e.waypointNames) {
+    } else if (e.type === 'route' && !isFlight(e) && e.waypointCountryKeys && e.waypointNames) {
       e.waypointCountryKeys.forEach((k, i) => {
         noteMissing(k, e.year, e.waypointNames[i]);
         const key = `${k}|${e.year}`;
@@ -359,6 +358,7 @@ function computeDiagnostics() {
   const routesNoWpCountry = allEntries.filter(
     e =>
       e.type === 'route' &&
+      !isFlight(e) &&
       e.status !== 'wishlist' &&
       Array.isArray(e.waypointNames) &&
       e.waypointNames.length > 0 &&
@@ -375,6 +375,36 @@ function computeDiagnostics() {
   });
   const duplicateGroups = Object.values(dupeGroups).filter(group => group.length > 1);
 
+  // Одно место дважды: две отметки городов ближе 15 км в один месяц, но с разными
+  // названиями — «Сочи» вручную и «Адлер» из истории, «Петербург» и «Санкт-Петербург».
+  // Одинаковые названия — это «Возможные дубли» выше; разные месяцы — разные визиты
+  const SAME_SPOT_KM = 15;
+  const spotByMonth = {};
+  allEntries.forEach(e => {
+    if (e.type !== 'city' || e.status === 'wishlist' || !e.year || !e.month || !isFinite(e.lat) || !isFinite(e.lng)) return;
+    (spotByMonth[`${e.year}-${e.month}`] = spotByMonth[`${e.year}-${e.month}`] || []).push(e);
+  });
+  const sameSpot = [];
+  const seenSpot = new Set();
+  Object.values(spotByMonth).forEach(list => {
+    for (let i = 0; i < list.length; i++)
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i],
+          b = list[j];
+        const na = normSearch(a.name),
+          nb = normSearch(b.name);
+        if (na === nb) continue;
+        // скрытая пара — по названиям в алфавитном порядке, чтобы не зависеть от порядка записей
+        const [x, y] = [na, nb].sort();
+        const key = x + '|' + y + '|' + a.year + '-' + a.month;
+        if (seenSpot.has(key) || dismissed.has(pairKey('место:' + x, y))) continue;
+        const km = haversine([a.lat, a.lng], [b.lat, b.lng]);
+        if (km > SAME_SPOT_KM) continue;
+        seenSpot.add(key);
+        sameSpot.push({ a, b, km, names: [x, y] });
+      }
+  });
+
   // точки маршрута, стоящие подозрительно далеко от остальных точек ТОГО ЖЕ маршрута —
   // типичный симптом неоднозначного геокодирования (например, «Дублин, Ирландия» превратился
   // в «Дублин, Огайо»): сравниваю расстояние каждой точки до центра масс маршрута с медианным
@@ -382,7 +412,7 @@ function computeDiagnostics() {
   // и для компактной поездки по одному городу, и для растянутого автотрипа через полстраны
   const outlierWaypoints = [];
   allEntries.forEach(e => {
-    if (e.type !== 'route' || !e.waypointCoords || e.waypointNames.length < 3) return;
+    if (e.type !== 'route' || isFlight(e) || !e.waypointCoords || e.waypointNames.length < 3) return;
     const pts = e.waypointCoords.map((c, i) => (c ? { i, lat: c[0], lng: c[1] } : null)).filter(Boolean);
     if (pts.length < 3) return;
     const centroid = [pts.reduce((s, p) => s + p.lat, 0) / pts.length, pts.reduce((s, p) => s + p.lng, 0) / pts.length];
@@ -418,7 +448,7 @@ function computeDiagnostics() {
           wpIndex: null
         });
       }
-    } else if (e.type === 'route' && e.waypointCoords && e.waypointCountryKeys) {
+    } else if (e.type === 'route' && !isFlight(e) && e.waypointCoords && e.waypointCountryKeys) {
       e.waypointCoords.forEach((c, i) => {
         const savedKey = e.waypointCountryKeys[i];
         if (!c || c[0] == null || !savedKey) return;
@@ -444,7 +474,7 @@ function computeDiagnostics() {
   // остаются в стороне от линии — скорее всего, геокодер нашёл не то место
   const farStops = [];
   allEntries.forEach(e => {
-    if (e.type !== 'route' || e.isEstimated || !Array.isArray(e.waypointCoords) || !Array.isArray(e.waypointNames)) return;
+    if (e.type !== 'route' || isFlight(e) || e.isEstimated || !Array.isArray(e.waypointCoords) || !Array.isArray(e.waypointNames)) return;
     const segs = entrySegments(e).filter(s => s.length >= 2);
     if (!segs.length || segs.reduce((n, s) => n + s.length, 0) <= e.waypointCoords.length) return;
     e.waypointCoords.forEach((c, i) => {
@@ -458,7 +488,7 @@ function computeDiagnostics() {
   const adminNames = [];
   allEntries.forEach(e => {
     if (e.type === 'city' && looksLikeAdminArea(e.name)) adminNames.push({ entry: e, i: null, name: e.name, clean: cleanPlaceName(e.name) });
-    if (e.type === 'route' && Array.isArray(e.waypointNames))
+    if (e.type === 'route' && !isFlight(e) && Array.isArray(e.waypointNames))
       e.waypointNames.forEach((n, i) => {
         if (n && looksLikeAdminArea(n)) adminNames.push({ entry: e, i, name: n, clean: cleanPlaceName(n) });
       });
@@ -479,7 +509,7 @@ function computeDiagnostics() {
   };
   allEntries.forEach(e => {
     if (e.type === 'city') checkCenter(e, null, e.name, e.lat, e.lng, e.countryKey);
-    else if (e.type === 'route' && Array.isArray(e.waypointNames))
+    else if (e.type === 'route' && !isFlight(e) && Array.isArray(e.waypointNames))
       e.waypointNames.forEach((n, i) => {
         const c = (e.waypointCoords || [])[i];
         if (c) checkCenter(e, i, n, c[0], c[1], (e.waypointCountryKeys || [])[i]);
@@ -504,6 +534,7 @@ function computeDiagnostics() {
     routesNoWpCountry,
     tripSuggestions,
     flightTrips,
+    sameSpot,
     typeLabel
   };
 }
@@ -529,7 +560,8 @@ function countDiagnosticsIssues() {
       d.noCountry.length +
       d.missingCountryYears.length +
       d.routesNoWpCountry.length +
-      d.flightTrips.length
+      d.flightTrips.length +
+      d.sameSpot.length
     );
   } catch (err) {
     logError('подсчёт замечаний проверки', err);
@@ -582,6 +614,7 @@ function renderDiagnostics() {
     routesNoWpCountry,
     tripSuggestions,
     flightTrips,
+    sameSpot,
     typeLabel
   } = computeDiagnostics();
 
@@ -698,6 +731,26 @@ function renderDiagnostics() {
     'Явных дублей не найдено.',
     group =>
       `<div class="diag-row" data-diag-id="${group[0].id}">${escapeHtml(group[0].name)}<div class="diag-row-meta">${monthLabel(group[0].month) ? monthLabel(group[0].month) + ' ' : ''}${group[0].year} · ${typeLabel(group[0]) /* html-ok: typeLabel — постоянные подписи типа */} · ${group.length} записи</div></div>`
+  );
+  html += buildDiagSection(
+    'Одно место дважды',
+    'Два города ближе 15 км друг от друга в один месяц, но под разными названиями — например, одно внесено вручную, другое из истории Google Maps. Если это одно место, откройте лишнюю запись и удалите её.',
+    sameSpot,
+    'Нет городов, внесённых дважды под разными названиями.',
+    (o, i) => `<div class="diag-row u-cur-default">
+      <span class="u-cur-pointer" data-diag-id="${o.a.id}">${escapeHtml(o.a.name)}</span> · <span class="u-cur-pointer" data-diag-id="${o.b.id}">${escapeHtml(o.b.name)}</span>
+      <div class="diag-row-meta">${escapeHtml(`${monthLabel(o.a.month) || o.a.month} ${o.a.year}`)} · ${o.km < 1 ? 'меньше 1' : Math.round(o.km)} км друг от друга${
+        o.a.trip || o.b.trip
+          ? ` · ${escapeHtml(
+              [o.a.trip, o.b.trip]
+                .filter(Boolean)
+                .map(t => '«' + t + '»')
+                .join(', ')
+            )}`
+          : ''
+      }</div>
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-samespot="${i}" title="Это разные места — больше не показывать">Это разные места</button></div>`}
+    </div>`
   );
   html += buildDiagSection(
     'Города без определённой страны',
@@ -881,6 +934,13 @@ function renderDiagnostics() {
         clearTimeout(timer);
         timer = setTimeout(() => run(false), 150);
       });
+      // Enter — в сеть, как в остальных полях поиска места
+      inp.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        clearTimeout(timer);
+        run(true);
+      });
       sug.addEventListener('click', e => {
         const el = e.target.closest('[data-place-pick]');
         if (el) diagReplacePlace(o, found[+el.dataset.placePick]);
@@ -1056,6 +1116,15 @@ function renderDiagnostics() {
       allFlightsBtn.disabled = true;
       attachFlights(flightTrips.filter(f => f.sure));
     });
+  container.querySelectorAll('[data-samespot]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const o = sameSpot[+btn.dataset.samespot];
+      if (!o) return;
+      dismissPair('место:' + o.names[0], o.names[1]);
+      renderDiagnostics();
+      updateDiagnosticsBadge();
+    });
+  });
   container.querySelectorAll('[data-flightnotrip]').forEach(btn => {
     btn.addEventListener('click', () => {
       const f = flightTrips[+btn.dataset.flightnotrip];

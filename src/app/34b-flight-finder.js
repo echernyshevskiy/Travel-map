@@ -254,12 +254,17 @@ document.getElementById('fltTripsBtn').addEventListener('click', async () => {
     checked: h.km >= 1000
   }));
   const { added, dups, merged } = fltAdd(list);
+  // у прыжка в глушь (дальше 150 км от аэропорта) подсказки нет
+  const noAirport = list.filter(c => !c.a || !c.b).length;
+  const tail = noAirport ? ` Без аэропорта в 150 км: ${noAirport}.` : '';
   fltStatus(
-    list.length && !added
-      ? `Подсказки по поездкам уже в списке${merged ? ` (совпали с найденным: ${merged})` : ''}.`
-      : list.length
-        ? `Подсказок по поездкам: ${added}${dups ? `, из них уже в журнале: ${dups}` : ''}. Прыжки короче 1000 км не отмечены — могли быть поездом или машиной.`
-        : 'В поездках не нашлось прыжков длиннее 600 км без перелёта.'
+    (list.length && !added && merged
+      ? `Подсказки по поездкам уже в списке (совпали с найденным: ${merged}).`
+      : list.length && !added
+        ? 'Новых подсказок по поездкам нет.'
+        : list.length
+          ? `Подсказок по поездкам: ${added}${dups ? `, из них уже в журнале: ${dups}` : ''}. Прыжки короче 1000 км не отмечены — могли быть поездом или машиной.`
+          : 'В поездках не нашлось прыжков длиннее 600 км без перелёта.') + tail
   );
 });
 
@@ -291,7 +296,7 @@ document.getElementById('fltParseBtn').addEventListener('click', async () => {
   );
   fltStatus(
     `Разобрано перелётов: ${legs.length}` +
-      (added < legs.length ? ` (в списке новых: ${added})` : '') +
+      (added - dups < legs.length ? ` (новых в списке: ${added - dups})` : '') +
       (dups ? `, уже в журнале: ${dups}` : '') +
       (errors.length ? `. Не понял ${errors.length} — строка ${errors.map(e => `${e.line}: ${e.msg}`).join('; строка ')}` : '.')
   );

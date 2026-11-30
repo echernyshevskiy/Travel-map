@@ -143,6 +143,10 @@ async function fetchCitySuggestions(q, online) {
       renderCitySuggestions();
     }
     if (!online) return;
+    // пока ждём сеть (запросы к Nominatim не чаще раза в секунду) — видно, что поиск идёт
+    if (!quick.length) citySuggestBox.innerHTML = '';
+    citySuggestBox.insertAdjacentHTML('beforeend', '<div class="suggest-empty">Ищу в сети…</div>');
+    citySuggestBox.style.display = 'block';
     const res = await queryNominatimSettlements(q).catch(err => {
       if (quick.length) return [];
       throw err;
@@ -304,12 +308,18 @@ function renderCityCountrySuggest() {
     btn.addEventListener('click', async () => {
       const year = parseInt(document.getElementById('fieldYear').value) || new Date().getFullYear();
       const month = parseInt(document.getElementById('fieldMonth').value) || undefined;
+      // как «Я был» в списке (markWishlistVisited): с отменой, сезоном и датами из формы
+      recordBulkAction('отметку посещённой', [existingWishlist], ['status', 'year', 'month', 'dateFrom', 'dateTo', 'season'], []);
       existingWishlist.status = 'visited';
       existingWishlist.year = year;
-      existingWishlist.month = month;
+      if (month) {
+        existingWishlist.month = month;
+        existingWishlist.season = seasonForMonth(month);
+      } else delete existingWishlist.month;
+      applyDates(existingWishlist, readFormDates());
       const saved = await saveData();
       rebuildAll();
-      if (saved) toast(`«${ruName}» отмечена как посещённая`);
+      if (saved) showUndoToast(`«${ruName}» отмечена как посещённая`);
       container.innerHTML = '';
     });
   } else {

@@ -332,6 +332,8 @@ function nominatimSettlementMatches(list) {
 // оставались пустыми — из-за этого маршрут не попадал ни в поиск по стране,
 // ни в паспорт, ни в список поездок страны.
 async function refetchRouteWaypoints(entry, onProgress) {
+  // концы перелёта — аэропорты из справочника, геокодер их не уточнит, а испортит
+  if (isFlight(entry)) return { failCount: 0, total: 0 };
   const names = entry.waypointNames || [];
   const oldCoords = Array.isArray(entry.waypointCoords) ? entry.waypointCoords : [];
   const oldKeys = Array.isArray(entry.waypointCountryKeys) ? entry.waypointCountryKeys : [];
@@ -737,7 +739,7 @@ function openCountryPopup(key, latlng) {
     if (e.trip) tripNames.add(e.trip);
   });
   allEntries.forEach(e => {
-    if (e.type === 'route' && e.trip && (e.waypointCountryKeys || []).includes(key)) tripNames.add(e.trip);
+    if (e.type === 'route' && !isFlight(e) && e.trip && (e.waypointCountryKeys || []).includes(key)) tripNames.add(e.trip);
   });
   // свежие поездки сверху: по последней дате записи поездки
   const tripLast = new Map();

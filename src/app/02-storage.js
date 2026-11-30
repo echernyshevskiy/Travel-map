@@ -109,7 +109,10 @@ async function loadData() {
     allEntries = JSON.parse(JSON.stringify(BAKED_ENTRIES))
       .filter(e => isUsableEntry(e) && !e.hidden)
       .map(e => {
+        // те же личные поля, что не пропускает сборка (PRIVATE_ENTRY в scripts/build-friends.mjs)
         delete e.notes;
+        delete e.docLinkUrl;
+        delete e.flightNo;
         return e;
       });
     tripMeta = JSON.parse(JSON.stringify(BAKED_TRIP_META));
@@ -157,6 +160,15 @@ async function loadData() {
     races = [];
     logError('запуск: сохранённые данные не читаются', e);
     rescueUnreadableData();
+    return;
+  }
+  // копия, отложенная в прошлый раз, ещё лежит: напоминаем, пока её не скачают и
+  // не удалят — иначе после первого сохранения до неё было бы не добраться,
+  // а место в хранилище она занимала бы вечно
+  try {
+    if (!READ_ONLY && localStorage.getItem(UNREADABLE_KEY)) showDataRescue(true);
+  } catch (e) {
+    /* хранилище недоступно — напоминать не о чем */
   }
 }
 
@@ -224,7 +236,7 @@ function downloadUnreadableData() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function showDataRescue() {
+function showDataRescue(earlier) {
   const show = () => {
     if (document.getElementById('dataRescue')) return;
     const bar = document.createElement('div');
@@ -232,18 +244,34 @@ function showDataRescue() {
     bar.className = 'data-rescue';
     bar.setAttribute('role', 'alert');
     const text = document.createElement('span');
-    text.textContent = saveBlocked
-      ? 'Сохранённые данные не читаются, и места, чтобы отложить их копию, нет. Изменения сейчас не сохраняются — скачайте копию и загрузите резервную копию из файла.'
-      : 'Сохранённые данные не читаются — карта открыта пустой. Исходная копия отложена: скачайте её и пришлите на разбор, или загрузите резервную копию из файла.';
+    text.textContent = earlier
+      ? 'Лежит отложенная копия прежних данных, которые не читались. Скачайте её, если она ещё нужна, и удалите.'
+      : saveBlocked
+        ? 'Сохранённые данные не читаются, и места, чтобы отложить их копию, нет. Изменения сейчас не сохраняются — скачайте копию и загрузите резервную копию из файла.'
+        : 'Сохранённые данные не читаются — карта открыта пустой. Исходная копия отложена: скачайте её и пришлите на разбор, или загрузите резервную копию из файла.';
     const dl = document.createElement('button');
     dl.textContent = 'Скачать копию';
     dl.addEventListener('click', downloadUnreadableData);
+    const del = document.createElement('button');
+    del.textContent = 'Удалить копию';
+    del.addEventListener('click', () => {
+      if (!confirm('Удалить отложенную копию? Восстановить её будет нельзя.')) return;
+      try {
+        localStorage.removeItem(UNREADABLE_KEY);
+      } catch (e) {
+        logError('удаление отложенной копии', e);
+      }
+      unreadableRaw = null;
+      bar.remove();
+      toast('Отложенная копия удалена');
+    });
     const close = document.createElement('button');
     close.textContent = '✕';
     close.title = 'Скрыть';
     close.setAttribute('aria-label', 'Скрыть');
     close.addEventListener('click', () => bar.remove());
-    bar.append(text, dl, close);
+    // удалить — только когда копия уже отложена (не держится в памяти вместо хранилища)
+    bar.append(text, dl, ...(saveBlocked ? [] : [del]), close);
     document.body.prepend(bar);
   };
   if (document.body) show();
