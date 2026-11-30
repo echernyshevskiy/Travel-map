@@ -349,7 +349,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
       if (entry.type === 'country' && pendingCountryKey) {
         entry.countryKey = pendingCountryKey;
       }
-      lastAction = { type: 'edit', id: entry.id, snapshot };
+      setLastAction({ type: 'edit', id: entry.id, snapshot });
     }
     const saved = await saveData();
     exitEditMode(false);

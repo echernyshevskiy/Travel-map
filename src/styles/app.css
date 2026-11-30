@@ -1136,6 +1136,71 @@ details.sea-all > summary {
   max-width: 80%;
   text-align: center;
 }
+/* сообщение с отменой (v2.99): текст и настоящая кнопка, а не мелкая ссылка */
+.toast.has-undo {
+  align-items: center;
+  gap: 14px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 6px;
+  text-align: left;
+}
+.toast-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.toast-undo {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  background: none;
+  border: 1px solid var(--on-accent);
+  border-radius: 4px;
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: var(--fs-4);
+  cursor: pointer;
+}
+.toast-undo:hover {
+  background: var(--on-accent);
+  color: var(--sage-dim);
+}
+.toast-undo:focus-visible {
+  outline: 2px solid var(--on-accent);
+  outline-offset: 2px;
+}
+/* строка только что удалённой записи: на своём месте, пока можно вернуть */
+.entry-row.entry-ghost {
+  align-items: center;
+  overflow: hidden;
+  cursor: default;
+  border: 1px dashed var(--line);
+}
+.entry-row.entry-ghost:hover {
+  background: none;
+}
+.entry-ghost .entry-name {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+.entry-ghost .dot {
+  opacity: 0.45;
+}
+.ghost-restore {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  background: none;
+  border: 1px solid var(--amber-dim);
+  border-radius: 4px;
+  color: var(--amber-dim);
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-size: var(--fs-4);
+  cursor: pointer;
+}
+.ghost-restore:hover {
+  background: var(--panel-raised);
+}
 .hint {
   font-size: var(--fs-1);
   color: var(--text-dim);
@@ -5684,6 +5749,20 @@ body.quiz-map .compass-rose {
   body.mnav.map-full #mnavBar {
     display: none;
   }
+  /* сообщения на телефоне — внизу, над вкладками: там их видно и до «Отменить»
+     дотягивается большой палец; вверху они закрывали название и кнопки карты */
+  body.mnav .toast {
+    top: auto;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 10px);
+    width: max-content;
+    max-width: calc(100% - 24px);
+  }
+  body.mnav.map-full .toast {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  body.mnav .toast.has-undo {
+    width: calc(100% - 24px);
+  }
   body.mnav.map-full {
     padding-bottom: 0;
   }
@@ -6562,6 +6641,11 @@ body.stabs.stab-list #sidebar > #entryList {
     justify-content: center;
     font-size: var(--fs-5);
     padding: 0;
+  }
+  /* «Вернуть» и «Отменить» — под палец, не меньше 44 px */
+  .ghost-restore,
+  .toast-undo {
+    min-height: 44px;
   }
   /* «Удалить» — чуть в стороне от «Редактировать» */
   .entry-actions button[data-act='del'] {

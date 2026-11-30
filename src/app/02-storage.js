@@ -41,6 +41,10 @@ let activeLayerTypes = new Set(['country', 'city', 'route']);
 
 function toast(msg) {
   const t = document.getElementById('toast');
+  // новое сообщение вытесняет «…Отменить»: отмена больше недоступна — доводим
+  // прежнее действие до конца, а не бросаем его на полпути
+  if (t._undo) finishUndo(false);
+  t.classList.remove('has-undo');
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(t._timer);

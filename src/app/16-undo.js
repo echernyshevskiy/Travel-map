@@ -1,17 +1,85 @@
+// ---------- сообщение с отменой ----------
+// Отмена — главная защита от случайного удаления (подтверждений нет), поэтому
+// сообщение держится 10 с, а пока на нём палец, мышь или фокус или вкладка
+// свёрнута — не исчезает. На телефоне оно внизу, над вкладками, и кнопка
+// «Отменить» — полноразмерная, под большой палец (v2.99).
+const UNDO_MS = 10000;
+const UNDO_MIN_AFTER_PAUSE_MS = 3000;
+
 function showUndoToast(message) {
   const t = document.getElementById('toast');
-  t.innerHTML = `${escapeHtml(message)} <button id="undoDeleteBtn" style="margin-left:8px;background:none;border:none;color:var(--on-accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-family:inherit;font-size:inherit;">Отменить</button>`;
-  t.style.display = 'block';
+  t.innerHTML = `<span class="toast-text">${escapeHtml(message)}</span><button type="button" id="undoDeleteBtn" class="toast-undo">Отменить</button>`;
+  t.classList.add('has-undo');
+  t.style.display = 'flex';
   document.getElementById('undoDeleteBtn').addEventListener('click', undoLastAction);
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => {
-    t.style.display = 'none';
-    if (lastAction && lastAction.type === 'delete' && lastAction.tripsToCleanup) {
-      lastAction.tripsToCleanup.forEach(cleanupTripMetaIfOrphaned);
-      saveData();
+  t._undo = true;
+  t._holds = new Set();
+  if (document.hidden) t._holds.add('hidden');
+  undoTimerRun(t, UNDO_MS);
+}
+
+function undoTimerRun(t, ms) {
+  clearTimeout(t._timer);
+  t._undoLeft = ms;
+  if (t._holds && t._holds.size) return; // на паузе — дотикает после
+  t._undoAt = Date.now();
+  t._timer = setTimeout(() => finishUndo(true), ms);
+}
+
+function undoHold(reason, on) {
+  const t = document.getElementById('toast');
+  if (!t || !t._undo) return;
+  if (on) {
+    if (!t._holds.size) {
+      clearTimeout(t._timer);
+      t._undoLeft = Math.max(0, t._undoLeft - (Date.now() - t._undoAt));
     }
-    lastAction = null;
-  }, 7000);
+    t._holds.add(reason);
+  } else if (t._holds.delete(reason) && !t._holds.size) {
+    undoTimerRun(t, Math.max(t._undoLeft, UNDO_MIN_AFTER_PAUSE_MS));
+  }
+}
+
+(function setupUndoToast() {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.addEventListener('pointerenter', () => undoHold('pointer', true));
+  t.addEventListener('pointerleave', () => undoHold('pointer', false));
+  t.addEventListener('focusin', () => undoHold('focus', true));
+  t.addEventListener('focusout', () => undoHold('focus', false));
+  document.addEventListener('visibilitychange', () => undoHold('hidden', document.hidden));
+})();
+
+// Отмена больше недоступна: сообщение ушло по времени (expired), его сменило
+// другое сообщение или новое отменяемое действие. Для удаления это момент,
+// когда удаление окончательное: подчищаем осиротевшие поездки. Раньше при смене
+// сообщения подчистка терялась.
+function finishUndo(expired) {
+  const t = document.getElementById('toast');
+  if (t) {
+    clearTimeout(t._timer);
+    if (t._undo) {
+      t.style.display = 'none';
+      t.classList.remove('has-undo');
+    }
+    t._undo = false;
+  }
+  const a = lastAction;
+  if (!a) return;
+  lastAction = null;
+  if (a.type === 'delete' && a.tripsToCleanup && a.tripsToCleanup.size) {
+    a.tripsToCleanup.forEach(cleanupTripMetaIfOrphaned);
+    if (expired) saveData();
+  }
+  // строка «Удалено · Вернуть» в списке больше не нужна
+  if (a.type === 'delete' && a.ghost) renderList();
+}
+
+// Новое отменяемое действие: прежнее становится окончательным.
+function setLastAction(action) {
+  finishUndo(false);
+  lastAction = action;
 }
 
 // Массовые действия (импорт из фото, объединение в поездку, исправление стран)
@@ -30,18 +98,23 @@ function snapshotEntries(entries, fields) {
 }
 
 function recordBulkAction(label, changed, fields, createdIds) {
-  lastAction = {
+  setLastAction({
     type: 'bulk',
     label,
     snapshot: changed ? snapshotEntries(changed, fields) : [],
     fields: fields || [],
     createdIds: createdIds || []
-  };
+  });
 }
 
 async function undoLastAction() {
   if (!lastAction) return;
-  document.getElementById('toast').style.display = 'none';
+  // отмену уже нажали: сообщение убираем, но действие не «доводим» — его откатываем
+  const t = document.getElementById('toast');
+  clearTimeout(t._timer);
+  t._undo = false;
+  t.style.display = 'none';
+  t.classList.remove('has-undo');
   if (lastAction.type === 'races') {
     if (lastAction.removed) races = races.concat(lastAction.snapshot);
     lastAction = null;
