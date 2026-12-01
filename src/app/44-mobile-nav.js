@@ -1,8 +1,24 @@
 // ---------- нижние вкладки на телефоне ----------
-// Раскладка включается только на узком и достаточно высоком экране — та же
-// граница, что в CSS. Кнопки шапки переезжают во вкладку «Ещё» (сами элементы,
-// не копии — обработчики на них остаются), при выходе возвращаются на место.
-const MNAV_MQ = window.matchMedia('(max-width:768px) and (min-height:601px)');
+// Раскладка включается на узком и достаточно высоком экране (не ниже 601 px);
+// CSS её стили привязаны к классу body.mnav, который ставится здесь. Кнопки
+// шапки переезжают во вкладку «Ещё» (сами элементы, не копии — обработчики на
+// них остаются), при выходе возвращаются на место.
+// Высота — «высота экрана при этой ширине»: экранная клавиатура уменьшает окно
+// (interactive-widget=resizes-content), и раньше раскладка выключалась прямо во
+// время ввода — панель закрывалась, поле теряло фокус. Уменьшение высоты при
+// той же ширине раскладку не меняет; поворот (другая ширина) — меняет.
+const MNAV_MQ = window.matchMedia('(max-width:768px)');
+let mnavSizeW = window.innerWidth,
+  mnavSizeH = window.innerHeight;
+function mnavWanted() {
+  const w = window.innerWidth,
+    h = window.innerHeight;
+  if (w !== mnavSizeW) {
+    mnavSizeW = w;
+    mnavSizeH = h;
+  } else mnavSizeH = Math.max(mnavSizeH, h);
+  return MNAV_MQ.matches && mnavSizeH >= 601;
+}
 const MNAV_TITLES = { list: 'Записи', filters: 'Фильтры', add: 'Новая отметка', more: 'Ещё' };
 let mnavTab = 'map';
 let mnavPushed = false; // панель добавила шаг в историю браузера
@@ -53,7 +69,7 @@ window.addEventListener('popstate', () => {
   }
 });
 function mnavApplyMode() {
-  const on = MNAV_MQ.matches;
+  const on = mnavWanted();
   const was = mnavOn();
   document.body.classList.toggle('mnav', on);
   const actions = document.querySelector('.header-actions');
@@ -76,7 +92,11 @@ function mnavApplyMode() {
       historyBackSilently();
     }
   }
-  if (on !== was) setTimeout(() => map.invalidateSize(), 60);
+  if (on !== was) {
+    setTimeout(() => map.invalidateSize(), 60);
+    // вкладки боковой панели компьютера — обратная сторона той же раскладки
+    if (typeof sideTabsApplyMode === 'function' && document.body.classList.contains('stabs') === on) sideTabsApplyMode();
+  }
 }
 // «Данные и настройки» во вкладке «Ещё»: синхронизация, копии, дом, карта без
 // сети, проверка данных и журнал нужны редко, поэтому свёрнуты в один раздел.
@@ -156,7 +176,6 @@ function updateMnavBadge() {
     },
     { passive: true }
   );
-  if (MNAV_MQ.addEventListener) MNAV_MQ.addEventListener('change', mnavApplyMode);
-  else if (MNAV_MQ.addListener) MNAV_MQ.addListener(mnavApplyMode);
+  window.addEventListener('resize', mnavApplyMode);
   mnavApplyMode();
 })();

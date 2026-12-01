@@ -196,7 +196,6 @@ function showEntryInList(id) {
     const b = e.target.closest && e.target.closest('[data-popup-act="inlist"]');
     if (b) showEntryInList(b.dataset.id);
   });
-  if (MNAV_MQ.addEventListener) MNAV_MQ.addEventListener('change', sideTabsApplyMode);
-  else if (MNAV_MQ.addListener) MNAV_MQ.addListener(sideTabsApplyMode);
+  // смену раскладки сообщает mnavApplyMode (44-mobile-nav.js)
   sideTabsApplyMode();
 })();
