@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.00
+  Версия: v3.03
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -681,7 +681,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">клик по любой стране — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);opacity:0.55;" id="legendVersion">v3.00</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.03</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -738,9 +738,9 @@ window.addEventListener('unhandledrejection', function(e){
       <button id="bulkApplyCompany" class="cancel-edit u-mt0">Компания</button>
       <input type="text" id="bulkTripValue" list="tripDatalist" placeholder="Название поездки" style="width:150px;">
       <button id="bulkApplyTrip" class="cancel-edit u-mt0">Поездка</button>
-      <button id="bulkApplyVisited" class="cancel-edit" style="margin-top:0;color:var(--amber);border-color:var(--amber-dim);">✓ Отметить посещёнными</button>
+      <button id="bulkApplyVisited" class="cancel-edit" style="margin-top:0;color:var(--amber-ink);border-color:var(--amber-dim);">✓ Отметить посещёнными</button>
       <button id="bulkToggleHidden" class="cancel-edit u-mt0">🔒 Скрыть от друзей / показать</button>
-      <button id="bulkDelete" class="cancel-edit" style="margin-top:0;color:var(--danger);border-color:var(--danger);">Удалить выбранные</button>
+      <button id="bulkDelete" class="cancel-edit" style="margin-top:0;color:var(--danger-ink);border-color:var(--danger);">Удалить выбранные</button>
       <button id="bulkClear" class="cancel-edit u-mt0">Снять выделение</button>
     </div>
     <div class="table-wrap">

@@ -1280,7 +1280,8 @@ function globeHandoff() {
 function globeUpdateButton() {
   const b = document.getElementById('globeToggleBtn');
   if (!b) return;
-  b.classList.toggle('active', globe.active);
+  // без заливки: надпись называет, куда перейти («Карта»), а залитое на карте
+  // значит «включено» — как у «Дуг» (v3.03)
   b.textContent = globe.active ? '🗺 Карта' : '🌍 Глобус';
   b.title = globe.active ? 'Вернуться к плоской карте' : 'Показать Землю шаром';
   b.setAttribute('aria-pressed', globe.active ? 'true' : 'false');

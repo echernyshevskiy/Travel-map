@@ -41,6 +41,23 @@
   --sage-dim: #2e3d30;
   --danger: #9c3b2e;
   --on-accent: #f3ecd8;
+  /* ржавый текст на плотном картоне (--panel-raised): --amber там даёт 3,7–4,0 : 1 */
+  --amber-ink: #7c4222;
+  /* то же для сургуча: «Удалить» на картоне (--danger там — 4,0 : 1) */
+  --danger-ink: #85301f;
+  /* выделенный мышью текст — ржавый карандаш поверх бумаги */
+  --selection: rgb(166 89 46 / 0.28);
+  /* Точки на карте (v3.03). Цвет записи хранится в данных как hex из палитры формы;
+     на экран он идёт через эти переменные, чтобы в тёмной теме те же цвета
+     светлели и точки не тонули в тёмной оливе. Обводка — чернила на светлой карте,
+     сливки на тёмной. */
+  --pin-ring: #2b3b2e;
+  --pin-rust: #a6592e;
+  --pin-moss: #3f5240;
+  --pin-blue: #4f6a86;
+  --pin-ochre: #b8862b;
+  --pin-plum: #7a3e5a;
+  --pin-teal: #2e6f73;
   --radius: 4px;
   /* фон плашек поверх карты: таймлайн, легенда, кнопки карты */
   --overlay: rgba(231, 223, 199, 0.95);
@@ -103,6 +120,17 @@
   --sage-dim: #6b8778; /* светлее, чем было: тёмный текст на активных кнопках и всплывающих сообщениях читался плохо (контраст 2,7) */
   --danger: #c1543e;
   --on-accent: #14150f;
+  --amber-ink: #d9944f;
+  --danger-ink: #e07a62;
+  --selection: rgb(217 148 79 / 0.32);
+  /* «ночной атлас»: те же шесть цветов, высветленные как пометки светлым карандашом */
+  --pin-ring: #e8e0c8;
+  --pin-rust: #d9944f;
+  --pin-moss: #9dbba5;
+  --pin-blue: #93acc8;
+  --pin-ochre: #dcb260;
+  --pin-plum: #c98aa6;
+  --pin-teal: #74b4b6;
   --overlay: rgba(28, 29, 21, 0.93);
   --map-sea: #18201e;
   --plain-land-fill: #2a2b20;
@@ -447,6 +475,21 @@ textarea {
   padding: 8px 10px;
   font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
   font-size: var(--fs-4);
+}
+/* подсказка в поле — свои выцветшие чернила, а не серый браузера (был 3,1 : 1) */
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-dim);
+  font-style: italic;
+  opacity: 1;
+}
+input,
+textarea {
+  caret-color: var(--amber);
+}
+::selection {
+  background: var(--selection);
+  color: var(--text);
 }
 select:focus,
 input:focus,
@@ -984,7 +1027,7 @@ body.quiz-map .map-welcome {
   padding-top: 5px;
   border-top: 1px solid var(--line);
   font-size: var(--fs-1);
-  opacity: 0.55;
+  color: var(--text-dim); /* было opacity 0,55 — 2,4 : 1 */
   line-height: 1.5;
 }
 /* подписи на контурной карте */
@@ -1483,7 +1526,7 @@ details.sea-all > summary {
 }
 .header-menu-item:hover {
   background: var(--panel-raised);
-  color: var(--amber);
+  color: var(--amber-ink);
 }
 .header-btn {
   background: var(--panel-raised);
@@ -2647,7 +2690,7 @@ details.sea-all > summary {
 .cpop-btn {
   background: var(--panel-raised);
   border: 1px solid var(--amber-dim);
-  color: var(--amber);
+  color: var(--amber-ink);
   border-radius: 3px;
   cursor: pointer;
   font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
@@ -2792,7 +2835,7 @@ details.sea-all > summary {
   flex: 1;
   padding: 7px 8px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 3px;
   background: var(--panel-raised);
   color: var(--text-dim);
   font-family: 'EB Garamond', serif;
@@ -2801,9 +2844,10 @@ details.sea-all > summary {
   width: auto;
   margin: 0;
 }
+/* выбранное — ржавой заливкой, как сегменты формы (правило двух карандашей) */
 .import-tabs button[aria-selected='true'] {
-  background: var(--sage);
-  border-color: var(--sage);
+  background: var(--amber);
+  border-color: var(--amber);
   color: var(--on-accent);
 }
 .gtl-filters {
@@ -3338,7 +3382,7 @@ label.gtl-row small {
 .run-toggle {
   display: inline-flex;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 3px;
   overflow: hidden;
   order: 2;
 }
@@ -3354,7 +3398,7 @@ label.gtl-row small {
   cursor: pointer;
 }
 .run-toggle button[aria-pressed='true'] {
-  background: var(--sage);
+  background: var(--amber);
   color: var(--on-accent);
 }
 .run-prog svg {
@@ -4920,7 +4964,7 @@ body.map-full #mapWrap {
 .timeline-bar button {
   background: var(--panel-raised);
   border: 1px solid var(--amber-dim);
-  color: var(--amber);
+  color: var(--amber-ink);
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -5292,9 +5336,14 @@ body.map-full #mapWrap {
   font-size: var(--fs-2);
   color: var(--text-dim);
 }
+/* выбранный режим — ржавой заливкой целиком, а не только рамкой */
 .quiz-mode.active {
+  background: var(--amber);
   border-color: var(--amber);
-  box-shadow: 0 0 0 1px var(--amber) inset;
+  color: var(--on-accent);
+}
+.quiz-mode.active span {
+  color: var(--on-accent);
 }
 .quiz-mode:last-child:nth-child(odd) {
   grid-column: 1 / -1;
@@ -5598,7 +5647,7 @@ body.quiz-map .compass-rose {
     flex: 1;
     padding: 8px 6px;
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: 3px;
     background: var(--panel-raised);
     color: var(--text-dim);
     font-family: 'EB Garamond', serif;
@@ -5606,8 +5655,8 @@ body.quiz-map .compass-rose {
     cursor: pointer;
   }
   body.mnav #listSwitch button[aria-selected='true'] {
-    background: var(--sage);
-    border-color: var(--sage);
+    background: var(--amber);
+    border-color: var(--amber);
     color: var(--on-accent);
   }
   body.mnav #listSwitch button span {
