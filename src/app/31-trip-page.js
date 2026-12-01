@@ -243,9 +243,9 @@ function renderTripPage() {
   if (span) period = formatDateRange(span.from, span.to);
   const stats = [];
   if (span && span.days > 1) stats.push([span.days, daysWord(span.days)]);
-  if (s.cities > 0) stats.push([s.cities, 'городов']);
-  if (s.countries > 0) stats.push([s.countries, 'стран']);
-  if (s.routesCount > 0) stats.push([s.routesCount, 'маршрутов']);
+  if (s.cities > 0) stats.push([s.cities, countWord(s.cities, 'city')]);
+  if (s.countries > 0) stats.push([s.countries, countWord(s.countries, 'country')]);
+  if (s.routesCount > 0) stats.push([s.routesCount, countWord(s.routesCount, 'route')]);
   if (s.totalKm > 0) stats.push([s.totalKm.toFixed(0), 'км']);
   // перелёты — отдельно, с пройденными не складываются
   if (s.flightsCount > 0) stats.push([Math.round(s.flightKm).toLocaleString('ru-RU'), `км в воздухе · ${s.flightsCount} ${flightsWord(s.flightsCount)}`]);
@@ -266,7 +266,7 @@ function renderTripPage() {
       const note = (e.notes || '').trim();
       const metaBits = [
         e.type === 'route' ? activityLabel(e.activity) || 'маршрут' : null,
-        e.type === 'route' && e.distanceKm ? `${e.distanceKm.toFixed(1)} км` : null,
+        e.type === 'route' && e.distanceKm ? formatKm(e.distanceKm) : null,
         whenLabel(e) || null,
         e.countryKey ? COUNTRY_RU[e.countryKey] || e.countryKey : null
       ]

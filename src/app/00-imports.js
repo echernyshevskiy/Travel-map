@@ -74,7 +74,10 @@ import {
   maxOf,
   isFlight,
   cleanFlightNo,
-  flightsWord
+  flightsWord,
+  pluralRu,
+  countWord,
+  formatKm
 } from '../lib/format.js';
 import { getAllCityVisits, uniqueCityVisits, distinctCityKeys } from '../lib/visits.js';
 import { SYNC_META, itemJson, mergeKind, parseTokenExpiry } from '../lib/sync-merge.js';

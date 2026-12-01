@@ -82,6 +82,9 @@ export const SAFE_CALLS = new Set([
   'daysWord',
   'pluralVisits',
   'monthsWord',
+  'pluralRu', // склонение: одно из переданных нами слов
+  'countWord',
+  'formatKm',
   'formatDateRange',
   'formatDiff',
   // поиск по нашим постоянным таблицам: флаг страны, подписи цели, компании, сезона, месяца

@@ -103,7 +103,11 @@ function computeBadges() {
   const countries = new Set(visited.filter(e => e.type === 'country' && e.countryKey).map(e => e.countryKey));
   if (countries.size >= 10) {
     const pct = Math.round((countries.size / COUNTRY_LIST.length) * 100);
-    badges.push({ mark: '◉', title: `Открыто ${pct}% стран мира`, note: `${countries.size} стран из ${COUNTRY_LIST.length}` });
+    badges.push({
+      mark: '◉',
+      title: `Открыто ${pct}% стран мира`,
+      note: `${countries.size} ${countWord(countries.size, 'country')} из ${COUNTRY_LIST.length}`
+    });
   }
 
   // моря и океаны: от пяти морей — значок, все океаны с берега — отдельно

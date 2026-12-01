@@ -205,3 +205,33 @@ describe('presentOptions', () => {
     expect(presentOptions(opts, [1], new Set([2])).map(o => o.key)).toEqual([1, 2]);
   });
 });
+
+describe('pluralRu, countWord и formatKm', () => {
+  it('склоняет после любого числа', async () => {
+    const { pluralRu, countWord } = await import('../src/lib/format.js');
+    const f = ['страна', 'страны', 'стран'];
+    expect([0, 1, 2, 5, 11, 12, 21, 22, 25, 101, 111, 1004].map(n => pluralRu(n, f))).toEqual([
+      'стран',
+      'страна',
+      'страны',
+      'стран',
+      'стран',
+      'стран',
+      'страна',
+      'страны',
+      'стран',
+      'страна',
+      'стран',
+      'страны'
+    ]);
+    expect(countWord(22, 'month')).toBe('месяца');
+    expect(countWord(1, 'city')).toBe('город');
+    expect(countWord(3, 'monthOnRoad')).toBe('месяца в пути');
+  });
+  it('километры — с запятой', async () => {
+    const { formatKm } = await import('../src/lib/format.js');
+    expect(formatKm(640)).toBe('640,0 км');
+    expect(formatKm(162.04)).toBe('162,0 км');
+    expect(formatKm(undefined)).toBe('0,0 км');
+  });
+});
