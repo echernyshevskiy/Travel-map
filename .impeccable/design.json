@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T15:59:59+00:00",
+  "generatedAt": "2026-12-01T19:38:25+00:00",
   "title": "Design System: Карта путешествий",
   "extensions": {
     "colorMeta": {
@@ -275,11 +275,11 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Поля ввода, кнопки, вкладки на компьютере."
+        "purpose": "Поля ввода, кнопки."
       },
       "body-small": {
         "displayName": "Body small",
-        "purpose": "Списки, текст окон, кнопки шапки и карты."
+        "purpose": "Списки, текст окон, кнопки шапки и карты, вкладки панели на компьютере."
       },
       "label": {
         "displayName": "Label",
@@ -287,11 +287,11 @@
       },
       "figures": {
         "displayName": "Figures",
-        "purpose": "Счётчики, статистика, легенда — машинопись."
+        "purpose": "Счётчики, статистика, строка под записью: цифры — Courier Prime, слова в той же строке — Garamond."
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Самые мелкие пометки, источники, версия."
+        "purpose": "Легенда, мелкие пометки, номер версии: цифры — Courier Prime, слова — Garamond."
       }
     },
     "shadows": [
@@ -373,7 +373,7 @@
       "refersTo": "button-primary",
       "description": "Единственное главное действие формы; ржавая заливка на всю ширину панели.",
       "html": "<button class=\"ds-btn-primary\">Сохранить</button>",
-      "css": ".ds-btn-primary{width:280px;padding:10px;background:var(--amber, #924e28);color:var(--on-accent, #f3ecd8);border:none;border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:16px;font-weight:600;cursor:pointer;transition:background .12s,transform .08s} .ds-btn-primary:hover{background:var(--amber-dim, #7c4222)} .ds-btn-primary:active{transform:translateY(1px)} .ds-btn-primary:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+      "css": ".ds-btn-primary{width:280px;padding:10px;background:var(--amber, #924e28);color:var(--on-accent, #f3ecd8);border:none;border-radius:3px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-5, 16px);font-weight:600;cursor:pointer;transition:background .12s,transform .08s} .ds-btn-primary:hover{background:var(--amber-dim, #7c4222)} .ds-btn-primary:active{transform:translateY(1px)} .ds-btn-primary:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
     },
     {
       "name": "Кнопка шапки",
@@ -381,7 +381,7 @@
       "refersTo": "button-secondary",
       "description": "Разделы в шапке на компьютере: «Таблица отметок», «Итоги», «Квиз».",
       "html": "<button class=\"ds-btn-secondary\">Таблица отметок</button>",
-      "css": ".ds-btn-secondary{background:var(--panel-raised, #d2c6a0);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);padding:7px 14px;border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap} .ds-btn-secondary:hover{border-color:var(--amber-dim, #7c4222)} .ds-btn-secondary:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+      "css": ".ds-btn-secondary{background:var(--panel-raised, #d2c6a0);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);padding:7px 14px;border-radius:3px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px);font-weight:600;cursor:pointer;white-space:nowrap} .ds-btn-secondary:hover{border-color:var(--amber-dim, #7c4222)} .ds-btn-secondary:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
     },
     {
       "name": "Переключатель «Тип»",
@@ -389,7 +389,7 @@
       "refersTo": "segment",
       "description": "Ряд равных кнопок; выбранная залита ржавчиной.",
       "html": "<div class=\"ds-seg\"><button class=\"ds-seg-btn\">Страна</button><button class=\"ds-seg-btn is-on\" aria-pressed=\"true\">Город</button><button class=\"ds-seg-btn\">Маршрут</button></div>",
-      "css": ".ds-seg{display:flex;gap:6px;width:300px} .ds-seg-btn{flex:1;padding:8px 4px;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text-dim, #59513a);border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px;cursor:pointer;transition:all .12s} .ds-seg-btn:hover{color:var(--text, #2b3b2e)} .ds-seg-btn.is-on{background:var(--amber, #924e28);border-color:var(--amber, #924e28);color:var(--on-accent, #f3ecd8)} .ds-seg-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+      "css": ".ds-seg{display:flex;gap:6px;width:300px} .ds-seg-btn{flex:1;padding:8px 4px;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text-dim, #59513a);border-radius:3px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px);cursor:pointer;transition:all .12s} .ds-seg-btn:hover{color:var(--text, #2b3b2e)} .ds-seg-btn.is-on{background:var(--amber, #924e28);border-color:var(--amber, #924e28);color:var(--on-accent, #f3ecd8)} .ds-seg-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
     },
     {
       "name": "Кнопки на карте",
@@ -397,7 +397,7 @@
       "refersTo": "map-toggle",
       "description": "Полупрозрачные ярлыки поверх карты, от 40 px; включённый режим — глубокий мох.",
       "html": "<div class=\"ds-map-row\"><button class=\"ds-map-btn\" aria-label=\"Тёмная тема\">🌙</button><button class=\"ds-map-btn\">🌍 Глобус</button><button class=\"ds-map-btn is-on\" aria-pressed=\"true\">Контуры</button></div>",
-      "css": ".ds-map-row{display:flex;gap:8px;padding:12px;background:var(--map-sea, #cfe0dc)} .ds-map-btn{min-width:40px;min-height:40px;background:rgba(231,223,199,.95);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px;padding:7px 12px;border-radius:4px;cursor:pointer} .ds-map-btn:hover{background:var(--panel-raised, #d2c6a0)} .ds-map-btn.is-on{background:var(--sage-dim, #2e3d30);border-color:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8)} .ds-map-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+      "css": ".ds-map-row{display:flex;gap:8px;padding:12px;background:var(--map-sea, #cfe0dc)} .ds-map-btn{min-width:40px;min-height:40px;background:var(--overlay, rgba(231,223,199,.95));border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px);padding:7px 12px;border-radius:4px;cursor:pointer} .ds-map-btn:hover{background:var(--panel-raised, #d2c6a0)} .ds-map-btn.is-on{background:var(--sage-dim, #2e3d30);border-color:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8)} .ds-map-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
     },
     {
       "name": "Поле ввода",
@@ -405,7 +405,7 @@
       "refersTo": "input",
       "description": "Поле «вдавлено» в лист: фон темнее панели, рамка ржавеет в фокусе.",
       "html": "<label class=\"ds-label\">Город<input class=\"ds-input\" type=\"text\" placeholder=\"Начните вводить название…\"></label>",
-      "css": ".ds-label{display:block;width:300px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:12px;color:var(--text-dim, #59513a)} .ds-input{display:block;width:100%;margin-top:4px;box-sizing:border-box;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);border-radius:3px;padding:8px 10px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:14px} .ds-input::placeholder{color:var(--text-dim, #59513a)} .ds-input:focus{outline:none;border-color:var(--amber-dim, #7c4222)}"
+      "css": ".ds-label{display:block;width:300px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a)} .ds-input{display:block;width:100%;margin-top:4px;box-sizing:border-box;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);border-radius:3px;padding:8px 10px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-4, 15px)} .ds-input::placeholder{color:var(--text-dim, #59513a);font-style:italic;opacity:1} .ds-input{caret-color:var(--amber, #924e28)} .ds-input:focus{outline:none;border-color:var(--amber-dim, #7c4222)}"
     },
     {
       "name": "Чипы фильтров",
@@ -413,7 +413,7 @@
       "refersTo": "chip",
       "description": "Курсивные ярлыки фильтров; выбранный — глубокая ржавчина.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-on\">Отдых</button><button class=\"ds-chip\">Работа</button><button class=\"ds-chip\">С семьёй</button></div>",
-      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:6px} .ds-chip{padding:5px 10px;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);border-radius:3px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-style:italic;font-size:12px;color:var(--text-dim, #59513a);cursor:pointer} .ds-chip:hover{color:var(--text, #2b3b2e)} .ds-chip.is-on{background:var(--amber-dim, #7c4222);border-color:var(--amber-dim, #7c4222);color:var(--on-accent, #f3ecd8)} .ds-chip:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:6px} .ds-chip{padding:5px 10px;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);border-radius:3px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-style:italic;font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a);cursor:pointer} .ds-chip:hover{color:var(--text, #2b3b2e)} .ds-chip.is-on{background:var(--amber-dim, #7c4222);border-color:var(--amber-dim, #7c4222);color:var(--on-accent, #f3ecd8)} .ds-chip:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
     },
     {
       "name": "Окно",
@@ -421,7 +421,7 @@
       "refersTo": "modal-panel",
       "description": "Вклеенный лист: страница с рамкой, заголовок Playfair курсивом, линейка под шапкой.",
       "html": "<div class=\"ds-modal\"><div class=\"ds-modal-head\"><h2>Итоги года</h2><button aria-label=\"Закрыть\">×</button></div><div class=\"ds-modal-body\">Стран <b>12</b> · Городов <b>48</b></div></div>",
-      "css": ".ds-modal{width:360px;background:var(--panel, #e7dfc7);border:1px solid var(--line, #c4b78f);border-radius:6px;color:var(--text, #2b3b2e);overflow:hidden} .ds-modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line, #c4b78f)} .ds-modal-head h2{margin:0;font-family:'Twemoji Country Flags', 'Playfair Display', serif;font-style:italic;font-weight:700;font-size:20px} .ds-modal-head button{background:none;border:none;color:var(--text-dim, #59513a);font-size:20px;cursor:pointer} .ds-modal-head button:hover{color:var(--text, #2b3b2e)} .ds-modal-body{padding:16px 20px;font-family:'Twemoji Country Flags', 'Courier Prime', monospace;font-size:12px;color:var(--text-dim, #59513a)} .ds-modal-body b{color:var(--text, #2b3b2e)}"
+      "css": ".ds-modal{width:360px;background:var(--panel, #e7dfc7);border:1px solid var(--line, #c4b78f);border-radius:6px;color:var(--text, #2b3b2e);overflow:hidden} .ds-modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line, #c4b78f)} .ds-modal-head h2{margin:0;font-family:var(--font-display, 'Twemoji Country Flags', 'Playfair Display', serif);font-style:italic;font-weight:700;font-size:var(--fs-6, 20px)} .ds-modal-head button{background:none;border:none;color:var(--text-dim, #59513a);font-size:20px;cursor:pointer} .ds-modal-head button:hover{color:var(--text, #2b3b2e)} .ds-modal-body{padding:16px 20px;font-family:var(--font-figures, 'Twemoji Country Flags', 'Courier Prime Figures', 'EB Garamond', monospace);font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a)} .ds-modal-body b{color:var(--text, #2b3b2e)}"
     },
     {
       "name": "Нижние вкладки (телефон)",
@@ -429,7 +429,7 @@
       "refersTo": "tab-bar",
       "description": "Пять вкладок внизу экрана; выбранная — ржавая с чертой сверху.",
       "html": "<nav class=\"ds-mnav\"><button class=\"ds-mnav-btn is-on\" aria-selected=\"true\">Карта</button><button class=\"ds-mnav-btn\">Список</button><button class=\"ds-mnav-btn\">Фильтры</button><button class=\"ds-mnav-btn\">Добавить</button><button class=\"ds-mnav-btn\">Ещё</button></nav>",
-      "css": ".ds-mnav{display:flex;width:380px;height:58px;background:var(--panel, #e7dfc7);border-top:1px solid var(--line, #c4b78f);box-shadow:0 -2px 12px rgba(24,18,10,.1)} .ds-mnav-btn{flex:1;position:relative;background:none;border:none;color:var(--text-dim, #59513a);font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:12px;cursor:pointer} .ds-mnav-btn.is-on{color:var(--amber, #924e28)} .ds-mnav-btn.is-on::before{content:'';position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--amber, #924e28)} .ds-mnav-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:-2px}"
+      "css": ".ds-mnav{display:flex;width:380px;height:58px;background:var(--panel, #e7dfc7);border-top:1px solid var(--line, #c4b78f);box-shadow:0 -2px 12px rgba(24,18,10,.1)} .ds-mnav-btn{flex:1;position:relative;background:none;border:none;color:var(--text-dim, #59513a);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-2, 13px);cursor:pointer} .ds-mnav-btn.is-on{color:var(--amber, #924e28)} .ds-mnav-btn.is-on::before{content:'';position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--amber, #924e28)} .ds-mnav-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:-2px}"
     },
     {
       "name": "Всплывающее сообщение",
@@ -437,7 +437,7 @@
       "refersTo": "toast",
       "description": "Пилюля глубокого мха вверху по центру; может нести «Отменить».",
       "html": "<div class=\"ds-toast\">Отмечено: Казань · <u>Отменить</u></div>",
-      "css": ".ds-toast{display:inline-block;background:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8);padding:8px 16px;border-radius:20px;font-family:'Twemoji Country Flags', 'EB Garamond', serif;font-size:13px}"
+      "css": ".ds-toast{display:inline-block;background:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8);padding:8px 16px;border-radius:20px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px)}"
     }
   ],
   "narrative": {
@@ -453,7 +453,12 @@
     "rules": [
       {
         "name": "Правило двух карандашей",
-        "body": "Ржавый — для действия и текущего выбора, мох — для отмеченного и подтверждённого. Третьего яркого акцента в интерфейсе нет; сургуч — только для опасного.",
+        "body": "Ржавый — для действия и текущего выбора, мох — для отмеченного и подтверждённого. Третьего яркого акцента в интерфейсе нет; сургуч — только для опасного. Выбранное в любом переключателе панели или окна («Записи / Статистика», вкладки импорта, график бега, режим квиза) — ржавая заливка со сливочным текстом и углами 3 px, а не моховая пилюля и не одна рамка. Моховая заливка остаётся только у включённых режимов на самой карте («Контуры», «Дуги»); кнопка-переход («Глобус» ↔ «Карта») не заливается.",
+        "section": "colors"
+      },
+      {
+        "name": "Правило поверхностей браузера",
+        "body": "Подсказки в полях — выцветшие чернила курсивом, курсор ввода — ржавый, выделение текста — ржавая калька, рамка фокуса с клавиатуры — ржавая 2 px, галочки и ползунки — ржавые (`accent-color`), полосы прокрутки — цветом линейки. Поле даты оформлено как остальные поля, а календарь и значки в полях следуют теме (`color-scheme`). Серые цвета браузера по умолчанию в интерфейсе не остаются.",
         "section": "colors"
       },
       {
@@ -468,12 +473,12 @@
       },
       {
         "name": "Правило шкалы",
-        "body": "Размер текста — только из шкалы `--fs-1…--fs-7` (11, 12, 13, 14, 16, 20, 24 px). Мельче 11 px текста нет; декоративные цифры и значки от 26 px задаются числом.",
+        "body": "Размер текста — только из шкалы `--fs-1…--fs-7` (12, 13, 14, 15, 16, 20, 24 px). Мельче 12 px текста нет: у Garamond маленькие строчные, и 12 px Garamond на глаз как 9–10 px рубленого шрифта. Декоративные цифры и значки от 26 px задаются числом.",
         "section": "typography"
       },
       {
         "name": "Правило машинки",
-        "body": "Всё, что считают, — цифры, километры, коды аэропортов, легенда — набирается Courier Prime. Всё, что читают, — Garamond. Заголовки окон — только Playfair курсивом.",
+        "body": "Всё, что считают, — цифры, километры, коды аэропортов — набирается Courier Prime. Всё, что читают, — Garamond, в том числе русские слова внутри машинописной строки (это делает `--font-figures` сам). Заголовки окон — только Playfair курсивом. Полужирного курсива у Garamond нет: курсив внутри полужирного — начертание 500, а не искусственный жирный.",
         "section": "typography"
       },
       {
@@ -485,7 +490,7 @@
     "dos": [
       "Do держать карту главным героем: новые панели — вклеенные листы по краям или шторка снизу, а не плашки по центру карты.",
       "Do брать цвета, размеры текста и слои только из переменных (`--amber`, `--fs-*`, `--z-*`); новый цвет — сначала переменная, и для тёмной темы тоже.",
-      "Do набирать цифры и счётчики Courier Prime, заголовки окон — Playfair курсивом, остальное — EB Garamond, всегда с `'Twemoji Country Flags'` впереди.",
+      "Do задавать шрифт только переменными `--font-display`, `--font-text`, `--font-figures` (флаги в них уже впереди): цифры и счётчики — машинкой, заголовки окон — Playfair курсивом, остальное — EB Garamond.",
       "Do проверять каждый новый элемент в светлой и тёмной теме, на телефоне (412 × 860) и компьютере (1366 × 900).",
       "Do показывать нажатие и выбор как оттиск или плотную заливку чернилами.",
       "Do делать кнопки на карте и в нижней панели не меньше 40 px."
@@ -493,7 +498,7 @@
     "donts": [
       "Don't превращать атлас в типовое приложение: белый фон, синие кнопки, скруглённые карточки с мягкими тенями (отвергнуто владельцем).",
       "Don't вводить третий яркий акцент рядом с ржавчиной и мхом; сургуч — только для опасного.",
-      "Don't ставить текст мельче 11 px или с контрастом ниже 4,5 : 1.",
+      "Don't ставить текст мельче 12 px или с контрастом ниже 4,5 : 1.",
       "Don't давать тень плоским панелям и разделам; тень — только у парящего над картой.",
       "Don't подключать шрифты, значки или картинки со сторонних сайтов."
     ]
