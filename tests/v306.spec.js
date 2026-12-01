@@ -102,3 +102,24 @@ test('итоги года: «(впервые)» — настоящий курс�
   expect(await i.evaluate(el => getComputedStyle(el).fontWeight)).toBe('500');
   expectNoErrors(errors);
 });
+
+test('замена точки маршрута: подсказки не накрывают пояснение и кнопку «Обновить координаты»', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'форма та же в обеих раскладках');
+  const { errors } = await openApp(page);
+  await page.route('**/nominatim.openstreetmap.org/**', () => {}); // сеть не нужна
+  await page.evaluate(() => startEdit(allEntries.find(e => e.id === 'rt_city')));
+  await page.locator('[data-wp-edit="1"]').click();
+  await page.fill('#editWaypointSearch', 'Тверь');
+  await expect(page.locator('#editWaypointSuggest [data-wp-pick]').first()).toBeVisible();
+  await page.locator('#refreshWaypointsBtn').scrollIntoViewIfNeeded();
+  const layout = await page.evaluate(() => {
+    const box = document.getElementById('editWaypointSuggest').getBoundingClientRect();
+    const hint = document.querySelector('#editWaypointsField .hint').getBoundingClientRect();
+    const btn = document.getElementById('refreshWaypointsBtn');
+    const r = btn.getBoundingClientRect();
+    return { boxBottom: box.bottom, hintTop: hint.top, onButton: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === btn };
+  });
+  expect(layout.hintTop).toBeGreaterThanOrEqual(layout.boxBottom - 1);
+  expect(layout.onButton).toBe(true);
+  expectNoErrors(errors);
+});
