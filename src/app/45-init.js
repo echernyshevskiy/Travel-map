@@ -136,7 +136,6 @@ const STATS_NAV = [
   };
   stickTop();
   window.addEventListener('resize', stickTop);
-  if (MNAV_MQ.addEventListener) MNAV_MQ.addEventListener('change', stickTop);
   const isCollapsed = t => t.classList.contains('collapsed');
   const syncAll = () => {
     nav.querySelector('[data-sn-all]').textContent = items.every(x => isCollapsed(x.title)) ? 'Развернуть всё' : 'Свернуть всё';

@@ -5381,10 +5381,10 @@ body.map-full #mapWrap {
      тут не годится — панели и карте досталось бы по паре сотен пикселей.
      Ставим рядом, панель уже обычной. */
 @media (orientation: landscape) and (max-height: 600px) {
-  .layout {
+  :where(body:not(.mnav)) .layout {
     flex-direction: row;
   }
-  #sidebar {
+  :where(body:not(.mnav)) #sidebar {
     width: 262px;
     max-width: 46%;
     max-height: none;
@@ -5392,27 +5392,27 @@ body.map-full #mapWrap {
     border-right: 1px solid var(--line);
     border-bottom: none;
   }
-  #mapWrap {
+  :where(body:not(.mnav)) #mapWrap {
     flex: 1;
     height: 100%;
   }
-  header {
+  :where(body:not(.mnav)) header {
     padding: 5px 12px;
   }
-  header h1 {
+  :where(body:not(.mnav)) header h1 {
     font-size: var(--fs-5);
   }
-  .header-btn {
+  :where(body:not(.mnav)) .header-btn {
     padding: 4px 8px;
     font-size: var(--fs-1);
   }
-  .section {
+  :where(body:not(.mnav)) .section {
     padding: 9px 12px;
   }
-  .stats {
+  :where(body:not(.mnav)) .stats {
     display: none;
   }
-  #scrollTopBtn {
+  :where(body:not(.mnav)) #scrollTopBtn {
     position: absolute;
     left: 208px;
     right: auto;
@@ -5422,33 +5422,33 @@ body.map-full #mapWrap {
     height: 30px;
     font-size: var(--fs-3);
   }
-  .legend {
+  :where(body:not(.mnav)) .legend {
     bottom: 54px;
     right: 8px;
     font-size: var(--fs-1);
     padding: 6px 8px;
     max-width: 46%;
   }
-  .map-glance {
+  :where(body:not(.mnav)) .map-glance {
     bottom: 54px;
   }
-  .timeline-bar {
+  :where(body:not(.mnav)) .timeline-bar {
     left: 8px;
     right: 8px;
     bottom: 6px;
     padding: 6px 9px;
     gap: 7px;
   }
-  .modal-panel {
+  :where(body:not(.mnav)) .modal-panel {
     max-height: 94vh;
   }
-  .pp-spread {
+  :where(body:not(.mnav)) .pp-spread {
     flex-direction: row;
   }
-  .pp-page {
+  :where(body:not(.mnav)) .pp-page {
     min-height: 0;
   }
-  .pp-cover {
+  :where(body:not(.mnav)) .pp-cover {
     min-height: 0;
   }
 }
@@ -5775,416 +5775,418 @@ body.quiz-map .compass-rose {
 #listSwitch {
   display: none;
 }
-@media (max-width: 768px) and (min-height: 601px) {
-  body.mnav {
-    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-  }
-  body.mnav header {
-    padding: 9px 14px;
-    flex-wrap: nowrap;
-  }
-  body.mnav header h1 {
-    font-size: var(--fs-6);
-    width: auto;
-  }
-  body.mnav header::after {
-    display: none;
-  }
-  body.mnav .layout {
-    flex-direction: column;
-  }
-  body.mnav #mapWrap {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-  }
+/* Телефонная раскладка (нижние вкладки). Включает её не медиа-запрос, а класс
+   body.mnav из 44-mobile-nav.js: экранная клавиатура уменьшает высоту окна,
+   и запрос «не ниже 601 px» выключал раскладку прямо во время ввода —
+   панель закрывалась, а поле теряло фокус */
+body.mnav {
+  padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+body.mnav header {
+  padding: 9px 14px;
+  flex-wrap: nowrap;
+}
+body.mnav header h1 {
+  font-size: var(--fs-6);
+  width: auto;
+}
+body.mnav header::after {
+  display: none;
+}
+body.mnav .layout {
+  flex-direction: column;
+}
+body.mnav #mapWrap {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+body.mnav #sidebar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  height: min(74vh, calc(100% - 120px));
+  max-height: none;
+  width: auto;
+  z-index: var(--z-sheet);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -10px 30px rgb(var(--shade-rgb) / 0.28);
+  transform: translateY(calc(100% + 70px));
+  visibility: hidden;
+  transition:
+    transform 0.24s ease,
+    visibility 0s linear 0.24s;
+  overscroll-behavior: contain;
+}
+body.mnav.mtab-open #sidebar {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.24s ease;
+}
+@media (prefers-reduced-motion: reduce) {
   body.mnav #sidebar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-    height: min(74vh, calc(100% - 120px));
-    max-height: none;
-    width: auto;
-    z-index: var(--z-sheet);
-    border: 1px solid var(--line);
-    border-bottom: none;
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -10px 30px rgb(var(--shade-rgb) / 0.28);
-    transform: translateY(calc(100% + 70px));
-    visibility: hidden;
-    transition:
-      transform 0.24s ease,
-      visibility 0s linear 0.24s;
-    overscroll-behavior: contain;
+    transition: none;
   }
-  body.mnav.mtab-open #sidebar {
-    transform: none;
-    visibility: visible;
-    transition: transform 0.24s ease;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    body.mnav #sidebar {
-      transition: none;
-    }
-  }
-  body.mnav #sidebar > [data-mtab] {
-    display: none;
-  }
-  body.mnav.mtab-list #sidebar > [data-mtab='list'],
-  body.mnav.mtab-filters #sidebar > [data-mtab='filters'],
-  body.mnav.mtab-add #sidebar > [data-mtab='add'],
-  body.mnav.mtab-more #sidebar > [data-mtab='more'] {
-    display: block;
-  }
-  body.mnav.mtab-list #glanceBar:empty {
-    display: none;
-  }
-  /* в списке сначала поиск и сами записи, статистика — после */
-  body.mnav #mnavSheetHead {
-    order: -10;
-  }
-  body.mnav #glanceBar {
-    order: -3;
-  }
-  /* переключатель «Записи / Статистика»: длинный список больше не отделяет от статистики */
-  body.mnav.mtab-list #sidebar > #listSwitch {
-    display: flex;
-  }
-  body.mnav #listSwitch {
-    order: -4;
-    position: sticky;
-    top: 61px;
-    z-index: 4;
-    gap: 6px;
-    padding: 8px 14px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-  }
-  body.mnav #listSwitch button {
-    flex: 1;
-    padding: 8px 6px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--panel-raised);
-    color: var(--text-dim);
-    font-family: 'EB Garamond', serif;
-    font-size: var(--fs-4);
-    cursor: pointer;
-  }
-  body.mnav #listSwitch button[aria-selected='true'] {
-    background: var(--amber);
-    border-color: var(--amber);
-    color: var(--on-accent);
-  }
-  body.mnav #listSwitch button span {
-    opacity: 0.75;
-    font-size: var(--fs-2);
-  }
-  body.mnav.list-stats #mnavSearchSection,
-  body.mnav.list-stats #entryList {
-    display: none !important;
-  }
-  body.mnav:not(.list-stats) #mnavStatsSection {
-    display: none !important;
-  }
-  body.mnav #mnavSearchSection {
-    order: -2;
-  }
-  body.mnav #entryList {
-    order: -1;
-    flex: none;
-    overflow: visible;
-  }
-  body.mnav #mnavSheetHead {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    padding: 14px 14px 10px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-    touch-action: none;
-  }
-  body.mnav .mnav-grip {
-    position: absolute;
-    top: 5px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 38px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--line);
-  }
-  body.mnav #mnavSheetTitle {
-    flex: 1;
-    font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
-    font-style: italic;
-    font-weight: 700;
-    font-size: var(--fs-5);
-    color: var(--text);
-  }
-  body.mnav #mnavCloseBtn {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--panel-raised);
-    border: 1px solid var(--line);
-    color: var(--text-dim);
-    font-size: var(--fs-4);
-    cursor: pointer;
-  }
-  body.mnav #scrollTopBtn {
-    position: fixed;
-    left: auto;
-    right: 14px;
-    top: auto;
-    bottom: calc(58px + 14px + env(safe-area-inset-bottom, 0px));
-  }
-  /* «Ещё»: кнопки шапки сеткой, крупно */
-  body.mnav #moreActionsSlot .header-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    width: 100%;
-    overflow: visible;
-  }
-  body.mnav #moreActionsSlot .stats {
-    display: none;
-  }
-  body.mnav #moreActionsSlot .header-btn {
-    width: 100%;
-    padding: 12px 10px;
-    font-size: var(--fs-4);
-    white-space: normal;
-    text-align: center;
-  }
-  body.mnav #moreActionsSlot .header-menu-wrap {
-    display: contents;
-  }
-  /* Три ступени от частого к редкому (v3.00): сверху без подзаголовка — то, ради
+}
+body.mnav #sidebar > [data-mtab] {
+  display: none;
+}
+body.mnav.mtab-list #sidebar > [data-mtab='list'],
+body.mnav.mtab-filters #sidebar > [data-mtab='filters'],
+body.mnav.mtab-add #sidebar > [data-mtab='add'],
+body.mnav.mtab-more #sidebar > [data-mtab='more'] {
+  display: block;
+}
+body.mnav.mtab-list #glanceBar:empty {
+  display: none;
+}
+/* в списке сначала поиск и сами записи, статистика — после */
+body.mnav #mnavSheetHead {
+  order: -10;
+}
+body.mnav #glanceBar {
+  order: -3;
+}
+/* переключатель «Записи / Статистика»: длинный список больше не отделяет от статистики */
+body.mnav.mtab-list #sidebar > #listSwitch {
+  display: flex;
+}
+body.mnav #listSwitch {
+  order: -4;
+  position: sticky;
+  top: 61px;
+  z-index: 4;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+body.mnav #listSwitch button {
+  flex: 1;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel-raised);
+  color: var(--text-dim);
+  font-family: 'EB Garamond', serif;
+  font-size: var(--fs-4);
+  cursor: pointer;
+}
+body.mnav #listSwitch button[aria-selected='true'] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-accent);
+}
+body.mnav #listSwitch button span {
+  opacity: 0.75;
+  font-size: var(--fs-2);
+}
+body.mnav.list-stats #mnavSearchSection,
+body.mnav.list-stats #entryList {
+  display: none !important;
+}
+body.mnav:not(.list-stats) #mnavStatsSection {
+  display: none !important;
+}
+body.mnav #mnavSearchSection {
+  order: -2;
+}
+body.mnav #entryList {
+  order: -1;
+  flex: none;
+  overflow: visible;
+}
+body.mnav #mnavSheetHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 14px 14px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  touch-action: none;
+}
+body.mnav .mnav-grip {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+body.mnav #mnavSheetTitle {
+  flex: 1;
+  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-5);
+  color: var(--text);
+}
+body.mnav #mnavCloseBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: var(--fs-4);
+  cursor: pointer;
+}
+body.mnav #scrollTopBtn {
+  position: fixed;
+  left: auto;
+  right: 14px;
+  top: auto;
+  bottom: calc(58px + 14px + env(safe-area-inset-bottom, 0px));
+}
+/* «Ещё»: кнопки шапки сеткой, крупно */
+body.mnav #moreActionsSlot .header-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  overflow: visible;
+}
+body.mnav #moreActionsSlot .stats {
+  display: none;
+}
+body.mnav #moreActionsSlot .header-btn {
+  width: 100%;
+  padding: 12px 10px;
+  font-size: var(--fs-4);
+  white-space: normal;
+  text-align: center;
+}
+body.mnav #moreActionsSlot .header-menu-wrap {
+  display: contents;
+}
+/* Три ступени от частого к редкому (v3.00): сверху без подзаголовка — то, ради
      чего открывают вкладку, залитыми кнопками; ниже «Итоги» — рамкой; в самом
      низу свёрнутые «Данные и настройки» — обслуживание, нужное редко. */
-  body.mnav #moreActionsSlot .more-group-title {
-    display: block;
-    grid-column: 1 / -1;
-    margin: 14px 0 0;
-  }
-  body.mnav #moreActionsSlot #openPassportBtn {
-    order: 1;
-  }
-  body.mnav #moreActionsSlot #openRecapBtn {
-    order: 2;
-  }
-  body.mnav #moreActionsSlot #openQuizBtn {
-    order: 3;
-  }
-  body.mnav #moreActionsSlot #openGalleryBtn {
-    order: 4;
-  }
-  body.mnav #moreActionsSlot #openPhotoImportBtn {
-    order: 5;
-  }
-  body.mnav #moreActionsSlot #openTableBtn {
-    order: 6;
-  }
-  body.mnav #moreActionsSlot #openRunningBtn {
-    order: 7;
-  }
-  body.mnav #moreActionsSlot #moreGroupSummary {
-    order: 20;
-  }
-  body.mnav #moreActionsSlot #openCalendarBtn {
-    order: 21;
-  }
-  body.mnav #moreActionsSlot #openCollectionsBtn {
-    order: 22;
-  }
-  body.mnav #moreActionsSlot #openMilestonesBtn {
-    order: 23;
-  }
-  body.mnav #moreActionsSlot #openCompareBtn {
-    order: 24;
-  }
-  body.mnav #moreActionsSlot #openDiaryBtn {
-    order: 25;
-  }
-  body.mnav #moreActionsSlot #openTravelerBtn {
-    order: 26;
-  }
-  body.mnav #moreActionsSlot #exportSnapshotBtn {
-    order: 27;
-  }
-  body.mnav #moreActionsSlot #moreDataToggle {
-    order: 40;
-  }
-  body.mnav #moreActionsSlot #openDiagnosticsBtn {
-    order: 41;
-  }
-  body.mnav #moreActionsSlot #openChangelogBtn {
-    order: 42;
-  }
-  /* выпадающее «Итоги» внутри панели не нужно: его пункты стоят прямо в сетке */
-  body.mnav #moreActionsSlot #openSummaryMenu {
-    display: none;
-  }
-  body.mnav #moreActionsSlot .header-menu {
-    display: contents !important;
-  }
-  body.mnav #moreActionsSlot .header-menu-item {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    color: var(--text);
-    font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
-    font-size: var(--fs-4);
-    padding: 12px 10px;
-    text-align: center;
-    cursor: pointer;
-    width: 100%;
-  }
-  /* Заливка значит «частое», а не «откуда пришла кнопка»: Паспорт и Год в
+body.mnav #moreActionsSlot .more-group-title {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 14px 0 0;
+}
+body.mnav #moreActionsSlot #openPassportBtn {
+  order: 1;
+}
+body.mnav #moreActionsSlot #openRecapBtn {
+  order: 2;
+}
+body.mnav #moreActionsSlot #openQuizBtn {
+  order: 3;
+}
+body.mnav #moreActionsSlot #openGalleryBtn {
+  order: 4;
+}
+body.mnav #moreActionsSlot #openPhotoImportBtn {
+  order: 5;
+}
+body.mnav #moreActionsSlot #openTableBtn {
+  order: 6;
+}
+body.mnav #moreActionsSlot #openRunningBtn {
+  order: 7;
+}
+body.mnav #moreActionsSlot #moreGroupSummary {
+  order: 20;
+}
+body.mnav #moreActionsSlot #openCalendarBtn {
+  order: 21;
+}
+body.mnav #moreActionsSlot #openCollectionsBtn {
+  order: 22;
+}
+body.mnav #moreActionsSlot #openMilestonesBtn {
+  order: 23;
+}
+body.mnav #moreActionsSlot #openCompareBtn {
+  order: 24;
+}
+body.mnav #moreActionsSlot #openDiaryBtn {
+  order: 25;
+}
+body.mnav #moreActionsSlot #openTravelerBtn {
+  order: 26;
+}
+body.mnav #moreActionsSlot #exportSnapshotBtn {
+  order: 27;
+}
+body.mnav #moreActionsSlot #moreDataToggle {
+  order: 40;
+}
+body.mnav #moreActionsSlot #openDiagnosticsBtn {
+  order: 41;
+}
+body.mnav #moreActionsSlot #openChangelogBtn {
+  order: 42;
+}
+/* выпадающее «Итоги» внутри панели не нужно: его пункты стоят прямо в сетке */
+body.mnav #moreActionsSlot #openSummaryMenu {
+  display: none;
+}
+body.mnav #moreActionsSlot .header-menu {
+  display: contents !important;
+}
+body.mnav #moreActionsSlot .header-menu-item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-size: var(--fs-4);
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  width: 100%;
+}
+/* Заливка значит «частое», а не «откуда пришла кнопка»: Паспорт и Год в
      путешествиях — пункты меню «Итоги», но стоят в верхней ступени и залиты, а
      «Проверка данных» — в разделе данных, рамкой, как соседи. */
-  body.mnav #moreActionsSlot #openPassportBtn,
-  body.mnav #moreActionsSlot #openRecapBtn {
-    background: var(--panel-raised);
-    font-weight: 600;
-  }
-  body.mnav #moreActionsSlot #openDiagnosticsBtn {
-    background: var(--panel);
-    font-weight: 400;
-  }
-  body.mnav #moreActionsSlot .more-data-toggle {
-    display: flex;
-    grid-column: 1 / -1;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    margin: 18px 0 0;
-    padding: 10px 0 2px;
-    background: none;
-    border: none;
-    border-top: 1px solid var(--line);
-    color: var(--text-dim);
-    font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
-    font-weight: 600;
-    font-size: var(--fs-2);
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    text-align: left;
-    cursor: pointer;
-  }
-  body.mnav #moreActionsSlot .more-data-toggle::before {
-    content: '▸';
-    font-size: var(--fs-1);
-    line-height: 1;
-  }
-  body.mnav.more-data-open #moreActionsSlot .more-data-toggle::before {
-    content: '▾';
-  }
-  .more-data-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--amber);
-  }
-  .more-data-dot[hidden] {
-    display: none;
-  }
-  body.mnav:not(.more-data-open) #moreActionsSlot #openDiagnosticsBtn,
-  body.mnav:not(.more-data-open) #moreActionsSlot #openChangelogBtn,
-  body.mnav.mtab-more:not(.more-data-open) #sidebar > [data-mtab='more']:not(#moreSection) {
-    display: none;
-  }
-  #mnavBar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: var(--z-mnav);
-    height: calc(58px + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -2px 12px rgb(var(--shade-rgb) / 0.1);
-  }
-  body.mnav #mnavBar {
-    display: flex;
-  }
-  body.mnav.map-full #mnavBar {
-    display: none;
-  }
-  /* сообщения на телефоне — внизу, над вкладками: там их видно и до «Отменить»
+body.mnav #moreActionsSlot #openPassportBtn,
+body.mnav #moreActionsSlot #openRecapBtn {
+  background: var(--panel-raised);
+  font-weight: 600;
+}
+body.mnav #moreActionsSlot #openDiagnosticsBtn {
+  background: var(--panel);
+  font-weight: 400;
+}
+body.mnav #moreActionsSlot .more-data-toggle {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 18px 0 0;
+  padding: 10px 0 2px;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-weight: 600;
+  font-size: var(--fs-2);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  text-align: left;
+  cursor: pointer;
+}
+body.mnav #moreActionsSlot .more-data-toggle::before {
+  content: '▸';
+  font-size: var(--fs-1);
+  line-height: 1;
+}
+body.mnav.more-data-open #moreActionsSlot .more-data-toggle::before {
+  content: '▾';
+}
+:where(body.mnav) .more-data-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+:where(body.mnav) .more-data-dot[hidden] {
+  display: none;
+}
+body.mnav:not(.more-data-open) #moreActionsSlot #openDiagnosticsBtn,
+body.mnav:not(.more-data-open) #moreActionsSlot #openChangelogBtn,
+body.mnav.mtab-more:not(.more-data-open) #sidebar > [data-mtab='more']:not(#moreSection) {
+  display: none;
+}
+:where(body.mnav) #mnavBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-mnav);
+  height: calc(58px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -2px 12px rgb(var(--shade-rgb) / 0.1);
+}
+body.mnav #mnavBar {
+  display: flex;
+}
+body.mnav.map-full #mnavBar {
+  display: none;
+}
+/* сообщения на телефоне — внизу, над вкладками: там их видно и до «Отменить»
      дотягивается большой палец; вверху они закрывали название и кнопки карты */
-  /* печать на телефоне — сверху, во всю ширину: низ занят шторкой и «Отменить» */
-  body.mnav .new-stamp {
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
-  body.mnav .toast {
-    top: auto;
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 10px);
-    width: max-content;
-    max-width: calc(100% - 24px);
-  }
-  body.mnav.map-full .toast {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  }
-  body.mnav .toast.has-undo {
-    width: calc(100% - 24px);
-  }
-  body.mnav.map-full {
-    padding-bottom: 0;
-  }
-  .mnav-btn {
-    flex: 1;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
-    font-size: var(--fs-2);
-    cursor: pointer;
-    padding: 6px 0 4px;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .mnav-btn[aria-selected='true'] {
-    color: var(--amber);
-  }
-  .mnav-btn[aria-selected='true']::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 28%;
-    right: 28%;
-    height: 2px;
-    border-radius: 0 0 2px 2px;
-    background: var(--amber);
-  }
-  .mnav-dot {
-    display: none;
-    position: absolute;
-    top: 7px;
-    left: calc(50% + 8px);
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--amber);
-    border: 1.5px solid var(--panel);
-  }
-  .mnav-dot.on {
-    display: block;
-  }
+/* печать на телефоне — сверху, во всю ширину: низ занят шторкой и «Отменить» */
+body.mnav .new-stamp {
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 12px;
+  right: 12px;
+  width: auto;
+}
+body.mnav .toast {
+  top: auto;
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 10px);
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+body.mnav.map-full .toast {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+body.mnav .toast.has-undo {
+  width: calc(100% - 24px);
+}
+body.mnav.map-full {
+  padding-bottom: 0;
+}
+:where(body.mnav) .mnav-btn {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-size: var(--fs-2);
+  cursor: pointer;
+  padding: 6px 0 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(body.mnav) .mnav-btn[aria-selected='true'] {
+  color: var(--amber);
+}
+:where(body.mnav) .mnav-btn[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28%;
+  right: 28%;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--amber);
+}
+:where(body.mnav) .mnav-dot {
+  display: none;
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 8px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 1.5px solid var(--panel);
+}
+:where(body.mnav) .mnav-dot.on {
+  display: block;
 }
 
 /* ---------- глобус ---------- */
