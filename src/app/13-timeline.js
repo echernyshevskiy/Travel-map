@@ -129,9 +129,9 @@ function updateRouteStops() {
         pane: 'routePane',
         renderer: routeRenderer,
         radius: 4.5,
-        color: '#2B3B2E',
+        color: themeInk('--pin-ring', '#2B3B2E'),
         weight: 1.5,
-        fillColor: e.color || DEFAULT_COLOR.route,
+        fillColor: pinCanvas(e.color || DEFAULT_COLOR.route),
         fillOpacity: 1
       })
         .bindTooltip(`${escapeHtml(cleanPlaceName(name))} <span style="opacity:.7;">· ${escapeHtml(e.name)}</span>`, { direction: 'top', offset: [0, -4] })

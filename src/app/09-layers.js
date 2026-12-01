@@ -14,6 +14,23 @@ function pinPaint(color) {
   const v = PIN_VARS[String(color).toLowerCase()];
   return v ? `var(${v})` : color;
 }
+// То же для холста (линии и остановки маршрутов): он не понимает var(…), поэтому
+// берём уже вычисленный цвет переменной для текущей темы.
+function themeInk(name, fallback) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+function pinCanvas(color) {
+  const v = PIN_VARS[String(color).toLowerCase()];
+  return v ? themeInk(v, color) : color;
+}
+// при смене темы перекрашиваем только цвет линий — видимость по ленте лет не трогаем
+function repaintRouteInks() {
+  allEntries.forEach(entry => {
+    const layer = layers[entry.id];
+    if (entry.type === 'route' && layer && layer.setStyle) layer.setStyle({ color: pinCanvas(entry.color) });
+  });
+  updateRouteStops();
+}
 function cityIcon(color, favorite, isWishlist) {
   const c = pinPaint(color || DEFAULT_COLOR.city);
   if (isWishlist) {
@@ -135,8 +152,8 @@ function sanitizeRace(r) {
 // линия маршрута: перелёт — тонкий пунктир (это путь по воздуху, а не по земле),
 // маршрут «по прямой» (сервис дорог не ответил) — штрихи, обычный трек — сплошная
 function routeLineStyle(entry) {
-  if (isFlight(entry)) return { color: entry.color, weight: 2, opacity: 0.8, dashArray: '2,7', lineCap: 'round' };
-  return { color: entry.color, weight: 3, opacity: 0.85, dashArray: entry.isEstimated ? '8,5' : null, lineCap: 'round' };
+  if (isFlight(entry)) return { color: pinCanvas(entry.color), weight: 2, opacity: 0.8, dashArray: '2,7', lineCap: 'round' };
+  return { color: pinCanvas(entry.color), weight: 3, opacity: 0.85, dashArray: entry.isEstimated ? '8,5' : null, lineCap: 'round' };
 }
 
 function migrateEntry(entry) {

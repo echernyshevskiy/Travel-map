@@ -214,7 +214,7 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
   }
 
   const hi = [];
-  if (r.longest) hi.push(['самый длинный маршрут', `${r.longest.name} · ${(r.longest.distanceKm || 0).toFixed(1)} км`]);
+  if (r.longest) hi.push(['самый длинный маршрут', `${r.longest.name} · ${formatKm(r.longest.distanceKm)}`]);
   if (r.gain > 0) hi.push(['набор высоты', `${Math.round(r.gain).toLocaleString('ru-RU')} м`]);
   if (r.flights) hi.push(['перелёты', `${r.flights} · ${Math.round(r.flightKm).toLocaleString('ru-RU')} км в воздухе`]);
   if (r.topCity) hi.push(['чаще всего', `${r.topCity[0]} · ${r.topCity[1]}`]);

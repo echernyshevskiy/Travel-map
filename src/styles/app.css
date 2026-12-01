@@ -323,6 +323,12 @@ body.mnav .filter-apply .save-btn {
   color: var(--text);
   background: var(--panel);
 }
+/* запас внизу панели: кнопка «наверх» висит над правым краем строк и иначе
+   закрывала «Удалить» у последней записи */
+#sidebar::after {
+  content: '';
+  flex: 0 0 64px;
+}
 #bootOverlay {
   position: fixed;
   inset: 0;
@@ -466,6 +472,7 @@ input[type='text'],
 input[type='password'],
 input[type='number'],
 input[type='url'],
+input[type='date'],
 textarea {
   width: 100%;
   background: var(--bg);
@@ -487,6 +494,27 @@ input,
 textarea {
   caret-color: var(--amber);
 }
+/* Поверхности браузера — тоже из палитры атласа (правило поверхностей браузера):
+   календарь и значок в поле даты — по теме, галочки — ржавые, полосы прокрутки —
+   карандашной линейкой, рамка фокуса с клавиатуры — ржавая. */
+input,
+select,
+textarea {
+  color-scheme: light;
+}
+[data-theme='dark'] input,
+[data-theme='dark'] select,
+[data-theme='dark'] textarea {
+  color-scheme: dark;
+}
+:root {
+  accent-color: var(--amber);
+  scrollbar-color: var(--line) transparent;
+}
+:where(button, a, summary, select, [role='button'], [role='tab'], [tabindex]):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
 ::selection {
   background: var(--selection);
   color: var(--text);
@@ -504,6 +532,13 @@ textarea {
 .type-toggle {
   display: flex;
   gap: 6px;
+}
+/* поля под выбранный тип начинаются со своей подписи; `label:first-of-type`
+   снимал с неё отступ, и «Город» прилипал к кнопкам статуса */
+#countryFields,
+#cityFields,
+#routeFields {
+  margin-top: 10px;
 }
 .type-btn {
   flex: 1;
@@ -1136,17 +1171,18 @@ body.quiz-map .map-welcome {
   flex: none;
   font: inherit;
   font-size: var(--fs-2);
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 6px 12px;
+  border-radius: 3px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--text);
   cursor: pointer;
   white-space: nowrap;
 }
+/* раздел на экране — текущий выбор: ржавая заливка, как в остальных переключателях */
 .stats-nav button.on {
-  background: var(--sage-dim);
-  border-color: var(--sage-dim);
+  background: var(--amber);
+  border-color: var(--amber);
   color: var(--on-accent);
 }
 .stats-nav button.sn-all {
@@ -1836,11 +1872,17 @@ details.sea-all > summary {
   line-height: 1.45;
 }
 .modal-sub {
-  padding: 6px 20px 14px;
+  padding: 12px 20px 14px;
   font-size: var(--fs-2);
   color: var(--text-dim);
   font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
   flex-shrink: 0;
+}
+/* пояснение фразой, а не счётчик: читают — значит Garamond (правило машинки) */
+.modal-sub.modal-sub-text {
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-size: var(--fs-3);
+  line-height: 1.45;
 }
 .bulk-bar {
   display: flex;
@@ -6439,8 +6481,10 @@ body.globe-mode .globe-only {
   border: none;
   background: none;
   color: var(--amber);
-  font-family: 'EB Garamond', serif;
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
   font-size: var(--fs-3);
+  line-height: 1.4; /* длинная ссылка переносится на две строки — «normal» давал 1,29 */
+  text-align: left;
   cursor: pointer;
   text-decoration: underline dotted;
   text-underline-offset: 3px;
@@ -6819,6 +6863,10 @@ body.stabs.stab-data #sidebar > [data-mtab='more']:not(#moreSection),
 body.stabs.stab-stats #sidebar > #mnavStatsSection,
 body.stabs.stab-list #sidebar > #entryList {
   display: block;
+}
+/* список на компьютере листается сам, панель — нет: запас под «наверх» не нужен */
+body.stabs.stab-list #sidebar::after {
+  display: none;
 }
 @media (max-width: 900px) {
   #sideTabs [data-stab] {
