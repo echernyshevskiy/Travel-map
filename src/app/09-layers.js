@@ -1,6 +1,21 @@
 // ---------- rendering ----------
+// Цвета палитры формы идут на карту через переменные --pin-* (app.css): в тёмной
+// теме те же цвета светлеют, иначе моховые точки тонут в тёмной оливе. Свой цвет
+// не из палитры остаётся как есть. В данных по-прежнему хранится hex.
+const PIN_VARS = {
+  '#a6592e': '--pin-rust',
+  '#3f5240': '--pin-moss',
+  '#4f6a86': '--pin-blue',
+  '#b8862b': '--pin-ochre',
+  '#7a3e5a': '--pin-plum',
+  '#2e6f73': '--pin-teal'
+};
+function pinPaint(color) {
+  const v = PIN_VARS[String(color).toLowerCase()];
+  return v ? `var(${v})` : color;
+}
 function cityIcon(color, favorite, isWishlist) {
-  const c = color || DEFAULT_COLOR.city;
+  const c = pinPaint(color || DEFAULT_COLOR.city);
   if (isWishlist) {
     return L.divIcon({
       className: '',
@@ -13,14 +28,14 @@ function cityIcon(color, favorite, isWishlist) {
     return L.divIcon({
       className: '',
       // векторное сердце с тёмной обводкой — как у обычных точек, без размытой тени
-      html: `<svg width="18" height="16" viewBox="0 0 18 16" style="display:block;overflow:visible;"><path d="M9 15.2C4.6 11.9 1 9 1 5.3 1 2.9 2.9 1 5.2 1c1.5 0 2.9.8 3.8 2 .9-1.2 2.3-2 3.8-2C15.1 1 17 2.9 17 5.3c0 3.7-3.6 6.6-8 9.9z" fill="${c}" stroke="#2B3B2E" stroke-width="2" stroke-linejoin="round"/></svg>`,
+      html: `<svg width="18" height="16" viewBox="0 0 18 16" style="display:block;overflow:visible;"><path d="M9 15.2C4.6 11.9 1 9 1 5.3 1 2.9 2.9 1 5.2 1c1.5 0 2.9.8 3.8 2 .9-1.2 2.3-2 3.8-2C15.1 1 17 2.9 17 5.3c0 3.7-3.6 6.6-8 9.9z" style="fill:${c};stroke:var(--pin-ring);" stroke-width="2" stroke-linejoin="round"/></svg>`,
       iconSize: [18, 16],
       iconAnchor: [9, 9]
     });
   }
   return L.divIcon({
     className: '',
-    html: `<div style="width:12px;height:12px;border-radius:50%;background:${c};border:2px solid var(--map-ink);"></div>`,
+    html: `<div style="width:12px;height:12px;border-radius:50%;background:${c};border:2px solid var(--pin-ring);"></div>`,
     iconSize: [12, 12],
     iconAnchor: [6, 6]
   });

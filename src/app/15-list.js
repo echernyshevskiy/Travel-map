@@ -54,7 +54,7 @@ function entryGhostRowHtml(entry) {
   const h = lastAction && lastAction.rowHeight;
   const size = h ? ` style="height:${Math.round(h)}px;"` : '';
   return `<div class="entry-row entry-ghost" data-ghost-id="${escapeAttr(entry.id)}"${size}>
-    <div class="dot ${entry.type}" style="background:${entry.color};"></div>
+    <div class="dot ${entry.type}" style="background:${pinPaint(entry.color)};"></div>
     <div class="entry-main">
       <div class="entry-name">${escapeHtml(entry.name)}</div>
       <div class="entry-meta">удалено</div>
@@ -82,7 +82,7 @@ function entryRowHtml(entry) {
   if (entry.hidden && !READ_ONLY) meta += ` · 🔒`;
   const heart = entry.type === 'city' ? entry.favorite : null;
   return `<div class="entry-row" data-entry-id="${escapeAttr(entry.id)}">
-    <div class="dot ${entry.type}" style="background:${entry.color};"></div>
+    <div class="dot ${entry.type}" style="background:${pinPaint(entry.color)};"></div>
     <div class="entry-main">
       <div class="entry-name" style="${entry.status === 'wishlist' ? 'font-style:italic;' : ''}">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${escapeHtml(entry.name)}</div>
       <div class="entry-meta mono">${meta}</div>
