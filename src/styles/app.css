@@ -1,13 +1,26 @@
 :root {
-  /* Шкала размеров текста (B4): мельче 11 px текста нет. Крупные декоративные
-     цифры и значки (от 26 px) задаются числом. Проверка — scripts/lint.mjs. */
-  --fs-1: 11px; /* подписи, мелкие пометки */
-  --fs-2: 12px; /* вторичный текст */
-  --fs-3: 13px; /* основной текст списков и окон */
-  --fs-4: 14px; /* поля ввода, кнопки */
+  /* Шкала размеров текста (B4, v3.06): мельче 12 px текста нет — у Garamond
+     маленькие строчные, 12 px Garamond на глаз как 9–10 px рубленого шрифта.
+     Крупные декоративные цифры и значки (от 26 px) задаются числом.
+     Проверка — scripts/lint.mjs. */
+  --fs-1: 12px; /* подписи, мелкие пометки */
+  --fs-2: 13px; /* вторичный текст */
+  --fs-3: 14px; /* основной текст списков и окон */
+  --fs-4: 15px; /* поля ввода, кнопки */
   --fs-5: 16px; /* заголовки разделов */
   --fs-6: 20px; /* заголовки окон */
   --fs-7: 24px; /* крупные числа */
+
+  /* Шрифты (v3.06). Флаги — первыми: без них на Windows флаги стран буквами.
+     «Цифры»: Courier Prime Figures — это Courier Prime только для цифр,
+     латиницы и знаков при числах (правила @font-face — в vite.config.mjs).
+     Русские слова, пробелы и знаки препинания берутся из следующего в списке
+     Garamond. Так в любой строке цифры машинописные, а слова книжные
+     («считают — машинкой, читают — Garamond»), и вид не зависит от системного
+     моноширинного шрифта телефона (у Courier Prime нет кириллицы). */
+  --font-display: 'Twemoji Country Flags', 'Playfair Display', serif;
+  --font-text: 'Twemoji Country Flags', 'EB Garamond', serif;
+  --font-figures: 'Twemoji Country Flags', 'Courier Prime Figures', 'EB Garamond', monospace;
 
   /* Слои (z-index, B5): снизу вверх. Внутри одного блока можно 1–9 числом. */
   --z-map-ui: 500; /* легенда, сводка, роза ветров, лента лет */
@@ -189,13 +202,20 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
+  /* без одиноких слов в последней строке подписей и пояснений */
+  text-wrap: pretty;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
 .mono {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
 }
 header {
   padding: 14px 20px;
@@ -207,7 +227,7 @@ header {
   flex-shrink: 0;
 }
 header h1 {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-6);
   font-weight: 700;
@@ -238,7 +258,7 @@ header h1 span {
 }
 .filter-count {
   margin: 0;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-2);
   color: var(--text-dim);
 }
@@ -251,7 +271,7 @@ header h1 span {
   border: 1px solid var(--line);
   border-radius: 3px;
   color: var(--text);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   cursor: pointer;
 }
@@ -277,7 +297,7 @@ body.mnav .filter-apply .save-btn {
 .stats {
   display: flex;
   gap: 18px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-2);
   color: var(--text-dim);
 }
@@ -347,7 +367,7 @@ body.mnav .filter-apply .save-btn {
   text-align: center;
 }
 .boot-title {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-7);
@@ -355,7 +375,7 @@ body.mnav .filter-apply .save-btn {
   margin-bottom: 8px;
 }
 .boot-sub {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   letter-spacing: 1px;
@@ -380,7 +400,7 @@ body.mnav .filter-apply .save-btn {
   background: repeating-linear-gradient(45deg, var(--panel-raised), var(--panel-raised) 6px, var(--panel) 6px, var(--panel) 12px);
   border: 1px dashed var(--line);
   border-radius: 4px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   text-align: center;
@@ -391,7 +411,7 @@ body.mnav .filter-apply .save-btn {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-4);
@@ -404,7 +424,7 @@ body.mnav .filter-apply .save-btn {
   padding-top: 0;
 }
 .entry-year-head span {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-style: normal;
   font-weight: 400;
   font-size: var(--fs-1);
@@ -426,7 +446,7 @@ body.mnav .filter-apply .save-btn {
   border-bottom: 1px solid var(--line);
 }
 .section-title {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-weight: 600;
   font-size: var(--fs-2);
   text-transform: uppercase;
@@ -480,7 +500,7 @@ textarea {
   color: var(--text);
   border-radius: 3px;
   padding: 8px 10px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
 }
 /* подсказка в поле — свои выцветшие чернила, а не серый браузера (был 3,1 : 1) */
@@ -595,7 +615,7 @@ textarea {
   border: none;
   color: var(--on-accent);
   font-weight: 600;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-5);
   border-radius: 3px;
   cursor: pointer;
@@ -617,7 +637,7 @@ textarea {
   border-radius: 3px;
   cursor: pointer;
   font-size: var(--fs-2);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
 }
 .chips {
   display: flex;
@@ -630,7 +650,7 @@ textarea {
   border: 1px solid var(--line);
   border-radius: 3px;
   font-size: var(--fs-2);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-style: italic;
   color: var(--text-dim);
   cursor: pointer;
@@ -697,7 +717,7 @@ textarea {
   font-weight: 600;
 }
 .entry-meta {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 2px;
@@ -739,7 +759,7 @@ textarea {
   border: none;
   padding: 0;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -776,7 +796,7 @@ textarea {
   font-size: var(--fs-1);
   color: var(--text-dim);
   z-index: var(--z-map-ui);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   /* не даём легенде вылезать за карту */
   max-width: min(280px, calc(100% - 32px));
   box-sizing: border-box;
@@ -827,7 +847,7 @@ textarea {
   width: auto;
   border-radius: 16px;
   padding: 0 10px 0 30px;
-  font-family: 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   color: var(--text);
   background: var(--panel-raised) !important;
@@ -881,13 +901,13 @@ textarea {
 .map-glance.collapsed .mg-compact {
   display: block;
   white-space: nowrap;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   letter-spacing: 0.5px;
 }
 .mg-compact b {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-4);
@@ -946,7 +966,7 @@ body.quiz-map .map-welcome {
 }
 .map-welcome-title {
   margin: 0 30px 0 0;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -967,7 +987,7 @@ body.quiz-map .map-welcome {
   border: none;
   border-radius: 3px;
   color: var(--on-accent);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-5);
   font-weight: 600;
   cursor: pointer;
@@ -1011,7 +1031,7 @@ body.quiz-map .map-welcome {
   margin: 10px 0 0;
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
@@ -1064,6 +1084,8 @@ body.quiz-map .map-welcome {
   font-size: var(--fs-1);
   color: var(--text-dim); /* было opacity 0,55 — 2,4 : 1 */
   line-height: 1.5;
+  /* источники читают, а не считают: латинские названия машинкой пестрили */
+  font-family: var(--font-text);
 }
 /* подписи на контурной карте */
 .leaflet-label-pane {
@@ -1076,7 +1098,7 @@ body.quiz-map .map-welcome {
   pointer-events: none !important;
   white-space: nowrap;
   color: var(--text);
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: var(--font-text);
   line-height: 1.1;
   text-shadow:
     0 0 2px var(--panel),
@@ -1200,7 +1222,7 @@ body.quiz-map .map-welcome {
   color: var(--text);
 }
 .sea-summary b {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: var(--font-text);
   font-size: var(--fs-6);
   font-style: italic;
 }
@@ -1258,7 +1280,7 @@ details.sea-all > summary {
   padding: 8px 16px;
   border-radius: 20px;
   font-size: var(--fs-3);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   z-index: var(--z-toast);
   display: none;
   max-width: 80%;
@@ -1349,7 +1371,7 @@ details.sea-all > summary {
 }
 .new-stamp-title {
   margin: 0;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -1360,7 +1382,7 @@ details.sea-all > summary {
 }
 .new-stamp-text {
   margin: 5px 0 10px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   line-height: 1.35;
   color: rgb(var(--pp-sepia-rgb));
@@ -1372,7 +1394,7 @@ details.sea-all > summary {
   border: none;
   border-radius: 3px;
   color: var(--pp-gold);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1498,7 +1520,7 @@ details.sea-all > summary {
   border: 1px solid var(--amber-dim);
   border-radius: 4px;
   color: var(--amber-dim);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   cursor: pointer;
 }
@@ -1626,7 +1648,7 @@ details.sea-all > summary {
   font-size: var(--fs-3);
 }
 .waypoint-index {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   color: var(--text-dim);
   font-size: var(--fs-1);
   width: 16px;
@@ -1678,7 +1700,7 @@ details.sea-all > summary {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   background: var(--panel-raised);
 }
@@ -1690,7 +1712,7 @@ details.sea-all > summary {
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   text-decoration: none;
   color: inherit;
@@ -1728,7 +1750,7 @@ details.sea-all > summary {
   border: none;
   cursor: pointer;
   padding: 9px 14px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   color: var(--text);
   border-bottom: 1px solid var(--line);
@@ -1747,7 +1769,7 @@ details.sea-all > summary {
   padding: 7px 14px;
   border-radius: 3px;
   font-size: var(--fs-3);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -1784,7 +1806,7 @@ details.sea-all > summary {
   flex-shrink: 0;
 }
 .modal-header h2 {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-6);
   margin: 0;
@@ -1875,12 +1897,12 @@ details.sea-all > summary {
   padding: 12px 20px 14px;
   font-size: var(--fs-2);
   color: var(--text-dim);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   flex-shrink: 0;
 }
 /* пояснение фразой, а не счётчик: читают — значит Garamond (правило машинки) */
 .modal-sub.modal-sub-text {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   line-height: 1.45;
 }
@@ -1902,7 +1924,7 @@ details.sea-all > summary {
   font-size: var(--fs-2);
 }
 .bulk-count {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-2);
   color: var(--text);
   font-weight: 700;
@@ -1947,7 +1969,7 @@ details.sea-all > summary {
   position: sticky;
   top: 0;
   background: var(--panel);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -2013,7 +2035,7 @@ details.sea-all > summary {
   color: var(--text-dim);
 }
 .stat-row b {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   color: var(--text);
   font-weight: 700;
   flex-shrink: 0;
@@ -2036,7 +2058,7 @@ details.sea-all > summary {
   width: 14px;
   flex-shrink: 0;
   color: var(--amber);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
 }
 .top-name {
@@ -2048,7 +2070,7 @@ details.sea-all > summary {
 }
 .top-count {
   color: var(--text-dim);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   flex-shrink: 0;
 }
@@ -2074,19 +2096,19 @@ details.sea-all > summary {
   min-height: 2px;
 }
 .year-bar-label {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   white-space: nowrap;
 }
 .year-bar-val {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text);
   white-space: nowrap;
 }
 .pace-value-label {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text);
   white-space: nowrap;
@@ -2124,13 +2146,13 @@ details.sea-all > summary {
   width: 76px;
   flex-shrink: 0;
   text-align: right;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
 .calendar-table {
   border-collapse: collapse;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-3);
   width: 100%;
 }
@@ -2153,7 +2175,7 @@ details.sea-all > summary {
   position: sticky;
   left: 0;
   background: var(--panel-raised);
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   color: var(--text);
@@ -2193,13 +2215,13 @@ details.sea-all > summary {
   min-height: 3px;
 }
 .season-cnt {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text);
   line-height: 1;
 }
 .season-lbl {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   line-height: 1;
@@ -2218,7 +2240,7 @@ details.sea-all > summary {
   padding: 12px 13px;
 }
 .recap-num {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 26px;
@@ -2226,7 +2248,7 @@ details.sea-all > summary {
   line-height: 1.1;
 }
 .recap-label {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -2243,11 +2265,16 @@ details.sea-all > summary {
 .recap-hi .stat-row:last-child {
   border-bottom: none;
 }
+/* «(впервые)»: полужирного курсива у Garamond нет — браузер рисовал
+   искусственный жирный; курсив 500 есть настоящий */
+.recap-hi .stat-row b i {
+  font-weight: 500;
+}
 .recap-share {
   padding: 4px 20px 18px;
 }
 .recap-share-title {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-2);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2288,7 +2315,7 @@ details.sea-all > summary {
   padding: 24px 20px;
 }
 .gal-year {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-5);
@@ -2301,7 +2328,7 @@ details.sea-all > summary {
   align-items: baseline;
 }
 .gal-year span {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-style: normal;
   font-size: var(--fs-1);
   opacity: 0.7;
@@ -2350,7 +2377,7 @@ details.sea-all > summary {
   opacity: 0.75;
 }
 .gal-album-label {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   letter-spacing: 0.5px;
@@ -2363,7 +2390,7 @@ details.sea-all > summary {
 }
 .gal-cap em {
   font-style: normal;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   display: block;
@@ -2376,7 +2403,7 @@ details.sea-all > summary {
 .gal-album-link {
   display: block;
   margin-top: 3px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--sage);
   text-decoration: none;
@@ -2402,7 +2429,7 @@ details.sea-all > summary {
   background: var(--panel);
   border: 1px solid var(--amber-dim); /* на --panel-raised контраст был 3,7 : 1 */
   color: var(--amber);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   padding: 5px 11px;
   border-radius: 4px;
@@ -2431,7 +2458,7 @@ details.sea-all > summary {
   padding: 16px 20px 4px;
 }
 .tp-title {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 26px;
@@ -2439,7 +2466,7 @@ details.sea-all > summary {
   color: var(--text);
 }
 .tp-period {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   letter-spacing: 1px;
@@ -2453,11 +2480,11 @@ details.sea-all > summary {
 .tp-flags span {
   font-size: var(--fs-2);
   color: var(--text-dim);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
 }
 .tp-intro {
   padding: 12px 20px 0;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-5);
   line-height: 1.65;
   color: var(--text);
@@ -2465,7 +2492,7 @@ details.sea-all > summary {
 }
 .tp-intro::first-letter {
   float: left;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: normal;
   font-weight: 700;
   font-size: 44px;
@@ -2488,7 +2515,7 @@ details.sea-all > summary {
 }
 .tp-stat b {
   display: block;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -2498,14 +2525,14 @@ details.sea-all > summary {
 .tp-stat span {
   display: block;
   margin-top: 3px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 .tp-section {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -2534,7 +2561,7 @@ details.sea-all > summary {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
 }
 .tp-stop-body {
@@ -2552,14 +2579,14 @@ details.sea-all > summary {
   color: var(--amber);
 }
 .tp-stop-meta {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 3px;
 }
 .tp-stop-via {
   margin-top: 5px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   color: var(--text);
   line-height: 1.45;
@@ -2575,7 +2602,7 @@ details.sea-all > summary {
 .elev-legend {
   display: flex;
   justify-content: space-between;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 1px;
@@ -2635,7 +2662,7 @@ details.sea-all > summary {
   box-shadow: none;
   padding: 0 4px;
   border-radius: 2px;
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   color: var(--map-ink);
 }
@@ -2667,7 +2694,7 @@ details.sea-all > summary {
 }
 .tp-stop-note {
   margin-top: 8px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   line-height: 1.6;
   color: var(--text);
@@ -2682,7 +2709,7 @@ details.sea-all > summary {
   width: 100%;
   min-height: 80px;
   margin: 0;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   line-height: 1.6;
 }
@@ -2697,7 +2724,7 @@ details.sea-all > summary {
   color: var(--text);
   border-radius: 4px;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   padding: 5px 12px;
 }
@@ -2715,7 +2742,7 @@ details.sea-all > summary {
   color: var(--text-dim);
   border-radius: 4px;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   padding: 5px 10px;
 }
@@ -2760,7 +2787,7 @@ details.sea-all > summary {
   background: var(--map-sea);
 }
 .cpop {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   text-align: center;
   min-width: 190px;
   /* карточка не выше экрана: при двадцати поездках она не помещалась на телефоне */
@@ -2778,7 +2805,7 @@ details.sea-all > summary {
   line-height: 1.3;
 }
 .cpop-name {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-5);
   color: var(--text);
@@ -2797,7 +2824,7 @@ details.sea-all > summary {
   color: var(--text-dim);
   border-radius: 3px;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-1);
   padding: 3px 9px;
 }
@@ -2806,14 +2833,14 @@ details.sea-all > summary {
   color: var(--amber);
 }
 .cpop-place-name {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-4);
   color: var(--text);
   margin-bottom: 4px;
 }
 .cpop-place-wait {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
@@ -2845,7 +2872,7 @@ details.sea-all > summary {
   font-style: italic;
 }
 .cpop-sec {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -2886,7 +2913,7 @@ details.sea-all > summary {
   color: var(--sage);
   border-radius: 3px;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   padding: 4px 8px;
   max-width: 100%;
@@ -2911,7 +2938,7 @@ details.sea-all > summary {
   color: var(--amber-ink);
   border-radius: 3px;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   padding: 4px 9px;
 }
@@ -2932,7 +2959,7 @@ details.sea-all > summary {
 }
 .cmp-label {
   grid-column: 1 / -1;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -2941,7 +2968,7 @@ details.sea-all > summary {
   text-align: center;
 }
 .cmp-val {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -2956,7 +2983,7 @@ details.sea-all > summary {
 }
 .cmp-val small {
   display: block;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-style: normal;
   font-weight: 400;
   font-size: var(--fs-1);
@@ -2965,7 +2992,7 @@ details.sea-all > summary {
   line-height: 1.3;
 }
 .cmp-delta {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   padding: 2px 7px;
   border-radius: 10px;
@@ -2990,7 +3017,7 @@ details.sea-all > summary {
   margin-bottom: 4px;
 }
 .cmp-head b {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-6);
   color: var(--amber);
@@ -3007,7 +3034,7 @@ details.sea-all > summary {
   border-top: 1px solid var(--line);
 }
 .cmp-new-title {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.3px;
   text-transform: uppercase;
@@ -3024,7 +3051,7 @@ details.sea-all > summary {
   border: 1px solid var(--line);
   border-radius: 3px;
   padding: 3px 8px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   color: var(--text);
 }
@@ -3056,7 +3083,7 @@ details.sea-all > summary {
   border-radius: 3px;
   background: var(--panel-raised);
   color: var(--text-dim);
-  font-family: 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   cursor: pointer;
   width: auto;
@@ -3096,12 +3123,12 @@ details.sea-all > summary {
   flex-wrap: wrap;
 }
 .gtl-trip-head b {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-5);
 }
 .gtl-trip-head span {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
@@ -3126,7 +3153,7 @@ details.sea-all > summary {
   flex-wrap: wrap;
 }
 .gtl-row small {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   flex-basis: 100%;
@@ -3164,7 +3191,7 @@ label.gtl-row small {
   flex: 1 1 180px;
 }
 #fltText {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-3);
   resize: vertical;
 }
@@ -3173,7 +3200,7 @@ label.gtl-row small {
   min-width: 0;
 }
 .flt-main b {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-weight: 700;
 }
 .flt-row select {
@@ -3193,7 +3220,7 @@ label.gtl-row small {
 /* ---------- коллекции ---------- */
 .coll-group {
   margin: 16px 0 8px;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -3214,7 +3241,7 @@ label.gtl-row small {
   border-radius: 6px;
   background: var(--panel-raised);
   cursor: pointer;
-  font-family: 'EB Garamond', serif;
+  font-family: var(--font-text);
   color: var(--text);
   width: 100%;
 }
@@ -3229,7 +3256,7 @@ label.gtl-row small {
 }
 .coll-card b {
   display: block;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-5);
@@ -3237,7 +3264,7 @@ label.gtl-row small {
 }
 .coll-card small {
   display: block;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 3px;
@@ -3250,7 +3277,7 @@ label.gtl-row small {
   margin: 6px 0 10px;
 }
 .coll-head .coll-big {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 26px;
@@ -3311,7 +3338,7 @@ label.gtl-row small {
 }
 .coll-item .ci-name small {
   display: block;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
@@ -3348,7 +3375,7 @@ label.gtl-row small {
   list-style-position: inside;
 }
 .coll-cc summary small {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-left: 8px;
@@ -3385,7 +3412,7 @@ label.gtl-row small {
   max-width: calc(100% - 130px);
 }
 .collection-chip b {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   white-space: nowrap;
   overflow: hidden;
@@ -3410,7 +3437,7 @@ label.gtl-row small {
 /* ---------- окно «Бег» ---------- */
 .run-h {
   margin: 22px 0 10px;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -3449,7 +3476,7 @@ label.gtl-row small {
 .run-next-days {
   text-align: center;
   min-width: 58px;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 30px;
@@ -3458,7 +3485,7 @@ label.gtl-row small {
 }
 .run-next-days small {
   display: block;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-style: normal;
   font-weight: 400;
   font-size: var(--fs-1);
@@ -3502,14 +3529,14 @@ label.gtl-row small {
   background: var(--amber);
 }
 .pb-dist {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 .pb-time {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 28px;
@@ -3522,7 +3549,7 @@ label.gtl-row small {
   font-size: var(--fs-7);
 }
 .pb-pace {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--amber-dim);
   margin-top: 2px;
@@ -3539,7 +3566,7 @@ label.gtl-row small {
 .pb-delta {
   display: inline-block;
   margin-top: 6px;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   padding: 1px 6px;
   border-radius: 10px;
@@ -3583,7 +3610,7 @@ label.gtl-row small {
   margin-top: 4px;
 }
 .medal-meta {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 2px;
@@ -3608,7 +3635,7 @@ label.gtl-row small {
   border: none;
   background: none;
   padding: 3px 10px;
-  font-family: 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-style: normal;
   font-weight: 400;
   font-size: var(--fs-3);
@@ -3625,7 +3652,7 @@ label.gtl-row small {
   overflow: visible;
 }
 .run-prog .axis {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   fill: var(--text-dim);
 }
@@ -3650,7 +3677,7 @@ label.gtl-row small {
   grid-template-columns: 44px repeat(12, minmax(0, 1fr)) 54px;
   gap: 3px;
   align-items: center;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
@@ -3659,7 +3686,7 @@ label.gtl-row small {
   font-size: var(--fs-1);
 }
 .run-cal .rc-y {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-4);
@@ -3714,7 +3741,7 @@ label.gtl-row small {
   text-align: left;
   padding: 5px 6px;
   border-bottom: 1px solid var(--line);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -3736,20 +3763,20 @@ label.gtl-row small {
 }
 .race-where {
   display: block;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 2px;
 }
 .race-num {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   white-space: nowrap;
 }
 .race-share {
   display: inline-block;
   padding: 1px 6px;
   border-radius: 9px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   border: 1px solid var(--line);
   color: var(--text-dim);
@@ -3794,7 +3821,7 @@ label.gtl-row small {
 }
 .race-form label {
   display: block;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -3857,7 +3884,7 @@ label.gtl-row small {
   gap: 4px 10px;
 }
 .glance-num {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -3865,7 +3892,7 @@ label.gtl-row small {
   line-height: 1.1;
 }
 .glance-num small {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-style: normal;
   font-weight: 400;
   font-size: var(--fs-2);
@@ -3878,7 +3905,7 @@ label.gtl-row small {
 }
 .glance-note {
   margin-top: 5px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 0.5px;
   color: var(--text-dim);
@@ -3897,7 +3924,7 @@ label.gtl-row small {
   }
 }
 .cl-day {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-4);
@@ -3919,7 +3946,7 @@ label.gtl-row small {
 .cl-act {
   flex-shrink: 0;
   width: 64px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -3941,7 +3968,7 @@ label.gtl-row small {
 }
 .cl-name em {
   font-style: normal;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   display: block;
@@ -3949,7 +3976,7 @@ label.gtl-row small {
 }
 .cl-time {
   flex-shrink: 0;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
@@ -3967,7 +3994,7 @@ label.gtl-row small {
   flex-shrink: 0;
   width: 52px;
   text-align: right;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -3984,7 +4011,7 @@ label.gtl-row small {
   line-height: 1.35;
 }
 .milestone-when {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 2px;
@@ -4021,7 +4048,7 @@ label.gtl-row small {
   color: var(--amber);
 }
 .diary-when {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   white-space: nowrap;
@@ -4029,7 +4056,7 @@ label.gtl-row small {
 }
 .diary-note {
   margin-top: 5px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   color: var(--text);
   line-height: 1.55;
@@ -4042,13 +4069,13 @@ label.gtl-row small {
   border-radius: 2px;
 }
 .diary-trip {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-top: 4px;
 }
 .diary-year {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-5);
@@ -4061,7 +4088,7 @@ label.gtl-row small {
   align-items: baseline;
 }
 .diary-year span {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-style: normal;
   font-size: var(--fs-1);
   opacity: 0.7;
@@ -4120,13 +4147,13 @@ label.gtl-row small {
   line-height: 1.5;
 }
 .backup-reminder b {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-weight: 700;
 }
 .diag-badge {
   display: inline-block;
   margin-left: 6px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   font-weight: 700;
   background: var(--amber);
@@ -4143,7 +4170,7 @@ label.gtl-row small {
   border-bottom: none;
 }
 .diag-section-title {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-5);
@@ -4160,7 +4187,7 @@ label.gtl-row small {
   line-height: 1.5;
 }
 .diag-count-badge {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   background: var(--amber-dim);
   color: var(--on-accent);
@@ -4193,7 +4220,7 @@ label.gtl-row small {
   color: var(--text-dim);
   border-radius: 3px;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-1);
   padding: 2px 8px;
   white-space: nowrap;
@@ -4206,7 +4233,7 @@ label.gtl-row small {
   color: var(--text-dim);
   font-size: var(--fs-2);
   margin-top: 2px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
 }
 /* разделы проверки без находок — одной строкой внизу */
 .diag-clean details > summary {
@@ -4294,7 +4321,7 @@ label.gtl-row small {
   box-shadow: inset 14px 0 18px -14px rgb(var(--pp-shadow-rgb) / 0.45);
 }
 .pp-page-head {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -4342,7 +4369,7 @@ label.gtl-row small {
   left: 0;
   right: 0;
   text-align: center;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: rgb(var(--pp-sepia-rgb) / 0.45);
 }
@@ -4352,7 +4379,7 @@ label.gtl-row small {
   justify-content: center;
   height: 100%;
   min-height: 200px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-style: italic;
   font-size: var(--fs-2);
   color: rgb(var(--pp-sepia-rgb) / 0.4);
@@ -4405,7 +4432,7 @@ label.gtl-row small {
   filter: drop-shadow(0 1px 1px rgb(var(--black-rgb) / 0.35));
 }
 .pp-cover-country {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-1);
   letter-spacing: 3.2px;
   text-transform: uppercase;
@@ -4418,14 +4445,14 @@ label.gtl-row small {
   gap: 2px;
 }
 .pp-cover-title {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 27px;
   letter-spacing: 6px;
   text-transform: uppercase;
 }
 .pp-cover-sub {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-style: italic;
   font-size: var(--fs-3);
   opacity: 0.78;
@@ -4458,7 +4485,7 @@ label.gtl-row small {
   border-radius: 1px;
 }
 .pp-cover-count {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1px;
   opacity: 0.75;
@@ -4495,7 +4522,7 @@ label.gtl-row small {
 }
 .pp-badge-body b {
   display: block;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   font-weight: 600;
   color: var(--pp-ink);
@@ -4503,7 +4530,7 @@ label.gtl-row small {
 }
 .pp-badge-body em {
   display: block;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-style: normal;
   font-size: var(--fs-1);
   color: rgb(var(--pp-sepia-rgb) / 0.65);
@@ -4523,13 +4550,13 @@ label.gtl-row small {
   gap: 2px;
 }
 .pp-bio-photo b {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-size: 26px;
   color: var(--pp-cover-1);
   line-height: 1;
 }
 .pp-bio-photo span {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: rgb(var(--pp-sepia-rgb) / 0.6);
   text-align: center;
@@ -4550,14 +4577,14 @@ label.gtl-row small {
 }
 .pp-bio-field label {
   display: block;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: rgb(var(--pp-sepia-rgb) / 0.55);
 }
 .pp-bio-field div {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   color: var(--pp-ink);
   font-weight: 600;
@@ -4571,7 +4598,7 @@ label.gtl-row small {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-1);
   color: rgb(var(--pp-oval-rgb) / 0.55);
@@ -4584,7 +4611,7 @@ label.gtl-row small {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid rgb(var(--pp-sepia-light-rgb) / 0.3);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 1.5px;
   color: rgb(var(--pp-mrz-rgb) / 0.55);
@@ -4629,7 +4656,7 @@ label.gtl-row small {
   cursor: default;
 }
 .pp-nav span {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   min-width: 112px;
@@ -4779,14 +4806,14 @@ label.gtl-row small {
   opacity: 0.5;
 }
 .stamp .stamp-name {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-4);
   line-height: 1.2;
 }
 .stamp .stamp-year {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   margin-top: 5px;
   opacity: 0.85;
@@ -4795,7 +4822,7 @@ label.gtl-row small {
   position: absolute;
   top: 6px;
   right: 10px;
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   background: var(--stamp-color, var(--amber-dim));
   color: var(--on-accent);
@@ -4810,7 +4837,7 @@ label.gtl-row small {
   padding: 14px;
 }
 .trip-card h3 {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-5);
   font-weight: 700;
@@ -4818,7 +4845,7 @@ label.gtl-row small {
   margin: 0 0 2px 0;
 }
 .trip-card .trip-years {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-bottom: 10px;
@@ -4839,7 +4866,7 @@ label.gtl-row small {
   color: var(--text-dim);
 }
 .trip-card .trip-stat b {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   color: var(--text);
   font-weight: 700;
   flex-shrink: 0;
@@ -4857,7 +4884,7 @@ label.gtl-row small {
   margin-top: 6px;
 }
 .activity-breakdown-title {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-3);
@@ -4889,7 +4916,7 @@ label.gtl-row small {
 }
 .trip-sublabel {
   display: block;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-1);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -4924,7 +4951,7 @@ label.gtl-row small {
   flex-shrink: 0;
 }
 .story-header h2 {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -4938,7 +4965,7 @@ label.gtl-row small {
   padding: 7px 14px;
   border-radius: 4px;
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
 }
 .story-body {
@@ -4965,7 +4992,7 @@ label.gtl-row small {
 .story-intro {
   max-width: 520px;
   margin: 0 auto 36px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-style: italic;
   font-size: var(--fs-5);
   line-height: 1.7;
@@ -5000,7 +5027,7 @@ label.gtl-row small {
   padding: 18px 22px;
 }
 .story-card-step {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--amber);
   text-transform: uppercase;
@@ -5008,7 +5035,7 @@ label.gtl-row small {
   margin-bottom: 6px;
 }
 .story-card-body h3 {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-7);
@@ -5016,12 +5043,12 @@ label.gtl-row small {
   color: var(--text);
 }
 .story-card-meta {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-2);
   color: var(--text-dim);
 }
 .story-card-notes {
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   font-style: italic;
   margin-top: 12px;
@@ -5097,7 +5124,7 @@ label.gtl-row small {
   top: -15px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-2);
   color: var(--text);
@@ -5111,7 +5138,7 @@ label.gtl-row small {
   z-index: var(--z-map-ui);
   background: rgb(var(--alert-rgb) / 0.94);
   color: var(--cream);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   padding: 7px 14px;
   border-radius: 20px;
@@ -5133,7 +5160,7 @@ label.gtl-row small {
   background: var(--overlay);
   border: 1px solid var(--line);
   color: var(--text);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   padding: 7px 12px;
   border-radius: 4px;
@@ -5201,12 +5228,12 @@ body.map-full #mapWrap {
   width: auto;
   border-radius: 3px;
   padding: 0 12px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   font-style: italic;
 }
 .timeline-year {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-6);
@@ -5467,7 +5494,7 @@ body.map-full #mapWrap {
   white-space: nowrap;
 }
 .ru-regions-list .rr-count {
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
 }
@@ -5542,11 +5569,11 @@ body.map-full #mapWrap {
   background: var(--panel-raised);
   color: var(--text);
   cursor: pointer;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
 }
 .quiz-mode b {
   display: block;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-5);
 }
@@ -5583,7 +5610,7 @@ body.map-full #mapWrap {
 }
 .quiz-record b {
   color: var(--text);
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
 }
 .quiz-start {
   margin-top: 14px;
@@ -5591,7 +5618,7 @@ body.map-full #mapWrap {
 .quiz-progress {
   display: flex;
   justify-content: space-between;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-2);
   color: var(--text-dim);
   margin: 6px 0 10px;
@@ -5606,7 +5633,7 @@ body.map-full #mapWrap {
   line-height: 1.1;
 }
 .quiz-q {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-7);
   color: var(--text);
@@ -5628,7 +5655,7 @@ body.map-full #mapWrap {
   border-radius: 6px;
   background: var(--panel-raised);
   color: var(--text);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-5);
   cursor: pointer;
   text-align: center;
@@ -5637,7 +5664,7 @@ body.map-full #mapWrap {
   border-color: var(--amber-dim);
 }
 .quiz-opt kbd {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   margin-right: 6px;
@@ -5670,7 +5697,7 @@ body.map-full #mapWrap {
   padding: 10px 0;
 }
 .quiz-score {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 54px;
@@ -5871,7 +5898,7 @@ body.mnav #listSwitch button {
   border-radius: 3px;
   background: var(--panel-raised);
   color: var(--text-dim);
-  font-family: 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   cursor: pointer;
 }
@@ -5923,7 +5950,7 @@ body.mnav .mnav-grip {
 }
 body.mnav #mnavSheetTitle {
   flex: 1;
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: var(--fs-5);
@@ -6041,7 +6068,7 @@ body.mnav #moreActionsSlot .header-menu-item {
   border: 1px solid var(--line);
   border-radius: 3px;
   color: var(--text);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   padding: 12px 10px;
   text-align: center;
@@ -6072,7 +6099,7 @@ body.mnav #moreActionsSlot .more-data-toggle {
   border: none;
   border-top: 1px solid var(--line);
   color: var(--text-dim);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-weight: 600;
   font-size: var(--fs-2);
   text-transform: uppercase;
@@ -6155,7 +6182,7 @@ body.mnav.map-full {
   background: none;
   border: none;
   color: var(--text-dim);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-2);
   cursor: pointer;
   padding: 6px 0 4px;
@@ -6228,7 +6255,7 @@ body.globe-mode .service-status {
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 8px 10px 8px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   color: var(--text);
   line-height: 1.35;
@@ -6293,7 +6320,7 @@ body.globe-mode .service-status {
   border-radius: 3px;
   background: var(--panel);
   color: var(--amber);
-  font-family: 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   cursor: pointer;
 }
@@ -6305,7 +6332,7 @@ body.globe-mode .service-status {
   line-height: 1.2;
 }
 .gt-name {
-  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-5);
 }
@@ -6333,7 +6360,7 @@ body.globe-mode .service-status {
   transform: translateX(-50%);
   z-index: 1;
   pointer-events: none;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   color: var(--text-dim);
   background: var(--overlay);
@@ -6364,7 +6391,7 @@ body.globe-mode .service-status {
   border-radius: 3px;
   cursor: pointer;
   font-size: var(--fs-2);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
 }
 .tp-tour-btn {
   margin-top: 8px;
@@ -6386,7 +6413,7 @@ body.globe-mode .service-status {
   border-radius: 6px;
   padding: 8px 10px;
   box-shadow: 0 2px 12px rgb(var(--black-rgb) / 0.18);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
 }
 .globe-tour button {
   flex: none;
@@ -6415,7 +6442,7 @@ body.globe-mode .service-status {
 }
 .gtour-title {
   display: block;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-4);
   white-space: nowrap;
@@ -6467,7 +6494,7 @@ body.globe-mode .globe-only {
   border: 1px solid var(--line);
   border-radius: 3px;
   padding: 3px 7px;
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   color: var(--text);
   white-space: nowrap;
@@ -6483,7 +6510,7 @@ body.globe-mode .globe-only {
   border: none;
   background: none;
   color: var(--amber);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   line-height: 1.4; /* длинная ссылка переносится на две строки — «normal» давал 1,29 */
   text-align: left;
@@ -6512,14 +6539,14 @@ body.globe-mode .globe-only {
   margin-bottom: 14px;
 }
 .tt-kicker {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-size: var(--fs-1);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
 }
 .tt-title {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
   font-size: 28px;
@@ -6528,7 +6555,7 @@ body.globe-mode .globe-only {
   line-height: 1.15;
 }
 .tt-text {
-  font-family: 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-5);
 }
 .tt-tags {
@@ -6604,7 +6631,7 @@ body.globe-mode .globe-only {
   color: var(--text-dim);
 }
 .tt-facts b {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-5);
 }
@@ -6718,7 +6745,7 @@ body.globe-mode .globe-only {
   border: none;
   border-top: 1px dashed var(--line);
   color: var(--amber);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
   font-size: var(--fs-4);
   text-align: left;
   cursor: pointer;
@@ -6774,7 +6801,7 @@ body.mnav .form-actions {
   border-radius: 3px;
   cursor: pointer;
   font-size: var(--fs-2);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-family: var(--font-text);
 }
 .entry-row-flash {
   animation: entryFlash 1.6s ease-out;
@@ -6829,14 +6856,14 @@ body.stabs #mnavSearchSection {
 }
 #sideTabs [data-stab] {
   flex: 1 0 auto;
-  padding: 9px 3px 8px; /* шрифт вырос до шкалы (14 px) — поля поуже, чтобы все пять вкладок помещались */
+  padding: 9px 3px 8px; /* поля узкие, чтобы все пять вкладок помещались в 340 px */
   min-height: 40px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--text-dim);
-  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
-  font-size: var(--fs-4);
+  font-family: var(--font-text);
+  font-size: var(--fs-3); /* 14 px: на ступень 15 px пять вкладок не помещаются */
   white-space: nowrap;
   cursor: pointer;
 }
@@ -6966,7 +6993,7 @@ body.stabs.stab-list #sidebar::after {
   align-items: center;
   justify-content: center;
   color: var(--cream);
-  font-family: 'Twemoji Country Flags', 'Courier Prime', monospace;
+  font-family: var(--font-figures);
   font-weight: 700;
   font-size: var(--fs-1);
   box-shadow: 0 0 0 2px rgb(var(--halo-rgb) / 0.7);
@@ -7003,10 +7030,6 @@ body.stabs.stab-list #sidebar::after {
 
 /* ---------- телефон: читаемость и попадание пальцем (v2.84) ---------- */
 @media (max-width: 768px) {
-  :root {
-    /* самый мелкий текст (подписи записей, кнопка подложки, легенда) на телефоне — 12, а не 11 */
-    --fs-1: 12px;
-  }
   /* кнопки записи в списке: были ~21×21 и вплотную — легко удалить вместо правки */
   .entry-row {
     flex-wrap: wrap;

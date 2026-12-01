@@ -64,6 +64,8 @@ const APP_FONTS = [
   ]
 ];
 const FONT_SUBSETS = ['cyrillic', 'latin-ext', 'latin'];
+// # $ % + / 0–9 @ A–Z a–z ° × −
+const FIGURES_RANGE = 'U+0023-0025,U+002B,U+002F-0039,U+0040-005A,U+0061-007A,U+00B0,U+00D7,U+2212';
 function appFontFaces() {
   const faces = [],
     files = [];
@@ -84,6 +86,14 @@ function appFontFaces() {
         faces.push(
           `@font-face{font-family:'${family}';font-style:${st};font-weight:${w};font-display:swap;src:url(fonts/${name}?v=${v}) format('woff2');unicode-range:${range.trim()};}`
         );
+        // «Цифры» (--font-figures в app.css): тот же файл Courier Prime, но только
+        // цифры, латиница и знаки при числах. Пробелы, запятые, скобки и тире
+        // в строке вроде «Москва, Россия · 640,0 км» берутся из Garamond — иначе
+        // между книжными словами встают широкие машинописные пробелы.
+        if (family === 'Courier Prime' && sub === 'latin')
+          faces.push(
+            `@font-face{font-family:'Courier Prime Figures';font-style:${st};font-weight:${w};font-display:swap;src:url(fonts/${name}?v=${v}) format('woff2');unicode-range:${FIGURES_RANGE};}`
+          );
       }
   }
   return { css: faces.join(''), files };

@@ -78,7 +78,7 @@ function buildPopup(entry) {
   const wishTag = entry.status === 'wishlist' ? ' <span style="color:var(--amber);font-style:italic;">· план</span>' : '';
   const flag = entry.type === 'country' ? countryFlag(entry.countryKey) : entry.type === 'city' ? countryFlag(entry.countryKey) : '';
   const flagPrefix = flag ? `${flag} ` : '';
-  let html = `<div style="font-family:'Twemoji Country Flags','EB Garamond',serif;min-width:170px;">
+  let html = `<div style="font-family:var(--font-text);min-width:170px;">
     <b>${flagPrefix}${heart}${escapeHtml(entry.name)}</b>${wishTag}<br><span class="u-dim">${escapeHtml(whenLabel(entry))} · ${purposeLabel(entry.purpose)}</span>`;
   if (entry.type === 'city' && entry.countryKey && flag)
     html += `<br><span class="u-dim">${flag} ${escapeHtml(COUNTRY_RU[entry.countryKey] || entry.countryKey)}</span>`;
@@ -118,7 +118,7 @@ function buildPopup(entry) {
     html += `<br>${albums.map(u => `<a href="${escapeAttr(safeUrl(u))}" target="_blank" rel="noopener">🗂 ${escapeHtml(shortLinkLabel(u))}</a>`).join(' · ')}`;
   }
   if (photos.length > 1 && cover) {
-    html += `<div style="font-family:'Twemoji Country Flags','Courier Prime',monospace;font-size:var(--fs-1);color:var(--text-dim);margin-top:3px;">фото: ${photos.length}</div>`;
+    html += `<div style="font-family:var(--font-figures);font-size:var(--fs-1);color:var(--text-dim);margin-top:3px;">фото: ${photos.length}</div>`;
   }
   if (entry.instagramUrl) {
     if (cover) {
@@ -137,10 +137,10 @@ function buildPopup(entry) {
   }
   html += `<button type="button" class="popup-inlist-btn" data-popup-act="inlist" data-id="${escapeAttr(entry.id)}">≡ Показать в списке</button>`;
   if (!READ_ONLY && entry.status === 'wishlist') {
-    html += `<button data-popup-act="upgrade" data-id="${escapeAttr(entry.id)}" style="margin-top:9px;width:100%;padding:6px 8px;background:var(--amber);border:none;color:var(--on-accent);border-radius:3px;cursor:pointer;font-size:var(--fs-2);font-family:'Twemoji Country Flags','EB Garamond',serif;">✓ Отметить как посещённое</button>`;
+    html += `<button data-popup-act="upgrade" data-id="${escapeAttr(entry.id)}" style="margin-top:9px;width:100%;padding:6px 8px;background:var(--amber);border:none;color:var(--on-accent);border-radius:3px;cursor:pointer;font-size:var(--fs-2);font-family:var(--font-text);">✓ Отметить как посещённое</button>`;
   }
   if (!READ_ONLY) {
-    html += `<button data-popup-act="delete" data-id="${escapeAttr(entry.id)}" style="margin-top:9px;width:100%;padding:6px 8px;background:var(--danger);border:none;color:var(--on-accent);border-radius:3px;cursor:pointer;font-size:var(--fs-2);font-family:'Twemoji Country Flags','EB Garamond',serif;">Удалить отметку</button>`;
+    html += `<button data-popup-act="delete" data-id="${escapeAttr(entry.id)}" style="margin-top:9px;width:100%;padding:6px 8px;background:var(--danger);border:none;color:var(--on-accent);border-radius:3px;cursor:pointer;font-size:var(--fs-2);font-family:var(--font-text);">Удалить отметку</button>`;
   }
   html += `</div>`;
   return html;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.05
+  Версия: v3.06
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -681,7 +681,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">клик по любой стране — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.05</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.06</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -916,7 +916,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div style="padding:12px 20px 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <select id="compareYearA" aria-label="Первый год" style="width:auto;min-width:96px;margin:0;"></select>
-      <span style="font-family:'Twemoji Country Flags','Courier Prime',monospace;font-size:var(--fs-1);color:var(--text-dim);">против</span>
+      <span style="font-family:var(--font-figures);font-size:var(--fs-1);color:var(--text-dim);">против</span>
       <select id="compareYearB" aria-label="Второй год" style="width:auto;min-width:96px;margin:0;"></select>
     </div>
     <div class="table-wrap"><div class="u-pad-modal" id="compareBody"></div></div>

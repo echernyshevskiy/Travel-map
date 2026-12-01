@@ -50,7 +50,7 @@ function drawCardFooter(ctx, W, H) {
   ctx.fillStyle = CARD.dim;
   ctx.font = "italic 30px 'Twemoji Country Flags','Playfair Display'";
   ctx.fillText('Карта путешествий', W / 2, H - 96);
-  ctx.font = "22px 'Twemoji Country Flags','Courier Prime'";
+  ctx.font = "22px 'Twemoji Country Flags','Courier Prime Figures','EB Garamond'";
   ctx.fillText(new Date().toLocaleDateString('ru-RU'), W / 2, H - 60);
 }
 // ряд чисел с подписями по ширине
@@ -248,7 +248,7 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
   const step = Math.min(128, Math.floor((H - 150 - y - extra) / Math.max(1, rows.length)));
   rows.forEach(([label, value]) => {
     ctx.fillStyle = CARD.dim;
-    ctx.font = "24px 'Twemoji Country Flags','Courier Prime'";
+    ctx.font = "24px 'Twemoji Country Flags','Courier Prime Figures','EB Garamond'";
     ctx.fillText(label.toUpperCase(), W / 2, y);
     ctx.fillStyle = CARD.ink;
     ctx.font = "italic 700 38px 'Twemoji Country Flags','Playfair Display'";
@@ -301,7 +301,7 @@ function drawRecapMapCard(ctx, W, H, r, year) {
   );
   if (r.newCountries.length) {
     ctx.fillStyle = CARD.dim;
-    ctx.font = "24px 'Twemoji Country Flags','Courier Prime'";
+    ctx.font = "24px 'Twemoji Country Flags','Courier Prime Figures','EB Garamond'";
     ctx.fillText(`ВПЕРВЫЕ · ${r.newCountries.length}`, W / 2, 1610);
     ctx.fillStyle = CARD.ink;
     ctx.font = "italic 700 36px 'Twemoji Country Flags','Playfair Display'";
