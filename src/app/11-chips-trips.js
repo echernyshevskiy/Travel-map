@@ -202,7 +202,7 @@ function renderTripCard(tripName) {
   if (s.countries > 0) stats.push([`стран`, s.countries]);
   if (s.cities > 0) stats.push([`городов`, s.cities]);
   if (s.routesCount > 0) stats.push([`маршрутов`, s.routesCount]);
-  if (s.totalKm > 0) stats.push([`км пройдено`, s.totalKm.toFixed(1)]);
+  if (s.totalKm > 0) stats.push([`км пройдено`, s.totalKm.toFixed(1).replace('.', ',')]);
   if (s.flightsCount > 0) stats.push([`км в воздухе`, `${Math.round(s.flightKm).toLocaleString('ru-RU')} (${s.flightsCount} ${flightsWord(s.flightsCount)})`]);
   if (s.totalElevation > 0) stats.push([`набор высоты`, `${Math.round(s.totalElevation)} м`]);
   if (s.totalDurationMin > 0) stats.push([`в движении`, formatDuration(s.totalDurationMin)]);

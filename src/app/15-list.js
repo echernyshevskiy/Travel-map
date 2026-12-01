@@ -73,7 +73,7 @@ function entryRowHtml(entry) {
   ].filter(Boolean);
   let meta = `${escapeHtml(whenLabel(entry))} · ${purposeLabel(entry.purpose)}`;
   if (entry.type === 'route') {
-    meta += ` · ${entry.distanceKm.toFixed(1)} км${entry.isEstimated ? ' (по прямой)' : ''}`;
+    meta += ` · ${formatKm(entry.distanceKm)}${entry.isEstimated ? ' (по прямой)' : ''}`;
     if (entry.elevationGain !== null && entry.elevationGain !== undefined) meta += ` · +${Math.round(entry.elevationGain)}м`;
   }
   if (extras.length) meta += ` · ${extras.join(' · ')}`;

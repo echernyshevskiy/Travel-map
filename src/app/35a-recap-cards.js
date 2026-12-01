@@ -192,11 +192,11 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
   ctx.fillText(String(year), W / 2, 380);
 
   const cards = [
-    [r.countries.length, 'стран'],
+    [r.countries.length, countWord(r.countries.length, 'country')],
     [r.newCountries.length, 'впервые'],
-    [r.cities.size, 'городов'],
-    [r.trips.size, 'поездок'],
-    [r.months.size, 'месяцев в пути'],
+    [r.cities.size, countWord(r.cities.size, 'city')],
+    [r.trips.size, countWord(r.trips.size, 'trip')],
+    [r.months.size, countWord(r.months.size, 'monthOnRoad')],
     [kmText(r.km), 'километров']
   ];
   let y = 520;
@@ -289,9 +289,9 @@ function drawRecapMapCard(ctx, W, H, r, year) {
   drawNumberRow(
     ctx,
     [
-      [r.countries.length, 'стран'],
-      [r.cities.size, 'городов'],
-      [r.trips.size, 'поездок'],
+      [r.countries.length, countWord(r.countries.length, 'country')],
+      [r.cities.size, countWord(r.cities.size, 'city')],
+      [r.trips.size, countWord(r.trips.size, 'trip')],
       [kmText(r.km), 'км в пути']
     ],
     90,
@@ -325,8 +325,8 @@ function drawRecapSquareCard(ctx, W, H, r, year) {
   drawNumberRow(
     ctx,
     [
-      [r.countries.length, 'стран'],
-      [r.cities.size, 'городов'],
+      [r.countries.length, countWord(r.countries.length, 'country')],
+      [r.cities.size, countWord(r.cities.size, 'city')],
       [kmText(r.km), 'км']
     ],
     560,

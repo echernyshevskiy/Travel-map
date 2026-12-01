@@ -64,7 +64,7 @@ function updateFilteredStats(precomputedVisible) {
   document.getElementById('statMonthsStreakF').textContent = monthsStreak;
   document.getElementById('statGapF').textContent =
     longestGap > 0
-      ? `${longestGap} ${longestGap === 1 ? 'месяц' : longestGap < 5 ? 'месяца' : 'месяцев'} · ${keyToLabel(gapFrom)} → ${keyToLabel(gapTo)}`
+      ? `${longestGap} ${countWord(longestGap, 'month')} · ${keyToLabel(gapFrom)} → ${keyToLabel(gapTo)}`
       : sortedMonths.length > 1
         ? 'без перерывов'
         : '—';
@@ -76,7 +76,7 @@ function updateFilteredStats(precomputedVisible) {
   document.getElementById('statCyclingF').textContent = cycling;
   document.getElementById('statRoadtripF').textContent = roadtrip;
   document.getElementById('statElevationF').textContent = `${Math.round(totalElevation).toLocaleString('ru-RU')} м`;
-  document.getElementById('statLongestF').textContent = longest ? `${longest.name} · ${longest.distanceKm.toFixed(1)} км` : '—';
+  document.getElementById('statLongestF').textContent = longest ? `${longest.name} · ${formatKm(longest.distanceKm)}` : '—';
   renderFlightStats(visited);
   document.getElementById('statHomeF').textContent = HOME_LOCATION.name;
   document.getElementById('statFarthestF').textContent = farthest
@@ -177,7 +177,7 @@ function renderBestPaces(visited) {
         <span>${r.label}${r.count > 1 ? ` <span style="opacity:0.6;">из ${r.count}</span>` : ''}</span>
         <b>${formatPace(r.pace)}</b>
       </div>
-      <div class="hint" style="margin:-4px 0 2px;">${escapeHtml(r.entry.name)} · ${r.entry.distanceKm.toFixed(1)} км${gpk} · ${monthLabel(r.entry.month) ? monthLabel(r.entry.month) + ' ' : ''}${r.entry.year}</div>`;
+      <div class="hint" style="margin:-4px 0 2px;">${escapeHtml(r.entry.name)} · ${formatKm(r.entry.distanceKm)}${gpk} · ${monthLabel(r.entry.month) ? monthLabel(r.entry.month) + ' ' : ''}${r.entry.year}</div>`;
         })
         .join('');
   });
@@ -229,9 +229,7 @@ function renderNewCountriesChart() {
       running += n;
       const h = n === 0 ? 0 : Math.max(4, Math.round((n / max) * 44));
       const title =
-        n === 0
-          ? `${y}: новых стран нет, всего к концу года: ${running}`
-          : `${y}: +${n} ${n === 1 ? 'страна' : n < 5 ? 'страны' : 'стран'}, всего к концу года: ${running}`;
+        n === 0 ? `${y}: новых стран нет, всего к концу года: ${running}` : `${y}: +${n} ${countWord(n, 'country')}, всего к концу года: ${running}`;
       return `<div class="year-bar-wrap" title="${title /* html-ok: подсказка из чисел */}">
       <div class="pace-value-label">${n /* html-ok: число */ || ''}</div>
       <div class="year-bar" style="height:${h}px;${n === 0 ? 'background:repeating-linear-gradient(45deg,var(--line),var(--line) 2px,transparent 2px 4px);min-height:3px;' : 'background:var(--amber);'}"></div>
