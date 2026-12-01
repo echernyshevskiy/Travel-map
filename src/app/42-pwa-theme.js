@@ -36,7 +36,9 @@ function systemTheme() {
   applyTheme(savedTheme() || systemTheme());
   if (!THEME_SYSTEM_MQ) return;
   const follow = () => {
-    if (!savedTheme()) applyTheme(systemTheme());
+    if (savedTheme()) return;
+    applyTheme(systemTheme());
+    repaintRouteInks();
   };
   if (THEME_SYSTEM_MQ.addEventListener) THEME_SYSTEM_MQ.addEventListener('change', follow);
   else if (THEME_SYSTEM_MQ.addListener) THEME_SYSTEM_MQ.addListener(follow);
@@ -46,4 +48,5 @@ document.getElementById('themeToggleBtn').addEventListener('click', () => {
   const next = isDark ? 'light' : 'dark';
   applyTheme(next);
   prefSet(THEME_STORAGE_KEY, next);
+  repaintRouteInks(); // линии и остановки маршрутов рисует холст — цвет темы передаём заново
 });

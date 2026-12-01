@@ -259,7 +259,7 @@ function animateRouteDraw(entry) {
   let i = step;
   try {
     routeAnimLayer = L.polyline(coords.slice(0, i), {
-      color: entry.color,
+      color: pinCanvas(entry.color),
       weight: 5,
       opacity: 0.95,
       lineCap: 'round'

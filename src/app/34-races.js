@@ -63,7 +63,7 @@ function renderUpcoming() {
           return `<tr>
           <td><span class="race-name">${escapeHtml(r.name || '—')}</span>
             ${where ? `<span class="race-where">${escapeHtml(where)}</span>` : ''}</td>
-          <td class="race-num">${r.distanceKm ? r.distanceKm.toFixed(1) + ' км' : '—'}</td>
+          <td class="race-num">${r.distanceKm ? formatKm(r.distanceKm) : '—'}</td>
           <td class="race-num">${escapeHtml(when)}<div style="margin-top:3px;">${countdown}</div></td>
           ${
             READ_ONLY
@@ -119,7 +119,7 @@ function renderRaces() {
           return `<tr>
           <td><span class="race-name">${escapeHtml(r.name || '—')}</span>
             <span class="race-where">${escapeHtml([when, where].filter(Boolean).join(' · '))}</span></td>
-          <td class="race-num">${r.distanceKm ? r.distanceKm.toFixed(1) + ' км' : '—'}</td>
+          <td class="race-num">${r.distanceKm ? formatKm(r.distanceKm) : '—'}</td>
           <td class="race-num">${formatRaceTime(min)}</td>
           <td class="race-num">${pace}</td>
           <td class="race-num">${r.place ? r.place + (r.participants ? ' / ' + r.participants : '') : '—'}</td>
