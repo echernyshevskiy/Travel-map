@@ -130,7 +130,7 @@ function drawLegend(ctx, x, y) {
   ctx.lineWidth = 1;
   ctx.fillRect(x, y, 186, 92);
   ctx.strokeRect(x, y, 186, 92);
-  ctx.font = "12px 'Twemoji Country Flags','Courier Prime'";
+  ctx.font = "12px 'Twemoji Country Flags','Courier Prime Figures','EB Garamond'";
   ctx.fillStyle = '#6E6547';
   ['● страна (заливка)', '● город (точка)', '❤ любимый город', '┄ план / не посещено'].forEach((l, i) => {
     ctx.fillText(l, x + 12, y + 20 + i * 19);
@@ -220,7 +220,7 @@ function drawStoryStats(ctx, x, y, w, h) {
   ctx.fillStyle = '#2B3B2E';
   ctx.textAlign = 'center';
   ctx.fillText('Карта путешествий', x + w / 2, y + 240);
-  ctx.font = "14px 'Twemoji Country Flags','Courier Prime'";
+  ctx.font = "14px 'Twemoji Country Flags','Courier Prime Figures','EB Garamond'";
   ctx.fillStyle = '#8A8262';
   ctx.fillText(new Date().toLocaleDateString('ru-RU'), x + w / 2, y + 270);
   ctx.textAlign = 'left';
