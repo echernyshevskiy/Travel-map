@@ -123,3 +123,14 @@ test('подписи источников и номер версии в леге
   }
   expectNoErrors(errors);
 });
+
+// Слияние v3.02 вернуло старые подписи статистики (до v3.01); v3.03 их восстанавливает.
+test('подписи статистики — как в v3.01', async ({ page }) => {
+  const { errors } = await openApp(page);
+  const label = id => page.locator(`#${id}`).locator('xpath=preceding-sibling::span');
+  await expect(label('statYearsF')).toHaveText('Лет с поездками');
+  await expect(label('statMonthsTraveledF')).toHaveText('Месяцев в пути');
+  await expect(label('statMonthsStreakF')).toHaveText('Месяцев в пути подряд, рекорд');
+  await expect(page.locator('body')).not.toContainText('Пропутешествовано');
+  expectNoErrors(errors);
+});
