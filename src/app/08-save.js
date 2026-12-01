@@ -101,8 +101,8 @@ function updateFileDropSummary(failedCount) {
   const totalElevation = pendingGpxList.reduce((s, g) => s + (g.elevationGain || 0), 0);
   let summary =
     pendingGpxList.length === 1
-      ? `${pendingGpxList[0].fileName} — ${pendingGpxList[0].distanceKm.toFixed(1)} км`
-      : `${pendingGpxList.length} файлов — суммарно ${totalKm.toFixed(1)} км`;
+      ? `${pendingGpxList[0].fileName} — ${formatKm(pendingGpxList[0].distanceKm)}`
+      : `${pendingGpxList.length} ${countWord(pendingGpxList.length, 'file')} — суммарно ${formatKm(totalKm)}`;
   if (totalElevation > 0) summary += `, +${Math.round(totalElevation)} м`;
   if (failedCount > 0) summary += ` (${failedCount} не удалось прочитать)`;
   drop.textContent = summary;
@@ -139,11 +139,11 @@ function buildActivityBreakdownHtml(byActivity) {
   if (byActivity.hiking) {
     const h = byActivity.hiking;
     const rows = [
-      ['пройдено', `${h.totalKm.toFixed(1)} км`],
+      ['пройдено', formatKm(h.totalKm)],
       h.totalDurationMin > 0 ? ['время в пути', formatDuration(h.totalDurationMin)] : null,
       h.totalElevation > 0 ? ['набор высоты', `${Math.round(h.totalElevation)} м`] : null,
       ['активных дней', h.activeDays],
-      ['в среднем за день', `${h.avgKmPerDay.toFixed(1)} км`]
+      ['в среднем за день', formatKm(h.avgKmPerDay)]
     ].filter(Boolean);
     blocks.push({ icon: '🥾', title: 'Хайкинг', rows });
   }
@@ -151,7 +151,7 @@ function buildActivityBreakdownHtml(byActivity) {
     const r = byActivity.running;
     const pace = formatPace(r.avgPaceMinPerKm);
     const rows = [
-      ['пройдено', `${r.totalKm.toFixed(1)} км`],
+      ['пройдено', formatKm(r.totalKm)],
       r.totalDurationMin > 0 ? ['время', formatDuration(r.totalDurationMin)] : null,
       pace ? ['средний темп', pace] : null
     ].filter(Boolean);
@@ -159,7 +159,7 @@ function buildActivityBreakdownHtml(byActivity) {
   }
   if (byActivity.roadtrip) {
     const rt = byActivity.roadtrip;
-    const rows = [['пройдено', `${rt.totalKm.toFixed(1)} км`], rt.citiesCount > 0 ? ['городов посещено', rt.citiesCount] : null].filter(Boolean);
+    const rows = [['пройдено', formatKm(rt.totalKm)], rt.citiesCount > 0 ? ['городов посещено', rt.citiesCount] : null].filter(Boolean);
     blocks.push({ icon: '🚗', title: 'Автотрип', rows });
   }
   if (blocks.length === 0) return '';

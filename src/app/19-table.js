@@ -209,7 +209,7 @@ function renderTable() {
       entry.type === 'route'
         ? [
             activityLabel(entry.activity) || '—',
-            `${entry.distanceKm.toFixed(1)} км${entry.isEstimated ? ' (по прямой)' : ''}`,
+            `${formatKm(entry.distanceKm)}${entry.isEstimated ? ' (по прямой)' : ''}`,
             entry.elevationGain !== null && entry.elevationGain !== undefined ? `+${Math.round(entry.elevationGain)} м` : null,
             entry.durationMin !== null && entry.durationMin !== undefined ? formatDuration(entry.durationMin) : null
           ]
