@@ -685,6 +685,18 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
     <div class="toast" id="toast"></div>
+    <!-- новая страна — новая печать (29a-new-stamp.js) -->
+    <div class="new-stamp" id="newStamp" role="status" hidden>
+      <div class="new-stamp-mark" aria-hidden="true"></div>
+      <div class="new-stamp-body">
+        <p class="new-stamp-title"></p>
+        <p class="new-stamp-text"></p>
+        <button type="button" class="new-stamp-open">Открыть паспорт</button>
+      </div>
+      <button type="button" class="new-stamp-close" aria-label="Закрыть">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
     <div class="timeline-bar" id="timelineBar" style="display:none;">
       <button id="timelinePlayBtn" title="Воспроизвести по годам" aria-label="Воспроизвести по годам">▶</button>
       <div class="timeline-year" id="timelineYearLabel">—</div>

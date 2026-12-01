@@ -114,6 +114,7 @@ async function undoLastAction() {
   clearTimeout(t._timer);
   t._undo = false;
   t.style.display = 'none';
+  hideNewStamp(); // отменённая отметка — и печать снимаем
   t.classList.remove('has-undo');
   if (lastAction.type === 'races') {
     if (lastAction.removed) races = races.concat(lastAction.snapshot);
