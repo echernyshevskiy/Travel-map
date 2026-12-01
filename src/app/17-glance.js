@@ -56,8 +56,8 @@ function renderGlance() {
   const pct = Math.round((countries.size / COUNTRY_LIST.length) * 100);
 
   const nums = [];
-  if (countries.size) nums.push(`<span class="glance-num">${countries.size}<small>стран</small></span>`);
-  if (cities.size) nums.push(`<span class="glance-num">${cities.size}<small>городов</small></span>`);
+  if (countries.size) nums.push(`<span class="glance-num">${countries.size}<small>${countWord(countries.size, 'country')}</small></span>`);
+  if (cities.size) nums.push(`<span class="glance-num">${cities.size}<small>${countWord(cities.size, 'city')}</small></span>`);
   if (countries.size) nums.push(`<span class="glance-num" title="доля стран и территорий из справочника">${pct}%<small>стран мира</small></span>`);
 
   const note = glanceTimeLine();
@@ -68,8 +68,8 @@ function renderGlance() {
     card.style.display = '';
     document.getElementById('mapGlanceFull').innerHTML = '<span class="mg-chev" aria-hidden="true">▾</span>' + bar.innerHTML;
     const parts = [];
-    if (countries.size) parts.push(`<b>${countries.size}</b>стр.`);
-    if (cities.size) parts.push(`<b>${cities.size}</b>гор.`);
+    if (countries.size) parts.push(`<b>${countries.size}</b>${countWord(countries.size, 'country')}`);
+    if (cities.size) parts.push(`<b>${cities.size}</b>${countWord(cities.size, 'city')}`);
     if (countries.size) parts.push(`<b>${pct}%</b>стран мира`);
     document.getElementById('mapGlanceCompact').innerHTML = parts.join(' · ') + ' <span class="mg-chev" aria-hidden="true">▸</span>';
   }

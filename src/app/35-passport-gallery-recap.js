@@ -350,11 +350,11 @@ function renderRecap() {
     return;
   }
   const cards = [
-    [r.countries.length, 'стран'],
+    [r.countries.length, countWord(r.countries.length, 'country')],
     [r.newCountries.length, 'из них впервые'],
-    [r.cities.size, 'городов'],
-    [r.trips.size, 'поездок'],
-    [r.months.size, 'месяцев в пути'],
+    [r.cities.size, countWord(r.cities.size, 'city')],
+    [r.trips.size, countWord(r.trips.size, 'trip')],
+    [r.months.size, countWord(r.months.size, 'monthOnRoad')],
     [r.km >= 1 ? Math.round(r.km).toLocaleString('ru-RU') : '—', 'километров']
   ];
   const hi = [];

@@ -97,10 +97,10 @@ function renderRunHero(perfs) {
   const totalGain = runs.reduce((s, r) => s + (r.elevationGain || 0), 0);
   const raceKm = done.reduce((s, r) => s + (r.distanceKm || 0), 0);
   const tiles = [];
-  if (runs.length) tiles.push([totalKm >= 100 ? Math.round(totalKm) : totalKm.toFixed(1), 'км по трекам']);
-  if (done.length) tiles.push([done.length, done.length === 1 ? 'старт' : done.length < 5 ? 'старта' : 'стартов']);
+  if (runs.length) tiles.push([totalKm >= 100 ? Math.round(totalKm) : totalKm.toFixed(1).replace('.', ','), 'км по трекам']);
+  if (done.length) tiles.push([done.length, pluralRu(done.length, ['старт', 'старта', 'стартов'])]);
   if (done.length) tiles.push([Math.round(raceKm), 'км на стартах']);
-  if (runs.length) tiles.push([runs.length, 'пробежек']);
+  if (runs.length) tiles.push([runs.length, countWord(runs.length, 'run')]);
   if (totalMin) tiles.push([Math.floor(totalMin / 60) + ' ч', 'в движении']);
   if (totalGain) tiles.push([Math.round(totalGain).toLocaleString('ru-RU'), 'м набора']);
   document.getElementById('runTotals').innerHTML = tiles
@@ -125,7 +125,7 @@ function renderRunHero(perfs) {
   if (pred) lines.push(`Прогноз по лучшему свежему старту — <b>${formatRaceTime(pred.t)}</b> (${formatPace(pred.t / next.distanceKm)}).`);
   box.innerHTML = `<div class="run-next">
     <div class="run-next-days">${left}<small>${left === 0 ? 'сегодня' : daysWord(left)}</small></div>
-    <div class="run-next-body"><b>${escapeHtml(next.name || 'Старт')}</b> · ${next.distanceKm ? next.distanceKm.toFixed(1) + ' км' : ''} · ${escapeHtml(fmtRunDate(raceDateObj(next)))}
+    <div class="run-next-body"><b>${escapeHtml(next.name || 'Старт')}</b> · ${next.distanceKm ? formatKm(next.distanceKm) : ''} · ${escapeHtml(fmtRunDate(raceDateObj(next)))}
       ${lines.map(l => `<div class="hint">${l}</div>`).join('')}</div></div>`;
 }
 
@@ -282,7 +282,7 @@ function renderRunProgress(perfs) {
     .map(p => {
       const c = p.dist ? RUN_TONE_COLORS[p.dist.tone] : RUN_TONE_COLORS.other;
       const isPb = pbKeys.has(p.src + p.id);
-      const tip = `${p.name} · ${p.approxDate ? p.date.getFullYear() : fmtRunDate(p.date)} · ${p.km.toFixed(1)} км · ${formatRaceTime(p.min)} · ${formatPace(p.pace)}${p.share != null ? ` · топ ${Math.round(p.share)}%` : ''}${p.src === 'track' ? ' (по треку)' : ''}`;
+      const tip = `${p.name} · ${p.approxDate ? p.date.getFullYear() : fmtRunDate(p.date)} · ${formatKm(p.km)} · ${formatRaceTime(p.min)} · ${formatPace(p.pace)}${p.share != null ? ` · топ ${Math.round(p.share)}%` : ''}${p.src === 'track' ? ' (по треку)' : ''}`;
       return `<g><${SVG_TIP}>${escapeHtml(tip)}</${SVG_TIP}>${isPb ? `<circle cx="${X(p.date.getTime()).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="8.5" fill="none" stroke="#C9A227" stroke-width="1.5"/>` : ''}
       <circle cx="${X(p.date.getTime()).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${p.src === 'race' ? 5.5 : 4}" fill="${p.src === 'race' ? c : 'var(--panel)'}" stroke="${c}" stroke-width="${p.src === 'race' ? 1 : 2}"/></g>`;
     })
@@ -359,7 +359,7 @@ function renderRunCalendar() {
       }
       tot += c.km;
       const a = 0.18 + 0.82 * Math.min(1, c.km / maxKm);
-      const tip = `${monthLabel(m) || m} ${y}: ${c.n} ${c.n === 1 ? 'пробежка' : c.n < 5 ? 'пробежки' : 'пробежек'}, ${c.km.toFixed(1)} км${c.race.length ? ' · старты: ' + c.race.join(', ') : ''}`;
+      const tip = `${monthLabel(m) || m} ${y}: ${c.n} ${countWord(c.n, 'run')}, ${formatKm(c.km)}${c.race.length ? ' · старты: ' + c.race.join(', ') : ''}`;
       html += `<span class="rc-c${c.race.length ? ' medal-m' : ''}" style="background:rgb(var(--sage-rgb) / ${a.toFixed(2)});border-color:rgb(var(--sage-rgb) / ${Math.min(1, a + 0.1).toFixed(2)});color:${a >= 0.45 ? 'var(--cream)' : 'var(--text)'};" title="${escapeAttr(tip)}">${Math.round(c.km)}</span>`;
     }
     html += `<span class="rc-t">${Math.round(tot)}</span>`;
@@ -430,14 +430,14 @@ function renderRunning() {
 
   const hours = Math.floor(totalMin / 60);
   const cards = [
-    ['Всего пробегано', `${totalKm.toFixed(1)} км`],
+    ['Всего пробегано', formatKm(totalKm)],
     ['Забегов', String(runs.length)],
     ['Шоссе / трейл', `${road.length} / ${trail.length}`],
     ['Набор высоты', `${Math.round(totalGain).toLocaleString('ru-RU')} м`]
   ];
   if (totalMin > 0) cards.push(['Время в движении', hours >= 1 ? `${hours} ч ${Math.round(totalMin % 60)} мин` : `${Math.round(totalMin)} мин`]);
   if (fastest) cards.push(['Лучший темп', formatPace(fastest.durationMin / fastest.distanceKm)]);
-  if (longest) cards.push(['Самый длинный', `${(longest.distanceKm || 0).toFixed(1)} км`]);
+  if (longest) cards.push(['Самый длинный', formatKm(longest.distanceKm)]);
   void cards; // сводные цифры теперь плитками сверху (renderRunHero)
 
   // список забегов от свежих к старым
@@ -449,7 +449,7 @@ function renderRunning() {
       const pace = r.durationMin && r.distanceKm ? formatPace(r.durationMin / r.distanceKm) : null;
       const meta = [
         `${escapeHtml(whenLabel(r))}`.trim(),
-        `${(r.distanceKm || 0).toFixed(1)} км`,
+        formatKm(r.distanceKm),
         pace,
         r.terrain === 'trail' ? 'трейл' : r.terrain === 'road' ? 'шоссе' : null,
         r.elevationGain != null && r.elevationGain > 0 ? `+${Math.round(r.elevationGain)} м` : null

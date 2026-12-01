@@ -70,6 +70,37 @@ export function fmtDelta(min) {
   );
 }
 
+// Склонение после числа: pluralRu(21, ['страна', 'страны', 'стран']) → «страна».
+export function pluralRu(n, [one, few, many]) {
+  const a = Math.abs(Math.trunc(Number(n) || 0)),
+    t = a % 10,
+    h = a % 100;
+  if (h >= 11 && h <= 14) return many;
+  if (t === 1) return one;
+  if (t >= 2 && t <= 4) return few;
+  return many;
+}
+
+// Подписи под числами в сводках — одно слово на одно понятие во всех местах.
+const COUNT_WORDS = {
+  country: ['страна', 'страны', 'стран'],
+  city: ['город', 'города', 'городов'],
+  trip: ['поездка', 'поездки', 'поездок'],
+  route: ['маршрут', 'маршрута', 'маршрутов'],
+  run: ['пробежка', 'пробежки', 'пробежек'],
+  file: ['файл', 'файла', 'файлов'],
+  month: ['месяц', 'месяца', 'месяцев'],
+  monthOnRoad: ['месяц в пути', 'месяца в пути', 'месяцев в пути']
+};
+export function countWord(n, kind) {
+  return pluralRu(n, COUNT_WORDS[kind]);
+}
+
+// Километры по-русски: «640,0 км» — с запятой, как в остальном интерфейсе.
+export function formatKm(km, digits = 1) {
+  return `${(Number(km) || 0).toFixed(digits).replace('.', ',')} км`;
+}
+
 export function daysWord(n) {
   const t = n % 10,
     h = n % 100;
