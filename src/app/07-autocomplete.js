@@ -309,6 +309,7 @@ function renderCityCountrySuggest() {
       const year = parseInt(document.getElementById('fieldYear').value) || new Date().getFullYear();
       const month = parseInt(document.getElementById('fieldMonth').value) || undefined;
       // как «Я был» в списке (markWishlistVisited): с отменой, сезоном и датами из формы
+      const stampsBefore = stampSnapshot();
       recordBulkAction('отметку посещённой', [existingWishlist], ['status', 'year', 'month', 'dateFrom', 'dateTo', 'season'], []);
       existingWishlist.status = 'visited';
       existingWishlist.year = year;
@@ -320,6 +321,7 @@ function renderCityCountrySuggest() {
       const saved = await saveData();
       rebuildAll();
       if (saved) showUndoToast(`«${ruName}» отмечена как посещённая`);
+      if (saved) celebrateNewStamps(stampsBefore);
       container.innerHTML = '';
     });
   } else {
@@ -328,10 +330,11 @@ function renderCityCountrySuggest() {
       : `<span>Также отметить «${escapeHtml(ruName)}» как посещённую?</span>`;
     btn.textContent = 'Добавить';
     btn.addEventListener('click', async () => {
+      const stampsBefore = stampSnapshot();
       allEntries.push(makeCountryEntry(key, readFormContext()));
       const saved = await saveData();
       rebuildAll();
-      if (saved) toast(`Добавлено: ${ruName}`);
+      if (saved && !celebrateNewStamps(stampsBefore)) toast(`Добавлено: ${ruName}`);
       container.innerHTML = '';
     });
   }

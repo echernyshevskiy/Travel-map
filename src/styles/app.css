@@ -1218,6 +1218,182 @@ details.sea-all > summary {
   outline: 2px solid var(--on-accent);
   outline-offset: 2px;
 }
+/* Новая печать (v3.02, 29a-new-stamp.js): лоскут паспортной бумаги с оттиском.
+   Бумага и чернила — паспортные, одинаковые в обеих темах, как сам паспорт;
+   кнопка — цвета обложки. Печать «ставится»: опускается с размаха, на миг
+   вдавливает лист и остаётся чуть повёрнутой, как настоящая. */
+.new-stamp {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: var(--z-toast);
+  width: min(360px, calc(100% - 32px));
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  column-gap: 14px;
+  align-items: center;
+  padding: 14px 40px 14px 14px;
+  background:
+    repeating-linear-gradient(115deg, rgb(var(--pp-fiber-rgb) / 0.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(65deg, rgb(var(--pp-fiber-rgb) / 0.05) 0 2px, transparent 2px 9px), linear-gradient(var(--pp-paper-1), var(--pp-paper-2));
+  border: 1px solid rgb(var(--pp-sepia-light-rgb) / 0.35);
+  border-radius: 4px;
+  box-shadow: 0 3px 14px rgb(var(--black-rgb) / 0.35);
+  color: var(--pp-ink);
+}
+.new-stamp[hidden] {
+  display: none;
+}
+.new-stamp-mark .stamp {
+  width: 96px;
+  box-sizing: border-box;
+  padding: 10px;
+  border-width: 1.5px;
+}
+.new-stamp-mark .stamp::before {
+  inset: 5px;
+}
+.new-stamp-mark .stamp .stamp-flag {
+  font-size: var(--fs-5);
+  margin-bottom: 1px;
+}
+.new-stamp-mark .stamp .stamp-name {
+  font-size: var(--fs-2);
+  overflow-wrap: anywhere;
+}
+.new-stamp-mark .stamp .stamp-year {
+  margin-top: 3px;
+}
+.new-stamp-body {
+  min-width: 0;
+}
+.new-stamp-title {
+  margin: 0;
+  font-family: 'Twemoji Country Flags', 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-6);
+  line-height: 1.15;
+}
+.new-stamp.is-milestone .new-stamp-title {
+  color: var(--pp-cover-1);
+}
+.new-stamp-text {
+  margin: 5px 0 10px;
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-size: var(--fs-4);
+  line-height: 1.35;
+  color: rgb(var(--pp-sepia-rgb));
+}
+.new-stamp-open {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--pp-cover-1);
+  border: none;
+  border-radius: 3px;
+  color: var(--pp-gold);
+  font-family: 'Twemoji Country Flags', 'EB Garamond', serif;
+  font-size: var(--fs-4);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    transform 0.08s;
+}
+.new-stamp-open:hover {
+  background: var(--pp-cover-3);
+}
+.new-stamp-open:active {
+  transform: translateY(1px);
+}
+.new-stamp-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: rgb(var(--pp-sepia-rgb));
+  cursor: pointer;
+}
+.new-stamp-close:hover {
+  background: rgb(var(--pp-sepia-light-rgb) / 0.15);
+}
+.new-stamp-open:focus-visible,
+.new-stamp-close:focus-visible {
+  outline: 2px solid var(--pp-cover-1);
+  outline-offset: 2px;
+}
+/* лист появляется и в момент удара чуть подаётся вниз */
+.new-stamp.is-in {
+  animation: new-stamp-sheet 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.new-stamp.is-in .new-stamp-mark {
+  animation: stamp-press 0.46s cubic-bezier(0.3, 0.9, 0.3, 1) 0.12s both;
+}
+/* в паспорте — тот же удар по только что полученной печати */
+#passportBook .stamp.stamp-fresh {
+  animation: stamp-press 0.46s cubic-bezier(0.3, 0.9, 0.3, 1) 0.15s both;
+}
+@keyframes new-stamp-sheet {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  52% {
+    transform: translateY(2px);
+  }
+  70%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* scale — отдельным свойством: у печати в паспорте свой поворот в transform */
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    scale: 1.7;
+    filter: blur(3px);
+  }
+  55% {
+    opacity: 1;
+    scale: 0.94;
+    filter: blur(0);
+  }
+  78% {
+    scale: 1.03;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-stamp.is-in,
+  .new-stamp.is-in .new-stamp-mark,
+  #passportBook .stamp.stamp-fresh {
+    animation: none;
+  }
+}
+@media print {
+  .new-stamp {
+    display: none !important;
+  }
+}
 /* строка только что удалённой записи: на своём месте, пока можно вернуть */
 .entry-row.entry-ghost {
   align-items: center;
@@ -5852,6 +6028,13 @@ body.quiz-map .compass-rose {
   }
   /* сообщения на телефоне — внизу, над вкладками: там их видно и до «Отменить»
      дотягивается большой палец; вверху они закрывали название и кнопки карты */
+  /* печать на телефоне — сверху, во всю ширину: низ занят шторкой и «Отменить» */
+  body.mnav .new-stamp {
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
   body.mnav .toast {
     top: auto;
     bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 10px);

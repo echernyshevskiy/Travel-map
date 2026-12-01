@@ -219,7 +219,7 @@ function buildStampHtml(s) {
   // отметками, где перекрываются печати разной формы и цвета чернил
   const isRect = h % 2 === 0;
   const arrow = h % 3 === 0 ? '▷' : '◁'; // въезд / выезд — чисто декоративный штрих
-  return `<div class="stamp${isRect ? ' stamp-rect' : ''}" style="--stamp-color:${s.color};transform:rotate(${angle}deg);">
+  return `<div class="stamp${isRect ? ' stamp-rect' : ''}" data-country="${escapeAttr(s.countryKey || '')}" style="--stamp-color:${s.color};transform:rotate(${angle}deg);">
     ${s.count > 1 ? `<div class="stamp-count">×${s.count /* html-ok: число */}</div>` : ''}
     <div class="stamp-arrow">${arrow}</div>
     ${flag ? `<div class="stamp-flag">${flag}</div>` : ''}

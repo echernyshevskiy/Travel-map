@@ -258,6 +258,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   const notes = document.getElementById('fieldNotes').value.trim();
   const hideFromFriends = document.getElementById('fieldHidden').checked;
   const entriesBefore = allEntries.length;
+  const stampsBefore = stampSnapshot(); // новая страна — новая печать (29a-new-stamp.js)
   const purpose = document.getElementById('fieldPurpose').value;
   const company = document.getElementById('fieldCompany').value;
   const community = company === 'group' ? document.getElementById('fieldCommunity').value || undefined : undefined;
@@ -355,6 +356,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     exitEditMode(false);
     rebuildAll();
     if (saved) showUndoToast('Изменения сохранены');
+    if (saved) celebrateNewStamps(stampsBefore);
     return;
   }
 
@@ -571,7 +573,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
 
   const saved = await saveData();
   rebuildAll();
-  if (saved) toast('Добавлено');
+  if (saved && !celebrateNewStamps(stampsBefore)) toast('Добавлено');
 });
 
 document.getElementById('cancelEditBtn').addEventListener('click', () => exitEditMode(true));

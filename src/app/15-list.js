@@ -509,6 +509,7 @@ async function markWishlistVisited(list) {
   const when = await askVisitedWhen(list);
   if (!when) return false;
   const fields = ['status', 'year', 'month', 'dateFrom', 'dateTo', 'season', 'trip', 'tripOrder'];
+  const stampsBefore = stampSnapshot();
   recordBulkAction('отметку посещённым', list, fields, []);
   const oldTrips = new Set(list.map(e => e.trip).filter(Boolean));
   list.forEach(e => {
@@ -533,6 +534,7 @@ async function markWishlistVisited(list) {
   const saved = await saveData();
   rebuildAll();
   if (saved) showUndoToast(list.length === 1 ? `«${list[0].name}» — посещено` : `Отмечено посещёнными: ${list.length}`);
+  if (saved) celebrateNewStamps(stampsBefore);
   return true;
 }
 // Окно «Когда вы там были?»: год (по умолчанию — текущий), месяц, день, поездка.
