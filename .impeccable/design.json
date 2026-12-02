@@ -1,12 +1,13 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T10:49:46+00:00",
+  "generatedAt": "2026-12-02T19:00:48+00:00",
   "title": "Design System: Карта путешествий",
   "extensions": {
     "colorMeta": {
       "atlas-paper": {
         "role": "neutral",
         "displayName": "Бумага атласа",
+        "cssVar": "--bg",
         "canonical": "oklch(87.0% 0.042 91.7)",
         "tonalRamp": [
           "#0d0b07",
@@ -22,6 +23,7 @@
       "page-cream": {
         "role": "neutral",
         "displayName": "Страница",
+        "cssVar": "--panel",
         "canonical": "oklch(90.4% 0.033 91.7)",
         "tonalRamp": [
           "#0c0b07",
@@ -37,6 +39,7 @@
       "pressed-card": {
         "role": "neutral",
         "displayName": "Плотный картон",
+        "cssVar": "--panel-raised",
         "canonical": "oklch(82.7% 0.053 92.6)",
         "tonalRamp": [
           "#0d0b06",
@@ -52,6 +55,7 @@
       "pencil-rule": {
         "role": "neutral",
         "displayName": "Карандашная линейка",
+        "cssVar": "--line",
         "canonical": "oklch(78.0% 0.056 92.2)",
         "tonalRamp": [
           "#0d0b05",
@@ -67,6 +71,7 @@
       "forest-ink": {
         "role": "neutral",
         "displayName": "Лесные чернила",
+        "cssVar": "--text",
         "canonical": "oklch(33.4% 0.031 150.1)",
         "tonalRamp": [
           "#090c09",
@@ -82,6 +87,7 @@
       "faded-ink": {
         "role": "neutral",
         "displayName": "Выцветшие чернила",
+        "cssVar": "--text-dim",
         "canonical": "oklch(43.6% 0.037 91.1)",
         "tonalRamp": [
           "#0d0b07",
@@ -97,6 +103,7 @@
       "rust-pencil": {
         "role": "primary",
         "displayName": "Ржавый карандаш",
+        "cssVar": "--amber",
         "canonical": "oklch(49.9% 0.105 47.9)",
         "tonalRamp": [
           "#140803",
@@ -112,6 +119,7 @@
       "rust-deep": {
         "role": "primary",
         "displayName": "Глубокая ржавчина",
+        "cssVar": "--amber-dim",
         "canonical": "oklch(44.4% 0.092 47.8)",
         "tonalRamp": [
           "#130804",
@@ -127,6 +135,7 @@
       "moss-ink": {
         "role": "secondary",
         "displayName": "Мох",
+        "cssVar": "--sage",
         "canonical": "oklch(41.7% 0.038 146.2)",
         "tonalRamp": [
           "#090c09",
@@ -142,6 +151,7 @@
       "moss-deep": {
         "role": "secondary",
         "displayName": "Глубокий мох",
+        "cssVar": "--sage-dim",
         "canonical": "oklch(34.2% 0.030 148.5)",
         "tonalRamp": [
           "#090c09",
@@ -157,6 +167,7 @@
       "sealing-red": {
         "role": "tertiary",
         "displayName": "Сургуч",
+        "cssVar": "--danger",
         "canonical": "oklch(48.5% 0.132 30.2)",
         "tonalRamp": [
           "#170604",
@@ -172,6 +183,7 @@
       "cream-on-accent": {
         "role": "neutral",
         "displayName": "Сливки",
+        "cssVar": "--on-accent",
         "canonical": "oklch(94.3% 0.027 90.9)",
         "tonalRamp": [
           "#0c0b08",
@@ -187,6 +199,7 @@
       "chart-sea": {
         "role": "neutral",
         "displayName": "Морская вода",
+        "cssVar": "--map-sea",
         "canonical": "oklch(89.3% 0.019 180.2)",
         "tonalRamp": [
           "#090c0b",
@@ -199,9 +212,186 @@
           "#ebefee"
         ]
       },
+      "sea-label": {
+        "role": "neutral",
+        "displayName": "Подписи морей",
+        "cssVar": "--sea-text",
+        "canonical": "oklch(48.1% 0.053 235.1)",
+        "tonalRamp": [
+          "#060c10",
+          "#1c2830",
+          "#304957",
+          "#476b81",
+          "#6c8ea3",
+          "#9ab2c0",
+          "#c6d3dc",
+          "#e6f0f6"
+        ]
+      },
+      "home-ink": {
+        "role": "tertiary",
+        "displayName": "Синие чернила дома",
+        "cssVar": "--map-home",
+        "canonical": "oklch(50.8% 0.105 246.5)",
+        "tonalRamp": [
+          "#030c16",
+          "#13283b",
+          "#1e486b",
+          "#2b6a9f",
+          "#558ec1",
+          "#8cb3d6",
+          "#bed4e8",
+          "#e1f1ff"
+        ]
+      },
+      "rust-ink": {
+        "role": "primary",
+        "displayName": "Ржавые чернила",
+        "cssVar": "--amber-ink",
+        "canonical": "oklch(44.4% 0.092 47.8)",
+        "tonalRamp": [
+          "#130804",
+          "#362015",
+          "#623924",
+          "#905535",
+          "#b4795b",
+          "#cda48f",
+          "#e4cbbf",
+          "#fceae2"
+        ]
+      },
+      "sealing-ink": {
+        "role": "tertiary",
+        "displayName": "Сургучные чернила",
+        "cssVar": "--danger-ink",
+        "canonical": "oklch(43.0% 0.121 33.2)",
+        "tonalRamp": [
+          "#160604",
+          "#3c1c15",
+          "#6c3125",
+          "#9f4836",
+          "#c36e5c",
+          "#d99d8f",
+          "#ebc8bf",
+          "#ffe8e2"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Выделение текста",
+        "cssVar": "--selection",
+        "canonical": "oklch(54.7% 0.116 47.9)",
+        "tonalRamp": [
+          "#150702",
+          "#3a1e10",
+          "#683518",
+          "#9a4e22",
+          "#be744d",
+          "#d5a186",
+          "#e8cabb",
+          "#ffe9de"
+        ]
+      },
+      "pin-rust": {
+        "role": "tertiary",
+        "displayName": "Точка: ржавчина",
+        "cssVar": "--pin-rust",
+        "canonical": "oklch(54.7% 0.116 47.9)",
+        "tonalRamp": [
+          "#150702",
+          "#3a1e10",
+          "#683518",
+          "#9a4e22",
+          "#be744d",
+          "#d5a186",
+          "#e8cabb",
+          "#ffe9de"
+        ]
+      },
+      "pin-blue": {
+        "role": "tertiary",
+        "displayName": "Точка: синий",
+        "cssVar": "--pin-blue",
+        "canonical": "oklch(51.4% 0.055 249.8)",
+        "tonalRamp": [
+          "#070c11",
+          "#1e2732",
+          "#35475a",
+          "#4e6985",
+          "#728ca7",
+          "#9eb0c3",
+          "#c8d2dd",
+          "#e8eff8"
+        ]
+      },
+      "pin-ochre": {
+        "role": "tertiary",
+        "displayName": "Точка: охра",
+        "cssVar": "--pin-ochre",
+        "canonical": "oklch(65.4% 0.120 78.1)",
+        "tonalRamp": [
+          "#120900",
+          "#342304",
+          "#5e3e00",
+          "#8b5b00",
+          "#ae802f",
+          "#c8a977",
+          "#e0ceb3",
+          "#faedd9"
+        ]
+      },
+      "pin-plum": {
+        "role": "tertiary",
+        "displayName": "Точка: слива",
+        "cssVar": "--pin-plum",
+        "canonical": "oklch(44.8% 0.090 352.0)",
+        "tonalRamp": [
+          "#12070c",
+          "#351e28",
+          "#603649",
+          "#8d4f6b",
+          "#b1748e",
+          "#cba0b2",
+          "#e3c9d3",
+          "#fbe9f0"
+        ]
+      },
+      "pin-teal": {
+        "role": "tertiary",
+        "displayName": "Точка: бирюза",
+        "cssVar": "--pin-teal",
+        "canonical": "oklch(50.2% 0.066 200.8)",
+        "tonalRamp": [
+          "#040d0e",
+          "#152b2c",
+          "#224d4f",
+          "#317175",
+          "#5b9598",
+          "#90b6b9",
+          "#c0d6d7",
+          "#e3f2f3"
+        ]
+      },
+      "heart": {
+        "role": "tertiary",
+        "displayName": "Сердце «любимого»",
+        "cssVar": "--heart",
+        "canonical": "oklch(66.0% 0.140 38.1)",
+        "tonalRamp": [
+          "#170602",
+          "#3e1b0f",
+          "#712d17",
+          "#a64221",
+          "#ca6a4c",
+          "#df9b86",
+          "#efc7ba",
+          "#ffe7de"
+        ]
+      },
       "medal-gold": {
         "role": "tertiary",
         "displayName": "Медное золото",
+        "cssVar": "--medal-gold",
         "canonical": "oklch(72.8% 0.138 89.7)",
         "tonalRamp": [
           "#110a00",
@@ -217,6 +407,7 @@
       "passport-burgundy": {
         "role": "tertiary",
         "displayName": "Паспортный бордо",
+        "cssVar": "--pp-cover-1",
         "canonical": "oklch(38.0% 0.134 21.6)",
         "tonalRamp": [
           "#170505",
@@ -232,6 +423,7 @@
       "passport-gilt": {
         "role": "tertiary",
         "displayName": "Золотое тиснение",
+        "cssVar": "--pp-gold",
         "canonical": "oklch(79.8% 0.091 85.0)",
         "tonalRamp": [
           "#100a02",
@@ -258,7 +450,17 @@
       "moss-deep": "#6b8778",
       "sealing-red": "#c1543e",
       "cream-on-accent": "#14150f",
-      "chart-sea": "#18201e"
+      "chart-sea": "#18201e",
+      "sea-label": "#86a6b8",
+      "home-ink": "#8db4cf",
+      "rust-ink": "#d9944f",
+      "sealing-ink": "#e07a62",
+      "selection": "rgb(217 148 79 / 0.32)",
+      "pin-rust": "#d9944f",
+      "pin-blue": "#93acc8",
+      "pin-ochre": "#dcb260",
+      "pin-plum": "#c98aa6",
+      "pin-teal": "#74b4b6"
     },
     "typographyMeta": {
       "display": {
@@ -497,6 +699,11 @@
         "name": "Правило вклеенного листа",
         "body": "Панели и окна лежат на карте как вклеенные листы: рамка 1 px цвета линейки и фон страницы. Тень получает только то, что действительно движется или парит.",
         "section": "elevation"
+      },
+      {
+        "name": "Правило шкалы углов",
+        "body": "Допустимы только 2, 3, 4, 6, 14, 20 px и 50 %. Значок-счётчик (число на кнопке, отметка рекорда, разница «год к году») — это «пилюля», 20 px. Паспорт и штампы живут по своим правилам бумаги и печатей и под шкалу не подпадают.",
+        "section": "shapes"
       }
     ],
     "dos": [
