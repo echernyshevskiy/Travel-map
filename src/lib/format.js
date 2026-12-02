@@ -81,6 +81,14 @@ export function pluralRu(n, [one, few, many]) {
   return many;
 }
 
+// Число на маленьком значке: больше max — «99+», чтобы шестизначное число
+// не распирало кнопку. Нецелое, отрицательное или не число — 0.
+export function badgeCount(n, max = 99) {
+  const v = Math.trunc(Number(n));
+  if (!Number.isFinite(v) || v < 0) return '0';
+  return v > max ? max + '+' : String(v);
+}
+
 // Подписи под числами в сводках — одно слово на одно понятие во всех местах.
 const COUNT_WORDS = {
   country: ['страна', 'страны', 'стран'],

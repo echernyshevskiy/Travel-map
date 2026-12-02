@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T19:38:25+00:00",
+  "generatedAt": "2026-12-02T10:49:46+00:00",
   "title": "Design System: Карта путешествий",
   "extensions": {
     "colorMeta": {
@@ -345,6 +345,10 @@
     ],
     "breakpoints": [
       {
+        "name": "phone-narrowest",
+        "value": "360px (поддерживается от 320px)"
+      },
+      {
         "name": "phone-small",
         "value": "480px"
       },
@@ -357,12 +361,20 @@
         "value": "768px (при высоте от 601px)"
       },
       {
+        "name": "phone-landscape",
+        "value": "orientation: landscape, высота до 600px"
+      },
+      {
         "name": "tablet",
         "value": "900px"
       },
       {
-        "name": "phone-landscape",
-        "value": "orientation: landscape, высота до 600px"
+        "name": "between",
+        "value": "769–1279px: раскладка компьютера, правая часть шапки складывается в две строки"
+      },
+      {
+        "name": "desktop",
+        "value": "от 769px"
       }
     ]
   },

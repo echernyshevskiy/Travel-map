@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  badgeCount,
   escapeHtml,
   safeUrl,
   normSearch,
@@ -235,5 +236,22 @@ describe('pluralRu, countWord и formatKm', () => {
     expect(formatKm(640)).toBe('640,0 км');
     expect(formatKm(162.04)).toBe('162,0 км');
     expect(formatKm(undefined)).toBe('0,0 км');
+  });
+});
+
+describe('badgeCount', () => {
+  it('до порога — как есть, больше — «99+»', () => {
+    expect(badgeCount(0)).toBe('0');
+    expect(badgeCount(7)).toBe('7');
+    expect(badgeCount(99)).toBe('99');
+    expect(badgeCount(100)).toBe('99+');
+    expect(badgeCount(236162)).toBe('99+');
+    expect(badgeCount(12, 9)).toBe('9+');
+  });
+  it('мусор — ноль', () => {
+    expect(badgeCount(NaN)).toBe('0');
+    expect(badgeCount(-3)).toBe('0');
+    expect(badgeCount(undefined)).toBe('0');
+    expect(badgeCount('5')).toBe('5');
   });
 });
