@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.12
+  Версия: v3.13
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -130,7 +130,7 @@ window.addEventListener('unhandledrejection', function(e){
         <button id="openTravelerBtn" class="header-menu-item">Тип путешественника</button>
         <button id="openDiaryBtn" class="header-menu-item">Дневник</button>
         <button id="openCollectionsBtn" class="header-menu-item">Коллекции</button>
-        <button id="exportSnapshotBtn" class="header-menu-item">Снимок (Stories)</button>
+        <button id="exportSnapshotBtn" class="header-menu-item">Картинка для сторис</button>
         <button id="openCompareBtn" class="header-menu-item">Год к году</button>
         <button id="openChangelogBtn" class="header-menu-item">Журнал изменений</button>
       </div>
@@ -685,7 +685,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.12</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.13</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -788,7 +788,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="modal-header">
       <h2>Паспорт путешественника</h2>
       <div style="display:flex;align-items:center;gap:8px;">
-        <button id="ppPrint" class="cancel-edit" style="margin-top:0;padding:5px 10px;font-size:var(--fs-1);">Печать / PDF</button>
+        <button id="ppPrint" class="cancel-edit" style="margin-top:0;padding:5px 10px;font-size:var(--fs-1);white-space:nowrap;">Печать / PDF</button>
         <button id="closePassportModal" title="Закрыть" aria-label="Закрыть">✕</button>
       </div>
     </div>

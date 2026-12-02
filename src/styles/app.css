@@ -1680,6 +1680,16 @@ details.sea-all > summary {
 .selected-tag button:hover {
   color: var(--danger);
 }
+/* страна или город выбраны — пустое поле поиска над плашкой не нужно;
+     сменить выбор — «✕» на плашке, после него поле возвращается */
+.search-wrap:has(+ #countrySelectedTag:not(:empty)),
+.search-wrap:has(+ #citySelectedTag:not(:empty)) {
+  display: none;
+}
+#countrySelectedTag .selected-tag,
+#citySelectedTag .selected-tag {
+  margin-top: 0;
+}
 .waypoint-row.wp-editing {
   outline: 1.5px solid var(--amber);
   outline-offset: -1px;
@@ -2025,6 +2035,8 @@ details.sea-all > summary {
 }
 #entriesTable td.name-cell {
   white-space: normal;
+  /* без нижней границы узкий экран сжимал ячейку до буквы: «Подмосков|ье» */
+  min-width: 10em;
   max-width: 220px;
   /* название из одного длинного слова иначе раздвигало ячейку за 220 px */
   overflow-wrap: anywhere;
@@ -7234,6 +7246,10 @@ body.stabs.stab-list #sidebar::after {
 .map-glance.collapsed .mg-compact {
   white-space: normal;
   line-height: 1.3;
+}
+/* переносится между частями, а не внутри «1% стран мира» */
+.mg-compact .mg-part {
+  white-space: nowrap;
 }
 
 /* Самые узкие телефоны (320–360 px): короче подписи на ленте лет */

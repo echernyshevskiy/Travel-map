@@ -219,7 +219,7 @@ function renderTable() {
     rows.push(`<tr data-row-id="${escapeAttr(entry.id)}">
       <td>${READ_ONLY ? '' : `<input type="checkbox" class="row-checkbox" aria-label="Выбрать: ${escapeAttr(entry.name || '')}" ${selectedIds.has(entry.id) ? 'checked' : ''}>`}</td>
       <td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${entry.color};margin-right:6px;"></span>${typeLabel}</td>
-      <td class="name-cell">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${entry.type === 'city' && entry.favorite ? '❤ ' : ''}${escapeHtml(entry.name)}</td>
+      <td class="name-cell">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${entry.type === 'city' && entry.favorite ? '❤ ' : ''}${escapeHtml(entry.name)}</td>
       <td>${escapeHtml(whenLabel(entry))}</td>
       <td>${purposeLabel(entry.purpose)}</td>
       <td>${companyLabel(entry.company) || '—'}${communityLabel(entry.community) ? ' · ' + communityLabel(entry.community) : ''}</td>
