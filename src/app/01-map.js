@@ -375,7 +375,9 @@ const HOME_SETTING = readHomeSetting();
 const HOME_COUNTRY_KEY = HOME_SETTING.countryKey;
 // Регионы России — справочник именно по России: от дома не зависят
 const RU_COUNTRY_KEY = 'Russia';
-const HOME_COLOR = '#6E7A8A';
+// дом и регионы России — синие чернила (--map-home); это значение светлой темы,
+// оно же для картинок, которые рисуются всегда на светлой бумаге
+const HOME_COLOR = '#2A6A9E';
 const COUNTRY_LIST_SELECTABLE = COUNTRY_LIST.filter(c => c.key !== HOME_COUNTRY_KEY);
 // ISO-код надёжнее сопоставления по переведённому названию: Nominatim иногда
 // возвращает официальную полную форму («Южно-Африканская Республика»), а у нас

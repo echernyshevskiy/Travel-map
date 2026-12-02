@@ -23,12 +23,31 @@ function pinCanvas(color) {
   const v = PIN_VARS[String(color).toLowerCase()];
   return v ? themeInk(v, color) : color;
 }
-// при смене темы перекрашиваем только цвет линий — видимость по ленте лет не трогаем
+function homeInk() {
+  return themeInk('--map-home', HOME_COLOR);
+}
+// Страна на карте — SVG-контур: атрибуты stroke/fill тоже не понимают var(…).
+// В тёмной теме заливка берёт высветленный цвет, как точки городов.
+function countryStyle(entry, isWishlist) {
+  const c = pinCanvas(entry.color);
+  return isWishlist
+    ? { color: c, weight: 1.5, fillOpacity: 0, dashArray: '4,4' }
+    : { color: c, weight: 1.5, fillColor: c, fillOpacity: countryFillOpacity(entry.countryKey), dashArray: null };
+}
+// При смене темы перекрашиваем только цвет: линии маршрутов, страны, дом и
+// регионы России. Видимость по ленте лет (прозрачность) не трогаем.
 function repaintRouteInks() {
   allEntries.forEach(entry => {
     const layer = layers[entry.id];
-    if (entry.type === 'route' && layer && layer.setStyle) layer.setStyle({ color: pinCanvas(entry.color) });
+    if (!layer || !layer.setStyle) return;
+    if (entry.type === 'route') layer.setStyle({ color: pinCanvas(entry.color) });
+    else if (entry.type === 'country') {
+      const c = pinCanvas(entry.color);
+      layer.setStyle(entry.status === 'wishlist' ? { color: c } : { color: c, fillColor: c });
+    }
   });
+  if (homeRegionLayer) homeRegionLayer.setStyle({ color: homeInk(), fillColor: homeInk() });
+  if (ruRegionsLayer) ruRegionsLayer.setStyle(ruRegionStyle);
   updateRouteStops();
 }
 function cityIcon(color, favorite, isWishlist) {
@@ -298,9 +317,7 @@ function syncLayers() {
         const geom = getCountryGeometry(entry.countryKey);
         if (!geom) return;
         layer = L.geoJSON(geom, {
-          style: isWishlist
-            ? { color: entry.color, weight: 1.5, fillOpacity: 0, dashArray: '4,4' }
-            : { color: entry.color, weight: 1.5, fillColor: entry.color, fillOpacity: countryFillOpacity(entry.countryKey), dashArray: null }
+          style: countryStyle(entry, isWishlist)
         });
       }
       if (entry.type === 'country') layer.__countryKey = entry.countryKey;
@@ -332,11 +349,7 @@ function syncLayers() {
             layer.__countryKey = entry.countryKey;
           }
         }
-        layer.setStyle(
-          isWishlist
-            ? { color: entry.color, weight: 1.5, fillOpacity: 0, dashArray: '4,4' }
-            : { color: entry.color, weight: 1.5, fillColor: entry.color, fillOpacity: countryFillOpacity(entry.countryKey), dashArray: null }
-        );
+        layer.setStyle(countryStyle(entry, isWishlist));
       }
     }
     layer.__sig = sig;

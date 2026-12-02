@@ -2,7 +2,7 @@ function renderHomeRegion() {
   const geom = getCountryGeometry(HOME_COUNTRY_KEY);
   if (!geom) return;
   const layer = (homeRegionLayer = L.geoJSON(geom, {
-    style: { color: HOME_COLOR, weight: 1.5, fillColor: HOME_COLOR, fillOpacity: 0.1, dashArray: '2,5' },
+    style: { color: homeInk(), weight: 1.5, fillColor: homeInk(), fillOpacity: 0.1, dashArray: '2,5' },
     interactive: true
   }).addTo(map));
   // Домашний регион раньше показывал только справку: ни добавить город, ни

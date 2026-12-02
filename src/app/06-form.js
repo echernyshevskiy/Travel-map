@@ -84,7 +84,7 @@ document.getElementById('formMoreToggle').addEventListener('click', () => {
 {
   const hint = document.getElementById('homeCountryHint');
   if (hint)
-    hint.textContent = `${COUNTRY_RU[HOME_COUNTRY_KEY] || HOME_COUNTRY_KEY} — ваш дом: как посещённая страна не отмечается, на карте она серая. В ней отмечайте города и маршруты.`;
+    hint.textContent = `${COUNTRY_RU[HOME_COUNTRY_KEY] || HOME_COUNTRY_KEY} — ваш дом: как посещённая страна не отмечается, на карте она синяя. В ней отмечайте города и маршруты.`;
 }
 document.querySelectorAll('.type-btn[data-type]').forEach(btn => {
   btn.addEventListener('click', () => {

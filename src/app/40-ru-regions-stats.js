@@ -91,13 +91,15 @@ function ruRegionStyle(f) {
   const isVisited = ruRegionsState.visited.has(n);
   const isPassed = !isVisited && ruRegionsState.passed.has(n);
   return {
-    color: HOME_COLOR,
+    color: homeInk(),
     weight: 0.6,
     opacity: 0.45,
-    // свой оттенок — серо-синий, как у дома: иначе посещённые регионы
-    // сливались бы с посещёнными странами-соседями (янтарь)
-    fillColor: '#4F6A86',
-    fillOpacity: isVisited ? 0.34 : isPassed ? 0.12 : 0,
+    // синие чернила, как у дома: иначе посещённые регионы сливались бы
+    // с посещёнными странами-соседями (ржавчина)
+    fillColor: homeInk(),
+    // синий на кремовой бумаге при малой плотности уходит в серый — поэтому плотнее,
+    // чем заливка стран
+    fillOpacity: isVisited ? 0.42 : isPassed ? 0.14 : 0,
     dashArray: isPassed ? '3,4' : null
   };
 }
