@@ -83,6 +83,7 @@ import {
 import { getAllCityVisits, uniqueCityVisits, distinctCityKeys } from '../lib/visits.js';
 import { SYNC_META, itemJson, mergeKind, parseTokenExpiry } from '../lib/sync-merge.js';
 import { gtlExtract } from '../lib/timeline-parse.js';
+import { matchRaceTracks } from '../lib/race-match.js';
 import {
   gtlFindFlights,
   flightJumps,
