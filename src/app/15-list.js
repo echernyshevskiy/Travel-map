@@ -605,6 +605,16 @@ function askVisitedWhen(list) {
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-popup-act]');
   if (!b) return;
-  if (b.dataset.popupAct === 'upgrade') upgradeToVisited(b.dataset.id);
-  else if (b.dataset.popupAct === 'delete') deleteEntry(b.dataset.id);
+  const act = b.dataset.popupAct;
+  if (act === 'upgrade') upgradeToVisited(b.dataset.id);
+  else if (act === 'delete') deleteEntry(b.dataset.id);
+  else if (act === 'edit') {
+    const entry = allEntries.find(x => x.id === b.dataset.id);
+    if (!entry) return;
+    map.closePopup();
+    startEdit(entry);
+  } else if (act === 'trip') {
+    map.closePopup();
+    openTripPage(b.dataset.trip);
+  }
 });

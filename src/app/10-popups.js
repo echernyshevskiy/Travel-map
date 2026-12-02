@@ -78,12 +78,15 @@ function buildPopup(entry) {
   const wishTag = entry.status === 'wishlist' ? ' <span style="color:var(--amber);font-style:italic;">· план</span>' : '';
   const flag = entry.type === 'country' ? countryFlag(entry.countryKey) : entry.type === 'city' ? countryFlag(entry.countryKey) : '';
   const flagPrefix = flag ? `${flag} ` : '';
-  let html = `<div style="font-family:var(--font-text);min-width:170px;">
+  let html = `<div class="epop">
     <b>${flagPrefix}${heart}${escapeHtml(entry.name)}</b>${wishTag}<br><span class="u-dim">${escapeHtml(whenLabel(entry))} · ${purposeLabel(entry.purpose)}</span>`;
   if (entry.type === 'city' && entry.countryKey && flag)
     html += `<br><span class="u-dim">${flag} ${escapeHtml(COUNTRY_RU[entry.countryKey] || entry.countryKey)}</span>`;
   if (entry.type === 'country') html += buildCountryInfoHtml(entry.countryKey) + buildCountryTravelHtml(entry.countryKey);
-  if (entry.trip) html += `<br><span style="color:var(--amber);font-style:italic;">${escapeHtml(entry.trip)}</span>`;
+  // Поездка — кнопка, как в карточке страны: раньше название выглядело ссылкой,
+  // но не нажималось (v3.15)
+  if (entry.trip)
+    html += `<br><button type="button" class="epop-trip" data-popup-act="trip" data-trip="${escapeAttr(entry.trip)}" title="Открыть поездку">${escapeHtml(entry.trip)}</button>`;
   const extras = [
     seasonLabel(entry.season),
     companyLabel(entry.company),
@@ -112,9 +115,12 @@ function buildPopup(entry) {
   // фотография оставалась просто ссылкой, хотя показать её было можно.
   const cover = photos.find(u => !photoLinkProblem(u));
   const albums = photos.filter(u => photoLinkProblem(u));
+  // У фото размер задан заранее (width/height и высота в стилях): иначе карта
+  // подстраивалась под карточку без фото, а после загрузки карточка вырастала
+  // вверх — под кнопки карты и за край экрана (v3.15)
   if (cover && !entry.instagramUrl) {
     html += `<a class="popup-photo" href="${escapeAttr(safeUrl(cover))}" target="_blank" rel="noopener">
-      <img src="${escapeAttr(safeUrl(cover))}" alt="" loading="lazy" data-photo>
+      <img src="${escapeAttr(safeUrl(cover))}" alt="" width="240" height="140" loading="lazy" data-photo>
     </a>`;
   }
   if (albums.length) {
@@ -126,7 +132,7 @@ function buildPopup(entry) {
   if (entry.instagramUrl) {
     if (cover) {
       html += `<a class="ig-card" href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener">
-        <img src="${escapeAttr(safeUrl(cover))}" alt="" loading="lazy" data-photo>
+        <img src="${escapeAttr(safeUrl(cover))}" alt="" width="240" height="130" loading="lazy" data-photo>
         <span class="ig-caption">📷 Открыть в Instagram →</span>
       </a>`;
     } else {
@@ -138,12 +144,19 @@ function buildPopup(entry) {
   if (entry.type === 'route') {
     html += `<button type="button" class="popup-tour-btn" data-tour-entry="${escapeAttr(entry.id)}">🌍 Облёт на глобусе${entry.trip ? ' · вся поездка' : ''}</button>`;
   }
-  html += `<button type="button" class="popup-inlist-btn" data-popup-act="inlist" data-id="${escapeAttr(entry.id)}">≡ Показать в списке</button>`;
+  // Действия (v3.15): главное — «Править», рядом — «В списке»; удаление —
+  // тихая ссылка сургучными чернилами (оно и так отменяемо). Раньше единственной
+  // залитой кнопкой во всю ширину было как раз «Удалить отметку».
+  const id = escapeAttr(entry.id);
+  html += `<div class="epop-actions">`;
+  if (!READ_ONLY) html += `<button type="button" class="epop-btn epop-primary" data-popup-act="edit" data-id="${id}">Править</button>`;
+  html += `<button type="button" class="epop-btn popup-inlist-btn" data-popup-act="inlist" data-id="${id}">≡ В списке</button>`;
+  html += `</div>`;
   if (!READ_ONLY && entry.status === 'wishlist') {
-    html += `<button data-popup-act="upgrade" data-id="${escapeAttr(entry.id)}" style="margin-top:9px;width:100%;padding:6px 8px;background:var(--amber);border:none;color:var(--on-accent);border-radius:3px;cursor:pointer;font-size:var(--fs-2);font-family:var(--font-text);">✓ Отметить как посещённое</button>`;
+    html += `<button type="button" class="epop-btn epop-wide" data-popup-act="upgrade" data-id="${id}">✓ Отметить как посещённое</button>`;
   }
   if (!READ_ONLY) {
-    html += `<button data-popup-act="delete" data-id="${escapeAttr(entry.id)}" style="margin-top:9px;width:100%;padding:6px 8px;background:var(--danger);border:none;color:var(--on-accent);border-radius:3px;cursor:pointer;font-size:var(--fs-2);font-family:var(--font-text);">Удалить отметку</button>`;
+    html += `<button type="button" class="epop-delete" data-popup-act="delete" data-id="${id}">Удалить отметку</button>`;
   }
   html += `</div>`;
   return html;
@@ -215,3 +228,100 @@ new MutationObserver(records => {
       for (const img of imgs) if (img.hasAttribute('data-photo') && img.complete && !img.naturalWidth && img.getAttribute('src')) photoFailed(img);
     }
 }).observe(document.body, { childList: true, subtree: true });
+
+// ---------- карточка на карте не уходит под кнопки и за край (v3.15) ----------
+// Кнопки карты, роза ветров, сводка, легенда и лента лет лежат слоем выше
+// карточек. Раньше Leaflet отодвигал карточку только от края карты — и она
+// оказывалась под кнопками: крестик ложился прямо на «Обычная», и нажатие
+// переключало подложку. Теперь при открытии считаем, что из этого лежит над
+// карточкой по горизонтали, и держим её между ними; если места мало — сама
+// карточка становится ниже и прокручивается, а верх с крестиком остаётся виден.
+const POPUP_GAP = 8;
+const POPUP_OVERLAYS = [
+  'header',
+  '#mnavBar',
+  '.map-controls > *',
+  '.leaflet-control',
+  '.compass-rose',
+  '.collection-chip',
+  '.map-glance',
+  '.map-welcome',
+  '.legend',
+  '.timeline-bar',
+  '.service-status'
+].join(',');
+
+// Сколько места сверху и снизу карты заняли плашки, перекрывающие полосу
+// [x0, x1] (координаты — от левого края области). Область — карта или глобус.
+function popupSafeInsets(area, x0, x1) {
+  const mr = area.getBoundingClientRect();
+  let top = POPUP_GAP,
+    bottom = POPUP_GAP;
+  document.querySelectorAll(POPUP_OVERLAYS).forEach(el => {
+    if (!el.getClientRects().length) return; // скрыта
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    if (r.right - mr.left <= x0 || r.left - mr.left >= x1) return; // не над карточкой
+    if (r.bottom <= mr.top || r.top >= mr.bottom) return; // не над картой
+    if ((r.top + r.bottom) / 2 < mr.top + mr.height / 2) top = Math.max(top, r.bottom - mr.top + POPUP_GAP);
+    else bottom = Math.max(bottom, mr.bottom - r.top + POPUP_GAP);
+  });
+  return { top, bottom };
+}
+
+(function patchPopups() {
+  const P = L.Popup.prototype;
+  const initLayout = P._initLayout;
+  // крестик — по-русски (у Leaflet «Close popup»)
+  P._initLayout = function () {
+    initLayout.call(this);
+    if (this._closeButton) {
+      this._closeButton.setAttribute('aria-label', 'Закрыть карточку');
+      this._closeButton.title = 'Закрыть';
+    }
+  };
+  // тот же расчёт, что у Leaflet 1.9 (Popup._adjustPan), но отступы сверху и
+  // снизу — от плашек над картой, а не постоянные
+  P._adjustPan = function () {
+    if (!this.options.autoPan) return;
+    const m = this._map;
+    if (m._panAnim) m._panAnim.stop();
+    if (this._autopanning) {
+      this._autopanning = false;
+      return;
+    }
+    const container = this._container,
+      content = this._contentNode;
+    const marginBottom = () => parseInt(L.DomUtil.getStyle(container, 'marginBottom'), 10) || 0;
+    const size = m.getSize(),
+      width = this._containerWidth;
+    const padding = L.point(this.options.autoPanPadding),
+      padTL = L.point(this.options.autoPanPaddingTopLeft || padding),
+      padBR = L.point(this.options.autoPanPaddingBottomRight || padding);
+    const layerPos = () =>
+      L.point(this._containerLeft, -(container.offsetHeight + marginBottom()) - this._containerBottom)._add(L.DomUtil.getPosition(container));
+    let pos = m.layerPointToContainerPoint(layerPos());
+    let dx = 0,
+      dy = 0;
+    if (pos.x + width + padBR.x > size.x) dx = pos.x + width - size.x + padBR.x;
+    if (pos.x - dx - padTL.x < 0) dx = pos.x - padTL.x;
+    const safe = popupSafeInsets(m.getContainer(), pos.x - dx, pos.x - dx + width);
+    const top = Math.max(padTL.y, safe.top),
+      bottom = Math.max(padBR.y, safe.bottom);
+    // карточка не выше свободного места между плашками
+    if (content) {
+      content.style.maxHeight = '';
+      const chrome = container.offsetHeight + marginBottom() - content.offsetHeight;
+      const room = Math.floor(size.y - top - bottom - chrome);
+      if (room > 0) content.style.maxHeight = `min(66dvh, ${Math.max(120, room)}px)`;
+      pos = m.layerPointToContainerPoint(layerPos());
+    }
+    const height = container.offsetHeight + marginBottom();
+    if (pos.y + height + bottom > size.y) dy = pos.y + height - size.y + bottom;
+    if (pos.y - dy - top < 0) dy = pos.y - top; // верх с крестиком важнее низа
+    if (dx || dy) {
+      if (this.options.keepInView) this._autopanning = true;
+      m.fire('autopanstart').panBy([dx, dy]);
+    }
+  };
+})();

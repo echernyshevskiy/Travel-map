@@ -1170,9 +1170,13 @@ function globePlaceTip() {
   // не влезает над точкой — показываем под ней; по горизонтали — в пределах экрана
   const tw = globe.tip.offsetWidth || 240,
     th = globe.tip.offsetHeight || 120;
-  const below = p[1] - th - 14 < 8;
+  const left = Math.round(Math.max(tw / 2 + 6, Math.min(globe.w - tw / 2 - 6, p[0])));
+  // сверху — не под кнопками карты и шапкой (как у карточки на карте, v3.15)
+  const area = globe.tip.offsetParent;
+  const safeTop = area ? popupSafeInsets(area, left - tw / 2, left + tw / 2).top : 8;
+  const below = p[1] - th - 14 < safeTop;
   globe.tip.classList.toggle('below', below);
-  globe.tip.style.left = Math.round(Math.max(tw / 2 + 6, Math.min(globe.w - tw / 2 - 6, p[0]))) + 'px';
+  globe.tip.style.left = left + 'px';
   globe.tip.style.top = Math.round(p[1]) + 'px';
 }
 function globeHideTip() {

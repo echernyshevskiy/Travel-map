@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.14
+  Версия: v3.15
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -483,7 +483,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="chip active" data-layer="country">Страны</div>
         <div class="chip active" data-layer="city">Города</div>
         <div class="chip active" data-layer="route">Маршруты</div>
-        <div class="chip active" id="ruRegionsChip" title="Закрасить регионы России, где вы были">Регионы России</div>
+        <div class="chip active" id="ruRegionsChip" title="Закрасить посещённые регионы России">Регионы России</div>
         <div class="chip" id="heatChip" title="Все треки одним слоем: чем чаще ходили, тем ярче. При приближении — исследованные квадраты">Тепловая карта</div>
       </div>
     </div>
@@ -579,7 +579,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="stat-row"><span>Посещено городов</span><b id="statCitiesF">0</b></div>
         <div class="stat-row"><span>Регионов России</span><b id="statRuRegionsF">0</b></div>
         <div class="stat-row" title="Город засчитывается морю, если до берега не больше 20 км; залив — своему морю"><span>Морей</span><b id="statSeasF">0</b></div>
-        <div class="stat-row" title="На берегу какого океана вы были (не через его моря)"><span>Океанов на берегу</span><b id="statOceansF">0</b></div>
+        <div class="stat-row" title="Океаны, на берегу которых есть отметки (не через их моря)"><span>Океанов на берегу</span><b id="statOceansF">0</b></div>
         <div class="stat-row" title="Квадраты сетки около 1,5 км, через которые прошли треки"><span>Исследовано квадратов</span><b id="statSquaresF">0</b></div>
         <div class="stat-row" title="Наибольший сплошной квадрат из исследованных клеток"><span>Наибольший квадрат</span><b id="statMaxSquareF">—</b></div>
         <div class="stat-row"><span>Пробегано маршрутов</span><b id="statRunningF">0</b></div>
@@ -687,7 +687,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.14</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.15</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -884,7 +884,7 @@ window.addEventListener('unhandledrejection', function(e){
       <h2 id="collectionsTitle">Коллекции</h2>
       <button id="closeCollectionsModal" title="Закрыть" aria-label="Закрыть">✕</button>
     </div>
-    <div class="modal-sub modal-sub-text" id="collectionsSub">Чек-листы мест: что уже есть в ваших отметках и что осталось</div>
+    <div class="modal-sub modal-sub-text" id="collectionsSub">Чек-листы мест: что уже отмечено и что осталось</div>
     <div class="table-wrap"><div class="u-pad-modal-top" id="collectionsBody"></div></div>
   </div>
 </div>

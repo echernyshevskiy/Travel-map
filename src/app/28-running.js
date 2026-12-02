@@ -199,7 +199,9 @@ function renderRunMedals(perfs) {
       <div class="medal-meta">${date ? escapeHtml(fmtRunDate(date)) : ''}${min ? `<br>${formatRaceTime(min)}` : ''}${sh != null ? ` · <b>топ ${sh < 1 ? sh.toFixed(1) : Math.round(sh)}%</b>` : ''}</div></div>`);
   });
   const box = document.getElementById('runMedals');
-  box.innerHTML = cards.length ? cards.join('') : `<div class="hint">Добавьте официальные старты ниже — здесь появятся медали.</div>`;
+  box.innerHTML = cards.length
+    ? cards.join('')
+    : `<div class="hint">${READ_ONLY ? 'Официальных стартов пока нет.' : 'Добавьте официальные старты ниже — здесь появятся медали.'}</div>`;
 }
 
 let runProgMode = 'pace';
@@ -396,7 +398,7 @@ function renderRunning() {
 
   if (runs.length === 0) {
     summary.textContent = races.length ? `Стартов записано: ${races.length} · беговых маршрутов пока нет` : 'Беговых маршрутов пока нет';
-    list.innerHTML = `<div class="hint">Загрузите GPX с пробежкой — здесь появятся темп, дистанции и история забегов.</div>`;
+    list.innerHTML = `<div class="hint">${READ_ONLY ? 'Пробежек с треком пока нет.' : 'Загрузите GPX с пробежкой — здесь появятся темп, дистанции и история забегов.'}</div>`;
     renderBestPaces([]);
     renderRunExtras();
     return;

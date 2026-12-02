@@ -62,7 +62,8 @@ test('скрипт собирает версию для друзей без ли
   expect(log).not.toContain('личное-поле');
   expect(baked.find(e => e.id === 'ci_tb').dateFrom).toBe('2023-05-02');
   expect(data.races.length).toBe(sampleRaces().length);
-  expect(html).toContain('<title>Travel Map</title>');
+  expect(html).toContain('<title>Карта путешествий · только просмотр</title>');
+  expect(html).toContain('<meta property="og:title" content="Карта путешествий · только просмотр">');
   // шрифт флагов — общий файл основной версии, на уровень выше
   expect(html).toContain("var FLAG_FONT_URL = '../fonts/flags.woff2?v=");
   // превью ссылки: полные адреса, ведут на версию для друзей; шрифты — на уровень выше

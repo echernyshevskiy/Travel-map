@@ -7,10 +7,13 @@ function renderTraveler() {
     homeKey: HOME_COUNTRY_KEY,
     continentOf: k => COUNTRY_CONTINENT[k] || null,
     regionsVisited: ruRegionsState && ruRegionsState.visited ? ruRegionsState.visited.size : 0,
-    races: (races || []).filter(r => raceStatus(r) !== 'upcoming').length
+    races: (races || []).filter(r => raceStatus(r) !== 'upcoming').length,
+    thirdPerson: READ_ONLY
   });
   if (!p) {
-    body.innerHTML = '<div class="hint">Отметьте хотя бы три места — и портрет появится.</div>';
+    body.innerHTML = READ_ONLY
+      ? '<div class="hint">Мест на карте пока мало для портрета.</div>'
+      : '<div class="hint">Отметьте хотя бы три места — и портрет появится.</div>';
     return;
   }
   const f = p.facts;
@@ -25,7 +28,7 @@ function renderTraveler() {
   ].filter(Boolean);
   body.innerHTML = `
     <div class="tt-card">
-      <div class="tt-kicker">ваш тип путешественника</div>
+      <div class="tt-kicker">${READ_ONLY ? 'тип путешественника' : 'ваш тип путешественника'}</div>
       <div class="tt-title">${escapeHtml(p.title)}</div>
       <div class="tt-text">${escapeHtml(p.text)}</div>
       ${p.tags.length ? `<div class="tt-tags">а ещё немного — ${p.tags.map(t => `<span>${escapeHtml(t.title)}</span>`).join(' и ')}</div>` : ''}

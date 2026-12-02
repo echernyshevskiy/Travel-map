@@ -6,7 +6,8 @@ import { dateSpan, maxOf, isFlight } from './format.js';
 
 const share = (a, b) => (a + b ? a / (a + b) : 0.5);
 
-// opts: { homeKey, continentOf(key) → 'Европа'…, regionsVisited — число регионов России }
+// opts: { homeKey, continentOf(key) → 'Европа'…, regionsVisited — число регионов России,
+//   thirdPerson — текст о хозяине карты, а не обращение к нему (версия для друзей) }
 export function travelerProfile(entries, opts = {}) {
   const homeKey = opts.homeKey || 'Russia';
   const continentOf = opts.continentOf || (() => null);
@@ -106,6 +107,15 @@ export function travelerProfile(entries, opts = {}) {
     social: { title: 'Душа компании', text: 'Путешествие — это прежде всего люди рядом.' },
     soloist: { title: 'Одиночка-первопроходец', text: 'Вам не нужен попутчик, чтобы отправиться в дорогу.' }
   };
+  // для зрителя чужой карты — о хозяине в третьем лице (v3.15)
+  const THIRD = {
+    mountain: 'Перевалы, тропы и набор высоты автору милее городских площадей.',
+    runner: 'Новые города автор открывает с беговой дорожки — и со стартового створа.',
+    urban: 'Улицы, кварталы и вокзалы — города автор знает в лицо.',
+    homeland: 'Свою страну автор изучает вдоль и поперёк, регион за регионом.',
+    soloist: 'Автору не нужен попутчик, чтобы отправиться в дорогу.'
+  };
+  if (opts.thirdPerson) Object.keys(THIRD).forEach(k => (ARCH[k] = { ...ARCH[k], text: THIRD[k] }));
   const ranked = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
   const main = ranked[0];
 

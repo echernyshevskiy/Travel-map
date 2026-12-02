@@ -124,7 +124,7 @@ function renderMilestones() {
     : 'Вех пока нет';
   const body = document.getElementById('milestonesBody');
   if (reached.length === 0) {
-    body.innerHTML = `<div class="hint">Добавьте первые отметки — вехи появятся здесь по мере того, как карта наполняется.</div>`;
+    body.innerHTML = `<div class="hint">${READ_ONLY ? 'Вех пока нет — карта ещё наполняется.' : 'Добавьте первые отметки — вехи появятся здесь по мере того, как карта наполняется.'}</div>`;
     return;
   }
   // по времени от свежих к старым: вехи «лет в пути» добавляются последними,
