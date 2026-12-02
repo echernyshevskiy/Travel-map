@@ -172,16 +172,9 @@ function renderRunMedals(perfs) {
   const runs = getRuns();
   const done = races.filter(r => raceStatus(r) === 'done').sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   const upcoming = races.filter(r => raceStatus(r) === 'upcoming').sort((a, b) => String(a.date || '9').localeCompare(String(b.date || '9')));
-  // трек того же старта: тот же месяц и близкая дистанция — по нему можно показать забег на карте
-  const trackFor = r => {
-    const d = raceDateObj(r);
-    if (!d || !r.distanceKm) return null;
-    return (
-      runs.find(
-        e => e.year === d.getFullYear() && e.month === d.getMonth() + 1 && e.distanceKm && Math.abs(e.distanceKm - r.distanceKm) / r.distanceKm < 0.25
-      ) || null
-    );
-  };
+  // трек того же старта — по нему можно показать забег на карте (правила — src/lib/race-match.js)
+  const tracks = matchRaceTracks(done, runs);
+  const trackFor = r => tracks.get(r.id) || null;
   const label = km => {
     const d = runDistOf(km || 0);
     return d ? (d.key === '21' ? '21.1' : d.key === '42' ? '42.2' : d.key) : km ? (Math.round(km * 10) / 10).toString().replace('.0', '') : '?';
@@ -308,6 +301,7 @@ function renderRunProgress(perfs) {
 function renderRunCalendar() {
   const runs = getRuns();
   const done = races.filter(r => raceStatus(r) === 'done');
+  const raceTracks = matchRaceTracks(done, runs);
   const cells = new Map(); // 'год-месяц' → { km, n, race }
   const cell = (y, m) => {
     const k = y + '-' + m;
@@ -326,15 +320,8 @@ function renderRunCalendar() {
     const c = cell(d.getFullYear(), d.getMonth() + 1);
     c.race.push(r.name || 'старт');
     // старт без трека — его километры тоже в календаре, но без двойного счёта
-    const has = runs.some(
-      e =>
-        e.year === d.getFullYear() &&
-        e.month === d.getMonth() + 1 &&
-        e.distanceKm &&
-        r.distanceKm &&
-        Math.abs(e.distanceKm - r.distanceKm) / r.distanceKm < 0.25
-    );
-    if (!has && r.distanceKm) {
+    // (трек старта — по тем же правилам, что у медалей)
+    if (!raceTracks.has(r.id) && r.distanceKm) {
       c.km += r.distanceKm;
       c.n++;
     }
