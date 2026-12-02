@@ -122,6 +122,7 @@ function updateFileDropSummary(failedCount) {
     document.getElementById('fieldMonth').value = detectedMonths[0];
     const season = seasonForMonth(detectedMonths[0]);
     if (season) document.getElementById('fieldSeason').value = season;
+    updateFormMoreSummary();
   }
   if (detectedYears.length > 0 && detectedYears.every(y => y === detectedYears[0])) {
     document.getElementById('fieldYear').value = detectedYears[0];
@@ -353,7 +354,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
       setLastAction({ type: 'edit', id: entry.id, snapshot });
     }
     const saved = await saveData();
-    exitEditMode(false);
+    exitEditMode();
     rebuildAll();
     if (saved) showUndoToast('Изменения сохранены');
     if (saved) celebrateNewStamps(stampsBefore);
@@ -576,10 +577,36 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   if (saved && !celebrateNewStamps(stampsBefore)) toast('Добавлено');
 });
 
-document.getElementById('cancelEditBtn').addEventListener('click', () => exitEditMode(true));
+document.getElementById('cancelEditBtn').addEventListener('click', () => exitEditMode());
 
-function exitEditMode(fullReset) {
+// Были ли изменения в форме правки — чтобы при уходе без «Сохранить» сказать,
+// что они не сохранились (без изменений сообщение было бы лишним).
+let editDirty = false;
+['input', 'change'].forEach(ev =>
+  document.getElementById('addEntrySection').addEventListener(ev, () => {
+    if (editingId) editDirty = true;
+  })
+);
+// Уйти из правки, не нажав «Сохранить» (крестик шторки, смахивание, другая
+// вкладка, «Назад», Esc), — значит отменить её. Раньше форма оставалась в режиме
+// правки невидимой, и следующая «Добавить» открывала старую запись с кнопкой
+// «Сохранить изменения» — её легко было перезаписать (v3.14).
+function leaveEditMode() {
+  if (!editingId) return;
+  const dirty = editDirty;
+  exitEditMode();
+  if (dirty) toast('Правка отменена — изменения не сохранены');
+}
+
+// Выход из правки — всегда к чистой форме: и после «Сохранить изменения», и после
+// отмены. Раньше после сохранения форма оставляла год, цель, компанию и сезон
+// исправленной записи, а также её страну и место — и они молча уходили в
+// следующую новую запись (поля свёрнуты под «Подробнее»).
+function exitEditMode() {
   editingId = null;
+  editDirty = false;
+  clearCitySelection();
+  clearCountrySelection();
   document.getElementById('typeToggle').classList.remove('type-locked');
   document.getElementById('routeSourceBlock').style.display = '';
   document.getElementById('cancelEditBtn').style.display = 'none';
@@ -600,7 +627,6 @@ function exitEditMode(fullReset) {
   setFieldColor(DEFAULT_COLOR[currentType]);
   currentStatus = 'visited';
   document.querySelectorAll('.type-btn[data-status]').forEach(b => b.classList.toggle('active', b.dataset.status === 'visited'));
-  if (!fullReset) return; // после сохранения оставляем когда/зачем/с кем — обычно следующая точка из той же поездки
   document.getElementById('fieldYear').value = new Date().getFullYear();
   document.getElementById('fieldMonth').value = ''; // сбрасывался не всегда — из-за этого месяц расходился с сезоном
   setFormDates('', '');
@@ -609,13 +635,20 @@ function exitEditMode(fullReset) {
   document.getElementById('fieldCommunity').value = '';
   updateCommunityVisibility();
   document.getElementById('fieldSeason').value = 'summer';
+  updateFormMoreSummary();
 }
 
+// После добавления новой записи форма намеренно оставляет год, месяц, даты, цель,
+// компанию и сезон — обычно следующая точка из той же поездки. Цель, компания и
+// сезон свёрнуты под «Подробнее», поэтому видны строкой под ним
+// (updateFormMoreSummary, 06-form.js). Всё остальное, включая цвет, сбрасывается.
 function resetEntryFormFields() {
   ['fieldName', 'fieldPhoto', 'fieldInstagram', 'fieldMapLink', 'fieldDocLink', 'fieldNotes', 'fieldTrip'].forEach(id => {
     document.getElementById(id).value = '';
   });
   document.getElementById('fieldHidden').checked = false;
+  setFieldColor(DEFAULT_COLOR[currentType]);
+  updateFormMoreSummary();
 }
 // флаг «не показывать друзьям» — на все записи, созданные этим сохранением
 // (GPX может дать сразу несколько маршрутов)

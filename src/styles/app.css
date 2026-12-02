@@ -6858,6 +6858,20 @@ body.globe-mode .globe-only {
 .form-more-toggle[aria-expanded='true'] .form-more-hint {
   display: none;
 }
+/* строка под свёрнутым «Подробнее»: цель · компания · сезон — изменить (v3.14) */
+.form-more-summary {
+  margin: -4px 0 4px;
+  color: var(--text-dim);
+  font-size: var(--fs-2);
+  line-height: 1.4;
+}
+.form-more-summary[hidden] {
+  display: none;
+}
+.form-more-summary .link-btn {
+  margin: 0;
+  font-size: var(--fs-2);
+}
 /* «Сохранить» и «Отмена» всегда на виду: прилипают к низу прокручиваемой панели */
 .form-actions {
   position: sticky;
@@ -6868,6 +6882,12 @@ body.globe-mode .globe-only {
   background: var(--panel);
   border-top: 1px solid var(--line);
   box-shadow: 0 -6px 12px -8px rgb(var(--shade-rgb) / 0.25);
+}
+/* поле в фокусе прокручивается выше закреплённых «Сохранить» и «Отмена» — иначе на
+   низком окне (телефон с клавиатурой) оно оставалось под ними (v3.14) */
+body.mtab-add #sidebar,
+body.stab-add #sidebar {
+  scroll-padding-bottom: 124px;
 }
 .form-actions .save-btn {
   margin-top: 0;

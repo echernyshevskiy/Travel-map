@@ -30,6 +30,8 @@ function sideTabShow(tab, opts = {}) {
   if (!sideTabsOn()) return;
   const ids = sideTabIds();
   if (!ids.includes(tab)) tab = ids.includes('list') ? 'list' : ids[0];
+  // ушли из формы правки на другую вкладку — правка отменена (как на телефоне, 08-save.js)
+  if (tab !== 'add') leaveEditMode();
   const changed = tab !== sideTabCurrent();
   document.body.dataset.stab = tab;
   ['add', 'list', 'stats', 'filters', 'data'].forEach(t => document.body.classList.toggle('stab-' + t, t === tab));
@@ -105,7 +107,8 @@ function sideTabsApplyMode() {
     } catch (e) {
       saved = null;
     }
-    sideTabShow(saved || (READ_ONLY ? 'list' : 'add'), { remember: false });
+    // идёт правка (телефон повернули) — показываем её, а не запомненную вкладку
+    sideTabShow(editingId ? 'add' : saved || (READ_ONLY ? 'list' : 'add'), { remember: false });
   }
   if (!desktop && was) {
     [...document.body.classList].filter(c => c.startsWith('stab-')).forEach(c => document.body.classList.remove(c));

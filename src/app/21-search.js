@@ -261,7 +261,7 @@ function showSearchPin(c) {
 }
 // форма «новый город» с уже выбранным местом — из поиска и из «Что здесь?»
 function prefillCityForm(name, latlng, countryKey) {
-  exitEditMode(true);
+  exitEditMode();
   const typeBtn = document.querySelector('.type-btn[data-type="city"]');
   if (typeBtn) typeBtn.click();
   pendingLatLng = latlng;

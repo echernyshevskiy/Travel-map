@@ -39,6 +39,8 @@ function mnavShow(tab) {
     return;
   } // на компьютере — та же вкладка боковой панели (44a-side-tabs.js)
   if (READ_ONLY && tab === 'add') tab = 'map';
+  // правка живёт только во вкладке «Добавить»: ушли из неё — правка отменена (08-save.js)
+  if (tab !== 'add') leaveEditMode();
   const wasOpen = mnavTab !== 'map';
   const changed = tab !== mnavTab;
   mnavTab = tab;
@@ -63,6 +65,7 @@ window.addEventListener('popstate', () => {
   if (mnavOn() && mnavTab !== 'map') {
     mnavTab = 'map'; // уже ушли назад по истории — второй раз не возвращаемся
     mnavPushed = false;
+    leaveEditMode();
     ['list', 'filters', 'add', 'more'].forEach(t => document.body.classList.remove('mtab-' + t));
     document.body.classList.remove('mtab-open');
     document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === 'map')));
@@ -81,7 +84,8 @@ function mnavApplyMode() {
   }
   if (on && !was) {
     mnavTab = 'map';
-    mnavShow('map');
+    // поворот экрана посреди правки (компьютерная раскладка → телефонная) её не отменяет
+    mnavShow(editingId ? 'add' : 'map');
   }
   if (!on && was) {
     ['list', 'filters', 'add', 'more'].forEach(t => document.body.classList.remove('mtab-' + t));
@@ -147,6 +151,21 @@ function updateMnavBadge() {
     });
   });
   document.getElementById('mnavCloseBtn').addEventListener('click', () => mnavShow('map'));
+  // Esc в правке — как «Отмена»: на телефоне закрывает шторку, на компьютере —
+  // если курсор в форме. Слушаем на погружении, чтобы увидеть открытую подсказку
+  // поиска раньше, чем её закроет обработчик поля: тогда Esc закрывает только её.
+  document.addEventListener(
+    'keydown',
+    e => {
+      if (e.key !== 'Escape' || !editingId || e.defaultPrevented) return;
+      if (openModalIds().length || document.body.classList.contains('map-full')) return;
+      if ([...document.querySelectorAll('.suggest-box')].some(b => b.style.display !== 'none' && b.offsetParent !== null)) return;
+      if (mnavOn()) {
+        if (mnavTab === 'add') mnavShow('map');
+      } else if (document.getElementById('addEntrySection').contains(e.target)) leaveEditMode();
+    },
+    true
+  );
   document.getElementById('filterApplyBtn').addEventListener('click', () => mnavShow('map'));
   // смахивание шапки панели вниз закрывает её
   const head = document.getElementById('mnavSheetHead');
@@ -177,5 +196,13 @@ function updateMnavBadge() {
     { passive: true }
   );
   window.addEventListener('resize', mnavApplyMode);
+  // клавиатура открылась (окно стало ниже) — поле формы, в котором курсор, должно
+  // остаться видным над закреплёнными кнопками (отступ — scroll-padding в app.css)
+  window.addEventListener('resize', () => {
+    const el = document.activeElement;
+    if (mnavOn() && mnavTab === 'add' && el && el !== document.body && document.getElementById('addEntrySection').contains(el)) {
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  });
   mnavApplyMode();
 })();
