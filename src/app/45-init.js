@@ -22,20 +22,17 @@ function applyReadOnlyUI() {
   const selectAllTh = document.getElementById('selectAllCheckbox');
   if (selectAllTh) selectAllTh.style.display = 'none';
   const backupHint = document.getElementById('backupHint');
-  if (backupHint) backupHint.textContent = 'Это read-only версия карты — редактирование недоступно. Можно скачать снимок данных для себя.';
+  // тексты для зрителя — без обращения к владельцу и без «RO» (v3.15)
+  if (backupHint) backupHint.textContent = 'Это версия только для просмотра — менять записи здесь нельзя. Данные карты можно скачать себе.';
   const h1 = document.querySelector('header h1');
-  if (h1)
-    h1.insertAdjacentHTML(
-      'beforeend',
-      ' <span style="font-size:var(--fs-1);font-style:normal;font-family:var(--font-figures);background:var(--amber-dim);color:var(--on-accent);padding:2px 7px;border-radius:10px;vertical-align:middle;">RO · только просмотр</span>'
-    );
+  if (h1) h1.insertAdjacentHTML('beforeend', ' <span class="ro-badge">Только просмотр</span>');
   const legendVersion = document.getElementById('legendVersion');
   if (legendVersion) {
-    legendVersion.textContent += '-RO';
+    legendVersion.textContent += '-RO'; // техническая пометка сборки, не подпись
     const d = BAKED_SAVED_AT ? new Date(BAKED_SAVED_AT) : null;
     if (d && !isNaN(d)) legendVersion.textContent += ' · данные от ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
   }
-  document.title += ' · RO';
+  if (!/только просмотр/i.test(document.title)) document.title += ' · только просмотр';
 }
 
 // Боковая панель выросла до двух десятков блоков, а на мобильном видно меньше

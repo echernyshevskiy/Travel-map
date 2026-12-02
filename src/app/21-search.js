@@ -132,7 +132,7 @@ function renderWorldSuggest(q, online) {
   const mine = allEntries.filter(passesFilter).length;
   const visitedKeys = new Set(allEntries.filter(e => e.type === 'country' && e.status !== 'wishlist').map(e => e.countryKey));
   const plannedKeys = new Set(allEntries.filter(e => e.type === 'country' && e.status === 'wishlist').map(e => e.countryKey));
-  let html = `<div class="ws-head">Ваши записи: ${mine}${mine ? ' — в списке ниже' : ''}</div>`;
+  let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${mine}${mine ? ' — в списке ниже' : ''}</div>`;
   if (countries.length) {
     html += `<div class="ws-head">Страны</div>`;
     countries.forEach(c => {
@@ -195,7 +195,7 @@ function showSearchPin(c) {
     <div class="cpop-flag">${c.countryKey ? countryFlag(c.countryKey) || '' : '📍'}</div>
     <b class="cpop-name">${escapeHtml(c.name)}</b>
     <div class="cpop-status">${escapeHtml([c.region, ru, c.capital ? 'столица' : '', c.pop ? popText(c.pop) + ' жителей' : ''].filter(Boolean).join(' · '))}</div>
-    ${visitedYears.length ? `<div class="cpop-status">Вы были здесь: ${visitedYears.join(', ')}</div>` : own.length ? `<div class="cpop-status">В планах</div>` : ''}
+    ${visitedYears.length ? `<div class="cpop-status">${READ_ONLY ? 'Автор был здесь' : 'Вы были здесь'}: ${visitedYears.join(', ')}</div>` : own.length ? `<div class="cpop-status">В планах</div>` : ''}
     ${info.lang ? `<div class="cpop-status" style="font-size:var(--fs-1);">${escapeHtml(['язык: ' + info.lang, info.currency ? 'валюта: ' + info.currency : ''].filter(Boolean).join(' · '))}</div>` : ''}
     ${
       READ_ONLY

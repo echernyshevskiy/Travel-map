@@ -432,7 +432,8 @@ function renderSyncStatus() {
   const dot = document.getElementById('mnavSyncDot');
   box.className = 'sync-status';
   const hint = document.getElementById('backupHint');
-  if (hint)
+  // у друзей подсказку задаёт applyReadOnlyUI — не перезаписывать её текстом для владельца (v3.15)
+  if (hint && !READ_ONLY)
     hint.textContent = cfg
       ? 'Данные синхронизируются с закрытым репозиторием на GitHub, там же хранится история версий. Файл — дополнительная подстраховка.'
       : 'Отметки хранятся только в этом браузере на этом устройстве. Файл — подстраховка на случай очистки данных или смены телефона: храните его у себя.';

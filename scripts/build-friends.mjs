@@ -216,7 +216,9 @@ html = replaceOnce(html, /var FLAG_FONT_URL = 'fonts\//, "var FLAG_FONT_URL = '.
   if (!n) throw new Error('build-friends: не найдены шрифты интерфейса (url(fonts/…))');
   html = html.replace(/url\(fonts\//g, 'url(../fonts/');
 }
-html = replaceOnce(html, /<title>[^<]*<\/title>/, '<title>Travel Map</title>', 'title');
+// заголовок вкладки и превью ссылки — по-русски и без имени владельца (v3.15)
+const FRIENDS_TITLE = 'Карта путешествий · только просмотр';
+html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${FRIENDS_TITLE}</title>`, 'title');
 // превью ссылки ведёт на версию для друзей и берёт её копию значка
 {
   const m = html.match(/<meta property="og:url" content="(https:[^"]*\/)">/);
@@ -224,9 +226,9 @@ html = replaceOnce(html, /<title>[^<]*<\/title>/, '<title>Travel Map</title>', '
   html = replaceOnce(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${m[1]}friends/">`, 'og:url');
 }
 html = html.replace(/(<meta (?:property="og:image"|name="twitter:image") content="[^"]*\/)icon-512\.png">/g, '$1friends/icon-512.png">');
-html = replaceOnce(html, /<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="Travel Map">', 'og:title');
+html = replaceOnce(html, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${FRIENDS_TITLE}">`, 'og:title');
 // превью ссылки в мессенджерах берут то og:, то twitter: — заголовок одинаковый
-html = replaceOnce(html, /<meta name="twitter:title" content="[^"]*">/, '<meta name="twitter:title" content="Travel Map">', 'twitter:title');
+html = replaceOnce(html, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${FRIENDS_TITLE}">`, 'twitter:title');
 html = replaceOnce(
   html,
   /<meta property="og:description" content="[^"]*">/,

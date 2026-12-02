@@ -191,6 +191,10 @@
 }
 /* точнее правила Leaflet (.leaflet-container a.leaflet-popup-close-button) — без !important */
 .leaflet-container a.leaflet-popup-close-button {
+  /* крестик — не меньше 44 × 44 (у Leaflet 24 × 24), v3.15 */
+  width: 44px;
+  height: 44px;
+  font: 24px/44px var(--font-text);
   color: var(--text-dim);
 }
 .leaflet-container a.leaflet-popup-close-button:hover {
@@ -1079,10 +1083,10 @@ body.stabs.stab-add .map-welcome-add {
 }
 .map-welcome-close {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 36px;
-  height: 36px;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1107,9 +1111,62 @@ body.stabs.stab-add .map-welcome-add {
     padding: 14px 14px 12px;
   }
 }
+/* версия для друзей: плашка первого захода (v3.15) — две кнопки в ряд */
+.map-welcome-actions {
+  display: flex;
+  gap: 8px;
+}
+.map-welcome-actions .map-welcome-add {
+  flex: 1 1 0;
+}
+.map-welcome-second {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 10px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-5);
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-welcome-second:hover {
+  border-color: var(--amber-dim);
+  color: var(--amber-ink);
+}
+.map-welcome-second:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgb(var(--shade-rgb) / 0.28);
+}
+.map-welcome-second:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+body.friend-welcome:not(.quiz-map) .map-glance {
+  display: none !important;
+}
+/* значок «Только просмотр» в шапке версии для друзей */
+.ro-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--amber-dim);
+  color: var(--on-accent);
+  font-family: var(--font-text);
+  font-size: var(--fs-1);
+  font-style: normal;
+  font-weight: 600;
+  vertical-align: middle;
+}
 @media (prefers-reduced-motion: reduce) {
-  .map-welcome-add {
+  .map-welcome-add,
+  .map-welcome-second {
     transition: none;
+  }
+  .map-welcome-second:active {
+    transform: none;
   }
 }
 .empty-state .empty-add-btn {
@@ -1750,7 +1807,7 @@ details.sea-all > summary {
 }
 .ig-card img {
   width: 100%;
-  max-height: 130px;
+  height: 130px;
   object-fit: cover;
   display: block;
 }
@@ -2857,9 +2914,10 @@ details.sea-all > summary {
   display: block;
   margin-top: 7px;
 }
+/* высота задана заранее: карточка не растёт после загрузки фото (v3.15) */
 .popup-photo img {
   width: 100%;
-  max-height: 150px;
+  height: 140px;
   object-fit: cover;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -6478,6 +6536,7 @@ body.globe-mode .service-status {
 .popup-tour-btn {
   margin-top: 9px;
   width: 100%;
+  min-height: 44px;
   padding: 6px 8px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -6905,17 +6964,115 @@ body.mnav .form-actions {
   font-size: var(--fs-4);
   white-space: nowrap;
 }
-.popup-inlist-btn {
-  margin-top: 9px;
-  width: 100%;
-  padding: 6px 8px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  color: var(--text);
-  border-radius: 3px;
-  cursor: pointer;
-  font-size: var(--fs-2);
+/* ---------- v3.15: карточка места на карте ---------- */
+.epop {
   font-family: var(--font-text);
+  min-width: 170px;
+}
+/* место под крестиком 44 × 44: первые строки обтекают его, а не уходят под него */
+.epop::before {
+  content: '';
+  float: right;
+  width: 20px;
+  height: 32px;
+}
+/* поездка в карточке — кнопка, как в карточке страны */
+.epop-trip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 2px 0;
+  padding: 4px 10px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--amber-ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  font-style: italic;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.epop-trip:hover {
+  border-color: var(--amber-dim);
+}
+.epop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.epop-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  cursor: pointer;
+}
+.epop-btn:hover {
+  border-color: var(--amber-dim);
+  color: var(--amber-ink);
+}
+.epop-primary {
+  flex-grow: 2;
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.epop-primary:hover {
+  background: var(--amber-dim);
+  border-color: var(--amber-dim);
+  color: var(--on-accent);
+}
+.epop-wide {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+/* нажатие — оттиск штампа */
+.epop-btn:active,
+.epop-trip:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgb(var(--shade-rgb) / 0.28);
+}
+/* удаление — тихая ссылка сургучными чернилами: отменяемо, но не главное */
+.epop-delete {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto 0;
+  padding: 0 8px;
+  background: none;
+  border: none;
+  color: var(--danger-ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.epop-delete:hover {
+  color: var(--danger);
+}
+.epop-btn:focus-visible,
+.epop-trip:focus-visible,
+.epop-delete:focus-visible,
+.leaflet-container a.leaflet-popup-close-button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .epop-btn:active,
+  .epop-trip:active {
+    transform: none;
+  }
 }
 .entry-row-flash {
   animation: entryFlash 1.6s ease-out;

@@ -220,12 +220,14 @@ function quizTravelNote(k) {
   if (quizIsRegion()) {
     try {
       const places = computeRuRegions(allEntries.filter(e => e.status !== 'wishlist')).visited.get(k);
-      return places ? `Вы были здесь: ${[...places].slice(0, 5).join(', ')}${places.size > 5 ? ' и ещё ' + (places.size - 5) : ''}` : '';
+      return places
+        ? `${READ_ONLY ? 'Автор был здесь' : 'Вы были здесь'}: ${[...places].slice(0, 5).join(', ')}${places.size > 5 ? ' и ещё ' + (places.size - 5) : ''}`
+        : '';
     } catch (e) {
       return '';
     }
   }
-  if (k === HOME_COUNTRY_KEY) return 'Ваш дом';
+  if (k === HOME_COUNTRY_KEY) return READ_ONLY ? 'Дом автора' : 'Ваш дом';
   const own = allEntries.filter(e => e.type === 'country' && e.countryKey === k);
   const years = [
     ...new Set(
@@ -235,8 +237,8 @@ function quizTravelNote(k) {
         .filter(Boolean)
     )
   ].sort((a, b) => a - b);
-  if (years.length) return `Вы были здесь: ${years.join(', ')}`;
-  if (own.some(e => e.status === 'wishlist')) return 'В ваших планах';
+  if (years.length) return `${READ_ONLY ? 'Автор был здесь' : 'Вы были здесь'}: ${years.join(', ')}`;
+  if (own.some(e => e.status === 'wishlist')) return READ_ONLY ? 'В планах автора' : 'В ваших планах';
   return '';
 }
 const quizRecordKey = (mode, format, set) => `${mode}|${format}|${set}`;

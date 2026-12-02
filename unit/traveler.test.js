@@ -17,6 +17,17 @@ describe('travelerProfile', () => {
     expect(p.id).toBe('mountain');
     expect(p.axes.find(a => a.id === 'nature').value).toBeGreaterThan(0.5);
   });
+  it('для зрителя чужой карты — о хозяине, без обращения на «вы» (v3.15)', () => {
+    const hikes = Array.from({ length: 8 }, (_, i) =>
+      route({ activity: 'hiking', distanceKm: 20, elevationGain: 900, countryKey: 'Georgia', trip: 'Кавказ ' + i })
+    );
+    const list = [...hikes, city('Тбилиси', 'Georgia')];
+    expect(travelerProfile(list, { continentOf }).text).toMatch(/вам/);
+    const p = travelerProfile(list, { continentOf, thirdPerson: true });
+    expect(p.id).toBe('mountain');
+    expect(p.text).toMatch(/автору/);
+    expect(p.text).not.toMatch(/(^|\s)(вам|вы|Вам|Вы)(\s|$)/);
+  });
   it('много стран и континентов — «Коллекционер стран»', () => {
     const keys = ['France', 'Japan', 'Peru', 'Egypt', 'Georgia'];
     const list = [];

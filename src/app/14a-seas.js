@@ -155,7 +155,7 @@ function renderSeaStats(visited) {
     <p class="section-title" style="margin-top:12px;">Топ-5 морей и океанов по визитам</p>
     <div class="top-list" id="topSeasList"></div>
     <details class="sea-all"><summary>Все моря по океанам</summary>${groupHtml}
-      <div class="hint">Город засчитывается морю, если до берега не больше ${SEA_COAST_KM} км; залив — своему морю. Моря, где вы были, на «Контурах» подписаны жирнее.</div></details>`;
+      <div class="hint">Город засчитывается морю, если до берега не больше ${SEA_COAST_KM} км; залив — своему морю. ${READ_ONLY ? 'Моря, где был автор' : 'Моря, где вы были'}, на «Контурах» подписаны жирнее.</div></details>`;
   renderTopList(
     'topSeasList',
     top.map(u => [u.name, u.visits])
