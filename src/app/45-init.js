@@ -285,13 +285,23 @@ const STATS_NAV = [
 // Легенда сворачивается: на телефоне она закрывает заметную часть карты.
 // Состояние запоминается, а на узких экранах по умолчанию свёрнута — там
 // карта дороже подсказки, которую обычно читают один раз.
+// Карте тесно: узкий экран телефона или маленькая карта рядом с панелью
+// (планшет, телефон боком). Тогда сводка и легенда по умолчанию свёрнуты —
+// развёрнутые, они закрывали друг друга и кнопки карты.
+function mapIsCramped() {
+  if (window.matchMedia && window.matchMedia('(max-width:768px)').matches) return true;
+  const wrap = document.getElementById('mapWrap');
+  if (!wrap || !wrap.clientWidth) return false;
+  return wrap.clientWidth < 640 || wrap.clientHeight < 560;
+}
+
 (function setupMapGlanceToggle() {
   const card = document.getElementById('mapGlance');
   if (!card) return;
   const KEY = 'travel-map-glance-collapsed';
   let saved = null;
   saved = prefGet(KEY);
-  const isNarrow = window.matchMedia && window.matchMedia('(max-width:768px)').matches;
+  const isNarrow = mapIsCramped();
   const apply = state => {
     card.classList.toggle('collapsed', state);
     card.setAttribute('aria-expanded', String(!state));
@@ -326,7 +336,7 @@ const STATS_NAV = [
   const KEY = 'travel-map-legend-collapsed';
   let saved = null;
   saved = prefGet(KEY);
-  const isNarrow = window.matchMedia && window.matchMedia('(max-width:768px)').matches;
+  const isNarrow = mapIsCramped();
   const collapsed = saved === null ? isNarrow : saved === '1';
   const apply = state => {
     legend.classList.toggle('collapsed', state);
