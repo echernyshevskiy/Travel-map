@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.07
+  Версия: v3.08
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -189,10 +189,10 @@ window.addEventListener('unhandledrejection', function(e){
           <div class="suggest-box" id="countrySuggest" style="display:none;"></div>
         </div>
         <div id="countrySelectedTag"></div>
-        <div class="hint">Россия — домашний регион, не отмечается как посещённая страна (выделена на карте отдельно). Внутри России отмечайте города и маршруты.</div>
-        <div class="alt-toggle" id="showCountryMapMode">или указать кликом на карте</div>
+        <div class="hint" id="homeCountryHint">Ваш дом не отмечается как посещённая страна — в нём отмечайте города и маршруты.</div>
+        <div class="alt-toggle" id="showCountryMapMode">или указать на карте</div>
         <div id="countryMapMode" style="display:none;">
-          <button class="place-btn" id="placeCountryBtn">Кликнуть внутри границ страны</button>
+          <button class="place-btn" id="placeCountryBtn">Указать страну на карте</button>
         </div>
       </div>
 
@@ -204,7 +204,7 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
         <div id="citySelectedTag"></div>
         <div id="cityCountrySuggest"></div>
-        <div class="alt-toggle" id="showCityMapMode">или указать кликом на карте</div>
+        <div class="alt-toggle" id="showCityMapMode">или указать на карте</div>
         <div id="cityMapMode" style="display:none;">
           <button class="place-btn" id="placeCityBtn">Указать точку на карте</button>
         </div>
@@ -260,12 +260,12 @@ window.addEventListener('unhandledrejection', function(e){
             <input type="text" id="editWaypointSearch" placeholder="Заменить выбранную точку — введите город…" autocomplete="off">
             <div class="suggest-box" id="editWaypointSuggest" style="display:none;"></div>
           </div>
-          <div class="hint">Нажмите ✎ у точки, затем найдите правильный город. Сама линия маршрута не перестраивается — меняются координаты точки для статистики и снимка.</div>
+          <div class="hint">Нажмите ✎ у точки и найдите нужный город. Линия маршрута перестроится по дорогам; у записанного трека линия останется прежней — поменяется только точка для статистики и снимка.</div>
         </div>
 
         <div id="refreshWaypointsField" style="display:none;">
           <button type="button" class="cancel-edit u-mt0" id="refreshWaypointsBtn">Обновить координаты точек маршрута</button>
-          <div class="hint">Заново найдёт сохранённые названия городов и подставит координаты — нужно, чтобы эти города учитывались в статистике и на PNG-снимке.</div>
+          <div class="hint">Заново найдёт сохранённые названия городов и подставит координаты — нужно, чтобы эти города учитывались в статистике и на снимке.</div>
         </div>
 
         <div id="routeSourceBlock">
@@ -279,7 +279,7 @@ window.addEventListener('unhandledrejection', function(e){
           <label>GPX-файл (экспорт из Coros)</label>
           <div class="file-drop" id="fileDrop">Нажмите, чтобы выбрать один или несколько .gpx файлов</div>
           <input type="file" id="gpxInput" accept=".gpx" multiple style="display:none;">
-          <div class="hint">Название необязательно — если поездок несколько, каждый трек получит имя из файла (или "Название — имя файла", если поле заполнено). Год, цель, компания, сезон, поездка и цвет будут общими для всех.</div>
+          <div class="hint">Название можно не писать. Если файлов несколько, каждый трек назовётся по файлу, а с названием — «Название — имя файла». Год, цель, компания, сезон, поездка и цвет — общие для всех.</div>
         </div>
 
         <div id="citiesSourceFields" style="display:none;">
@@ -290,7 +290,7 @@ window.addEventListener('unhandledrejection', function(e){
           </div>
           <div id="routeWaypointsList"></div>
           <div id="routeCountrySuggest"></div>
-          <div class="hint">При сохранении маршрут попробует построить путь по реальным дорогам между городами. Если сервис маршрутизации недоступен — точки соединятся прямой линией, об этом сообщит подсказка. Название необязательно — по умолчанию возьмётся «Первый город — Последний город».</div>
+          <div class="hint">Маршрут проложится по дорогам между городами. Если сервис дорог не ответит — точки соединятся прямой линией, приложение предупредит. Без названия запись назовётся «Первый город — Последний город».</div>
         </div>
         </div>
       </div>
@@ -576,7 +576,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="stat-row"><span>Регионов России</span><b id="statRuRegionsF">0</b></div>
         <div class="stat-row" title="Город засчитывается морю, если до берега не больше 20 км; залив — своему морю"><span>Морей</span><b id="statSeasF">0</b></div>
         <div class="stat-row" title="На берегу какого океана вы были (не через его моря)"><span>Океанов на берегу</span><b id="statOceansF">0</b></div>
-        <div class="stat-row" title="Квадраты сетки ~1,5 км (тайлы масштаба 14), через которые прошли треки"><span>Исследовано квадратов</span><b id="statSquaresF">0</b></div>
+        <div class="stat-row" title="Квадраты сетки около 1,5 км, через которые прошли треки"><span>Исследовано квадратов</span><b id="statSquaresF">0</b></div>
         <div class="stat-row" title="Наибольший сплошной квадрат из исследованных клеток"><span>Наибольший квадрат</span><b id="statMaxSquareF">—</b></div>
         <div class="stat-row"><span>Пробегано маршрутов</span><b id="statRunningF">0</b></div>
         <div class="stat-row"><span>Пройдено маршрутов</span><b id="statHikingF">0</b></div>
@@ -679,9 +679,9 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;">🏠 серая заливка — дом</div>
         <div style="margin-top:4px;font-style:italic;" id="legendRuRegions">регионы России: заливка — были, штрих — проездом</div>
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
-        <div style="margin-top:4px;font-style:italic;">клик по любой стране — название и флаг</div>
+        <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.07</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.08</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -1108,7 +1108,7 @@ window.addEventListener('unhandledrejection', function(e){
       <h2>Проверка данных</h2>
       <button id="closeDiagnosticsModal" title="Закрыть" aria-label="Закрыть">✕</button>
     </div>
-    <div class="modal-sub modal-sub-text">Клик по записи открывает её для редактирования.</div>
+    <div class="modal-sub modal-sub-text">Нажмите на запись, чтобы её изменить.</div>
     <div class="table-wrap" id="diagnosticsBody"></div>
   </div>
 </div>

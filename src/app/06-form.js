@@ -80,11 +80,17 @@ function entryHasMoreFields(e) {
 document.getElementById('formMoreToggle').addEventListener('click', () => {
   setFormMoreOpen(document.getElementById('formMoreFields').hidden);
 });
+// подсказка у выбора страны — про выбранный дом, а не всегда про Россию
+{
+  const hint = document.getElementById('homeCountryHint');
+  if (hint)
+    hint.textContent = `${COUNTRY_RU[HOME_COUNTRY_KEY] || HOME_COUNTRY_KEY} — ваш дом: как посещённая страна не отмечается, на карте она серая. В ней отмечайте города и маршруты.`;
+}
 document.querySelectorAll('.type-btn[data-type]').forEach(btn => {
   btn.addEventListener('click', () => {
     // тип существующей записи не меняется — геометрия у страны, города и маршрута разная
     if (editingId) {
-      toast('Тип записи при правке не меняется');
+      toast('Тип при правке не меняется — чтобы сменить, удалите запись и добавьте заново');
       return;
     }
     applyTypeUI(btn.dataset.type);
@@ -380,7 +386,7 @@ async function refetchRouteWaypoints(entry, onProgress) {
 
 async function refreshWaypointCoords() {
   if (READ_ONLY) {
-    toast('Это read-only версия — редактирование недоступно');
+    toast(VIEW_ONLY_MSG);
     return;
   }
   const entry = allEntries.find(e => e.id === editingId);
@@ -555,7 +561,7 @@ document.getElementById('placeCityBtn').addEventListener('click', () => {
   document.getElementById('map').style.cursor = placingCity ? 'crosshair' : '';
   if (placingCity) {
     mnavShow('map');
-    toast('Кликните по карте, чтобы поставить точку города');
+    toast('Нажмите на карту там, где город');
   }
 });
 
@@ -568,7 +574,7 @@ document.getElementById('placeCountryBtn').addEventListener('click', () => {
   document.getElementById('map').style.cursor = placingCountry ? 'crosshair' : '';
   if (placingCountry) {
     mnavShow('map');
-    toast('Кликните внутри границ нужной страны');
+    toast('Нажмите на карте на нужную страну');
   }
 });
 
@@ -650,7 +656,7 @@ function handleMapClick(e) {
   if (placingCountry) {
     const feature = findCountryFeature(e.latlng);
     if (!feature) {
-      toast('Страна не распознана — попробуйте кликнуть точнее по суше');
+      toast('Здесь нет страны — нажмите на сушу внутри её границ');
       return;
     }
     if (feature.properties.name === HOME_COUNTRY_KEY) {

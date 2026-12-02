@@ -157,7 +157,7 @@ async function fetchCitySuggestions(q, online) {
     renderCitySuggestions();
     clearServiceIssue('поиск городов');
   } catch (err) {
-    citySuggestBox.innerHTML = `<div class="suggest-empty">Нет соединения — попробуйте указать точку кликом на карте</div>`;
+    citySuggestBox.innerHTML = `<div class="suggest-empty">Нет связи — укажите место на карте (ссылка под полем)</div>`;
     reportServiceIssue('поиск городов');
   }
 }

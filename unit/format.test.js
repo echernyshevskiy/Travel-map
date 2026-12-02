@@ -227,6 +227,8 @@ describe('pluralRu, countWord и formatKm', () => {
     expect(countWord(22, 'month')).toBe('месяца');
     expect(countWord(1, 'city')).toBe('город');
     expect(countWord(3, 'monthOnRoad')).toBe('месяца в пути');
+    expect([1, 3, 12, 21].map(n => countWord(n, 'entry'))).toEqual(['запись', 'записи', 'записей', 'запись']);
+    expect([1, 4, 5, 2002].map(n => countWord(n, 'tile'))).toEqual(['плитка', 'плитки', 'плиток', 'плитки']);
   });
   it('километры — с запятой', async () => {
     const { formatKm } = await import('../src/lib/format.js');

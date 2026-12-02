@@ -241,7 +241,7 @@ document.getElementById('fieldMonth').addEventListener('change', () => {
 
 document.getElementById('saveBtn').addEventListener('click', async () => {
   if (READ_ONLY) {
-    toast('Это read-only версия — редактирование недоступно');
+    toast(VIEW_ONLY_MSG);
     return;
   }
   const name = document.getElementById('fieldName').value.trim();

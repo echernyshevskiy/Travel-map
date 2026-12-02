@@ -469,7 +469,7 @@ async function applyGtl() {
     });
   });
   if (!created.length) {
-    toast('Ничего не отмечено');
+    toast('Отметьте в списке хотя бы одно место');
     return;
   }
   recordBulkAction(`импорт из Google Maps (${created.length})`, null, [], created);

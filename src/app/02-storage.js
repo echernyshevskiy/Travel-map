@@ -14,7 +14,7 @@ function updateServiceStatus() {
     el.style.display = 'none';
     return;
   }
-  el.textContent = '⚠ Недоступно: ' + [...serviceIssues].join(', ') + ' — работает офлайн-режим (клик по карте)';
+  el.textContent = '⚠ Недоступно: ' + [...serviceIssues].join(', ') + ' — место можно указать на карте';
   el.style.display = 'block';
 }
 
@@ -69,6 +69,8 @@ const BAKED = (() => {
   }
 })();
 const READ_ONLY = BAKED.readOnly === true;
+// одно сообщение на все попытки что-то изменить в версии для друзей
+const VIEW_ONLY_MSG = 'Эта карта только для просмотра — изменить её нельзя';
 const BAKED_ENTRIES = Array.isArray(BAKED.entries) ? BAKED.entries : [];
 const BAKED_TRIP_META = BAKED.tripMeta && typeof BAKED.tripMeta === 'object' ? BAKED.tripMeta : {};
 const BAKED_RACES = Array.isArray(BAKED.races) ? BAKED.races : [];
@@ -426,7 +428,7 @@ function recordChangelog() {
 
 async function saveData() {
   if (READ_ONLY) {
-    toast('Это read-only версия карты — изменения не сохраняются');
+    toast(VIEW_ONLY_MSG);
     return false;
   }
   // отметить, что изменилось с прошлого сохранения (время правки, удаления) —
@@ -437,7 +439,7 @@ async function saveData() {
     return false;
   }
   if (saveBlocked) {
-    toast('Изменения не сохраняются: прежние данные не читаются и ещё не отложены — скачайте их копию (кнопка вверху)');
+    toast('Изменения не сохраняются: старые данные не читаются, а отложить их некуда. Скачайте их кнопкой «Скачать копию» вверху');
     return false;
   }
   const syncChanged = stampSyncChanges();
@@ -480,7 +482,9 @@ async function saveData() {
     afterLocalSave(syncChanged);
     return true;
   } catch (e) {
-    toast('Ошибка сохранения — изменения видны только в этой сессии и не сохранятся при перезагрузке');
+    toast(
+      'Не удалось сохранить: браузер не даёт записать данные — возможно, кончилось место. Правки пропадут после перезагрузки — скачайте их: «Данные» → «Скачать данные (JSON)»'
+    );
     return false;
   }
 }

@@ -32,7 +32,7 @@ document.getElementById('bulkApplySeason').addEventListener('click', async () =>
   const value = document.getElementById('bulkSeasonValue').value;
   const touched = allEntries.filter(e => selectedIds.has(e.id));
   if (touched.length === 0) {
-    toast('Ничего не выбрано');
+    toast('Сначала отметьте записи галочками');
     return;
   }
   recordBulkAction('сезон для нескольких записей', touched, ['season'], []);
@@ -49,7 +49,7 @@ document.getElementById('bulkApplyPurpose').addEventListener('click', async () =
   const value = document.getElementById('bulkPurposeValue').value;
   const touched = allEntries.filter(e => selectedIds.has(e.id));
   if (touched.length === 0) {
-    toast('Ничего не выбрано');
+    toast('Сначала отметьте записи галочками');
     return;
   }
   recordBulkAction('цель для нескольких записей', touched, ['purpose'], []);
@@ -70,7 +70,7 @@ document.getElementById('bulkApplyTrip').addEventListener('click', async () => {
   }
   const touched = allEntries.filter(e => selectedIds.has(e.id));
   if (touched.length === 0) {
-    toast('Ничего не выбрано');
+    toast('Сначала отметьте записи галочками');
     return;
   }
   recordBulkAction('поездку для нескольких записей', touched, ['trip', 'tripOrder'], []);
@@ -90,7 +90,7 @@ document.getElementById('bulkApplyCompany').addEventListener('click', async () =
   const value = document.getElementById('bulkCompanyValue').value;
   const touched = allEntries.filter(e => selectedIds.has(e.id));
   if (touched.length === 0) {
-    toast('Ничего не выбрано');
+    toast('Сначала отметьте записи галочками');
     return;
   }
   // сообщество имеет смысл только при компании «Сообщество» — иначе снимаем,
@@ -134,7 +134,7 @@ document.getElementById('bulkToggleHidden').addEventListener('click', async () =
 
 document.getElementById('bulkDelete').addEventListener('click', async () => {
   const n = selectedIds.size;
-  if (!confirm(`Удалить ${n} выбранных записей?`)) return;
+  if (!confirm(`Удалить выбранное: ${n} ${countWord(n, 'entry')}?`)) return;
   const affectedTrips = new Set(allEntries.filter(e => selectedIds.has(e.id) && e.trip).map(e => e.trip));
   const removedItems = [];
   allEntries.forEach((e, idx) => {

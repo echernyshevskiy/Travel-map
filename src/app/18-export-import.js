@@ -22,11 +22,11 @@ const hasAnyData = () => allEntries.length > 0 || races.length > 0 || Object.key
 
 document.getElementById('exportBtn').addEventListener('click', () => {
   if (!hasAnyData()) {
-    toast('Пока нечего экспортировать');
+    toast('Пока нечего скачивать — сначала отметьте хотя бы одно место');
     return;
   }
   downloadBackup();
-  toast(`Сохранено: ${allEntries.length} записей${races.length ? `, стартов: ${races.length}` : ''}`);
+  toast(`Файл скачан: ${allEntries.length} ${countWord(allEntries.length, 'entry')}${races.length ? `, стартов: ${races.length}` : ''}`);
 });
 
 function entriesToRows() {
@@ -77,7 +77,7 @@ function toCSV(rows) {
 
 document.getElementById('exportCsvBtn').addEventListener('click', () => {
   if (allEntries.length === 0) {
-    toast('Пока нечего экспортировать');
+    toast('Пока нечего скачивать — сначала отметьте хотя бы одно место');
     return;
   }
   const rows = entriesToRows();
@@ -91,7 +91,7 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  toast(`Сохранено: ${rows.length} записей`);
+  toast(`Таблица скачана: ${rows.length} ${countWord(rows.length, 'entry')}`);
 });
 
 // Библиотека XLSX весит около 900 КБ — вчетверо больше самого приложения.
@@ -135,18 +135,18 @@ function loadXlsxLib() {
 
 document.getElementById('exportXlsxBtn').addEventListener('click', async () => {
   if (allEntries.length === 0) {
-    toast('Пока нечего экспортировать');
+    toast('Пока нечего скачивать — сначала отметьте хотя бы одно место');
     return;
   }
   const btn = document.getElementById('exportXlsxBtn');
   const original = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'Загружаю модуль…';
+  btn.textContent = 'Готовлю файл…';
   const ready = await loadXlsxLib();
   btn.disabled = false;
   btn.textContent = original;
   if (!ready) {
-    toast('Не удалось загрузить модуль XLSX — скачайте CSV, он открывается в Excel');
+    toast('Не удалось подготовить XLSX — скачайте CSV, он тоже открывается в Excel');
     return;
   }
   try {
@@ -155,7 +155,7 @@ document.getElementById('exportXlsxBtn').addEventListener('click', async () => {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Отметки');
     XLSX.writeFile(wb, `travel-map-${new Date().toISOString().slice(0, 10)}.xlsx`);
-    toast(`Сохранено: ${rows.length} записей`);
+    toast(`Таблица скачана: ${rows.length} ${countWord(rows.length, 'entry')}`);
   } catch (err) {
     toast('Не удалось создать XLSX — попробуйте CSV');
   }
@@ -173,7 +173,7 @@ document.getElementById('importInput').addEventListener('change', e => {
       const parsed = JSON.parse(ev.target.result);
       const imported = Array.isArray(parsed) ? parsed : parsed.entries;
       if (!Array.isArray(imported)) {
-        toast('Файл не похож на резервную копию этого инструмента');
+        toast('Это не резервная копия карты — нужен файл из «Скачать данные (JSON)»');
         return;
       }
       // Проверка типа пропускала мусор вроде lat: 999999 — такая запись ломает
@@ -243,7 +243,7 @@ document.getElementById('importInput').addEventListener('change', e => {
       rebuildAll();
       if (saved) toast(replace ? 'Данные заменены' : 'Данные добавлены');
     } catch (err) {
-      toast('Не удалось прочитать файл — проверьте, что это корректный JSON');
+      toast('Файл не читается: он повреждён или это не резервная копия карты (.json)');
     }
     document.getElementById('importInput').value = '';
   };
