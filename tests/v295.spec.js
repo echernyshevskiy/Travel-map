@@ -5,13 +5,15 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, expectNoErrors, sampleEntries } = require('./helpers');
 
-test('пустая карта: подсказка ведёт в форму, после первой записи исчезает и не возвращается', async ({ page }) => {
+test('пустая карта: подсказка ведёт в форму, после первой записи исчезает и не возвращается', async ({ page }, info) => {
   const { errors } = await openApp(page, { entries: [] });
   const card = page.locator('#mapWelcome');
   await expect(card).toBeVisible();
   await expect(card).toContainText('Ваша карта пока пуста');
   await expect(page.locator('#mapWelcomeHome')).toHaveText('Москва, Россия');
 
+  // v3.11: на компьютере форма уже открыта слева — кнопка появляется на другой вкладке
+  if (info.project.name === 'desktop') await page.click('#stab-list');
   await page.locator('#mapWelcomeAdd').click();
   await expect(page.locator('#citySearch')).toBeFocused();
 

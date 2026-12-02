@@ -246,6 +246,22 @@ header h1 span {
 .more-data-toggle {
   display: none;
 }
+/* выбранное в свёрнутой группе фильтра — в её заголовке, обычными буквами */
+.filter-picked {
+  color: var(--amber);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Пустая карта на компьютере (v3.11): нулям в шапке и кнопкам, которым нечего
+   показать, не место рядом с первым шагом. Остаются «Итоги» и «Импорт». На
+   телефоне эти кнопки живут во вкладке «Ещё», а не в шапке, — их это не трогает. */
+body.map-empty header .stats,
+body.map-empty header #openTableBtn,
+body.map-empty header #openGalleryBtn,
+body.map-empty header #openQuizBtn,
+body.map-empty header #openDiagnosticsBtn {
+  display: none;
+}
 /* фильтры: группа, где выбирать не из чего, скрыта (11-chips-trips.js) */
 #sidebar > .section.filter-empty[data-mtab] {
   display: none !important;
@@ -1009,6 +1025,27 @@ body.quiz-map .map-welcome {
 .map-welcome .link-btn:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
+}
+/* на компьютере с открытой вкладкой «Добавить» форма уже слева — вторая
+   кнопка «Отметить» не нужна, вместо неё строка со стрелкой к форме */
+.map-welcome-hint {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-4);
+  line-height: 1.4;
+  color: var(--text);
+}
+.map-welcome-hint svg {
+  flex: none;
+  color: var(--amber);
+}
+body.stabs.stab-add .map-welcome-hint {
+  display: flex;
+}
+body.stabs.stab-add .map-welcome-add {
+  display: none;
 }
 .map-welcome-alt,
 .map-welcome-home {
@@ -6012,88 +6049,116 @@ body.mnav #scrollTopBtn {
   top: auto;
   bottom: calc(58px + 14px + env(safe-area-inset-bottom, 0px));
 }
-/* «Ещё»: кнопки шапки сеткой, крупно */
+/* «Ещё» (v3.11): оглавление атласа, а не стена плиток. Три группы по смыслу —
+     «Итоги», «Фото и игры», «Данные» — строками в две колонки под тонкой линией;
+     в самом низу свёрнутые «Настройки» (синхронизация, копия, дом, карта без
+     сети). Все пункты равного веса внутри группы: заливка больше ничего не значит. */
 body.mnav #moreActionsSlot .header-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  column-gap: 18px;
+  row-gap: 0;
   width: 100%;
   overflow: visible;
 }
 body.mnav #moreActionsSlot .stats {
   display: none;
 }
-body.mnav #moreActionsSlot .header-btn {
-  width: 100%;
-  padding: 12px 10px;
-  font-size: var(--fs-4);
-  white-space: normal;
-  text-align: center;
-}
 body.mnav #moreActionsSlot .header-menu-wrap {
   display: contents;
 }
-/* Три ступени от частого к редкому (v3.00): сверху без подзаголовка — то, ради
-     чего открывают вкладку, залитыми кнопками; ниже «Итоги» — рамкой; в самом
-     низу свёрнутые «Данные и настройки» — обслуживание, нужное редко. */
+body.mnav #moreActionsSlot .header-btn,
+body.mnav #moreActionsSlot .header-menu-item {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 2px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-4);
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: left;
+  cursor: pointer;
+}
+body.mnav #moreActionsSlot .header-btn:hover,
+body.mnav #moreActionsSlot .header-menu-item:hover {
+  color: var(--amber);
+}
+body.mnav #moreActionsSlot .header-btn:focus-visible,
+body.mnav #moreActionsSlot .header-menu-item:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
 body.mnav #moreActionsSlot .more-group-title {
   display: block;
   grid-column: 1 / -1;
-  margin: 14px 0 0;
-}
-body.mnav #moreActionsSlot #openPassportBtn {
-  order: 1;
-}
-body.mnav #moreActionsSlot #openRecapBtn {
-  order: 2;
-}
-body.mnav #moreActionsSlot #openQuizBtn {
-  order: 3;
-}
-body.mnav #moreActionsSlot #openGalleryBtn {
-  order: 4;
-}
-body.mnav #moreActionsSlot #openPhotoImportBtn {
-  order: 5;
-}
-body.mnav #moreActionsSlot #openTableBtn {
-  order: 6;
-}
-body.mnav #moreActionsSlot #openRunningBtn {
-  order: 7;
+  margin: 22px 0 2px;
 }
 body.mnav #moreActionsSlot #moreGroupSummary {
-  order: 20;
+  order: 10;
+  margin-top: 0;
 }
-body.mnav #moreActionsSlot #openCalendarBtn {
-  order: 21;
+body.mnav #moreActionsSlot #openPassportBtn {
+  order: 11;
 }
-body.mnav #moreActionsSlot #openCollectionsBtn {
-  order: 22;
-}
-body.mnav #moreActionsSlot #openMilestonesBtn {
-  order: 23;
+body.mnav #moreActionsSlot #openRecapBtn {
+  order: 12;
 }
 body.mnav #moreActionsSlot #openCompareBtn {
-  order: 24;
+  order: 13;
 }
-body.mnav #moreActionsSlot #openDiaryBtn {
-  order: 25;
+body.mnav #moreActionsSlot #openCalendarBtn {
+  order: 14;
+}
+body.mnav #moreActionsSlot #openMilestonesBtn {
+  order: 15;
+}
+body.mnav #moreActionsSlot #openCollectionsBtn {
+  order: 16;
 }
 body.mnav #moreActionsSlot #openTravelerBtn {
-  order: 26;
+  order: 17;
+}
+body.mnav #moreActionsSlot #moreGroupMedia {
+  order: 20;
+}
+body.mnav #moreActionsSlot #openGalleryBtn {
+  order: 21;
+}
+body.mnav #moreActionsSlot #openDiaryBtn {
+  order: 22;
 }
 body.mnav #moreActionsSlot #exportSnapshotBtn {
-  order: 27;
+  order: 23;
+}
+body.mnav #moreActionsSlot #openQuizBtn {
+  order: 24;
+}
+body.mnav #moreActionsSlot #openRunningBtn {
+  order: 25;
+}
+body.mnav #moreActionsSlot #moreGroupData {
+  order: 30;
+}
+body.mnav #moreActionsSlot #openPhotoImportBtn {
+  order: 31;
+}
+body.mnav #moreActionsSlot #openTableBtn {
+  order: 32;
+}
+body.mnav #moreActionsSlot #openDiagnosticsBtn {
+  order: 33;
+}
+body.mnav #moreActionsSlot #openChangelogBtn {
+  order: 34;
 }
 body.mnav #moreActionsSlot #moreDataToggle {
   order: 40;
-}
-body.mnav #moreActionsSlot #openDiagnosticsBtn {
-  order: 41;
-}
-body.mnav #moreActionsSlot #openChangelogBtn {
-  order: 42;
 }
 /* выпадающее «Итоги» внутри панели не нужно: его пункты стоят прямо в сетке */
 body.mnav #moreActionsSlot #openSummaryMenu {
@@ -6102,41 +6167,16 @@ body.mnav #moreActionsSlot #openSummaryMenu {
 body.mnav #moreActionsSlot .header-menu {
   display: contents !important;
 }
-body.mnav #moreActionsSlot .header-menu-item {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  color: var(--text);
-  font-family: var(--font-text);
-  font-size: var(--fs-4);
-  padding: 12px 10px;
-  text-align: center;
-  cursor: pointer;
-  width: 100%;
-}
-/* Заливка значит «частое», а не «откуда пришла кнопка»: Паспорт и Год в
-     путешествиях — пункты меню «Итоги», но стоят в верхней ступени и залиты, а
-     «Проверка данных» — в разделе данных, рамкой, как соседи. */
-body.mnav #moreActionsSlot #openPassportBtn,
-body.mnav #moreActionsSlot #openRecapBtn {
-  background: var(--panel-raised);
-  font-weight: 600;
-}
-body.mnav #moreActionsSlot #openDiagnosticsBtn {
-  background: var(--panel);
-  font-weight: 400;
-}
 body.mnav #moreActionsSlot .more-data-toggle {
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin: 18px 0 0;
+  margin: 22px 0 0;
   padding: 10px 0 2px;
   background: none;
   border: none;
-  border-top: 1px solid var(--line);
   color: var(--text-dim);
   font-family: var(--font-text);
   font-weight: 600;
@@ -6163,8 +6203,6 @@ body.mnav.more-data-open #moreActionsSlot .more-data-toggle::before {
 :where(body.mnav) .more-data-dot[hidden] {
   display: none;
 }
-body.mnav:not(.more-data-open) #moreActionsSlot #openDiagnosticsBtn,
-body.mnav:not(.more-data-open) #moreActionsSlot #openChangelogBtn,
 body.mnav.mtab-more:not(.more-data-open) #sidebar > [data-mtab='more']:not(#moreSection) {
   display: none;
 }

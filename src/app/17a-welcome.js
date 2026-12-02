@@ -12,6 +12,8 @@ function welcomeDone() {
 }
 
 function renderWelcome() {
+  // пока отметок нет, шапка компьютера прячет нули и пустые разделы (стили map-empty)
+  document.body.classList.toggle('map-empty', !READ_ONLY && allEntries.length === 0);
   const box = document.getElementById('mapWelcome');
   if (!box) return;
   if (allEntries.length > 0 && !welcomeDone()) prefSet(WELCOME_KEY, 'done');

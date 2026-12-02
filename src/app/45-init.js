@@ -64,7 +64,18 @@ const COLLAPSE_KEY = 'travel-map-collapsed';
       }
       title.insertAdjacentElement('afterend', body);
       title.classList.add('collapsible');
-      const key = (title.textContent || '').trim().slice(0, 40);
+      // ключ — сам заголовок, без приписки выбранного в фильтре («· Май»)
+      const key = [...title.childNodes]
+        .filter(n => !(n.classList && n.classList.contains('filter-picked')))
+        .map(n => n.textContent)
+        .join('')
+        .trim()
+        .slice(0, 40);
+      // Фильтры (v3.11): пока человек сам не раскрыл группу, открыт только год —
+      // остальные свёрнуты, выбранное в них видно в заголовке. «Показывать» —
+      // слои карты, а не фильтр, и остаётся открытым.
+      const filterDefault = sec.dataset.mtab === 'filters' && !sec.querySelector('#yearChips, [data-layer]');
+      if (!(key in saved) && filterDefault) saved[key] = true;
       const apply = collapsed => {
         body.style.display = collapsed ? 'none' : '';
         title.classList.toggle('collapsed', collapsed);

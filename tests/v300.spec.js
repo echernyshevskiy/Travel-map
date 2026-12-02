@@ -1,46 +1,10 @@
 // v3.00: упрощение «Ещё» и «Фильтров».
-// «Ещё» на телефоне — три ступени: частое сверху, «Итоги», свёрнутые «Данные и настройки».
 // В фильтрах — только варианты, которые есть в данных; группа без выбора скрыта;
 // сверху счётчик «Показано N из M», на телефоне внизу «Показать на карте».
 const { test, expect } = require('@playwright/test');
 const { openApp, expectNoErrors, sampleEntries } = require('./helpers');
 
-const top = (page, sel) => page.locator(sel).evaluate(el => el.getBoundingClientRect().top);
-
-test('«Ещё»: частое сверху, данные и настройки свёрнуты и раскрываются', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone', 'вкладка «Ещё» есть только на телефоне');
-  const { errors } = await openApp(page);
-  await page.click('[data-mtab-btn="more"]');
-  await expect(page.locator('#moreActionsSlot .more-group-title:visible')).toHaveText(['Итоги']);
-  // шторка выезжает с анимацией — ждём, пока встанет, и меряем всё одним снимком
-  await page.waitForFunction(() => document.getAnimations().length === 0);
-  const tops = await page.evaluate(() =>
-    Object.fromEntries([...document.querySelectorAll('#moreActionsSlot [id]')].map(el => [el.id, el.getBoundingClientRect().top]))
-  );
-  for (const id of ['openPassportBtn', 'openRecapBtn', 'openQuizBtn', 'openGalleryBtn', 'openPhotoImportBtn', 'openTableBtn'])
-    expect(tops[id], id).toBeLessThan(tops.moreGroupSummary);
-  for (const id of ['openCalendarBtn', 'openCollectionsBtn', 'exportSnapshotBtn']) {
-    expect(tops[id], id).toBeGreaterThan(tops.moreGroupSummary);
-    expect(tops[id], id).toBeLessThan(tops.moreDataToggle);
-  }
-  const toggle = page.locator('#moreDataToggle');
-  // свёрнуто: обслуживание не видно, но точка подсказывает, что внутри есть замечания проверки
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  for (const sel of ['#openDiagnosticsBtn', '#openChangelogBtn', '#syncSection', '#homeSection', '#offlineMapSection'])
-    await expect(page.locator(sel)).toBeHidden();
-  await expect(page.locator('#openDiagnosticsBtn .diag-badge')).toHaveCount(1);
-  await expect(page.locator('#moreDataDot')).toBeVisible();
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  for (const sel of ['#openDiagnosticsBtn', '#openChangelogBtn', '#syncSection', '#homeSection', '#offlineMapSection'])
-    await expect(page.locator(sel)).toBeVisible();
-  // раскрытие запоминается
-  await page.reload();
-  await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
-  await page.click('[data-mtab-btn="more"]');
-  await expect(page.locator('#syncSection')).toBeVisible();
-  await expectNoErrors(errors);
-});
+// раскладку «Ещё» на телефоне с v3.11 проверяет tests/v311.spec.js (три группы по смыслу)
 
 test('на компьютере вкладка «Данные» показывает всё, как раньше', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'боковые вкладки — на компьютере');
@@ -64,6 +28,8 @@ test('фильтры: только варианты из данных, пуст�
   await expect(page.locator('#filterCount')).toHaveText(`Всего ${entries.length} отметок`);
   await expect(page.locator('#resetFiltersBtn')).toBeHidden();
 
+  // v3.11: группы, кроме года, свёрнуты — раскрываем месяц
+  await page.locator('#sidebar .section-title', { hasText: 'Фильтр по месяцу' }).click();
   await page.locator('#monthChips .chip', { hasText: 'Май' }).click();
   const may = entries.filter(e => e.month === 5).length;
   await expect(page.locator('#filterCount')).toHaveText(new RegExp(`^Показано ${may} \\S+ из ${entries.length}$`));

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.10
+  Версия: v3.11
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -114,9 +114,11 @@ window.addEventListener('unhandledrejection', function(e){
       <span>Всего км <b id="statKm">0</b></span>
     </div>
     <!-- Подзаголовки видны только во вкладке «Ещё» на телефоне; порядок кнопок там задаёт CSS.
-         Сверху без подзаголовка — частое, ниже «Итоги», в самом низу свёрнутые «Данные и настройки». -->
+         Три группы по смыслу — «Итоги», «Фото и игры», «Данные», в самом низу свёрнутые «Настройки». -->
     <p class="section-title more-group-title" id="moreGroupSummary" role="heading" aria-level="3">Итоги</p>
-    <button type="button" class="more-data-toggle" id="moreDataToggle" aria-expanded="false">Данные и настройки<span class="more-data-dot" id="moreDataDot" hidden><span class="sr-only">— есть что проверить</span></span></button>
+    <p class="section-title more-group-title" id="moreGroupMedia" role="heading" aria-level="3">Фото и игры</p>
+    <p class="section-title more-group-title" id="moreGroupData" role="heading" aria-level="3">Данные</p>
+    <button type="button" class="more-data-toggle" id="moreDataToggle" aria-expanded="false">Настройки<span class="more-data-dot" id="moreDataDot" hidden><span class="sr-only">— есть что проверить</span></span></button>
     <button id="openTableBtn" class="header-btn">Таблица отметок</button>
     <div class="header-menu-wrap">
       <button id="openSummaryMenu" class="header-btn" aria-haspopup="true" aria-expanded="false">Итоги ▾</button>
@@ -662,6 +664,8 @@ window.addEventListener('unhandledrejection', function(e){
       <h2 class="map-welcome-title" id="mapWelcomeTitle">Ваша карта пока пуста</h2>
       <p class="map-welcome-text">Отмечайте страны, города и маршруты — по ним сами соберутся итоги, статистика и паспорт со штампами.</p>
       <button type="button" class="map-welcome-add" id="mapWelcomeAdd">Отметить первое место</button>
+      <!-- на компьютере форма добавления уже открыта слева — вместо второй такой же кнопки указываем на неё -->
+      <p class="map-welcome-hint" id="mapWelcomeHint"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Начните с формы слева — впишите первый город или страну.</p>
       <p class="map-welcome-alt">Уже вели карту? <button type="button" class="link-btn" id="mapWelcomeImport">Загрузить из файла</button></p>
       <p class="map-welcome-home">Дом: <b id="mapWelcomeHome"></b> · <button type="button" class="link-btn" id="mapWelcomeHomeBtn">изменить</button></p>
       <p class="map-welcome-note">Отметки хранятся только в этом браузере.</p>
@@ -681,7 +685,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.10</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.11</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
