@@ -12,27 +12,30 @@ const entries = [
 ];
 
 test('подтверждение удаления из таблицы склоняется', async ({ page }) => {
-  const { errors } = await openApp(page, { entries });
+  const { errors } = await openApp(page, { entries, races: [] });
   await page.evaluate(() => document.getElementById('openTableBtn').click());
   await page.locator('.row-checkbox').first().check();
-  const dialog = page.waitForEvent('dialog');
+  // окно подтверждения закрываем сразу в обработчике: иначе нажатие ждёт ответа и тест виснет
+  let asked = null;
+  page.once('dialog', d => {
+    asked = d.message();
+    d.dismiss();
+  });
   await page.evaluate(() => document.getElementById('bulkDelete').click());
-  const d = await dialog;
-  expect(d.message()).toBe('Удалить выбранное: 1 запись?');
-  await d.dismiss();
+  await expect.poll(() => asked).toBe('Удалить выбранное: 1 запись?');
   await expect.poll(() => page.evaluate(() => allEntries.length)).toBe(3);
   await expectNoErrors(errors);
 });
 
 test('скачивание копии называет число записей правильно', async ({ page }) => {
-  const { errors } = await openApp(page, { entries });
+  const { errors } = await openApp(page, { entries, races: [] });
   await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.getElementById('exportBtn').click())]);
   await expect(page.locator('#toast')).toHaveText('Файл скачан: 3 записи');
   await expectNoErrors(errors);
 });
 
 test('подсказки формы: дом по настройке, без «кликните», правда про линию маршрута', async ({ page }) => {
-  const { errors } = await openApp(page, { entries });
+  const { errors } = await openApp(page, { entries, races: [] });
   await expect(page.locator('#homeCountryHint')).toHaveText(/^Россия — ваш дом/);
   const html = await page.evaluate(() => document.getElementById('addEntrySection').textContent);
   expect(html).not.toMatch(/[Кк]лик/);
@@ -41,7 +44,7 @@ test('подсказки формы: дом по настройке, без «к
 });
 
 test('в пустой карте скачивать нечего — сказано, что сделать', async ({ page }) => {
-  const { errors } = await openApp(page, { entries: [] });
+  const { errors } = await openApp(page, { entries: [], races: [] });
   await page.evaluate(() => document.getElementById('exportBtn').click());
   await expect(page.locator('#toast')).toHaveText('Пока нечего скачивать — сначала отметьте хотя бы одно место');
   await expectNoErrors(errors);
