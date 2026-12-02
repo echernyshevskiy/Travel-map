@@ -192,8 +192,19 @@ function globeIncluded(e) {
   if (y === undefined) return true;
   return timelineMode === 'cumulative' ? e.year <= y : e.year === y;
 }
+// Цвета записей идут через те же переменные темы, что и на плоской карте (pinCanvas):
+// в тёмной теме — высветленные. Палитра сбрасывается при смене темы (globe.colors = null),
+// вместе с ней и запомненные цвета.
 function globeColors() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const inks = new Map();
+  const ink = c => {
+    if (!inks.has(c)) inks.set(c, pinCanvas(c));
+    return inks.get(c);
+  };
+  return { ...globeBaseColors(dark), home: homeInk(), ink };
+}
+function globeBaseColors(dark) {
   return dark
     ? {
         sea: '#18201E',
@@ -405,11 +416,11 @@ function globeDraw() {
     ctx.beginPath();
     draw(d.home, G(d.home));
     ctx.globalAlpha = 0.12;
-    ctx.fillStyle = HOME_COLOR;
+    ctx.fillStyle = C.home;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.setLineDash([2, 4]);
-    ctx.strokeStyle = HOME_COLOR;
+    ctx.strokeStyle = C.home;
     ctx.lineWidth = 1.1;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -421,17 +432,17 @@ function globeDraw() {
     draw(c.prep, G(c.prep));
     if (!c.wishlist) {
       ctx.globalAlpha = c.alpha;
-      ctx.fillStyle = c.color;
+      ctx.fillStyle = C.ink(c.color);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
     ctx.setLineDash(c.wishlist ? [4, 4] : []);
-    ctx.strokeStyle = c.color;
+    ctx.strokeStyle = C.ink(c.color);
     ctx.lineWidth = 1.1;
     ctx.stroke();
   });
   ctx.setLineDash([]);
-  // регионы России — как на плоской карте (если слой включён): серо-синяя
+  // регионы России — как на плоской карте (если слой включён): синяя
   // заливка посещённых, штрих — проездом; границы — когда шар уже близко
   if (ruRegionsOn && RU_REGIONS.length) {
     const showBorders = s >= globeFitScale() * 1.6;
@@ -444,16 +455,18 @@ function globeDraw() {
       ctx.beginPath();
       draw(prep, G(prep));
       if (vis || pass) {
-        ctx.globalAlpha = vis ? 0.34 : 0.12;
-        ctx.fillStyle = '#4F6A86';
+        ctx.globalAlpha = vis ? 0.42 : 0.14;
+        ctx.fillStyle = C.home;
         ctx.fill();
         ctx.globalAlpha = 1;
       }
       if (showBorders || pass) {
         ctx.setLineDash(pass ? [3, 4] : []);
         ctx.lineWidth = 0.6;
-        ctx.strokeStyle = 'rgba(110,122,138,0.55)';
+        ctx.strokeStyle = C.home;
+        ctx.globalAlpha = 0.45;
         ctx.stroke();
+        ctx.globalAlpha = 1;
         ctx.setLineDash([]);
       }
     });
@@ -468,7 +481,7 @@ function globeDraw() {
     ctx.beginPath();
     draw(r.prep, moving ? r.coarse : r.fine);
     ctx.setLineDash(r.dashed ? [6 * k, 4 * k] : []);
-    ctx.strokeStyle = r.color;
+    ctx.strokeStyle = C.ink(r.color);
     ctx.globalAlpha = 0.9;
     ctx.lineWidth = 1.6 * k;
     ctx.stroke();
@@ -492,9 +505,9 @@ function globeDraw() {
       ctx.moveTo(x + r, y);
       ctx.arc(x, y, r, 0, 2 * Math.PI);
     });
-    ctx.fillStyle = c.wishlist ? C.sea : c.color;
+    ctx.fillStyle = c.wishlist ? C.sea : C.ink(c.color);
     ctx.fill();
-    ctx.strokeStyle = c.wishlist ? c.color : C.dot;
+    ctx.strokeStyle = c.wishlist ? C.ink(c.color) : C.dot;
     ctx.stroke();
   });
 
@@ -728,14 +741,14 @@ function globeDrawArcs(ctx, d, center, s, cx, cy, k, C) {
         if (i === n) end = [sx, sy];
       } else pen = false;
     }
-    ctx.strokeStyle = c.color;
+    ctx.strokeStyle = C.ink(c.color);
     ctx.globalAlpha = 0.55;
     ctx.stroke();
     ctx.globalAlpha = 1;
     if (end) {
       ctx.beginPath();
       ctx.arc(end[0], end[1], 2.4, 0, 2 * Math.PI);
-      ctx.fillStyle = c.color;
+      ctx.fillStyle = C.ink(c.color);
       ctx.fill();
     }
   });
@@ -744,7 +757,7 @@ function globeDrawArcs(ctx, d, center, s, cx, cy, k, C) {
     const q = globe.proj(home);
     ctx.beginPath();
     ctx.arc(q[0], q[1], 3.6, 0, 2 * Math.PI);
-    ctx.fillStyle = HOME_COLOR;
+    ctx.fillStyle = C.home;
     ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = C.halo;
