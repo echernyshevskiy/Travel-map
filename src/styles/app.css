@@ -7082,3 +7082,94 @@ body.stabs.stab-list #sidebar::after {
 .gtl-existing {
   margin: 4px 0 0;
 }
+
+/* ---------- Размеры экрана между телефоном и компьютером (v3.07) ----------
+     Тесты держали два размера — 1366 px и Pixel 7. Между ними вёрстка ломалась:
+     на планшете шапка была шире экрана, и вместе с ней страница (окна
+     открывались со сдвигом вправо); на телефоне 320 px пять нижних вкладок
+     требовали 350 px — браузер уменьшал всю страницу, и вкладки уезжали
+     за нижний край. */
+
+/* вкладки и ползунок ленты лет не должны раздвигать экран своей шириной */
+.mnav-btn {
+  min-width: 0;
+}
+#timelineSlider {
+  min-width: 0;
+}
+/* кнопки карты переносятся на вторую строку, а не наезжают на «+ / −» слева */
+.map-controls {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 80px);
+}
+/* легенда не шире половины карты: на узкой карте планшета она закрывала
+     сводку слева (на телефоне свои правила — их не трогаем) */
+@media (min-width: 769px) {
+  .legend:not(.collapsed) {
+    max-width: min(280px, calc(50% - 24px));
+  }
+}
+
+/* Планшет и маленький ноутбук: панель 340 px остаётся, а правая часть шапки
+     складывается в строки — сверху счётчики, под ними кнопки разделов,
+     прижатые вправо и при нехватке места переносящиеся. */
+@media (min-width: 769px) and (max-width: 1279px) {
+  header {
+    gap: 20px;
+    padding: 12px 20px;
+  }
+  header h1 {
+    flex-shrink: 0;
+  }
+  .header-actions {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .header-actions > .stats {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .header-btn {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+}
+
+/* Телефон боком: панель узкая (262 px), пять вкладок в строку не входят, а
+     полосы прокрутки не видно — «Данные» нельзя было найти. Переносим строку. */
+@media (orientation: landscape) and (max-height: 600px) {
+  :where(body:not(.mnav)) #sideTabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  /* лента лет с кнопками 40–44 px выше прежних 54 px отступа — сводка и
+       легенда садились на неё */
+  :where(body:not(.mnav)) .legend,
+  :where(body:not(.mnav)) .map-glance {
+    bottom: 68px;
+  }
+}
+
+/* Свёрнутая сводка — одна строка без переноса — на узких телефонах и на
+     узкой карте планшета была шире своей рамки и уходила под «Легенду».
+     Разрешаем вторую строку; на широкой карте строка по-прежнему одна. */
+.map-glance.collapsed .mg-compact {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* Самые узкие телефоны (320–360 px): короче подписи на ленте лет */
+@media (max-width: 360px) {
+  .timeline-bar {
+    gap: 6px;
+  }
+  #timelineModeBtn {
+    padding: 0 6px;
+  }
+  .timeline-year {
+    min-width: 0;
+  }
+}
