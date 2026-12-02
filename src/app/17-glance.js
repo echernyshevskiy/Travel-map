@@ -71,7 +71,9 @@ function renderGlance() {
     if (countries.size) parts.push(`<b>${countries.size}</b>${countWord(countries.size, 'country')}`);
     if (cities.size) parts.push(`<b>${cities.size}</b>${countWord(cities.size, 'city')}`);
     if (countries.size) parts.push(`<b>${pct}%</b>стран мира`);
-    document.getElementById('mapGlanceCompact').innerHTML = parts.join(' · ') + ' <span class="mg-chev" aria-hidden="true">▸</span>';
+    // каждое число со словом — неразрывно, стрелка держится за последнее слово
+    document.getElementById('mapGlanceCompact').innerHTML =
+      parts.map(p => `<span class="mg-part">${p}</span>`).join(' · ') + ' <span class="mg-chev" aria-hidden="true">▸</span>';
   }
 }
 

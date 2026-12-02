@@ -19,7 +19,7 @@ function mnavWanted() {
   } else mnavSizeH = Math.max(mnavSizeH, h);
   return MNAV_MQ.matches && mnavSizeH >= 601;
 }
-const MNAV_TITLES = { list: 'Записи', filters: 'Фильтры', add: 'Новая отметка', more: 'Ещё' };
+const MNAV_TITLES = { list: 'Список', filters: 'Фильтры', add: 'Новая отметка', more: 'Ещё' };
 let mnavTab = 'map';
 let mnavPushed = false; // панель добавила шаг в историю браузера
 function mnavOn() {

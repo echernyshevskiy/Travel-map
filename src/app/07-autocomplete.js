@@ -8,7 +8,13 @@ function setSelectedTag(containerId, label, onClear) {
   const btn = document.createElement('button');
   btn.textContent = '✕';
   btn.title = 'Сбросить выбор';
-  btn.addEventListener('click', onClear);
+  btn.setAttribute('aria-label', `Сбросить выбор: ${label}`);
+  btn.addEventListener('click', () => {
+    onClear();
+    // пока выбор есть, поле поиска спрятано (стили) — после сброса курсор сразу в нём
+    const search = document.getElementById(containerId.replace('SelectedTag', 'Search'));
+    if (search && search.offsetParent) search.focus();
+  });
   tag.appendChild(btn);
   container.appendChild(tag);
 }
