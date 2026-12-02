@@ -450,6 +450,7 @@ function startEdit(entry) {
   setFormMoreOpen(entryHasMoreFields(entry));
   document.getElementById('cancelEditBtn').style.display = 'block';
   document.getElementById('saveBtn').textContent = 'Сохранить изменения';
+  editDirty = false; // правка другой записи начинается с нетронутой формы
   mnavShow('add');
   // про линию говорим только у маршрутов: у города и страны её нет
   if (entry.type === 'route') {

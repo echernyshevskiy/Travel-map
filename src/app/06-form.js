@@ -53,7 +53,38 @@ function setFormMoreOpen(open) {
   box.hidden = !open;
   btn.setAttribute('aria-expanded', String(!!open));
   updateNameRow();
+  updateFormMoreSummary();
 }
+// Цель, компания и сезон уходят в каждую запись, но лежат под свёрнутым
+// «Подробнее», а после добавления записи форма их запоминает для следующей.
+// Чтобы они не были невидимыми, под заголовком — строка «Туризм · Один · Лето —
+// изменить» (v3.14). При раскрытом «Подробнее» поля видны сами, строка прячется.
+function selectedOptionText(id) {
+  const sel = document.getElementById(id);
+  const opt = sel && sel.options[sel.selectedIndex];
+  return opt ? opt.text : '';
+}
+function updateFormMoreSummary() {
+  const row = document.getElementById('formMoreSummary');
+  const box = document.getElementById('formMoreFields');
+  if (!row || !box) return;
+  row.hidden = !box.hidden;
+  if (row.hidden) return;
+  const community = document.getElementById('fieldCompany').value === 'group' && document.getElementById('fieldCommunity').value;
+  const parts = [
+    selectedOptionText('fieldPurpose'),
+    community ? selectedOptionText('fieldCommunity') : selectedOptionText('fieldCompany'),
+    selectedOptionText('fieldSeason')
+  ];
+  document.getElementById('formMoreSummaryText').textContent = parts.filter(Boolean).join(' · ');
+}
+document.getElementById('formMoreSummaryEdit').addEventListener('click', () => {
+  setFormMoreOpen(true);
+  document.getElementById('fieldPurpose').focus();
+});
+// значения меняются и из других полей (месяц задаёт сезон) — обновляем по любому изменению формы
+document.getElementById('addEntrySection').addEventListener('change', updateFormMoreSummary);
+updateFormMoreSummary();
 // поле «Название» над датой: при правке (это и есть то, что правят), у маршрута
 // (своё имя для треков из GPX) и при раскрытом «Подробнее»
 function updateNameRow() {
@@ -887,7 +918,7 @@ async function lookupPlaceHere(latlng, key) {
     if (add) {
       add.addEventListener('click', () => {
         map.closePopup();
-        exitEditMode(true);
+        exitEditMode();
         const typeBtn = document.querySelector('.type-btn[data-type="city"]');
         if (typeBtn) typeBtn.click();
         pendingLatLng = latlng;
@@ -951,7 +982,7 @@ async function handleCountryPopupAction(act, key, latlng) {
     return;
   } // обрабатывается отдельно, попап не закрываем
   // город или маршрут — открываем форму, подставив страну и место клика
-  exitEditMode(true);
+  exitEditMode();
   // переключаем тип через саму кнопку — она уже умеет показывать нужные поля
   const typeBtn = document.querySelector(`.type-btn[data-type="${act === 'city' ? 'city' : 'route'}"]`);
   if (typeBtn) typeBtn.click();

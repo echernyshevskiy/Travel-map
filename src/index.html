@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.13
+  Версия: v3.14
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -336,6 +336,8 @@ window.addEventListener('unhandledrejection', function(e){
 
       <!-- «Подробнее»: всё, кроме типа, места и даты; при правке заполненной записи раскрыто -->
       <button type="button" class="form-more-toggle" id="formMoreToggle" aria-expanded="false" aria-controls="formMoreFields">Подробнее <span class="form-more-hint">— название, поездка, заметка, ссылки, цвет</span></button>
+      <!-- что из свёрнутого уйдёт в запись: цель, компания, сезон (форма их запоминает между записями) -->
+      <div class="form-more-summary" id="formMoreSummary"><span id="formMoreSummaryText"></span> — <button type="button" class="link-btn" id="formMoreSummaryEdit" aria-label="Изменить цель, компанию и сезон">изменить</button></div>
       <div id="formMoreFields" hidden>
       <div id="cityMoreFields">
         <label>Страна города</label>
@@ -685,7 +687,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.13</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.14</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
