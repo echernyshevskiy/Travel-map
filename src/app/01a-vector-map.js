@@ -290,12 +290,12 @@ async function downloadVectorArea() {
     offlineJob = null;
     renderOfflineMapSection();
     const lost = failed ? `, не скачалось ${failed}` : '';
-    if (job.cancel) toast(`Остановлено: сохранено ${done} плиток`);
+    if (job.cancel) toast(`Остановлено: сохранено ${done} ${countWord(done, 'tile')}`);
     else if (partial)
       toast(
         `Сохранено частично: ${done} из ${urls.length} — предел ${mb(OFFLINE_MAX_BYTES)} за одно скачивание. Приблизьте карту и скачайте остаток по частям${lost}`
       );
-    else toast(`Район сохранён: ${done} плиток, ${mb(bytes)}${lost}`);
+    else toast(`Район сохранён: ${done} ${countWord(done, 'tile')}, ${mb(bytes)}${lost}`);
   } catch (e) {
     offlineJob = null;
     logError('скачивание района карты', e);

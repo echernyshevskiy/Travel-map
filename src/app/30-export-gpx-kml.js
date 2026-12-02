@@ -157,7 +157,7 @@ function buildGpx() {
 
 document.getElementById('exportGpxBtn').addEventListener('click', () => {
   if (allEntries.length === 0) {
-    toast('Пока нечего экспортировать');
+    toast('Пока нечего скачивать — сначала отметьте хотя бы одно место');
     return;
   }
   let res;
@@ -376,7 +376,7 @@ function buildKml() {
 
 document.getElementById('exportKmlBtn').addEventListener('click', async () => {
   if (allEntries.length === 0) {
-    toast('Пока нечего экспортировать');
+    toast('Пока нечего скачивать — сначала отметьте хотя бы одно место');
     return;
   }
   let res;

@@ -396,7 +396,7 @@ function focusEntry(entry) {
 
 function startEdit(entry) {
   if (READ_ONLY) {
-    toast('Это read-only версия — редактирование недоступно');
+    toast(VIEW_ONLY_MSG);
     return;
   }
   editingId = entry.id;
@@ -451,18 +451,19 @@ function startEdit(entry) {
   document.getElementById('cancelEditBtn').style.display = 'block';
   document.getElementById('saveBtn').textContent = 'Сохранить изменения';
   mnavShow('add');
-  toast(
-    entry.type === 'route' && entry.waypointNames && entry.waypointNames.length
-      ? 'При замене или удалении точки линия маршрута перестроится'
-      : 'Правки не затрагивают геометрию/трек — остальное можно менять'
-  );
+  // про линию говорим только у маршрутов: у города и страны её нет
+  if (entry.type === 'route') {
+    toast(
+      hasRecordedTrack(entry) ? 'Линия трека при правке не меняется — остальное можно изменить' : 'При замене или удалении точки линия маршрута перестроится'
+    );
+  }
 }
 
 let lastAction = null; // { type:'delete', items:[{entry,index}], tripsToCleanup:Set, ghost? } | { type:'edit', id, snapshot }
 
 async function deleteEntry(id, opts = {}) {
   if (READ_ONLY) {
-    toast('Это read-only версия — удаление недоступно');
+    toast(VIEW_ONLY_MSG);
     return;
   }
   const entry = allEntries.find(e => e.id === id);

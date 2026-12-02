@@ -308,7 +308,7 @@ function renderPhotoClusters() {
 
 async function applyPhotoClusters() {
   if (READ_ONLY) {
-    toast('Это read-only версия — добавление недоступно');
+    toast(VIEW_ONLY_MSG);
     return;
   }
   const results = document.getElementById('photoResults');

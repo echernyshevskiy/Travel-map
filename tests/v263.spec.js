@@ -65,7 +65,7 @@ test('Excel: подмена файла модуля — браузер его н
     r.fulfill({ contentType: 'application/javascript', body: 'window.__pwned = 1; window.XLSX = {};' });
   });
   await page.evaluate(() => document.getElementById('exportXlsxBtn').click());
-  await expect(page.locator('#toast')).toContainText('Не удалось загрузить модуль XLSX');
+  await expect(page.locator('#toast')).toContainText('Не удалось подготовить XLSX');
   expect(served).toBe(1);
   expect(await page.evaluate(() => window.__pwned || 0)).toBe(0);
   await expectNoErrors(errors.filter(e => !/integrity|Failed to find a valid digest/i.test(e)));

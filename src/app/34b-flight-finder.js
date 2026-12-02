@@ -130,7 +130,7 @@ async function applyFlt() {
   if (READ_ONLY) return;
   const todo = fltCands.filter(c => c.checked);
   if (!todo.length) {
-    toast('Ничего не отмечено');
+    toast('Отметьте в списке хотя бы один перелёт');
     return;
   }
   const created = [];
