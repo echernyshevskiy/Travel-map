@@ -98,10 +98,10 @@ function mnavApplyMode() {
     if (typeof sideTabsApplyMode === 'function' && document.body.classList.contains('stabs') === on) sideTabsApplyMode();
   }
 }
-// «Данные и настройки» во вкладке «Ещё»: синхронизация, копии, дом, карта без
-// сети, проверка данных и журнал нужны редко, поэтому свёрнуты в один раздел.
-// Раскрытие запоминается. Когда внутри есть что проверить (замечания проверки
-// данных или ошибка синхронизации), у свёрнутого заголовка горит точка.
+// «Настройки» во вкладке «Ещё»: синхронизация, копии, дом и карта без сети
+// нужны редко, поэтому свёрнуты в один раздел. Раскрытие запоминается. Когда с
+// синхронизацией что-то не так, у свёрнутого заголовка горит точка. Проверка
+// данных и журнал с v3.11 стоят в группе «Данные» на виду — у проверки свой счётчик.
 const MORE_DATA_KEY = 'travel-map-more-data-open';
 function setMoreDataOpen(open) {
   document.body.classList.toggle('more-data-open', open);
@@ -112,7 +112,7 @@ function updateMoreDataDot() {
   const dot = document.getElementById('moreDataDot');
   if (!dot) return;
   const syncDot = document.getElementById('mnavSyncDot');
-  dot.hidden = !(document.querySelector('#openDiagnosticsBtn .diag-badge') || (syncDot && syncDot.classList.contains('on')));
+  dot.hidden = !(syncDot && syncDot.classList.contains('on'));
 }
 (function setupMoreData() {
   const t = document.getElementById('moreDataToggle');

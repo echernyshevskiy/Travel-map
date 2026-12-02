@@ -6,6 +6,28 @@ function setFilterGroupShown(container, shown) {
   if (sec) sec.classList.toggle('filter-empty', !shown);
 }
 
+// Свёрнутая группа фильтра (v3.11) показывает выбранное прямо в заголовке:
+// «Фильтр по месяцу · Май, Июнь +1». Ничего не выбрано — приписки нет.
+function markFilterPicked(container) {
+  const sec = container.closest('.section');
+  const title = sec && sec.querySelector(':scope > .section-title');
+  if (!title) return;
+  const allChip = container.firstElementChild; // первый чип — «Все»
+  const picked = [...container.querySelectorAll('.chip.active')].filter(c => c !== allChip).map(c => c.textContent);
+  const allActive = allChip && allChip.classList.contains('active');
+  let span = title.querySelector('.filter-picked');
+  if (allActive || picked.length === 0) {
+    if (span) span.remove();
+    return;
+  }
+  if (!span) {
+    span = document.createElement('span');
+    span.className = 'filter-picked';
+    title.appendChild(span);
+  }
+  span.textContent = ' · ' + picked.slice(0, 2).join(', ') + (picked.length > 2 ? ' +' + (picked.length - 2) : '');
+}
+
 function buildYearChips() {
   const years = [...new Set(allEntries.map(e => e.year))].sort((a, b) => b - a);
   const container = document.getElementById('yearChips');
@@ -32,6 +54,7 @@ function buildYearChips() {
     });
     container.appendChild(chip);
   });
+  markFilterPicked(container);
 }
 
 // values — значения этого поля у записей: чипы рисуются только для них
@@ -61,6 +84,7 @@ function buildFixedChips(containerId, allOptions, activeSet, values) {
     });
     container.appendChild(chip);
   });
+  markFilterPicked(container);
 }
 
 // синхронизирует адрес страницы с текущей выбранной поездкой — ровно одна
@@ -101,6 +125,7 @@ function buildTripChips() {
   // без поездок группа не нужна: что такое тег «Поездка», объясняет форма
   setFilterGroupShown(container, trips.length > 0);
   if (trips.length === 0) {
+    markFilterPicked(container);
     clearTripCard();
     return;
   }
@@ -129,6 +154,7 @@ function buildTripChips() {
     });
     container.appendChild(chip);
   });
+  markFilterPicked(container);
   if (activeTrips.size === 1) renderTripCard([...activeTrips][0]);
   else clearTripCard();
 }
@@ -197,6 +223,10 @@ function renderTripCard(tripName) {
     container.innerHTML = '';
     return;
   }
+  // группа «Поездки» по умолчанию свёрнута (v3.11): выбранная поездка — по чипу,
+  // ссылке #trip= или из карточки на карте — должна показать свою карточку
+  const tripTitle = container.closest('.section')?.querySelector(':scope > .section-title.collapsed');
+  if (tripTitle) tripTitle.click();
   const yearsLabel = s.years.length > 1 ? `${s.years[0]}–${s.years[s.years.length - 1]}` : `${s.years[0] || ''}`;
   const stats = [];
   if (s.countries > 0) stats.push([`стран`, s.countries]);
