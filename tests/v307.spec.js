@@ -24,8 +24,7 @@ const measure = sel =>
       for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i].r,
           b = boxes[j].r;
-        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)
-          overlaps.push(boxes[i].q + ' × ' + boxes[j].q);
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlaps.push(boxes[i].q + ' × ' + boxes[j].q);
       }
     const glance = document.getElementById('mapGlance');
     const compact = glance.querySelector('.mg-compact');
