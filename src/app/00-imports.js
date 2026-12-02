@@ -76,6 +76,7 @@ import {
   cleanFlightNo,
   flightsWord,
   pluralRu,
+  badgeCount,
   countWord,
   formatKm
 } from '../lib/format.js';

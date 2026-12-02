@@ -102,7 +102,10 @@ function buildPopup(entry) {
       html += `<br><span class="u-dim">через: ${entry.waypointNames.map(n => escapeHtml(cleanPlaceName(n))).join(' → ')}</span>`;
     html += buildSparkline(entry.profile);
   }
-  if (entry.notes) html += `<br><span style="font-style:italic;">${escapeHtml(entry.notes)}</span>`;
+  // Заметка в карточке — первые строки: целиком её видно в поездке и в дневнике.
+  // Длинная (тысячи знаков) делала карточку выше карты — карта сдвигалась под
+  // неё, и карточка тут же закрывалась, не успев показаться.
+  if (entry.notes) html += `<span class="popup-note">${escapeHtml(entry.notes)}</span>`;
   const photos = (entry.photos || []).filter(Boolean);
   // Первая ссылка, ведущая прямо на изображение, показывается миниатюрой.
   // Раньше картинка появлялась только вместе со ссылкой на Instagram — без неё

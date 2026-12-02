@@ -44,15 +44,25 @@ document.getElementById('openCalendarBtn').addEventListener('click', () => {
 // строку «Без замечаний» внизу окна (diagCleanSummary).
 let diagCleanTitles = [];
 // html-ok-params: title, hint и emptyText — наши постоянные строки; rowHtml собирает строку сам (её подстановки проверяются там, где её пишут)
+// Сколько строк раздела выводить разом. Похожие названия считаются парами:
+// на 1500 городов с однотипными названиями их было 236 тысяч, и окно
+// проверки собирало полмиллиона элементов — открывалось секундами, а телефон
+// мог зависнуть. Индексы строк при этом не сдвигаются: кнопки по-прежнему
+// указывают в полный список, «Исправить все» работает по всем находкам.
+const DIAG_ROW_LIMIT = 50;
 function buildDiagSection(title, hint, items, emptyText, rowHtml) {
   if (!items.length) {
     diagCleanTitles.push({ title, emptyText });
     return '';
   }
+  const n = items.length;
+  const shown = n > DIAG_ROW_LIMIT ? items.slice(0, DIAG_ROW_LIMIT) : items;
+  const more =
+    n > shown.length ? `<p class="diag-more">Показаны первые ${shown.length} из ${n.toLocaleString('ru-RU')}. Разберите их — список обновится.</p>` : '';
   return `<div class="diag-section">
-    <p class="diag-section-title">${title} <span class="diag-count-badge">${items.length}</span></p>
+    <p class="diag-section-title">${title} <span class="diag-count-badge">${n.toLocaleString('ru-RU')}</span></p>
     ${hint ? `<div class="diag-section-hint">${hint}</div>` : ''}
-    <div class="diag-list">${items.map(rowHtml).join('')}</div>
+    <div class="diag-list">${shown.map(rowHtml).join('')}</div>${more}
   </div>`;
 }
 function diagCleanSummary(anyFindings) {
@@ -591,7 +601,12 @@ function computeDiagnosticsBadgeNow() {
   const n = countDiagnosticsIssues();
   const existing = btn.querySelector('.diag-badge');
   if (existing) existing.remove();
-  if (n > 0) btn.insertAdjacentHTML('beforeend', `<span class="diag-badge">${n}</span>`);
+  // больше 99 — «99+», полное число в подсказке: шестизначное распирало кнопку в шапке
+  if (n > 0)
+    btn.insertAdjacentHTML(
+      'beforeend',
+      `<span class="diag-badge" title="Замечаний: ${n.toLocaleString('ru-RU')}">${badgeCount(n) /* html-ok: badgeCount — цифры и «+» */}</span>`
+    );
   updateMoreDataDot();
 }
 
