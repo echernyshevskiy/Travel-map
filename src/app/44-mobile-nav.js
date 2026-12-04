@@ -19,7 +19,8 @@ function mnavWanted() {
   } else mnavSizeH = Math.max(mnavSizeH, h);
   return MNAV_MQ.matches && mnavSizeH >= 601;
 }
-const MNAV_TITLES = { list: 'Список', filters: 'Фильтры', add: 'Новая отметка', more: 'Ещё' };
+const MNAV_TITLES = { list: 'Список', filters: 'Фильтры', trips: 'Поездки', add: 'Новая отметка', more: 'Ещё' };
+const MNAV_TABS = ['list', 'filters', 'trips', 'add', 'more'];
 let mnavTab = 'map';
 let mnavPushed = false; // панель добавила шаг в историю браузера
 function mnavOn() {
@@ -46,7 +47,7 @@ function mnavShow(tab) {
   const prevTab = mnavTab;
   mnavTab = tab;
   const body = document.body;
-  ['list', 'filters', 'add', 'more'].forEach(t => body.classList.toggle('mtab-' + t, t === tab));
+  MNAV_TABS.forEach(t => body.classList.toggle('mtab-' + t, t === tab));
   body.classList.toggle('mtab-open', tab !== 'map');
   document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === tab)));
   const title = document.getElementById('mnavSheetTitle');
@@ -62,6 +63,8 @@ function mnavShow(tab) {
     historyBackSilently();
   }
   if (tab === 'map' && wasOpen) mnavReturnFocus(prevTab);
+  // «Поездки» строятся только при открытии и берутся из кэша, пока данные не менялись (v3.19)
+  if (tab === 'trips') renderTripsView();
 }
 // Шторка закрылась, а фокус остался в ней (крестик, Esc, «Назад») — ставим его
 // на нижнюю вкладку, которая шторку открыла (v3.18), а не теряем.
@@ -79,7 +82,7 @@ window.addEventListener('popstate', () => {
     mnavTab = 'map'; // уже ушли назад по истории — второй раз не возвращаемся
     mnavPushed = false;
     leaveEditMode();
-    ['list', 'filters', 'add', 'more'].forEach(t => document.body.classList.remove('mtab-' + t));
+    MNAV_TABS.forEach(t => document.body.classList.remove('mtab-' + t));
     document.body.classList.remove('mtab-open');
     document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === 'map')));
   }
@@ -101,7 +104,7 @@ function mnavApplyMode() {
     mnavShow(editingId ? 'add' : 'map');
   }
   if (!on && was) {
-    ['list', 'filters', 'add', 'more'].forEach(t => document.body.classList.remove('mtab-' + t));
+    MNAV_TABS.forEach(t => document.body.classList.remove('mtab-' + t));
     document.body.classList.remove('mtab-open');
     mnavTab = 'map';
     if (mnavPushed) {

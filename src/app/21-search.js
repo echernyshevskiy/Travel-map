@@ -110,10 +110,32 @@ let worldSuggestSeq = 0;
 let worldResults = [];
 let worldHl = -1;
 let searchPinLayer = null;
+// мировой справочник раскрыт пунктом «Найти новое место…» (v3.19); закрыли список — снова свёрнут
+let worldOpen = false;
+const WS_MINE_MAX = 5;
 function closeWorldSuggest() {
   const box = document.getElementById('worldSuggest');
   if (box) box.style.display = 'none';
   worldHl = -1;
+  worldOpen = false;
+}
+const WS_TYPE_RU = { country: 'страна', city: 'город', route: 'маршрут' };
+// свои записи первыми: сначала те, чьё название начинается с запроса, затем свежие
+// Сколько места под полем до нижних вкладок (или края окна): при открытой
+// клавиатуре на телефоне его мало — список подсказок подгоняется под него, а
+// своих записей показывается 3–5, сколько войдёт вместе с «Найти новое место…».
+const WS_ROW = 46;
+function suggestRoom() {
+  const input = document.getElementById('globalSearch');
+  if (!input) return 340;
+  const bottom = mnavOn() ? document.getElementById('mnavBar').getBoundingClientRect().top : window.innerHeight;
+  return Math.max(3 * WS_ROW, Math.floor(bottom - input.getBoundingClientRect().bottom - 8));
+}
+function ownSearchHits(q, limit) {
+  const n = normSearch(q);
+  const hits = allEntries.filter(passesFilter);
+  const starts = e => (normSearch(e.name).startsWith(n) ? 0 : 1);
+  return { total: hits.length, top: hits.sort((a, b) => starts(a) - starts(b) || (b.year || 0) - (a.year || 0)).slice(0, limit || WS_MINE_MAX) };
 }
 function popText(k) {
   return k >= 1000 ? `${(k / 1000).toFixed(k >= 10000 ? 0 : 1).replace('.', ',')} млн` : `${k} тыс.`;
@@ -129,10 +151,37 @@ function renderWorldSuggest(q, online) {
   const countries = localCountrySearch(q, 4);
   const cities = localCitySearch(q, 6);
   worldResults = [];
-  const mine = allEntries.filter(passesFilter).length;
+  // Свои записи — первыми, 3–5 строк с переходом к записи; мировой справочник —
+  // свёрнутым пунктом. Раньше справочник занимал всё место, и при открытой
+  // клавиатуре строка «ваши записи: N» оказывалась за краем (v3.19).
+  const room = suggestRoom();
+  box.style.maxHeight = Math.min(340, room) + 'px';
+  // заголовок ~30 px, ниже — «Все N» и «Найти новое место…»
+  const own = ownSearchHits(q, Math.max(3, Math.min(WS_MINE_MAX, Math.floor((room - 30) / WS_ROW) - 2)));
+  const mine = own.total;
+  const showWorld = worldOpen || mine === 0 || !!(online && online.length);
+  let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${mine}</div>`;
+  own.top.forEach(e => {
+    worldResults.push({ kind: 'entry', id: e.id });
+    const flag = (e.countryKey && countryFlag(e.countryKey)) || '📍';
+    const sub = [WS_TYPE_RU[e.type] || '', e.status === 'wishlist' ? 'в планах' : e.year || ''].filter(Boolean).join(' · ');
+    html += `<div class="suggest-item ws-item ws-own" data-ws="${worldResults.length - 1}">${flag /* html-ok: флаг из справочника */} ${escapeHtml(e.name)}<span class="ws-sub">${escapeHtml(sub)}</span></div>`;
+  });
+  if (!showWorld) {
+    worldResults.push({ kind: 'world' });
+    html += `<div class="suggest-item ws-item ws-world" data-ws="${worldResults.length - 1}" aria-expanded="false">Найти новое место…<span class="ws-sub">страны и города мира</span></div>`;
+    // остальные свои — в списке под полем; эта строка последней, она нужна реже
+    if (mine > own.top.length) {
+      worldResults.push({ kind: 'list' });
+      html += `<div class="suggest-item ws-item ws-all" data-ws="${worldResults.length - 1}">Все ${mine} ${escapeHtml(recordsWord(mine))} — в списке</div>`;
+    }
+    box.innerHTML = html;
+    box.style.display = 'block';
+    worldHl = -1;
+    return;
+  }
   const visitedKeys = new Set(allEntries.filter(e => e.type === 'country' && e.status !== 'wishlist').map(e => e.countryKey));
   const plannedKeys = new Set(allEntries.filter(e => e.type === 'country' && e.status === 'wishlist').map(e => e.countryKey));
-  let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${mine}${mine ? ' — в списке ниже' : ''}</div>`;
   if (countries.length) {
     html += `<div class="ws-head">Страны</div>`;
     countries.forEach(c => {
@@ -281,7 +330,25 @@ function prefillCityForm(name, latlng, countryKey) {
 function pickWorldResult(i) {
   const r = worldResults[i];
   if (!r) return;
+  if (r.kind === 'world') {
+    // раскрыть справочник, не закрывая список и не теряя курсор в поле
+    worldOpen = true;
+    renderWorldSuggest(document.getElementById('globalSearch').value, null);
+    return;
+  }
   closeWorldSuggest();
+  if (r.kind === 'entry') {
+    const entry = allEntries.find(e => e.id === r.id);
+    if (entry) focusEntry(entry);
+    return;
+  }
+  if (r.kind === 'list') {
+    // клавиатура убирается, список записей под полем — на виду
+    document.getElementById('globalSearch').blur();
+    const list = document.getElementById('entryList');
+    if (list && mnavOn()) list.scrollIntoView({ block: 'start' });
+    return;
+  }
   mnavShow('map');
   if (r.kind === 'country') {
     const b = countryBounds(r.key);
@@ -297,6 +364,20 @@ function pickWorldResult(i) {
   if (!input || !box) return;
   const upd = debounce(() => updateWorldSuggest(input.value), 180);
   input.addEventListener('input', upd);
+  // Телефон: поле поднимается к верху шторки, под переключатель «Записи /
+  // Статистика», — под ним остаётся место для подсказок и при клавиатуре.
+  const liftSearch = () => {
+    if (!mnavOn() || document.activeElement !== input) return;
+    const sheet = document.getElementById('sidebar');
+    const sw = document.getElementById('listSwitch');
+    const head = document.getElementById('mnavSheetHead');
+    const ref = sw && sw.getClientRects().length ? sw : head;
+    if (!sheet || !ref) return;
+    const gap = input.getBoundingClientRect().top - ref.getBoundingClientRect().bottom - 8;
+    if (gap > 4) sheet.scrollTop += gap;
+  };
+  input.addEventListener('focus', () => setTimeout(liftSearch, 0));
+  window.addEventListener('resize', () => setTimeout(liftSearch, 0));
   input.addEventListener('focus', () => {
     if (normSearch(input.value).length >= 2) updateWorldSuggest(input.value);
   });
@@ -327,5 +408,24 @@ function pickWorldResult(i) {
     }
   });
   input.addEventListener('blur', () => setTimeout(closeWorldSuggest, 150));
+  // касание мимо списка и прокрутка панели закрывают его (v3.19): на телефоне
+  // поле не всегда теряет фокус, и список висел поверх записей
+  const wrap = document.getElementById('globalSearchWrap');
+  const open = () => box.style.display !== 'none';
+  document.addEventListener(
+    'pointerdown',
+    e => {
+      if (open() && wrap && !wrap.contains(e.target)) closeWorldSuggest();
+    },
+    true
+  );
+  const sheet = document.getElementById('sidebar');
+  const onScrollGesture = e => {
+    if (open() && !box.contains(e.target)) closeWorldSuggest();
+  };
+  if (sheet) {
+    sheet.addEventListener('wheel', onScrollGesture, { passive: true });
+    sheet.addEventListener('touchmove', onScrollGesture, { passive: true });
+  }
   document.getElementById('clearSearchBtn').addEventListener('click', closeWorldSuggest);
 })();

@@ -237,10 +237,11 @@ test('версия для друзей: кнопки плашки ведут в 
   await page.evaluate(() => localStorage.removeItem('travel-map-friend-welcome'));
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  // с v3.19 — свой просмотр «Поездки», а не раздел фильтров
   await page.locator('#mapWelcomeTrips').click();
-  await expect(page.locator('#tripChips')).toBeVisible();
-  await expect(page.locator('#tripChips')).toBeInViewport();
-  if (isPhone(info)) await expect(page.locator('body')).toHaveClass(/mtab-filters/);
+  await expect(page.locator('#tripsView .trip-tile').first()).toBeVisible();
+  await expect(page.locator('#tripsView .trip-tile').first()).toBeInViewport();
+  if (isPhone(info)) await expect(page.locator('body')).toHaveClass(/mtab-trips/);
   await expectNoErrors(errors);
 });
 

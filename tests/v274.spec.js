@@ -291,7 +291,7 @@ test.describe('A6: вкладки боковой панели и поиск в �
   test.beforeEach(async ({}, info) => {
     test.skip(info.project.name !== 'desktop', 'вкладки панели — только на компьютере');
   });
-  const TABS = ['add', 'list', 'stats', 'filters', 'data'];
+  const TABS = ['add', 'list', 'trips', 'stats', 'filters', 'data']; // «Поездки» — с v3.19
   const sideH = page => page.evaluate(() => document.getElementById('sidebar').scrollHeight);
 
   test('вкладки: одна видна, прокрутка короче прежней, поиск всегда на экране', async ({ page }) => {
@@ -303,7 +303,7 @@ test.describe('A6: вкладки боковой панели и поиск в �
       document.body.classList.add('stabs');
       return h;
     });
-    await expect(page.locator('#sideTabs [role="tab"]')).toHaveCount(5);
+    await expect(page.locator('#sideTabs [role="tab"]')).toHaveCount(6);
     await expect(page.locator('#sideTabs')).toHaveAttribute('role', 'tablist');
     for (const t of TABS) {
       await page.click('#stab-' + t);
@@ -349,7 +349,7 @@ test.describe('A6: вкладки боковой панели и поиск в �
     await page.keyboard.press('Home');
     await expect(page.locator('#stab-add')).toHaveAttribute('aria-selected', 'true');
     // только выбранная вкладка в порядке Tab
-    expect(await page.$$eval('#sideTabs [role="tab"]', bs => bs.map(b => b.tabIndex))).toEqual([0, -1, -1, -1, -1]);
+    expect(await page.$$eval('#sideTabs [role="tab"]', bs => bs.map(b => b.tabIndex))).toEqual([0, -1, -1, -1, -1, -1]);
     await page.click('#stab-stats');
     await page.reload();
     await page.waitForFunction(() => !!window.__travelMap);

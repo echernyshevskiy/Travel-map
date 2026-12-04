@@ -7299,19 +7299,20 @@ body.stabs #sideSearchSlot .search-wrap {
 body.stabs #mnavSearchSection {
   display: none !important;
 }
+/* шесть вкладок (v3.19: + «Поездки») в 340 px одной строкой не входят — даже
+   пять обрезали «Данные». Две строки по три равных вкладки, без прокрутки вбок. */
 #sideTabs {
-  display: flex;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 2px;
   margin-top: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 #sideTabs::-webkit-scrollbar {
   display: none;
 }
 #sideTabs [data-stab] {
-  flex: 1 0 auto;
-  padding: 9px 3px 8px; /* поля узкие, чтобы все пять вкладок помещались в 340 px */
+  min-width: 0;
+  padding: 9px 3px 8px;
   min-height: 40px;
   background: none;
   border: none;
@@ -7740,4 +7741,376 @@ body.stabs.stab-list #sidebar::after {
   .section-title.collapsible.collapsed {
     margin-bottom: -12px;
   }
+}
+
+/* ---------- «Поездки» — свой просмотр (v3.19) ---------- */
+body.mnav.mtab-trips #sidebar > [data-mtab='trips'],
+body.stabs.stab-trips #sidebar > [data-mtab='trips'] {
+  display: block;
+}
+.trips-section {
+  padding-top: 12px;
+}
+.trips-search input {
+  width: 100%;
+  margin: 0 0 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.trips-count,
+.trips-empty,
+.trips-none {
+  margin: 2px 0 8px;
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+  color: var(--text-dim);
+}
+.trips-empty {
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  line-height: 1.5;
+}
+.trips-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.trips-list > li[hidden] {
+  display: none;
+}
+/* карточка поездки — строка атласа: обложка или год-оттиск, название, цифры */
+.trip-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  margin: 0;
+  padding: 8px 4px 8px 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  text-align: left;
+  font-family: var(--font-text);
+  cursor: pointer;
+}
+.trip-tile:hover {
+  background: var(--panel-raised);
+}
+.trip-tile:active {
+  transform: translateY(1px);
+}
+.trip-tile:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+.trip-tile.current {
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+.trip-tile-cover,
+.trip-tile-stamp {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 3px;
+}
+.trip-tile-cover {
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+}
+/* без фото — год оттиском штампа, а не пустой цветной брусок */
+.trip-tile-stamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px dashed var(--amber-dim);
+  color: var(--amber-ink);
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+}
+.trip-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.trip-tile-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-5);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.trip-tile-meta {
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+  color: var(--text-dim);
+}
+.trip-tile-go {
+  flex: none;
+  color: var(--text-dim);
+  font-size: var(--fs-6);
+}
+/* страница поездки: показать на карте и история — кнопками рядом */
+.tp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tp-act-btn {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--amber-ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tp-act-btn:hover {
+  border-color: var(--amber-dim);
+}
+.tp-act-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- выбранное в фильтрах: ярлыки над лентой лет (v3.19) ---------- */
+.map-filter-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-map-chip);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+.map-filter-bar[hidden],
+body.globe-mode .map-filter-bar,
+body.quiz-map .map-filter-bar {
+  display: none;
+}
+#mapWrap.tl-measured .map-filter-bar {
+  bottom: var(--tl-top);
+}
+#mapWrap.mf-on.tl-measured .legend,
+#mapWrap.mf-on.tl-measured .map-glance {
+  bottom: calc(var(--tl-top) + var(--mf-h, 0px));
+}
+.map-filter-bar > * {
+  pointer-events: auto;
+  max-width: 100%;
+}
+.mf-row,
+.filter-active {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mf-row::-webkit-scrollbar,
+.filter-active::-webkit-scrollbar {
+  display: none;
+}
+/* бумажный ярлык: «Поездка: Армения · 12 мест · ✕» */
+.mf-trip {
+  flex: none;
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--amber-dim);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgb(var(--ink-rgb) / 0.18);
+}
+.mf-trip-open {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 4px 4px 12px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.mf-trip-open b {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.mf-trip-k,
+.mf-trip-n {
+  color: var(--text-dim);
+}
+.mf-trip-n {
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+}
+.mf-x {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: var(--fs-4);
+  cursor: pointer;
+}
+.mf-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.map-filter-bar .mf-chip {
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgb(var(--ink-rgb) / 0.18);
+}
+.mf-chip-x {
+  font-style: normal;
+  color: var(--text-dim);
+}
+.mf-chip:hover,
+.mf-trip-open:hover,
+.mf-x:hover {
+  color: var(--amber-ink);
+}
+.mf-chip:active,
+.mf-x:active,
+.mf-reset:active {
+  transform: translateY(1px);
+}
+.mf-chip:focus-visible,
+.mf-trip-open:focus-visible,
+.mf-x:focus-visible,
+.mf-reset:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+/* при 0 найденных — плашка с объяснением и сбросом */
+.mf-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--amber-dim);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgb(var(--ink-rgb) / 0.18);
+  font-size: var(--fs-3);
+  line-height: 1.4;
+  color: var(--text);
+}
+.mf-empty p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mf-reset {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  background: var(--amber);
+  border: 1px solid var(--amber);
+  border-radius: 3px;
+  color: var(--on-accent);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  cursor: pointer;
+}
+.mf-reset:hover {
+  background: var(--amber-dim);
+}
+/* «Фильтры»: счётчик, «Сбросить все» и выбранное прилипают под шапкой панели,
+   место под них занято и без выбора — сетка годов не прыгает */
+#sidebar > .filter-summary-section {
+  position: sticky;
+  top: var(--panel-head-h, 0px);
+  z-index: 3;
+  background: var(--panel);
+  padding-top: 10px;
+  padding-bottom: 8px;
+}
+.filter-summary {
+  min-height: 44px;
+}
+/* прокрутка к разделу панели (ярлык «Добавить», переходы из статистики) ставит
+   его под прилипшую шапку, а не под неё */
+#sidebar > .section {
+  scroll-margin-top: var(--panel-head-h, 0px);
+}
+.filter-summary .filter-count {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filter-summary .filter-reset {
+  min-height: 44px;
+}
+.filter-active {
+  min-height: 44px;
+  margin-top: 4px;
+  align-items: center;
+}
+.filter-active-empty {
+  font-size: var(--fs-2);
+  font-style: italic;
+  color: var(--text-dim);
+}
+
+/* поиск: свои записи — первыми, справочник мира — свёрнутым пунктом (v3.19) */
+.ws-item.ws-own,
+.ws-item.ws-all,
+.ws-item.ws-world {
+  min-height: 44px;
+  box-sizing: border-box;
+  align-items: center;
+}
+.ws-item.ws-all {
+  font-style: italic;
+  color: var(--text-dim);
+}
+.ws-item.ws-world {
+  color: var(--amber-ink);
+  font-weight: 600;
 }

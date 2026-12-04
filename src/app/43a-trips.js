@@ -1,0 +1,283 @@
+// ---------- «Поездки»: отдельный просмотр (v3.19) ----------
+// Раньше поездки, их страница и история прятались в «Фильтрах»: свёрнутый
+// раздел, десятки чипов от старых к новым, кнопки под ними. Теперь у поездок
+// свой вход (вкладка телефона и панели компьютера), внутри — карточки от новых
+// к старым; нажатие открывает страницу поездки, историю — кнопка на ней.
+// Список строится только при открытии и берётся из кэша, пока данные
+// (dataVersion) и обложки не менялись: на запуск и на правки он не влияет.
+const tripsView = { key: '', rendered: '', list: [], metaStamp: 0 };
+
+function tripsViewKey() {
+  return dataVersion + ':' + tripsView.metaStamp;
+}
+// обложку поездки выбирают без перестройки слоёв — список узнаёт об этом отсюда
+function tripsViewMetaChanged() {
+  tripsView.metaStamp++;
+}
+function tripsList() {
+  const key = tripsViewKey();
+  if (tripsView.key !== key) {
+    tripsView.list = buildTripList(allEntries, tripMeta, visited => visitedCountriesIn(visited).size);
+    tripsView.key = key;
+  }
+  return tripsView.list;
+}
+function tripInfo(name) {
+  return tripsList().find(t => t.name === name) || null;
+}
+
+function tripTileHtml(t) {
+  const lead = t.cover
+    ? `<img class="trip-tile-cover" src="${escapeAttr(safeUrl(t.cover))}" alt="" loading="lazy" width="56" height="56">`
+    : `<span class="trip-tile-stamp" aria-hidden="true">${escapeHtml(t.stampYear)}</span>`;
+  return `<li><button type="button" class="trip-tile" data-trip="${escapeAttr(t.name)}">${lead /* html-ok: собрано выше с экранированием */}<span class="trip-tile-text"><span class="trip-tile-name">${escapeHtml(t.name)}</span><span class="trip-tile-meta">${escapeHtml(tripMetaLine(t))}</span></span><span class="trip-tile-go" aria-hidden="true">›</span></button></li>`;
+}
+
+function renderTripsView() {
+  const root = document.getElementById('tripsView');
+  if (!root) return;
+  const key = tripsViewKey();
+  if (tripsView.rendered !== key) {
+    const list = tripsList();
+    if (!list.length) {
+      root.innerHTML = READ_ONLY
+        ? `<p class="trips-empty">Поездок пока нет.</p>`
+        : `<p class="trips-empty">Поездок пока нет. Впишите одно и то же название в поле «Поездка» у нескольких записей — и они соберутся здесь в поездку со своей страницей и историей.</p>`;
+    } else {
+      const search =
+        list.length >= TRIP_SEARCH_FROM
+          ? `<div class="trips-search"><input type="text" enterkeyhint="search" id="tripsSearch" placeholder="Найти поездку…" aria-label="Найти поездку по названию" autocomplete="off" value="${escapeAttr(tripsView.query || '')}"></div>`
+          : '';
+      root.innerHTML = `${search /* html-ok: собрано выше с экранированием */}
+        <p class="trips-count">${list.length} ${countWord(list.length, 'trip')} · от новых к старым</p>
+        <ul class="trips-list">${list.map(tripTileHtml).join('') /* html-ok: tripTileHtml экранирует */}</ul>
+        <p class="trips-none" hidden>Таких поездок нет</p>`;
+      if (search) filterTripsView();
+    }
+    tripsView.rendered = key;
+  }
+  markCurrentTrip();
+}
+// поиск прячет лишние карточки, а не перерисовывает список
+function filterTripsView() {
+  const input = document.getElementById('tripsSearch');
+  const root = document.getElementById('tripsView');
+  if (!input || !root) return;
+  tripsView.query = input.value;
+  const shown = new Set(filterTrips(tripsList(), input.value).map(t => t.name));
+  root.querySelectorAll('.trip-tile').forEach(b => {
+    b.parentElement.hidden = !shown.has(b.dataset.trip);
+  });
+  const none = root.querySelector('.trips-none');
+  if (none) none.hidden = shown.size > 0;
+}
+// выбранная на карте поездка отмечена в списке
+function markCurrentTrip(scrollTo) {
+  const root = document.getElementById('tripsView');
+  if (!root) return;
+  const cur = activeTrips.size === 1 ? [...activeTrips][0] : scrollTo || null;
+  root.querySelectorAll('.trip-tile').forEach(b => {
+    const on = b.dataset.trip === cur;
+    b.classList.toggle('current', on);
+    if (on) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+    if (on && scrollTo) b.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+// Поездка из карточки на карте (город, страна): страница поездки открывается
+// поверх просмотра «Поездки» — закрыли страницу, и под ней весь список.
+function openTripFromMap(name) {
+  map.closePopup();
+  if (mnavOn()) mnavShow('trips');
+  else sideTabShow('trips', { remember: false });
+  markCurrentTrip(name);
+  openTripPage(name);
+}
+
+// «Показать на карте» со страницы поездки: выбрать её фильтром и подлететь
+function showTripOnMap(name) {
+  activeTrips.clear();
+  activeTrips.add(name);
+  buildTripChips();
+  applyFilters();
+  updateTripUrlHash();
+  const modal = document.getElementById('tripPageModal');
+  if (modal) modal.style.display = 'none';
+  destroyTripMiniMaps();
+  mnavShow('map');
+  focusTrip(name);
+}
+
+// ---------- выбранное в фильтрах: ярлыки с ✕ на карте и в «Фильтрах» ----------
+// Год и поездка из другого года давали «Показано 0»: счётчик уже за экраном,
+// карта пустая без объяснения. Теперь выбранное видно ярлыками над лентой лет
+// (и прилипшей строкой в «Фильтрах»), у каждого — ✕, а при 0 найденных на карте
+// плашка «Ничего не показано … Сбросить». Всё это — подписи по уже готовому
+// набору: слои не пересчитываются, снятие фильтра идёт обычным applyFilters.
+const LAYER_OFF_LABEL = { country: 'без стран', city: 'без городов', route: 'без маршрутов' };
+function activeFilterItems() {
+  const items = [];
+  const optLabel = (opts, k) => (opts.find(o => o.key === k) || {}).ru || String(k);
+  [...activeYears].sort((a, b) => a - b).forEach(y => items.push({ label: String(y), drop: () => activeYears.delete(y) }));
+  [
+    [activeMonths, MONTHS],
+    [activePurposes, PURPOSES],
+    [activeCompanies, COMPANIES],
+    [activeCommunities, COMMUNITIES],
+    [activeSeasons, SEASONS],
+    [activeActivities, ACTIVITIES],
+    [activeStatuses, STATUSES]
+  ].forEach(([set, opts]) => [...set].forEach(k => items.push({ label: optLabel(opts, k), drop: () => set.delete(k) })));
+  if (activeTrips.size > 1) [...activeTrips].forEach(t => items.push({ label: `«${t}»`, trip: true, drop: () => activeTrips.delete(t) }));
+  ['country', 'city', 'route'].forEach(t => {
+    if (!activeLayerTypes.has(t)) items.push({ label: LAYER_OFF_LABEL[t], drop: () => activeLayerTypes.add(t) });
+  });
+  if (searchQuery) items.push({ label: `поиск «${searchQuery}»`, search: true, drop: () => clearSearchQuery() });
+  return items;
+}
+function clearSearchQuery() {
+  searchQuery = '';
+  ['globalSearch', 'tableSearchInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const cs = document.getElementById('clearSearchBtn');
+  if (cs) cs.style.display = 'none';
+}
+let filterBarItems = [];
+// после снятия фильтра: чипы групп, карта, адрес
+function filtersChanged() {
+  buildFilterChips();
+  document.querySelectorAll('.chip[data-layer]').forEach(c => setChipActive(c, activeLayerTypes.has(c.dataset.layer)));
+  if (activeTrips.size !== 1) clearTripCard();
+  applyFilters();
+  updateTripUrlHash();
+}
+function dropFilterItem(i) {
+  const it = filterBarItems[i];
+  if (!it) return;
+  it.drop();
+  filtersChanged();
+}
+function dropActiveTrip() {
+  activeTrips.clear();
+  clearTripCard();
+  filtersChanged();
+}
+// сброс всего без полной перестройки (resetAllFilters пересчитывает и слои)
+function resetFiltersQuick() {
+  [activeYears, activeMonths, activePurposes, activeCompanies, activeCommunities, activeSeasons, activeActivities, activeStatuses, activeTrips].forEach(s =>
+    s.clear()
+  );
+  activeLayerTypes = new Set(['country', 'city', 'route']);
+  clearSearchQuery();
+  clearTripCard();
+  filtersChanged();
+}
+
+function filterChipHtml(label, i, extraClass) {
+  return `<button type="button" class="mf-chip${extraClass || ''}" data-mf="${i}" aria-label="Снять фильтр: ${escapeAttr(label)}"><span>${escapeHtml(label)}</span><span class="mf-chip-x" aria-hidden="true">✕</span></button>`;
+}
+// visibleCount — сколько записей прошло фильтры (уже посчитано в applyFilters)
+function renderFilterBars(visibleCount) {
+  filterBarItems = activeFilterItems();
+  const trip = activeTrips.size === 1 ? [...activeTrips][0] : null;
+  const info = trip ? tripInfo(trip) : null;
+  const places = info ? info.places : 0;
+  const placesTxt = escapeHtml(places + ' ' + placesWord(places));
+  const tripHtml = trip
+    ? `<span class="mf-trip"><button type="button" class="mf-trip-open" data-mf-open aria-label="Поездка «${escapeAttr(trip)}», ${placesTxt} — открыть страницу поездки"><span class="mf-trip-k">Поездка:</span> <b>${escapeHtml(trip)}</b> <span class="mf-trip-n">· ${placesTxt}</span></button><button type="button" class="mf-x" data-mf-trip-x aria-label="Снять поездку «${escapeAttr(trip)}»" title="Снять поездку">✕</button></span>`
+    : '';
+  const chips = filterBarItems.map((it, i) => filterChipHtml(it.label, i)).join('');
+  // строка в «Фильтрах»: место под неё зарезервировано и без выбора
+  const row = document.getElementById('filterActiveRow');
+  if (row) {
+    const tripChip = trip ? filterChipHtml(`поездка «${trip}»`, 'trip', ' mf-chip-trip') : '';
+    row.innerHTML = tripChip || chips ? tripChip + chips : `<span class="filter-active-empty">Выбранное появится здесь — снять можно крестиком</span>`;
+  }
+  const bar = document.getElementById('mapFilterBar');
+  const wrap = document.getElementById('mapWrap');
+  if (!bar || !wrap) return;
+  const nothing = filterBarItems.length === 0 && !trip;
+  const zero = !nothing && visibleCount === 0 && allEntries.length > 0;
+  if (nothing) {
+    if (!bar.hidden) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      wrap.classList.remove('mf-on');
+    }
+    return;
+  }
+  const why = [trip ? `поездка «${trip}»` : '', ...filterBarItems.map(it => it.label)].filter(Boolean).join(' + ');
+  bar.innerHTML = `${
+    zero
+      ? `<div class="mf-empty" role="status"><p><b>Ничего не показано:</b> ${escapeHtml(why)} — таких записей нет.</p><button type="button" class="mf-reset" data-mf-reset>Сбросить</button></div>`
+      : ''
+  }<div class="mf-row">${tripHtml /* html-ok: собрано выше с экранированием */}${chips /* html-ok: filterChipHtml экранирует */}</div>`;
+  bar.hidden = false;
+  wrap.classList.add('mf-on');
+  wrap.style.setProperty('--mf-h', bar.offsetHeight + 6 + 'px');
+}
+
+(function setupTripsView() {
+  const root = document.getElementById('tripsView');
+  if (root) {
+    root.addEventListener('click', e => {
+      const b = e.target.closest('.trip-tile');
+      if (!b) return;
+      markCurrentTrip(b.dataset.trip);
+      openTripPage(b.dataset.trip);
+    });
+    root.addEventListener('input', e => {
+      if (e.target.id === 'tripsSearch') filterTripsView();
+    });
+    // обложка не загрузилась — вместо неё год, как у поездок без фото
+    root.addEventListener(
+      'error',
+      e => {
+        const img = e.target;
+        if (!img || img.tagName !== 'IMG' || !img.classList.contains('trip-tile-cover')) return;
+        const tile = img.closest('.trip-tile');
+        const t = tile && tripInfo(tile.dataset.trip);
+        const stamp = document.createElement('span');
+        stamp.className = 'trip-tile-stamp';
+        stamp.setAttribute('aria-hidden', 'true');
+        stamp.textContent = t ? t.stampYear : '';
+        img.replaceWith(stamp);
+      },
+      true
+    );
+  }
+  const onBar = e => {
+    const chip = e.target.closest('[data-mf]');
+    if (chip) {
+      if (chip.dataset.mf === 'trip') dropActiveTrip();
+      else dropFilterItem(+chip.dataset.mf);
+      return;
+    }
+    if (e.target.closest('[data-mf-trip-x]')) return dropActiveTrip();
+    if (e.target.closest('[data-mf-reset]')) return resetFiltersQuick();
+    if (e.target.closest('[data-mf-open]') && activeTrips.size === 1) openTripPage([...activeTrips][0]);
+  };
+  const bar = document.getElementById('mapFilterBar');
+  if (bar) {
+    bar.addEventListener('click', onBar);
+    // касания ярлыков не должны двигать карту под ними
+    L.DomEvent.disableClickPropagation(bar);
+    L.DomEvent.disableScrollPropagation(bar);
+  }
+  const row = document.getElementById('filterActiveRow');
+  if (row) row.addEventListener('click', onBar);
+  // прилипшая строка выбранного в «Фильтрах» стоит под шапкой панели — её высота разная
+  const heads = ['sideHead', 'mnavSheetHead'].map(id => document.getElementById(id)).filter(Boolean);
+  const placeSticky = () => {
+    const h = heads.reduce((m, el) => Math.max(m, el.getClientRects().length ? el.offsetHeight : 0), 0);
+    document.body.style.setProperty('--panel-head-h', h + 'px');
+  };
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(placeSticky);
+    heads.forEach(el => ro.observe(el));
+  }
+  placeSticky();
+})();

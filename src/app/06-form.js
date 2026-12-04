@@ -872,8 +872,7 @@ function openCountryPopup(key, latlng) {
   setTimeout(() => {
     document.querySelectorAll('[data-cpop-trip]').forEach(btn => {
       btn.addEventListener('click', () => {
-        map.closePopup();
-        openTripPage(btn.dataset.cpopTrip);
+        openTripFromMap(btn.dataset.cpopTrip);
       });
     });
     document.querySelectorAll('[data-cpop-act]').forEach(btn => {

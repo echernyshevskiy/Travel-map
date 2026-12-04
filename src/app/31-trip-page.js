@@ -302,6 +302,10 @@ function renderTripPage() {
       <div class="tp-title">${escapeHtml(tripName)}</div>
       <div class="tp-period">${escapeHtml(period)}</div>
       ${flags ? `<div class="tp-flags">${flags}</div>` : ''}
+      <div class="tp-actions">
+        <button type="button" class="tp-act-btn" data-tp-show>Показать на карте</button>
+        <button type="button" class="tp-act-btn" data-tp-story>📖 История</button>
+      </div>
       ${stops.length ? `<button type="button" class="cancel-edit tp-tour-btn" data-tour-trip="${escapeAttr(tripName)}">🌍 Облёт на глобусе</button>` : ''}
     </div>
     ${meta.narrative ? `<div class="tp-intro">${escapeHtml(meta.narrative)}</div>` : ''}
@@ -309,6 +313,13 @@ function renderTripPage() {
     ${stops.length ? `<div class="tp-section">Маршрут · ${stops.length} ${stops.length === 1 ? 'остановка' : stops.length < 5 ? 'остановки' : 'остановок'}</div>${stopsHtml}` : ''}
   `;
 
+  // «Показать на карте» — выбрать поездку фильтром; «История» — слайды (v3.19: вход из «Поездок»)
+  body.querySelector('[data-tp-show]').addEventListener('click', () => showTripOnMap(tripName));
+  body.querySelector('[data-tp-story]').addEventListener('click', () => {
+    document.getElementById('tripPageModal').style.display = 'none';
+    destroyTripMiniMaps();
+    openTripStory(tripName);
+  });
   // клик по названию — показать точку на карте
   body.querySelectorAll('[data-tp-focus]').forEach(el => {
     el.addEventListener('click', () => {

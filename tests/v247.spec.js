@@ -135,7 +135,13 @@ test('ярлыки на иконке: ?action=quiz открывает квиз, 
   expect(page.url()).not.toContain('action=');
   await page.goto(page.url().split('?')[0] + '?action=add');
   await page.waitForTimeout(600);
-  const shown = await page.evaluate(() => (mnavOn() ? mnavTab === 'add' : document.getElementById('addEntrySection').getBoundingClientRect().top < 200));
+  // на компьютере форма — сразу под шапкой панели (поиск и вкладки), не под ней (v3.19)
+  const shown = await page.evaluate(() => {
+    if (mnavOn()) return mnavTab === 'add';
+    const top = document.getElementById('addEntrySection').getBoundingClientRect().top;
+    const head = document.getElementById('sideHead').getBoundingClientRect().bottom;
+    return top >= head - 1 && top < head + 40;
+  });
   expect(shown).toBe(true);
   await expectNoErrors(errors);
 });
