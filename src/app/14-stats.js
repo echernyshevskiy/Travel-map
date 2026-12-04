@@ -36,7 +36,10 @@ function updateFilteredStats(precomputedVisible) {
     return `${monthLabel(m) || m} ${y}`;
   };
 
-  const countryKeys = new Set(visited.filter(e => e.type === 'country').map(e => e.countryKey));
+  // Страны — общее определение (src/lib/countries.js). Без фильтров — то же число,
+  // что в шапке; с фильтрами дом засчитывается, только если среди отобранного есть
+  // место в домашней стране (иначе фильтр «Грузия» дал бы две страны).
+  const countryKeys = anyFilterActive() ? visitedCountriesIn(visited) : visitedCountries();
   const cityVisits = getAllCityVisits(visited);
   const cityKeys = distinctCityKeys(cityVisits);
   // перелёты считаются отдельно (renderFlightStats): их километры — не пройденные
@@ -86,7 +89,7 @@ function updateFilteredStats(precomputedVisible) {
   renderYearChart(visited);
   renderSeasonChart(visited);
   // беговые графики переехали в отдельное окно «Бег» и рисуются при его открытии
-  renderContinentStats(visited);
+  renderContinentStats(countryKeys);
 
   const countryCounts = {};
   visited
@@ -222,7 +225,9 @@ function renderNewCountriesChart() {
   const full = [];
   for (let y = years[0]; y <= years[years.length - 1]; y++) full.push(y);
   const max = maxOf(full.map(y => counts[y] || 0));
-  let running = 0;
+  // дом в счёте стран с самого начала (v3.16): «всего к концу года» — как в шапке
+  const all = visitedCountries();
+  let running = all.has(HOME_COUNTRY_KEY) && firstYear[HOME_COUNTRY_KEY] === undefined ? 1 : 0;
   container.innerHTML = full
     .map(y => {
       const n = counts[y] || 0;
@@ -238,7 +243,7 @@ function renderNewCountriesChart() {
     })
     .join('');
   const best = full.reduce((a, y) => ((counts[y] || 0) > (counts[a] || 0) ? y : a), full[0]);
-  if (hint) hint.textContent = `Всего стран: ${keys.length} · самый насыщенный год — ${best} (+${counts[best] || 0})`;
+  if (hint) hint.textContent = `Всего стран: ${all.size} · самый насыщенный год — ${best} (+${counts[best] || 0})`;
 }
 
 function renderSeasonChart(visited) {
@@ -265,10 +270,9 @@ function renderSeasonChart(visited) {
   }).join('');
 }
 
-function renderContinentStats(visited) {
+// континенты — по тем же странам, что «Посещено стран» (вместе с домом)
+function renderContinentStats(visitedKeys) {
   const container = document.getElementById('continentStats');
-  const countryEntries = visited.filter(e => e.type === 'country');
-  const visitedKeys = new Set(countryEntries.map(e => e.countryKey));
   const byContinent = {};
   visitedKeys.forEach(key => {
     const cont = COUNTRY_CONTINENT[key];

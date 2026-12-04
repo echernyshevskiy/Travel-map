@@ -148,9 +148,8 @@ const normQ = s =>
     .replace(/ё/g, 'е')
     .replace(/^эль-/, '');
 function quizVisitedKeys() {
-  const set = new Set(allEntries.filter(e => e.type === 'country' && e.status !== 'wishlist' && e.countryKey).map(e => e.countryKey));
-  set.add(HOME_COUNTRY_KEY); // в своей стране вы, конечно, были
-  return set;
+  // общее определение (v3.16): записи-страны плюс дом — «в своей стране вы, конечно, были»
+  return visitedCountries();
 }
 function quizPlannedKeys() {
   return new Set(allEntries.filter(e => e.type === 'country' && e.status === 'wishlist' && e.countryKey).map(e => e.countryKey));

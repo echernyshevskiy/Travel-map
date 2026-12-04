@@ -26,11 +26,12 @@ const entries = [
 test('сводка склоняет подписи, километры — с запятой', async ({ page }) => {
   const { errors } = await openApp(page, { entries });
   const compact = (await page.locator('#mapGlanceCompact').textContent()).replace(/\s+/g, ' ');
-  expect(compact).toMatch(/1 ?страна ·/);
+  // Грузия и дом (v3.16) — «2 страны»
+  expect(compact).toMatch(/2 ?страны ·/);
   expect(compact).toMatch(/1 ?город ·/);
   expect(compact).not.toMatch(/стр\.|гор\./);
   const full = (await page.locator('#mapGlanceFull').textContent()).replace(/\s+/g, ' ');
-  expect(full).toMatch(/1 ?страна/);
+  expect(full).toMatch(/2 ?страны/);
   await expect(page.locator('#statLongestF')).toHaveText(/162,0 км/);
   await expectNoErrors(errors);
 });

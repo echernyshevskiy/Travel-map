@@ -8,11 +8,13 @@ function buildBioSpreadHtml(allStamps) {
   const years = visited.map(e => e.year);
   const firstYear = years.length ? minOf(years) : null;
   const lastYear = years.length ? maxOf(years) : null;
-  const pct = Math.round((allStamps.length / COUNTRY_LIST.length) * 100);
+  // стран — общее определение (вместе с домом), печатей у дома нет (v3.16)
+  const nCountries = visitedCountries().size;
+  const pct = Math.round((nCountries / COUNTRY_LIST.length) * 100);
   const homeCity = HOME_LOCATION.name.split(',')[0].trim();
 
   const fields = [
-    ['Стран посещено', String(allStamps.length)],
+    ['Стран посещено', String(nCountries)],
     ['Городов посещено', String(cities)],
     ['Доля стран мира', `${pct}%`],
     ['Первая запись', firstYear ? String(firstYear) : '—'],
@@ -22,7 +24,7 @@ function buildBioSpreadHtml(allStamps) {
 
   // машиночитаемая строка — типографский приём, не кодирует ничего реального
   const mrzLine1 = 'TRAVELLER<<MAP' + '<'.repeat(30);
-  const mrzLine2 = `${allStamps.length}COUNTRIES<${cities}CITIES` + '<'.repeat(Math.max(2, 44 - 14 - String(allStamps.length).length - String(cities).length));
+  const mrzLine2 = `${nCountries}COUNTRIES<${cities}CITIES` + '<'.repeat(Math.max(2, 44 - 14 - String(nCountries).length - String(cities).length));
 
   // Левая страница была почти пустой — под неё отведён раздел, который в
   // настоящих паспортах так и называется: особые отметки.
@@ -51,7 +53,7 @@ function buildBioSpreadHtml(allStamps) {
     <div class="pp-page-head"><span>сводка / summary</span><span>2</span></div>
     <div class="pp-bio-oval">${pct}%</div>
     <div class="pp-bio-top">
-      <div class="pp-bio-photo"><b>${allStamps.length}</b><span>стран посещено</span></div>
+      <div class="pp-bio-photo"><b>${nCountries}</b><span>стран посещено</span></div>
       <div class="pp-bio-fields">
         ${fields
           .slice(0, 3)
@@ -75,8 +77,11 @@ function buildBioSpreadHtml(allStamps) {
 function renderPassport() {
   const { all: allStamps, shown: stamps, pages } = passportPages();
 
+  // печатей — по записям-странам; стран — общее число, вместе с домом (у дома печати нет)
+  const countries = visitedCountries();
+  const homeNoStamp = countries.has(HOME_COUNTRY_KEY) && !allStamps.some(s => s.countryKey === HOME_COUNTRY_KEY);
   document.getElementById('passportCount').textContent =
-    `Собрано печатей: ${allStamps.length} из ${COUNTRY_LIST.length} (${Math.round((allStamps.length / COUNTRY_LIST.length) * 100)}% стран мира)` +
+    `Собрано печатей: ${allStamps.length} · стран${homeNoStamp ? ' вместе с домом' : ''}: ${countries.size} из ${COUNTRY_LIST.length} (${Math.round((countries.size / COUNTRY_LIST.length) * 100)}% стран мира)` +
     (passportSearchQuery ? ` · показано: ${stamps.length}` : '');
 
   const book = document.getElementById('passportBook');
@@ -286,9 +291,12 @@ document.getElementById('ppPrint').addEventListener('click', () => {
 function computeRecap(year) {
   const inYear = allEntries.filter(e => e.year === year && e.status !== 'wishlist');
   const before = allEntries.filter(e => e.year < year && e.status !== 'wishlist');
+  // страны года — общее определение (v3.16): записи-страны плюс дом, если в этом
+  // году были места в домашней стране; поездка только по дому — одна страна, а не
+  // ноль. Дом никогда не «впервые».
   const seenBefore = new Set(before.filter(e => e.type === 'country').map(e => e.countryKey));
-  const countries = [...new Set(inYear.filter(e => e.type === 'country').map(e => e.countryKey))];
-  const newCountries = countries.filter(k => !seenBefore.has(k));
+  const countries = [...visitedCountriesIn(inYear)];
+  const newCountries = countries.filter(k => !seenBefore.has(k) && k !== HOME_COUNTRY_KEY);
   const cityVisits = getAllCityVisits(inYear);
   const cities = distinctCityKeys(cityVisits);
   const routes = inYear.filter(e => e.type === 'route' && !isFlight(e));
@@ -363,7 +371,8 @@ function renderRecap() {
   if (r.longest) hi.push(['Самый длинный маршрут', `${escapeHtml(r.longest.name)} · ${formatKm(r.longest.distanceKm)}`]);
   if (r.gain > 0) hi.push(['Набор высоты', `${Math.round(r.gain).toLocaleString('ru-RU')} м`]);
   if (r.flights) hi.push(['Перелёты', `${r.flights} · ${Math.round(r.flightKm).toLocaleString('ru-RU')} км в воздухе`]);
-  if (r.topCity) hi.push(['Чаще всего', `${escapeHtml(r.topCity[0])} · ${r.topCity[1]} ${r.topCity[1] === 1 ? 'визит' : 'визита'}`]);
+  // «Чаще всего … · 1 визит» ничего не говорит — показываем, только если город повторялся
+  if (r.topCity && r.topCity[1] > 1) hi.push(['Чаще всего', `${escapeHtml(r.topCity[0])} · ${r.topCity[1]} ${pluralVisits(r.topCity[1])}`]);
   if (r.bestRun) hi.push(['Лучший темп бега', `${formatPace(r.bestRun.durationMin / r.bestRun.distanceKm)}`]);
   if (r.seasYear.length) hi.push(['Моря и океаны', r.seasYear.map(n => escapeHtml(n) + (r.newSeas.includes(n) ? ' <i>(впервые)</i>' : '')).join(', ')]);
   if (r.newCountries.length)

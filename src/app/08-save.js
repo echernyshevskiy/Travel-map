@@ -180,11 +180,11 @@ function buildActivityBreakdownHtml(byActivity) {
 document.getElementById('fieldYear').value = new Date().getFullYear();
 
 document.getElementById('fieldActivity').addEventListener('change', updateHikingDaysVisibility);
-// баннер «отметить страну» теперь зависит от года — при его смене пересчитываем,
+// галочка «и отметить страну» зависит от года — при его смене пересчитываем,
 // иначе на экране осталось бы предложение, относящееся к прежнему году
 document.getElementById('fieldYear').addEventListener('input', () => {
   try {
-    renderCityCountrySuggest();
+    renderCityCountryAsk();
   } catch (e) {
     logError('предложение отметить страну', e);
   }
@@ -268,6 +268,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   const status = currentType === 'route' ? 'visited' : currentStatus;
   const trip = document.getElementById('fieldTrip').value.trim();
   const formDates = readFormDates();
+  let countryAsk = null;
 
   if (editingId) {
     const entry = allEntries.find(x => x.id === editingId);
@@ -511,6 +512,8 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
       return;
     }
     const finalName = name || pendingCityName || 'Без названия';
+    // «и отметить страну …» (07-autocomplete.js) — решение берём до сброса выбора города
+    countryAsk = takeCityCountryAsk();
     const favorite = document.getElementById('fieldFavorite').checked;
     allEntries.push({
       id: genId(),
@@ -536,6 +539,9 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
       lng: pendingLatLng.lng,
       countryKey: document.getElementById('fieldCityCountry').value || pendingCityCountryKey || null
     });
+    // страна — после города, с теми же годом, месяцем, поездкой и целью; даты и
+    // «не показывать друзьям» ей проставит markNewEntriesHidden, как городу
+    if (countryAsk) countryAsk.entry = applyCityCountryAsk(countryAsk, { year, month, purpose, company, community, season, trip });
     clearCitySelection();
     document.getElementById('fieldFavorite').checked = false;
   } else {
@@ -574,7 +580,8 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
 
   const saved = await saveData();
   rebuildAll();
-  if (saved && !celebrateNewStamps(stampsBefore)) toast('Добавлено');
+  if (saved && !celebrateNewStamps(stampsBefore))
+    toast(countryAsk && countryAsk.entry ? `Добавлено вместе со страной: ${COUNTRY_RU[countryAsk.key] || countryAsk.key}` : 'Добавлено');
 });
 
 document.getElementById('cancelEditBtn').addEventListener('click', () => exitEditMode());

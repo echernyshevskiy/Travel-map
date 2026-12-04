@@ -22,6 +22,13 @@ function computeMilestones() {
   let ci = 0,
     ti = 0,
     si = 0;
+  // Дом в числе стран с самого начала (общее определение, v3.16): вехи «N-я страна»
+  // совпадают с «Стран» в шапке и паспорте. Пороги, которые дом закрывает сам
+  // («1-я страна»), вехой не показываем — у дома нет даты и печати.
+  if (visited.length && visitedCountries().has(HOME_COUNTRY_KEY) && !visited.some(e => e.type === 'country' && e.countryKey === HOME_COUNTRY_KEY)) {
+    seenCountries.add(HOME_COUNTRY_KEY);
+    while (ci < MILESTONE_COUNTRIES.length && seenCountries.size >= MILESTONE_COUNTRIES[ci]) ci++;
+  }
 
   chrono.forEach(e => {
     if (e.type === 'country' && e.countryKey && !seenCountries.has(e.countryKey)) {

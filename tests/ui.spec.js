@@ -5,9 +5,10 @@ const { openApp } = require('./helpers');
 test('цифры в шапке совпадают со сводкой (уникальные места, без планов)', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'на телефоне шапки с цифрами нет');
   await openApp(page);
-  // 2 страны (Япония в планах не считается); города: Тбилиси, Казань, Сочи,
-  // два разных Парижа, Москва, Тверь, Петербург = 8
-  await expect(page.locator('#statCountries')).toHaveText('2');
+  // 3 страны: Грузия, Армения и дом (v3.16; Япония в планах не считается, Франция
+  // и США — только города); города: Тбилиси, Казань, Сочи, два разных Парижа,
+  // Москва, Тверь, Петербург = 8
+  await expect(page.locator('#statCountries')).toHaveText('3');
   await expect(page.locator('#statCities')).toHaveText('8');
   await expect(page.locator('#mapGlanceFull')).toContainText('8');
 });

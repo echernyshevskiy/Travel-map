@@ -41,6 +41,21 @@ describe('newStamps', () => {
     const r = newStamps(new Set(), [c('Italy', 'Италия'), c('Italy', 'Италия', { year: 2025 })]);
     expect(r.fresh).toHaveLength(1);
   });
+  it('дом — в числе стран, но без печати (v3.16)', () => {
+    const r = newStamps(new Set(), [c('Georgia', 'Грузия')], { homeKey: 'Russia' });
+    expect(r.stamps).toBe(1);
+    expect(r.total).toBe(2);
+    expect(stampWording(r)).toEqual({ title: 'Первая печать', text: 'Грузия открывает ваш паспорт.' });
+    // веха считается по странам вместе с домом: четыре печати + дом + новая = 6, порог 5 уже позади
+    const four = ['A', 'B', 'C', 'D'].map(k => c(k, k));
+    expect(newStamps(stampKeys(four), [...four, c('E', 'E')], { homeKey: 'Russia' }).milestone).toBe(null);
+    const three = ['A', 'B', 'C'].map(k => c(k, k));
+    const r5 = newStamps(stampKeys(three), [...three, c('D', 'D')], { homeKey: 'Russia' });
+    expect(r5.milestone).toBe(5);
+    expect(stampWording(r5).text).toBe('D — 5-я страна в паспорте. Круглое число.');
+    // дом отмечен своей записью — он уже среди печатей, второй раз не считается
+    expect(newStamps(new Set(['Russia']), [c('Russia', 'Россия'), c('Japan', 'Япония')], { homeKey: 'Russia' }).total).toBe(2);
+  });
 });
 
 describe('stampWording', () => {

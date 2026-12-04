@@ -18,7 +18,7 @@ function celebrateNewStamps(before) {
   if (READ_ONLY || !before) return false;
   let info;
   try {
-    info = newStamps(before, allEntries);
+    info = newStamps(before, allEntries, { homeKey: HOME_COUNTRY_KEY });
   } catch (e) {
     logError('новая печать', e);
     return false;
@@ -72,7 +72,7 @@ function showNewStamp(info) {
   el.querySelector('.new-stamp-title').textContent = words.title;
   el.querySelector('.new-stamp-text').textContent = words.text;
   el.dataset.country = first.countryKey;
-  el.classList.toggle('is-milestone', info.total === 1 || !!info.milestone);
+  el.classList.toggle('is-milestone', info.stamps === 1 || !!info.milestone);
   // повторный показ подряд — анимация печати с начала
   el.hidden = true;
   el.classList.remove('is-in');

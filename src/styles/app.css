@@ -6951,6 +6951,36 @@ body.stab-add #sidebar {
 .form-actions .save-btn {
   margin-top: 0;
 }
+/* «и отметить страну Грузию» — над «Сохранить», видна вместе с ним и с клавиатурой (v3.16) */
+.form-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin: 0 0 8px;
+  font-family: var(--font-text);
+  font-size: var(--fs-4);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.form-ask[hidden] {
+  display: none;
+}
+/* с галочкой закреплённый низ формы выше — поле в фокусе прокручивается выше и неё */
+body.mtab-add #sidebar:has(#cityCountryAsk:not([hidden])),
+body.stab-add #sidebar:has(#cityCountryAsk:not([hidden])) {
+  scroll-padding-bottom: 176px;
+}
+.form-ask input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--amber);
+}
 body.mnav .form-actions {
   padding-bottom: 12px;
 }

@@ -335,8 +335,6 @@ let currentType = 'city'; // новая запись по умолчанию —
 let placingCity = false;
 let pendingLatLng = null;
 let pendingCityName = null;
-let pendingCityCountry = null;
-let pendingCityCountryCode = null;
 let pendingCityCountryKey = null;
 
 let placingCountry = false;

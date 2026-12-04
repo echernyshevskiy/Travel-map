@@ -3,6 +3,7 @@
 // дополнительные черты, шкалы «одно ↔ другое» и любопытные факты.
 // Считается только посещённое (планы не в счёт). unit/traveler.test.js.
 import { dateSpan, maxOf, isFlight } from './format.js';
+import { visitedCountryKeys } from './countries.js';
 
 const share = (a, b) => (a + b ? a / (a + b) : 0.5);
 
@@ -34,8 +35,11 @@ export function travelerProfile(entries, opts = {}) {
     .map(keyOf)
     .filter(Boolean);
   const abroad = keyed.filter(k => k !== homeKey).length;
-  const countries = new Set(keyed.filter(k => k !== homeKey));
-  const continents = new Set(keyed.map(continentOf).filter(Boolean));
+  // Страны — общее определение (src/lib/countries.js, v3.16): записи-страны плюс
+  // дом, то же число, что «Стран» в шапке. Раньше здесь считались страны всех
+  // городов и маршрутов — и портрет спорил с шапкой (85 против 45).
+  const countries = visitedCountryKeys(all, { homeKey });
+  const continents = new Set([...countries].map(continentOf).filter(Boolean));
 
   const withCompany = all.filter(e => e.company);
   const alone = withCompany.filter(e => e.company === 'alone').length;

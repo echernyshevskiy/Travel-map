@@ -16,8 +16,11 @@ export function stampKeys(entries) {
 
 // Что появилось по сравнению со снимком «до». null — новых печатей нет
 // (повторная поездка в ту же страну, город, маршрут, план).
-// Иначе { fresh: [{ countryKey, name, color, year }], total, milestone }.
-export function newStamps(beforeKeys, entries) {
+// Иначе { fresh: [{ countryKey, name, color, year }], total, stamps, milestone }:
+// stamps — печатей в паспорте, total — стран вместе с домом (opts.homeKey):
+// так же, как «Стран» в шапке и в паспорте (src/lib/countries.js, v3.16). У дома
+// печати нет, но в числе стран он есть — «Грузия — 2-я страна», а печать первая.
+export function newStamps(beforeKeys, entries, opts = {}) {
   const after = stampKeys(entries);
   const fresh = [];
   const seen = new Set();
@@ -28,10 +31,13 @@ export function newStamps(beforeKeys, entries) {
     fresh.push({ countryKey: e.countryKey, name: e.name || e.countryKey, color: e.color || null, year: e.year || null });
   });
   if (!fresh.length) return null;
-  const total = after.size;
+  // дом: в числе стран, если не отмечен своей записью (тогда он уже среди печатей)
+  const home = k => (opts.homeKey && !k.has(opts.homeKey) ? 1 : 0);
+  const total = after.size + home(after);
+  const before = beforeKeys.size + home(beforeKeys);
   // веха — если именно это действие перешагнуло круглое число
-  const milestone = STAMP_MILESTONES.filter(n => n > beforeKeys.size && n <= total).pop() || null;
-  return { fresh, total, milestone };
+  const milestone = STAMP_MILESTONES.filter(n => n > before && n <= total).pop() || null;
+  return { fresh, total, stamps: after.size, milestone };
 }
 
 function stranWord(n) {
@@ -46,6 +52,7 @@ function stranWord(n) {
 // Заголовок и строка под ним — короткие, в голосе паспорта.
 export function stampWording(info) {
   const { fresh, total, milestone } = info;
+  const stamps = info.stamps == null ? total : info.stamps;
   if (fresh.length > 1) {
     const names = fresh.map(f => f.name);
     const list = names.length > 3 ? `${names.slice(0, 3).join(', ')} и ещё ${names.length - 3}` : names.join(', ');
@@ -55,7 +62,7 @@ export function stampWording(info) {
     };
   }
   const name = fresh[0].name;
-  if (total === 1) return { title: 'Первая печать', text: `${name} открывает ваш паспорт.` };
+  if (stamps === 1) return { title: 'Первая печать', text: `${name} открывает ваш паспорт.` };
   if (milestone) return { title: `${milestone} ${stranWord(milestone)}!`, text: `${name} — ${total}-я страна в паспорте. Круглое число.` };
   return { title: 'Новая печать', text: `${name} — ${total}-я страна в паспорте.` };
 }

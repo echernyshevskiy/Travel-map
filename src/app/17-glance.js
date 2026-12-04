@@ -51,7 +51,8 @@ function renderGlance() {
 
   // Считаем ровно так же, как блок статистики ниже: города включают остановки
   // маршрутов, иначе под одним словом «городов» стояли бы два разных числа.
-  const countries = new Set(visited.filter(e => e.type === 'country' && e.countryKey).map(e => e.countryKey));
+  // Страны — общее определение (записи-страны плюс дом, src/lib/countries.js).
+  const countries = visitedCountries();
   const cities = distinctCityKeys(getAllCityVisits(visited));
   const pct = Math.round((countries.size / COUNTRY_LIST.length) * 100);
 
@@ -82,7 +83,7 @@ function updateStats() {
   // маршрутов), без планов. Раньше здесь было число записей — «Стран 63»
   // рядом с «37 стран» в сводке.
   const visited = allEntries.filter(e => e.status !== 'wishlist');
-  const countries = new Set(visited.filter(e => e.type === 'country' && e.countryKey).map(e => e.countryKey)).size;
+  const countries = visitedCountries().size;
   const cities = distinctCityKeys(getAllCityVisits(visited)).size;
   const routes = visited.filter(e => e.type === 'route' && !isFlight(e));
   const km = routes.reduce((s, r) => s + (r.distanceKm || 0), 0);
