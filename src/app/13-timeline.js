@@ -83,7 +83,7 @@ function timelineTargetStyle(entry, included) {
     const isWishlist = entry.status === 'wishlist';
     return isWishlist
       ? { opacity: included ? 1 : 0 }
-      : { opacity: included ? 1 : 0, fillOpacity: included ? (entry.type === 'country' ? countryFillOpacity(entry.countryKey) : 0.35) : 0 };
+      : { opacity: included ? 1 : 0, fillOpacity: included ? (entry.type === 'country' ? countryFillOnMap(entry.countryKey) : 0.35) : 0 };
   }
   return null;
 }
@@ -506,6 +506,15 @@ function timelineInitFold() {
     'resize',
     debounce(() => {
       document.body.classList.toggle('tl-foldable', timelineFoldable());
+      // Карта стала низкой на ходу — на телефоне открылась клавиатура (412 × 860 →
+      // 520): развёрнутая лента вместе со сводкой и легендой закрывала больше трети
+      // карты. Пока человек сам ленту не сворачивал и не разворачивал, она следует
+      // высоте карты: низкая — «Годы», клавиатура убрана — снова лента (v3.20).
+      const wrap = document.getElementById('mapWrap');
+      if (prefGet(TL_FOLD_KEY) === null && timelineFoldable() && wrap && wrap.clientHeight) {
+        const fold = wrap.clientHeight < 480;
+        if (fold !== document.body.classList.contains('tl-folded')) setTimelineFolded(fold);
+      }
       timelinePlaceOverlays();
     }, 100)
   );

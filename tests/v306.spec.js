@@ -57,7 +57,7 @@ test('машинописные строки: цифры — Courier Prime, ру�
   await fontsReady(page);
   const selectors = ['.entry-meta.mono'];
   // легенда и шапка со счётчиками видны на компьютере (на телефоне легенда свёрнута)
-  if (info.project.name === 'desktop') selectors.push('#legendBody > div', 'header .stats span');
+  if (info.project.name === 'desktop') selectors.push('#legendBody li', 'header .stats span');
   for (const sel of selectors) {
     const { count, fonts } = await renderedFonts(page, sel);
     expect(count, sel).toBeGreaterThan(0);

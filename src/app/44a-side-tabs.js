@@ -13,7 +13,7 @@ function sideTabIds() {
 // какие элементы панели относятся к вкладке
 function sideTabOf(el) {
   if (el.id === 'mnavStatsSection') return 'stats';
-  if (el.id === 'entryList') return 'list';
+  if (el.id === 'entryList' || el.id === 'listKey') return 'list';
   const m = el.dataset.mtab;
   if (m === 'add') return 'add';
   if (m === 'filters') return 'filters';

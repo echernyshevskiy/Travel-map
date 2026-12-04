@@ -122,7 +122,9 @@ test.describe('журнал перелётов', () => {
     });
     // через линию перемены дат — без скачка через весь мир
     expect(r.jump).toBeLessThan(10);
-    expect(r.dash).toBe('2,7');
+    // с v3.20 перелёт — круглые точки по дуге (FLIGHT_DASH), чтобы не путать со штрихом плана
+    expect(r.dash).toBe(await page.evaluate(() => FLIGHT_DASH));
+    expect(r.dash).toBe('0.1,6');
     await page.evaluate(id => startEdit(allEntries.find(e => e.id === id)), r.id);
     await expect(page.locator('#fieldActivity')).toBeDisabled();
     await expect(page.locator('#flightFields')).toBeVisible();
