@@ -144,7 +144,7 @@ function showEntryInList(id) {
   let row = document.querySelector(`#entryList .entry-row[data-entry-id="${CSS.escape(id)}"]`);
   if (!row) {
     // запись дальше показанной части списка — раскрываем список до неё
-    const visible = allEntries.filter(passesFilter).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
+    const visible = sortForList(allEntries.filter(passesFilter), new Date().getFullYear());
     const idx = visible.findIndex(e => e.id === id);
     if (idx >= 0) {
       listLimit = Math.max(listLimit, idx + 1);

@@ -359,14 +359,15 @@ function renderRecap() {
     body.innerHTML = `<div class="hint recap-empty">За ${year} год отметок нет.</div>`;
     return;
   }
-  const cards = [
-    [r.countries.length, countWord(r.countries.length, 'country')],
-    [r.newCountries.length, 'из них впервые'],
+  // Одно главное число — страны года — оттиском на лоскуте паспортной бумаги;
+  // остальное — строкой путевого журнала рядом (v3.21). Раньше — шесть
+  // одинаковых плиток «число + подпись», и ни одна не была главной.
+  const figs = [
     [r.cities.size, countWord(r.cities.size, 'city')],
     [r.trips.size, countWord(r.trips.size, 'trip')],
-    [r.months.size, countWord(r.months.size, 'monthOnRoad')],
-    [r.km >= 1 ? Math.round(r.km).toLocaleString('ru-RU') : '—', 'километров']
+    [r.months.size, countWord(r.months.size, 'monthOnRoad')]
   ];
+  if (r.km >= 1) figs.push([Math.round(r.km).toLocaleString('ru-RU'), 'км в пути']);
   const hi = [];
   if (r.longest) hi.push(['Самый длинный маршрут', `${escapeHtml(r.longest.name)} · ${formatKm(r.longest.distanceKm)}`]);
   if (r.gain > 0) hi.push(['Набор высоты', `${Math.round(r.gain).toLocaleString('ru-RU')} м`]);
@@ -379,8 +380,16 @@ function renderRecap() {
     hi.push(['Новые страны', r.newCountries.map(k => (countryFlag(k) ? countryFlag(k) + ' ' : '') + escapeHtml(COUNTRY_RU[k] || k)).join(', ')]);
 
   body.innerHTML = `
-    <div class="recap-grid">
-      ${cards.map(([n, l]) => `<div class="recap-card"><div class="recap-num">${n}</div><div class="recap-label">${l}</div></div>`).join('')}
+    <div class="recap-head">
+      <div class="recap-card recap-stamp">
+        <span class="recap-stamp-year">${year /* html-ok: число */}</span>
+        <span class="recap-num">${r.countries.length /* html-ok: число */}</span>
+        <span class="recap-label">${countWord(r.countries.length, 'country')}</span>
+        <span class="recap-stamp-new">${r.newCountries.length ? `из них впервые — ${r.newCountries.length /* html-ok: число */}` : 'новых нет'}</span>
+      </div>
+      <ul class="recap-figs">
+        ${figs.map(([n, l]) => `<li><b>${n /* html-ok: число */}</b> ${l /* html-ok: слово из countWord */}</li>`).join('')}
+      </ul>
     </div>
     ${hi.length ? `<div class="recap-hi stat-grid">${hi.map(([l, v]) => `<div class="stat-row"><span>${l /* html-ok: подписи наши, значения собраны выше с экранированием */}</span><b>${v /* html-ok: подписи наши, значения собраны выше с экранированием */}</b></div>`).join('')}</div>` : ''}
   `;
@@ -413,13 +422,26 @@ document.getElementById('recapModal').addEventListener('click', e => {
 
 // Картинки итогов (шаблоны, предпросмотр, «Поделиться», «Скачать») — src/app/35a-recap-cards.js
 
+// перелистнули — новый разворот открывается с начала (v3.21): кнопки стоят под
+// разворотом, и раньше прокрутка оставалась внизу, у конца прошлой страницы
+function passportToSpreadStart() {
+  const book = document.getElementById('passportBook');
+  for (let el = book.parentElement; el && el !== document.body; el = el.parentElement) {
+    if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+      const top = book.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 8;
+      if (el.scrollTop > top) el.scrollTop = Math.max(0, top);
+    }
+  }
+}
 document.getElementById('ppPrev').addEventListener('click', () => {
   passportSpread--;
   renderPassport();
+  passportToSpreadStart();
 });
 document.getElementById('ppNext').addEventListener('click', () => {
   passportSpread++;
   renderPassport();
+  passportToSpreadStart();
 });
 
 let homeRegionLayer = null;

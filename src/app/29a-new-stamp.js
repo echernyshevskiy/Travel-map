@@ -79,6 +79,8 @@ function showNewStamp(info) {
   void el.offsetWidth;
   el.hidden = false;
   el.classList.add('is-in');
+  // сообщение («Изменения сохранены · Отменить») на телефоне — под печатью, а не поверх неё
+  document.documentElement.style.setProperty('--new-stamp-gap', el.offsetHeight + 8 + 'px');
   el._hold = false;
   armNewStampTimer(el, NEW_STAMP_MS);
 }
@@ -91,6 +93,7 @@ function hideNewStamp() {
   if (el.contains(document.activeElement)) document.activeElement.blur();
   el.hidden = true;
   el.classList.remove('is-in');
+  document.documentElement.style.removeProperty('--new-stamp-gap');
 }
 
 // паспорт — сразу на развороте с новой печатью, и печать на нём «ставится» ещё раз

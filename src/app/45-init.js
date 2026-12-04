@@ -107,6 +107,8 @@ const COLLAPSE_KEY = 'travel-map-collapsed';
 // липкая строка с разделами. Нажатие раскрывает раздел (если свёрнут) и
 // прокручивает к нему; подсвечивается раздел, который сейчас на экране.
 // «Свернуть всё / Развернуть всё» — состояние запоминается как и раньше.
+// С v3.21 «Свернуть всё» — отдельной строкой под навигацией, а не последней
+// «вкладкой» в ней; у края ленты — затухание со стрелкой, пока есть что листать.
 const STATS_NAV = [
   ['Статистика', 'Сводка'],
   ['По годам', 'По годам'],
@@ -127,10 +129,23 @@ const STATS_NAV = [
   const nav = document.createElement('nav');
   nav.className = 'stats-nav';
   nav.setAttribute('aria-label', 'Разделы статистики');
-  nav.innerHTML =
-    items.map((x, i) => `<button type="button" data-sn="${i}">${escapeHtml(x.label)}</button>`).join('') +
-    '<button type="button" class="sn-all" data-sn-all>Свернуть всё</button>';
+  nav.innerHTML = items.map((x, i) => `<button type="button" data-sn="${i}">${escapeHtml(x.label)}</button>`).join('');
+  const tools = document.createElement('div');
+  tools.className = 'stats-tools';
+  tools.innerHTML = '<button type="button" class="sn-all" data-sn-all>Свернуть всё</button>';
+  const allBtn = tools.firstChild;
+  sec.prepend(tools);
   sec.prepend(nav);
+  // намёк, что лента листается: затухание у края, пока не долистали до конца
+  const edges = () => {
+    const max = nav.scrollWidth - nav.clientWidth;
+    nav.classList.toggle('more-right', max > 2 && nav.scrollLeft < max - 2);
+    nav.classList.toggle('more-left', max > 2 && nav.scrollLeft > 2);
+  };
+  nav.addEventListener('scroll', edges, { passive: true });
+  window.addEventListener('resize', edges);
+  // вкладка стала видимой (ширина была 0) — пересчитать
+  if (typeof ResizeObserver === 'function') new ResizeObserver(edges).observe(nav);
   const scroller = () => {
     const sb = document.getElementById('sidebar');
     return sb && sb.scrollHeight > sb.clientHeight ? sb : document.scrollingElement;
@@ -151,19 +166,18 @@ const STATS_NAV = [
   window.addEventListener('resize', stickTop);
   const isCollapsed = t => t.classList.contains('collapsed');
   const syncAll = () => {
-    nav.querySelector('[data-sn-all]').textContent = items.every(x => isCollapsed(x.title)) ? 'Развернуть всё' : 'Свернуть всё';
+    allBtn.textContent = items.every(x => isCollapsed(x.title)) ? 'Развернуть всё' : 'Свернуть всё';
   };
+  allBtn.addEventListener('click', () => {
+    const collapse = !items.every(x => isCollapsed(x.title));
+    items.forEach(x => {
+      if (isCollapsed(x.title) !== collapse) x.title.click();
+    });
+    syncAll();
+  });
   nav.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.hasAttribute('data-sn-all')) {
-      const collapse = !items.every(x => isCollapsed(x.title));
-      items.forEach(x => {
-        if (isCollapsed(x.title) !== collapse) x.title.click();
-      });
-      syncAll();
-      return;
-    }
     wanted = +b.dataset.sn;
     const t = items[wanted].title;
     if (isCollapsed(t)) t.click();
@@ -196,6 +210,7 @@ const STATS_NAV = [
       // выбранная кнопка — в видимой части строки
       if (on && (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollLeft = b.offsetLeft - 8;
     });
+    edges();
   };
   const onScroll = () => {
     if (!raf) raf = requestAnimationFrame(mark);
@@ -212,12 +227,14 @@ const STATS_NAV = [
       setTimeout(() => {
         stickTop();
         mark();
+        edges();
       }, 0)
     )
   );
   stickTop();
   syncAll();
   mark();
+  edges();
 })();
 
 // Свайп вниз закрывает модалку — на телефоне они почти во весь экран, и
