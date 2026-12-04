@@ -1,5 +1,5 @@
 // Тесты открывают страницы прямо из файлов репозитория: сервер не нужен,
-// запросы к адресу https://travel-map.test/ отдаются из папки репозитория,
+// запросы к адресу https://travel-map.test/ отдаются из папки app/ (как на сайте),
 // всё остальное (тайлы, шрифты, геокодер) либо подменяется в тесте, либо
 // блокируется — так результат не зависит от сети.
 const { defineConfig, devices } = require('@playwright/test');
@@ -11,6 +11,8 @@ process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 
 module.exports = defineConfig({
   testDir: './tests',
+  // tests/unit/*.test.js — модульные тесты Vitest (npm run test:unit), не Playwright
+  testMatch: '**/*.spec.js',
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: true,

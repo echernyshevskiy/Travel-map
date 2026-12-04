@@ -79,7 +79,7 @@ test('трек с разрывами: куски на карте, в GPX и KML'
   await expectNoErrors(errors);
 });
 
-// слияние по полям проверяют модульные тесты unit/sync-merge.test.js
+// слияние по полям проверяют модульные тесты tests/unit/sync-merge.test.js
 
 test('срок токена: разбор формата GitHub и предупреждение за две недели', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');

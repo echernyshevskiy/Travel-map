@@ -3,14 +3,14 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { openApp, expectNoErrors, ROOT } = require('./helpers');
+const { openApp, expectNoErrors, ROOT, APP } = require('./helpers');
 
 test('собранный файл: шрифт флагов не вшит, лежит рядом и совпадает с исходным', async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'проверка файла');
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
   expect(html).not.toContain('font/woff2;base64');
   expect(html).toMatch(/var FLAG_FONT_URL = 'fonts\/flags\.woff2\?v=[0-9a-f]{8}'/);
-  expect(fs.readFileSync(path.join(ROOT, 'fonts/flags.woff2')).equals(fs.readFileSync(path.join(ROOT, 'src/assets/flags.woff2')))).toBe(true);
+  expect(fs.readFileSync(path.join(APP, 'fonts/flags.woff2')).equals(fs.readFileSync(path.join(ROOT, 'src/assets/flags.woff2')))).toBe(true);
   expect(html).not.toContain('"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Afghanistan"}');
 });
 

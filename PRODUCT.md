@@ -36,7 +36,7 @@ web
 - Разбор — дома: импорт истории Google Maps, фото (EXIF), найденные перелёты, «Проверка данных», таблица.
 - Данные: `localStorage` браузера, резервная копия перед любой заменой, экспорт JSON/CSV/XLSX/GPX/KML, по желанию — синхронизация через закрытый репозиторий GitHub (токен только в браузере).
 - Публикация: GitHub Pages; версию для друзей собирает GitHub Actions из свежих данных.
-- Работа над кодом: одна задача — одна ветка `v2.NN` — один PR; план — `TRAVELMAP-PLAN.md` у владельца, правила — `TRAVELMAP-INSTRUCTIONS.md`, устройство — `DEVELOPMENT.md`.
+- Работа над кодом: одна задача — одна ветка `v2.NN` — один PR; план — `TRAVELMAP-PLAN.md` у владельца, правила — `TRAVELMAP-INSTRUCTIONS.md`, устройство — `docs/DEVELOPMENT.md`.
 
 ## Capabilities and Constraints
 
@@ -53,7 +53,7 @@ web
 
 **Технические рамки:**
 
-- Сборка Vite из `src/` в один `index.html`; готовый `index.html` и `fonts/` руками не правятся.
+- Сборка Vite из `src/` в один `app/index.html`; готовый `app/index.html` и `app/fonts/` руками не правятся.
 - Код в `src/app/NN-*.js` склеивается в одну общую область видимости; чистая логика — в `src/lib/` с модульными тестами.
 - Любой текст из данных в разметку — только через экранирование; обработчики — через `addEventListener`.
 - Бюджет скорости запуска держит `tests/regress-scale.spec.js`.
@@ -72,8 +72,8 @@ web
 ## Evidence on Hand
 
 - Живые версии: основная — https://echernyshevskiy.github.io/Travel-map/, для друзей — https://echernyshevskiy.github.io/Travel-map/friends/.
-- Подробное описание возможностей — `README.md`; устройство — `DEVELOPMENT.md`.
-- Иконки и ярлыки PWA: `icon-*.png`, `icon-maskable-*.png`, `shortcut-add.png`, `shortcut-quiz.png`, `manifest.json`.
+- Подробное описание возможностей — `README.md`; устройство — `docs/DEVELOPMENT.md`.
+- Иконки и ярлыки PWA (в папке `app/`): `icon-*.png`, `icon-maskable-*.png`, `shortcut-add.png`, `shortcut-quiz.png`, `manifest.json`.
 - Справочники: страны, регионы России, города, аэропорты, моря, ЮНЕСКО (`src/data/`).
 - Отзывов, пользователей кроме владельца, метрик использования нет — не выдумывать. Данные владельца в репозитории не хранятся; в тестах и примерах — только выдуманные.
 

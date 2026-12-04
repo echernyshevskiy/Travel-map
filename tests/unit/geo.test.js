@@ -16,7 +16,7 @@ import {
   mainRing,
   snapToTrack,
   simplifyLine
-} from '../src/lib/geo.js';
+} from '../../src/lib/geo.js';
 
 // квадрат 1°×1° у экватора, координаты GeoJSON — [lng, lat]
 const square = [

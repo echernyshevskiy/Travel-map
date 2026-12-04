@@ -20,7 +20,7 @@ import {
   daysInclusive,
   dateSpan,
   localDateAt
-} from '../src/lib/format.js';
+} from '../../src/lib/format.js';
 
 describe('escapeHtml и safeUrl', () => {
   it('экранирует все пять опасных символов', () => {
@@ -161,7 +161,7 @@ describe('точные даты', () => {
   });
 });
 
-import { placeStemGuess, minOf, maxOf } from '../src/lib/format.js';
+import { placeStemGuess, minOf, maxOf } from '../../src/lib/format.js';
 describe('placeStemGuess', () => {
   it('из сельсовета и района — название посёлка', () => {
     expect(placeStemGuess('Мирский сельский Совет')).toBe('Мир');
@@ -209,7 +209,7 @@ describe('presentOptions', () => {
 
 describe('pluralRu, countWord и formatKm', () => {
   it('склоняет после любого числа', async () => {
-    const { pluralRu, countWord } = await import('../src/lib/format.js');
+    const { pluralRu, countWord } = await import('../../src/lib/format.js');
     const f = ['страна', 'страны', 'стран'];
     expect([0, 1, 2, 5, 11, 12, 21, 22, 25, 101, 111, 1004].map(n => pluralRu(n, f))).toEqual([
       'стран',
@@ -232,7 +232,7 @@ describe('pluralRu, countWord и formatKm', () => {
     expect([1, 4, 5, 2002].map(n => countWord(n, 'tile'))).toEqual(['плитка', 'плитки', 'плиток', 'плитки']);
   });
   it('километры — с запятой', async () => {
-    const { formatKm } = await import('../src/lib/format.js');
+    const { formatKm } = await import('../../src/lib/format.js');
     expect(formatKm(640)).toBe('640,0 км');
     expect(formatKm(162.04)).toBe('162,0 км');
     expect(formatKm(undefined)).toBe('0,0 км');
@@ -258,14 +258,14 @@ describe('badgeCount', () => {
 
 describe('pinLabel и clusterLabel (v3.18)', () => {
   it('имя точки — «Город, год», у мечты — «в планах»', async () => {
-    const { pinLabel } = await import('../src/lib/format.js');
+    const { pinLabel } = await import('../../src/lib/format.js');
     expect(pinLabel('Тбилиси', 2023, false)).toBe('Тбилиси, 2023');
     expect(pinLabel('Токио', 2027, true)).toBe('Токио, в планах');
     expect(pinLabel('  Казань ', null, false)).toBe('Казань');
     expect(pinLabel('', 2020, false)).toBe('Без названия, 2020');
   });
   it('имя кластера — число отметок со склонением', async () => {
-    const { clusterLabel } = await import('../src/lib/format.js');
+    const { clusterLabel } = await import('../../src/lib/format.js');
     expect([1, 2, 5, 11, 21, 104].map(clusterLabel)).toEqual(['1 отметка', '2 отметки', '5 отметок', '11 отметок', '21 отметка', '104 отметки']);
   });
 });

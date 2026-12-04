@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Собирает версию для друзей (friends/index.html) из основной index.html и данных.
+// Собирает версию для друзей (app/friends/index.html) из основной app/index.html и данных.
 //
 // Данные берутся либо из закрытого репозитория синхронизации через GitHub API
 // (переменные окружения DATA_REPO и DATA_TOKEN — так работает автосборка на
@@ -28,8 +28,8 @@ const opt = name => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : null;
 };
-const SRC = path.resolve(opt('--src') || path.join(ROOT, 'index.html'));
-const OUT = path.resolve(opt('--out') || path.join(ROOT, 'friends', 'index.html'));
+const SRC = path.resolve(opt('--src') || path.join(ROOT, 'app', 'index.html'));
+const OUT = path.resolve(opt('--out') || path.join(ROOT, 'app', 'friends', 'index.html'));
 const DATA_FILE = opt('--data');
 const DELAY_RAW = opt('--delay-days') ?? process.env.FRIENDS_DELAY_DAYS ?? '';
 const DELAY_DAYS = DELAY_RAW === '' ? 7 : Number(DELAY_RAW);
@@ -250,7 +250,7 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
 // Сервис-воркер версии для друзей — тот же sw.js, только со своим именем
 // хранилищ (APP_VARIANT), чтобы версии не стирали кэш друг друга. Раньше копия
 // лежала в friends/ отдельно и отставала от основной при правках.
-const SW_SRC = path.join(ROOT, 'sw.js'),
+const SW_SRC = path.join(ROOT, 'app', 'sw.js'),
   SW_OUT = path.join(path.dirname(OUT), 'sw.js');
 if (fs.existsSync(SW_SRC)) {
   const sw = fs.readFileSync(SW_SRC, 'utf8');

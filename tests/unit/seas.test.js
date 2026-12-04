@@ -1,10 +1,10 @@
 // Справочник подписей морей (src/data/seas.json, собирается scripts/build-seas.mjs)
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import SEAS from '../src/data/seas.json';
-import { parseSeaShapes, seaNear, seaUnits, seaBasin } from '../src/lib/seas.js';
+import SEAS from '../../src/data/seas.json';
+import { parseSeaShapes, seaNear, seaUnits, seaBasin } from '../../src/lib/seas.js';
 
-const shapes = parseSeaShapes(fs.readFileSync(new URL('../src/data/sea_shapes.txt', import.meta.url), 'utf8'));
+const shapes = parseSeaShapes(fs.readFileSync(new URL('../../src/data/sea_shapes.txt', import.meta.url), 'utf8'));
 const at = (lat, lng, km = 20) => {
   const r = seaNear(shapes, lat, lng, km);
   return r ? seaUnits(SEAS, r.i) : [];

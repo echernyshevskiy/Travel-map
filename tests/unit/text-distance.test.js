@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { levenshteinWithin } from '../src/lib/text-distance.js';
+import { levenshteinWithin } from '../../src/lib/text-distance.js';
 
 // эталон — полная таблица
 function full(a, b) {

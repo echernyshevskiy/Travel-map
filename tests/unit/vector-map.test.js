@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { russifyStyle, RU_LABEL, vectorTileKey, tileRange, rangeSize, planDownload, tilesOf, vectorStyleUrl } from '../src/lib/vector-map.js';
+import { russifyStyle, RU_LABEL, vectorTileKey, tileRange, rangeSize, planDownload, tilesOf, vectorStyleUrl } from '../../src/lib/vector-map.js';
 
 describe('russifyStyle', () => {
   const style = {

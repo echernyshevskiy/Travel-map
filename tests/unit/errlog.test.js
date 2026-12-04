@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createErrorLog, errorText, stackLines, formatErrorLog, ERRLOG_MAX } from '../src/lib/errlog.js';
+import { createErrorLog, errorText, stackLines, formatErrorLog, ERRLOG_MAX } from '../../src/lib/errlog.js';
 
 const memStorage = () => {
   const m = new Map();

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { greatCircle, haversine } from '../src/lib/geo.js';
-import { isFlight, normalizeEntryShape } from '../src/lib/format.js';
+import { greatCircle, haversine } from '../../src/lib/geo.js';
+import { isFlight, normalizeEntryShape } from '../../src/lib/format.js';
 
 describe('перелёты', () => {
   it('дуга большого круга: концы на месте, длина как по прямой на шаре', () => {

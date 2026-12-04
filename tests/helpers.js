@@ -4,7 +4,10 @@ const fs = require('fs');
 const path = require('path');
 const { expect } = require('@playwright/test');
 
+// ROOT — корень репозитория (src/, scripts/, package.json);
+// APP — папка готового приложения app/: она же корень сайта
 const ROOT = path.resolve(__dirname, '..');
+const APP = path.join(ROOT, 'app');
 const BASE = 'https://travel-map.test/';
 
 // Google polyline — тот же формат, в котором приложение хранит треки
@@ -151,7 +154,7 @@ async function openApp(page, opts = {}) {
     if (url.startsWith(BASE)) {
       let rel = decodeURIComponent(url.slice(BASE.length).split(/[?#]/)[0]);
       if (rel === '' || rel.endsWith('/')) rel += 'index.html';
-      const file = path.join(ROOT, rel);
+      const file = path.join(APP, rel);
       if (fs.existsSync(file)) return route.fulfill({ path: file });
       return route.fulfill({ status: 404, body: '' });
     }
@@ -198,4 +201,4 @@ function readBaked(html) {
   return m ? JSON.parse(m[1]) : null;
 }
 
-module.exports = { readBaked, openApp, sampleEntries, sampleRaces, encodePolyline, json, expectNoErrors, ROOT, WAYPOINTS };
+module.exports = { readBaked, openApp, sampleEntries, sampleRaces, encodePolyline, json, expectNoErrors, ROOT, APP, WAYPOINTS };

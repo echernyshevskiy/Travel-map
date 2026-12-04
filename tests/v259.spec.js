@@ -259,7 +259,7 @@ test('предпросмотр файла (about:srcdoc): приближение
   test.skip(info.project.name !== 'phone', 'достаточно одной раскладки');
   const fs = require('fs'),
     path = require('path');
-  const html = fs.readFileSync(path.join(__dirname, '..', 'friends', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'friends', 'index.html'), 'utf8');
   await page.route('**/*', r => r.abort());
   await page.setContent('<iframe id="f" style="width:400px;height:820px;border:0"></iframe>');
   await page.evaluate(h => {

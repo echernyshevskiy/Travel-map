@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { itemJson, mergeFields, mergeKind, parseTokenExpiry } from '../src/lib/sync-merge.js';
+import { itemJson, mergeFields, mergeKind, parseTokenExpiry } from '../../src/lib/sync-merge.js';
 
 describe('mergeFields — слияние записи по полям', () => {
   it('одинаковые данные — берётся более свежая отметка, без fieldTimes', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isUsableEntry, normalizeEntryShape } from '../src/lib/format.js';
+import { isUsableEntry, normalizeEntryShape } from '../../src/lib/format.js';
 
 describe('isUsableEntry', () => {
   it('только объекты трёх типов', () => {

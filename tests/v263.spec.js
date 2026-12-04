@@ -2,11 +2,11 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { openApp, expectNoErrors, ROOT } = require('./helpers');
+const { openApp, expectNoErrors, APP } = require('./helpers');
 
 test('в собранных файлах есть CSP: скрипты только по хэшу, сеть — только к нужным сервисам', async () => {
   for (const f of ['index.html', 'friends/index.html']) {
-    const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const html = fs.readFileSync(path.join(APP, f), 'utf8');
     const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
     expect(m, f).toBeTruthy();
     const csp = m[1];
