@@ -163,7 +163,8 @@ function computeTripSummary(tripName) {
   const entries = allEntries.filter(e => e.trip === tripName);
   const visited = entries.filter(e => e.status !== 'wishlist');
   const years = [...new Set(visited.map(e => e.year))].sort((a, b) => a - b);
-  const countries = new Set(visited.filter(e => e.type === 'country').map(e => e.countryKey)).size;
+  // страны поездки — общее определение; дом — если поездка была по нему (v3.16)
+  const countries = visitedCountriesIn(visited).size;
   const cities = distinctCityKeys(getAllCityVisits(visited)).size;
   const routes = visited.filter(e => e.type === 'route' && !isFlight(e));
   const totalKm = routes.reduce((s, r) => s + r.distanceKm, 0);

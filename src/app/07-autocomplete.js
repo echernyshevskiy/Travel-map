@@ -17,6 +17,8 @@ function setSelectedTag(containerId, label, onClear) {
   });
   tag.appendChild(btn);
   container.appendChild(tag);
+  // место города выбрано (поиск, карта, «Что здесь?») — пересчитать «и отметить страну»
+  if (containerId === 'citySelectedTag') renderCityCountryAsk();
 }
 function clearCountrySelection() {
   pendingCountryKey = null;
@@ -26,14 +28,12 @@ function clearCountrySelection() {
 function clearCitySelection() {
   pendingLatLng = null;
   pendingCityName = null;
-  pendingCityCountry = null;
-  pendingCityCountryCode = null;
   pendingCityCountryKey = null;
   document.getElementById('citySelectedTag').innerHTML = '';
   document.getElementById('citySearch').value = '';
-  document.getElementById('cityCountrySuggest').innerHTML = '';
   const ccSel = document.getElementById('fieldCityCountry');
   if (ccSel) ccSel.value = '';
+  renderCityCountryAsk();
 }
 
 // ---------- country autocomplete (local list) ----------
@@ -188,8 +188,6 @@ function renderCitySuggestions() {
 function pickCity(m) {
   pendingLatLng = { lat: m.lat, lng: m.lng };
   pendingCityName = m.name;
-  pendingCityCountry = m.country || null;
-  pendingCityCountryCode = m.countryCode || null;
   pendingCityCountryKey = findAnyCountryKeyByRuName(m.country, m.countryCode);
   const ccSel = document.getElementById('fieldCityCountry');
   if (ccSel) ccSel.value = pendingCityCountryKey || '';
@@ -199,20 +197,9 @@ function pickCity(m) {
   if (!document.getElementById('fieldName').value.trim()) {
     document.getElementById('fieldName').value = m.name;
   }
-  renderCityCountrySuggest();
+  renderCityCountryAsk();
 }
 
-function findCountryKeyByRuName(ruName, isoCode) {
-  if (isoCode) {
-    const key = ISO_TO_COUNTRY_KEY[isoCode.toUpperCase()];
-    if (key && key !== HOME_COUNTRY_KEY) return key;
-    if (key === HOME_COUNTRY_KEY) return null; // этот список намеренно не предлагает "отметить Россию"
-  }
-  if (!ruName) return null;
-  const target = ruName.trim().toLowerCase();
-  const match = COUNTRY_LIST_SELECTABLE.find(c => c.ru.toLowerCase() === target);
-  return match ? match.key : null;
-}
 function findAnyCountryKeyByRuName(ruName, isoCode) {
   if (isoCode) {
     const key = ISO_TO_COUNTRY_KEY[isoCode.toUpperCase()];
@@ -284,66 +271,68 @@ function suggestMissingCountriesForWaypoints(waypoints) {
   container.appendChild(banner);
 }
 
-function renderCityCountrySuggest() {
-  const container = document.getElementById('cityCountrySuggest');
-  container.innerHTML = '';
-  if (!pendingCityCountry) return;
-  const key = findCountryKeyByRuName(pendingCityCountry, pendingCityCountryCode);
-  if (!key) return;
-  // Сверяемся с годом из формы, а не «отмечена ли страна вообще». Визиты
-  // считаются по годам (топ стран, фильтр по году, календарь, новые страны
-  // в год), поэтому при заполнении прошлых поездок отметка за другой год
-  // не должна отменять предложение.
-  const formYear = parseInt(document.getElementById('fieldYear').value, 10);
-  const sameCountry = allEntries.filter(e => e.type === 'country' && e.countryKey === key);
-  const visitedYears = [...new Set(sameCountry.filter(e => e.status !== 'wishlist').map(e => e.year))].sort((a, b) => a - b);
-  const existingVisited = sameCountry.find(e => e.status !== 'wishlist' && e.year === formYear);
-  if (existingVisited) return;
-  const existingWishlist = sameCountry.find(e => e.status === 'wishlist');
-  const ruName = COUNTRY_RU[key] || pendingCityCountry;
-  const banner = document.createElement('div');
-  banner.className = 'selected-tag';
-  banner.style.borderColor = 'var(--amber-dim)';
-  const btn = document.createElement('button');
-  btn.style.color = 'var(--amber)';
-  btn.style.fontWeight = '600';
-
-  if (existingWishlist) {
-    banner.innerHTML = `<span>«${escapeHtml(ruName)}» у вас в планах — отметить как посещённую?</span>`;
-    btn.textContent = 'Отметить';
-    btn.addEventListener('click', async () => {
-      const year = parseInt(document.getElementById('fieldYear').value) || new Date().getFullYear();
-      const month = parseInt(document.getElementById('fieldMonth').value) || undefined;
-      // как «Я был» в списке (markWishlistVisited): с отменой, сезоном и датами из формы
-      const stampsBefore = stampSnapshot();
-      recordBulkAction('отметку посещённой', [existingWishlist], ['status', 'year', 'month', 'dateFrom', 'dateTo', 'season'], []);
-      existingWishlist.status = 'visited';
-      existingWishlist.year = year;
-      if (month) {
-        existingWishlist.month = month;
-        existingWishlist.season = seasonForMonth(month);
-      } else delete existingWishlist.month;
-      applyDates(existingWishlist, readFormDates());
-      const saved = await saveData();
-      rebuildAll();
-      if (saved) showUndoToast(`«${ruName}» отмечена как посещённая`);
-      if (saved) celebrateNewStamps(stampsBefore);
-      container.innerHTML = '';
-    });
-  } else {
-    banner.innerHTML = visitedYears.length
-      ? `<span>«${escapeHtml(ruName)}» уже отмечена за ${visitedYears.join(', ')} — добавить отметку и за ${formYear || 'этот год'}?</span>`
-      : `<span>Также отметить «${escapeHtml(ruName)}» как посещённую?</span>`;
-    btn.textContent = 'Добавить';
-    btn.addEventListener('click', async () => {
-      const stampsBefore = stampSnapshot();
-      allEntries.push(makeCountryEntry(key, readFormContext()));
-      const saved = await saveData();
-      rebuildAll();
-      if (saved && !celebrateNewStamps(stampsBefore)) toast(`Добавлено: ${ruName}`);
-      container.innerHTML = '';
-    });
-  }
-  banner.appendChild(btn);
-  container.appendChild(banner);
+// ---------- «и отметить страну» при сохранении города (v3.16) ----------
+// Город страну не засчитывает (одно определение «стран» — src/lib/countries.js).
+// Если у страны города нет посещённой записи за год из формы, над «Сохранить»
+// видна галочка «и отметить страну Грузию»; она применяется тем же «Сохранить»,
+// и новая страна получает печать в паспорте. Раньше здесь была подсказка с
+// кнопкой «Добавить», которая отмечала страну сразу, ещё до сохранения города.
+// Галочка по умолчанию стоит; снятая остаётся снятой, пока не сменится страна
+// (страна, для которой она показана, — в data-key: функция зовётся и при запуске,
+// раньше, чем дошла бы очередь до переменной этого файла).
+function cityCountryAskState() {
+  if (READ_ONLY || editingId || currentType !== 'city' || currentStatus !== 'visited' || !pendingLatLng) return null;
+  const key = document.getElementById('fieldCityCountry').value || pendingCityCountryKey;
+  // дом как страна не отмечается — он и так в счёте
+  if (!key || key === HOME_COUNTRY_KEY || !COUNTRY_RU[key]) return null;
+  const year = parseInt(document.getElementById('fieldYear').value, 10) || new Date().getFullYear();
+  const ask = countryAskFor(allEntries, key, year);
+  return ask ? { ...ask, key, year } : null;
 }
+function renderCityCountryAsk() {
+  const box = document.getElementById('cityCountryAsk');
+  if (!box) return;
+  const st = cityCountryAskState();
+  box.hidden = !st;
+  if (!st) {
+    delete box.dataset.key;
+    return;
+  }
+  const acc = countryAccusative(COUNTRY_RU[st.key] || st.key);
+  document.getElementById('cityCountryAskText').textContent =
+    st.mode === 'wishlist'
+      ? `и отметить ${acc} посещённой — сейчас в планах`
+      : st.mode === 'year'
+        ? `и отметить ${acc} за ${st.year} год — уже есть за ${st.years.join(', ')}`
+        : `и отметить страну ${acc}`;
+  if (box.dataset.key !== st.key) document.getElementById('fieldAlsoCountry').checked = true;
+  box.dataset.key = st.key;
+}
+// Вызывается из «Сохранить» до записи города: что сделать со страной, если галочка
+// видна и стоит. Состояние берётся заново — год и страну могли поменять.
+function takeCityCountryAsk() {
+  const box = document.getElementById('cityCountryAsk');
+  if (!box || box.hidden || !document.getElementById('fieldAlsoCountry').checked) return null;
+  return cityCountryAskState();
+}
+// Применить к данным (без сохранения — его делает «Сохранить»). ctx — поля города.
+function applyCityCountryAsk(st, ctx) {
+  if (!st) return null;
+  if (st.mode === 'wishlist') {
+    const wish = allEntries.find(e => e.id === st.id);
+    if (!wish) return null;
+    // как «Я был» в списке: год, месяц и сезон — из формы, даты — тоже (markNewEntriesHidden их не трогает)
+    wish.status = 'visited';
+    wish.year = ctx.year;
+    if (ctx.month) {
+      wish.month = ctx.month;
+      wish.season = seasonForMonth(ctx.month);
+    } else delete wish.month;
+    applyDates(wish, readFormDates());
+    return wish;
+  }
+  const entry = makeCountryEntry(st.key, ctx);
+  allEntries.push(entry);
+  return entry;
+}
+['change', 'input'].forEach(ev => document.getElementById('fieldCityCountry').addEventListener(ev, renderCityCountryAsk));

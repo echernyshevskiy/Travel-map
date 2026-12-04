@@ -35,8 +35,19 @@ describe('travelerProfile', () => {
       list.push({ type: 'country', name: 'c' + i, countryKey: keys[i % 5] + (i >= 5 ? i : ''), year: 2010 + (i % 10), status: 'visited' });
     const p = travelerProfile(list, { continentOf: k => continentOf(k.replace(/\d+$/, '')) });
     expect(p.id).toBe('collector');
-    expect(p.facts.countries).toBe(40);
+    expect(p.facts.countries).toBe(41); // 40 записей-стран и дом (v3.16)
     expect(p.axes.find(a => a.id === 'abroad').value).toBe(1);
+  });
+  it('страны — как в шапке: записи-страны и дом, а не страны городов (v3.16)', () => {
+    const list = [
+      city('Тбилиси', 'Georgia'),
+      city('Рим', 'Italy'),
+      city('Казань', 'Russia'),
+      { type: 'country', name: 'Франция', countryKey: 'France', year: 2024, status: 'visited' }
+    ];
+    const p = travelerProfile(list, { continentOf, homeKey: 'Russia' });
+    expect(p.facts.countries).toBe(2); // Франция и дом
+    expect(p.facts.continents).toBe(1); // обе — Европа
   });
   it('шкала «один ↔ в компании» и повторные визиты', () => {
     const list = [

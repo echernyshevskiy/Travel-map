@@ -16,11 +16,11 @@ test('новая страна — печать с номером; открыва
   if (info.project.name === 'phone') await page.click('[data-mtab-btn="add"]');
   const card = page.locator('#newStamp');
   await expect(card).toBeHidden();
-  // в примерах посещены Грузия и Армения — Финляндия станет третьей
+  // в примерах посещены Грузия, Армения и дом (v3.16: дом — в числе стран) — Финляндия станет четвёртой
   await addCountry(page, 'Финл', 'Финляндия');
   await expect(card).toBeVisible();
   await expect(card.locator('.new-stamp-title')).toHaveText('Новая печать');
-  await expect(card.locator('.new-stamp-text')).toHaveText('Финляндия — 3-я страна в паспорте.');
+  await expect(card.locator('.new-stamp-text')).toHaveText('Финляндия — 4-я страна в паспорте.');
   await expect(card.locator('.stamp .stamp-name')).toHaveText('Финляндия');
   await expect(page.locator('#toast')).toBeHidden();
   await card.locator('.new-stamp-open').click();
@@ -66,10 +66,11 @@ test('первая страна и круглое число — свои сло
   await expectNoErrors(errors);
 });
 
+// v3.16: дом — в числе стран, поэтому пятая — уже четвёртая печать
 test('пятая страна — веха', async ({ page }, info) => {
   const c = (id, countryKey, name) => ({ id, type: 'country', name, countryKey, year: 2024, status: 'visited', photos: [], color: '#A6592E' });
   const { errors } = await openApp(page, {
-    entries: [c('a', 'Georgia', 'Грузия'), c('b', 'Armenia', 'Армения'), c('c', 'France', 'Франция'), c('d', 'Italy', 'Италия')]
+    entries: [c('a', 'Georgia', 'Грузия'), c('b', 'Armenia', 'Армения'), c('c', 'France', 'Франция')]
   });
   if (info.project.name === 'phone') await page.click('[data-mtab-btn="add"]');
   await addCountry(page, 'Финл', 'Финляндия');

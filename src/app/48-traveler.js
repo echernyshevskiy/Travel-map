@@ -24,7 +24,8 @@ function renderTraveler() {
     f.busiestYear ? ['самый насыщенный год', `${f.busiestYear.year} · ${f.busiestYear.count} ${pluralRecords(f.busiestYear.count)}`] : null,
     f.trips ? ['поездка в среднем', `${String(f.avgTripDays).replace('.', ',')} ${daysWord(Math.round(f.avgTripDays))}`] : null,
     f.longestTrip ? ['самая долгая', `${f.longestTrip} ${daysWord(f.longestTrip)}`] : null,
-    ['за границей', `${f.countries} ${pluralCountries(f.countries)} · ${f.continents} ${pluralContinents(f.continents)}`]
+    // страны — вместе с домом, как «Стран» в шапке (v3.16), поэтому не «за границей»
+    ['география', `${f.countries} ${pluralCountries(f.countries)} · ${f.continents} ${pluralContinents(f.continents)}`]
   ].filter(Boolean);
   body.innerHTML = `
     <div class="tt-card">

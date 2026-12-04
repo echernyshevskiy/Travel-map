@@ -100,7 +100,7 @@ function computeBadges() {
   else if (km >= 1000) badges.push({ mark: '◈', title: 'На своих двоих', note: `${Math.round(km).toLocaleString('ru-RU')} км маршрутов` });
 
   // охват мира
-  const countries = new Set(visited.filter(e => e.type === 'country' && e.countryKey).map(e => e.countryKey));
+  const countries = visitedCountries(); // вместе с домом, как в шапке (v3.16)
   if (countries.size >= 10) {
     const pct = Math.round((countries.size / COUNTRY_LIST.length) * 100);
     badges.push({

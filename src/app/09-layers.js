@@ -209,6 +209,28 @@ function migrateEntry(entry) {
 // с одним визитом оставалась хорошо заметной.
 // Счётчик визитов по странам: пересобирается при изменении данных, а не
 // перебирается заново на каждую страну при отрисовке слоёв
+// ---------- сколько стран (v3.16) ----------
+// Одно определение для шапки, сводки, «Статистики», паспорта, квиза, вех и типа
+// путешественника — src/lib/countries.js: записи-страны плюс дом. Набор по всем
+// данным считается один раз на версию данных (её поднимает rebuildAll), а не на
+// каждую перерисовку; правка, не дошедшая до rebuildAll, тоже не останется в
+// кэше, если поменяла число записей или сам массив (синхронизация, импорт).
+// Набор общий для всех — только читать, не менять.
+let dataVersion = 0;
+let visitedCountriesCache = null;
+function visitedCountries() {
+  const c = visitedCountriesCache;
+  if (c && c.v === dataVersion && c.list === allEntries && c.n === allEntries.length) return c.keys;
+  const keys = visitedCountryKeys(allEntries, { homeKey: HOME_COUNTRY_KEY });
+  visitedCountriesCache = { v: dataVersion, list: allEntries, n: allEntries.length, keys };
+  return keys;
+}
+// для части записей: итоги года, поездка, статистика с фильтрами — дом только при
+// месте в домашней стране (год, где были только за границей, дом не засчитывает)
+function visitedCountriesIn(entries) {
+  return visitedCountryKeys(entries, { homeKey: HOME_COUNTRY_KEY, home: 'inHome' });
+}
+
 let countryVisitCounts = new Map();
 function rebuildCountryVisitCounts() {
   countryVisitCounts = new Map();
@@ -457,6 +479,7 @@ function dropUnusableEntries() {
 }
 function rebuildAll() {
   const T = perfStep('rebuild');
+  dataVersion++;
   dropUnusableEntries();
   invalidateSeaVisited();
   allEntries.forEach(migrateEntry);

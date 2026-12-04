@@ -217,7 +217,7 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
   if (r.longest) hi.push(['самый длинный маршрут', `${r.longest.name} · ${formatKm(r.longest.distanceKm)}`]);
   if (r.gain > 0) hi.push(['набор высоты', `${Math.round(r.gain).toLocaleString('ru-RU')} м`]);
   if (r.flights) hi.push(['перелёты', `${r.flights} · ${Math.round(r.flightKm).toLocaleString('ru-RU')} км в воздухе`]);
-  if (r.topCity) hi.push(['чаще всего', `${r.topCity[0]} · ${r.topCity[1]}`]);
+  if (r.topCity && r.topCity[1] > 1) hi.push(['чаще всего', `${r.topCity[0]} · ${r.topCity[1]} ${pluralVisits(r.topCity[1])}`]);
   if (r.bestRun) hi.push(['лучший темп бега', formatPace(r.bestRun.durationMin / r.bestRun.distanceKm)]);
   // моря года: впервые увиденные — первыми; «море» в названиях опускаем, чтобы влезло больше
   if (r.seasYear.length) {

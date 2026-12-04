@@ -451,6 +451,7 @@ function startEdit(entry) {
   document.getElementById('cancelEditBtn').style.display = 'block';
   document.getElementById('saveBtn').textContent = 'Сохранить изменения';
   editDirty = false; // правка другой записи начинается с нетронутой формы
+  renderCityCountryAsk(); // в правке «и отметить страну» не предлагается
   mnavShow('add');
   // про линию говорим только у маршрутов: у города и страны её нет
   if (entry.type === 'route') {

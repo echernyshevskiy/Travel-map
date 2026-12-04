@@ -318,7 +318,7 @@ test('тип путешественника: открывается из «Ит�
   await expect(page.locator('#travelerModal')).toBeVisible();
   await expect(page.locator('#travelerBody .tt-title')).not.toBeEmpty();
   await expect(page.locator('#travelerBody .tt-axis')).toHaveCount(5);
-  await expect(page.locator('#travelerBody .tt-facts')).toContainText('за границей');
+  await expect(page.locator('#travelerBody .tt-facts')).toContainText('география');
   // положения на шкалах — в пределах 0–100 %
   const lefts = await page.$$eval('#travelerBody .tt-track i', els => els.map(e => parseFloat(e.style.left)));
   lefts.forEach(v => {

@@ -43,6 +43,7 @@ function applyTypeUI(type) {
   statusLabel.style.opacity = isRoute ? '0.4' : '1';
   if (!editingId) setFieldColor(DEFAULT_COLOR[currentType]);
   else renderColorSwatches();
+  renderCityCountryAsk();
 }
 // «Подробнее»: второстепенные поля формы. Свёрнуты для новой записи,
 // раскрыты при правке записи, у которой что-то из них заполнено.
@@ -133,6 +134,7 @@ document.querySelectorAll('.type-btn[data-status]').forEach(btn => {
     document.querySelectorAll('.type-btn[data-status]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentStatus = btn.dataset.status;
+    renderCityCountryAsk();
   });
 });
 
