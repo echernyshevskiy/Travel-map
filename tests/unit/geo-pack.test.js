@@ -1,9 +1,9 @@
 // Компактная запись контуров стран и регионов (src/lib/geo-pack.js) — без потерь
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { packGeo, unpackGeo, packGeoExact } from '../src/lib/geo-pack.js';
+import { packGeo, unpackGeo, packGeoExact } from '../../src/lib/geo-pack.js';
 
-const read = f => JSON.parse(fs.readFileSync(new URL('../src/data/' + f, import.meta.url), 'utf8'));
+const read = f => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url), 'utf8'));
 
 describe('geo-pack', () => {
   for (const f of ['countries.min.json', 'ru_regions.json']) {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { visitedCountryKeys, countVisitedCountries, entryLandKeys, countryAskFor, countryAccusative } from '../src/lib/countries.js';
+import { visitedCountryKeys, countVisitedCountries, entryLandKeys, countryAskFor, countryAccusative } from '../../src/lib/countries.js';
 
 const country = (k, extra = {}) => ({ type: 'country', name: k, countryKey: k, year: 2024, status: 'visited', ...extra });
 const city = (k, extra = {}) => ({ type: 'city', name: 'город', countryKey: k, year: 2024, status: 'visited', ...extra });
@@ -79,7 +79,7 @@ describe('countryAccusative — «отметить страну …»', () => {
     );
   });
   it('весь справочник: только ожидаемые окончания, длина почти та же', () => {
-    const ru = JSON.parse(readFileSync(new URL('../src/data/country_ru.json', import.meta.url), 'utf8'));
+    const ru = JSON.parse(readFileSync(new URL('../../src/data/country_ru.json', import.meta.url), 'utf8'));
     Object.values(ru).forEach(n => {
       const a = countryAccusative(n);
       expect(a.length).toBe(n.length);

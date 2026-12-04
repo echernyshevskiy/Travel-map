@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { gtlParseLL, gtlParseTime, gtlExtract } from '../src/lib/timeline-parse.js';
+import { gtlParseLL, gtlParseTime, gtlExtract } from '../../src/lib/timeline-parse.js';
 
-const fixture = name => JSON.parse(readFileSync(new URL(`../tests/fixtures/timeline-${name}.json`, import.meta.url), 'utf8'));
+const fixture = name => JSON.parse(readFileSync(new URL(`../fixtures/timeline-${name}.json`, import.meta.url), 'utf8'));
 
 describe('gtlParseLL — все виды координат Google', () => {
   it.each([

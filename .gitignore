@@ -3,6 +3,6 @@ test-results/
 playwright-report/
 dist/
 # версия для друзей собирается при публикации (scripts/build-friends.mjs) и в репозитории не хранится
-friends/index.html
-friends/sw.js
+app/friends/index.html
+app/friends/sw.js
 _site/

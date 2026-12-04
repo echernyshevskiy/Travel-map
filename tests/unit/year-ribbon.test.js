@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ribbonYears, yearStepAt, yearSteps, ribbonCaption } from '../src/lib/year-ribbon.js';
+import { ribbonYears, yearStepAt, yearSteps, ribbonCaption } from '../../src/lib/year-ribbon.js';
 
 const e = (year, extra = {}) => ({ type: 'city', name: 'x', year, status: 'visited', ...extra });
 

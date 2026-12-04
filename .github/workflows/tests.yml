@@ -42,17 +42,17 @@ jobs:
         run: npm run format:check
       - name: Модульные тесты (src/lib)
         run: npm run test:unit
-      - name: Собрать index.html из src/
+      - name: Собрать app/index.html из src/
         run: npm run build
       # Сайт публикуется из свежей сборки, а релизы и сравнение версий берут
-      # index.html из репозитория: они должны совпадать (забыли пересобрать — PR красный)
-      - name: index.html в репозитории совпадает со сборкой
-        run: git diff --exit-code --stat -- index.html || { echo "index.html устарел — выполните npm run build и закоммитьте его"; exit 1; }
-      # сборка сама кладёт шрифты и библиотеку карты в fonts/ и vendor/ — новые файлы должны быть в репозитории
-      - name: fonts/ и vendor/ в репозитории совпадают со сборкой
+      # app/index.html из репозитория: они должны совпадать (забыли пересобрать — PR красный)
+      - name: app/index.html в репозитории совпадает со сборкой
+        run: git diff --exit-code --stat -- app/index.html || { echo "app/index.html устарел — выполните npm run build и закоммитьте его"; exit 1; }
+      # сборка сама кладёт шрифты и библиотеку карты в app/fonts/ и app/vendor/ — новые файлы должны быть в репозитории
+      - name: app/fonts/ и app/vendor/ в репозитории совпадают со сборкой
         run: |
-          left=$(git status --porcelain -- fonts vendor)
-          if [ -n "$left" ]; then echo "$left"; echo "Сборка изменила fonts/ или vendor/ — закоммитьте эти файлы"; exit 1; fi
+          left=$(git status --porcelain -- app/fonts app/vendor)
+          if [ -n "$left" ]; then echo "$left"; echo "Сборка изменила app/fonts/ или app/vendor/ — закоммитьте эти файлы"; exit 1; fi
       - name: Собрать версию для друзей на тестовых данных
         run: node scripts/build-friends.mjs --data tests/fixtures/friends-sample.json
       - run: npx playwright install --with-deps chromium

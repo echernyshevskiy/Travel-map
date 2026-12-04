@@ -9,7 +9,7 @@
 //    подсказка про копию не перезаписывается, плашка первого захода.
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { openApp, sampleEntries, expectNoErrors, ROOT } = require('./helpers');
+const { openApp, sampleEntries, expectNoErrors, APP } = require('./helpers');
 
 const isPhone = info => info.project.name === 'phone';
 const PHOTO = 'https://travel-map.test/slow-photo.png';
@@ -64,7 +64,7 @@ test('карточка у верхнего края не уходит под ш�
   // (маршрут после openApp — позже заданный перехват главнее общего)
   await page.route(PHOTO, async route => {
     await new Promise(r => setTimeout(r, 900));
-    route.fulfill({ path: path.join(ROOT, 'icon-192.png') });
+    route.fulfill({ path: path.join(APP, 'icon-192.png') });
   });
   await openPopupAtTop(page, 'ci_tb');
   const before = await popupGeometry(page);

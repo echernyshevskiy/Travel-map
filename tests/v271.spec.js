@@ -3,7 +3,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { openApp, expectNoErrors, ROOT } = require('./helpers');
+const { openApp, expectNoErrors, ROOT, APP } = require('./helpers');
 
 // кадр с отметкой времени раньше нажатия — так бывает на живом браузере
 // (отметка кадра — его начало); раньше это давало рывок в обратную сторону
@@ -74,23 +74,23 @@ test('глобус: перелёт и инерция не дёргаются н�
 
 test('шрифты интерфейса — свои файлы рядом с приложением, политика безопасности без Google', async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'проверка файлов');
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
   expect(html).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
   const urls = [...html.matchAll(/url\(fonts\/([^?)]+)\?v=([0-9a-f]{8})\)/g)];
   expect(urls.length).toBeGreaterThanOrEqual(25);
-  for (const [, name] of urls) expect(fs.existsSync(path.join(ROOT, 'fonts', name)), name).toBe(true);
+  for (const [, name] of urls) expect(fs.existsSync(path.join(APP, 'fonts', name)), name).toBe(true);
   for (const fam of ['Playfair Display', 'EB Garamond', 'Courier Prime']) expect(html).toContain(`font-family:'${fam}'`);
-  const friends = fs.readFileSync(path.join(ROOT, 'friends/index.html'), 'utf8');
+  const friends = fs.readFileSync(path.join(APP, 'friends/index.html'), 'utf8');
   if (friends.includes('appFonts')) expect(friends).not.toMatch(/url\(fonts\//);
 });
 
 test('превью ссылки: полные адреса картинки и страницы', async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'проверка файла');
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
   const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).homepage;
   expect(html).toContain(`<meta property="og:url" content="${site}">`);
   expect(html).toContain(`<meta property="og:image" content="${site}icon-512.png">`);
   expect(html).toContain(`<meta name="twitter:image" content="${site}icon-512.png">`);
   expect(html).not.toContain('__SITE_URL__');
-  expect(fs.existsSync(path.join(ROOT, 'icon-512.png')) && fs.existsSync(path.join(ROOT, 'friends/icon-512.png'))).toBe(true);
+  expect(fs.existsSync(path.join(APP, 'icon-512.png')) && fs.existsSync(path.join(APP, 'friends/icon-512.png'))).toBe(true);
 });

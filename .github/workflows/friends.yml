@@ -5,10 +5,11 @@
 # собирается здесь и публикуется архивом (артефактом) прямо в GitHub Pages:
 # в репозитории версии для друзей больше нет, её прошлые состояния не копятся.
 #
-# Что публикуется: основная версия (index.html — собирается из src/ заново),
-# версия для друзей (friends/ — из закрытого репозитория данных) и всё, что им
-# нужно (шрифты, границы, обложки, библиотеки, значки). Исходники, тесты и
-# служебные файлы в архив не попадают.
+# Что публикуется: папка app/ — её содержимое становится корнем сайта:
+# основная версия (app/index.html — собирается из src/ заново), версия для
+# друзей (app/friends/ — из закрытого репозитория данных) и всё, что им нужно
+# (шрифты, границы, обложки, библиотеки, значки). Исходники, тесты и служебные
+# файлы лежат вне app/ и в архив не попадают.
 #
 # Запускается:
 #   • после каждого слияния в main;
@@ -54,15 +55,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Собрать index.html из src/
+      - name: Собрать app/index.html из src/
         run: npm run build
+      # в архиве пути — от общей папки app/ (index.html, fonts/, vendor/),
+      # поэтому ниже он распаковывается обратно в app/
       - uses: actions/upload-artifact@v4
         with:
           name: app-build
           path: |
-            index.html
-            fonts/
-            vendor/
+            app/index.html
+            app/fonts/
+            app/vendor/
           retention-days: 1
 
   site:
@@ -78,7 +81,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: app-build
-          path: .
+          path: app
       - name: Собрать версию для друзей
         run: node scripts/build-friends.mjs
         env:

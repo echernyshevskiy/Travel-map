@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getAllCityVisits, uniqueCityVisits, distinctCityKeys } from '../src/lib/visits.js';
+import { getAllCityVisits, uniqueCityVisits, distinctCityKeys } from '../../src/lib/visits.js';
 
 const city = (name, extra = {}) => ({ type: 'city', name, lat: 1, lng: 2, year: 2024, ...extra });
 const route = (names, extra = {}) => ({

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readVersion, cmpVersion, planReleases, releaseBody } from '../scripts/release.mjs';
+import { execFileSync } from 'node:child_process';
+import { readVersion, cmpVersion, planReleases, releaseBody, appHtmlAt } from '../../scripts/release.mjs';
 
 const pr = (number, ref, sha, merged_at, extra = {}) => ({
   number,
@@ -47,5 +48,35 @@ describe('релизы', () => {
     expect(body).toContain('https://github.com/me/repo/pull/27');
     expect(body).toContain('Что изменилось');
     expect(body).toContain('travel-map-v2.82.html');
+  });
+  it('вложение — app/index.html, в старых коммитах — index.html из корня', () => {
+    const commit = files => p => {
+      if (!(p in files)) throw new Error('нет ' + p);
+      return files[p];
+    };
+    expect(appHtmlAt(commit({ 'app/index.html': 'новый', 'index.html': 'не тот' }))).toEqual({ path: 'app/index.html', html: 'новый' });
+    expect(appHtmlAt(commit({ 'index.html': 'старый' }))).toEqual({ path: 'index.html', html: 'старый' });
+    expect(appHtmlAt(commit({}))).toBeNull();
+  });
+});
+
+// Те же правила на настоящей истории: v3.20 (64f7bb4) — последний коммит с
+// приложением в корне; в текущем коммите оно уже в app/.
+const OLD = '64f7bb4';
+const has = rev => {
+  try {
+    execFileSync('git', ['cat-file', '-e', rev], { stdio: 'ignore' });
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+const gitShow = sha => p => execFileSync('git', ['show', `${sha}:${p}`], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+describe.skipIf(!has(OLD))('вложение релиза в истории репозитория', () => {
+  it('старый коммит — index.html из корня, текущий — app/index.html', () => {
+    const old = appHtmlAt(gitShow(OLD));
+    expect(old.path).toBe('index.html');
+    expect(readVersion(old.html)).toBe('v3.20');
+    expect(appHtmlAt(gitShow('HEAD')).path).toBe('app/index.html');
   });
 });

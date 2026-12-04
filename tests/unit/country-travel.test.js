@@ -1,8 +1,8 @@
 // Справка о стране: вилки, экстренные номера, разница во времени с домом
 import { describe, it, expect } from 'vitest';
-import TRAVEL from '../src/data/country_travel.json';
-import INFO from '../src/data/country_info.json';
-import { plugCompat, emergencyLines, tzDiffMin, timeDiffInfo, formatDiff } from '../src/lib/country-travel.js';
+import TRAVEL from '../../src/data/country_travel.json';
+import INFO from '../../src/data/country_info.json';
+import { plugCompat, emergencyLines, tzDiffMin, timeDiffInfo, formatDiff } from '../../src/lib/country-travel.js';
 
 describe('country_travel.json', () => {
   it('есть для всех стран справочника; поля правильной формы', () => {

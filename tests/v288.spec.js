@@ -157,7 +157,7 @@ test('версия для друзей: коды аэропортов видны
     os = require('os'),
     path = require('path');
   const { execFileSync } = require('child_process');
-  const { ROOT, readBaked } = require('./helpers');
+  const { ROOT, APP, readBaked } = require('./helpers');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'friends-'));
   const dataFile = path.join(tmp, 'data.json'),
     out = path.join(tmp, 'friends', 'index.html');
@@ -166,7 +166,7 @@ test('версия для друзей: коды аэропортов видны
   const log = execFileSync('node', [
     path.join(ROOT, 'scripts/build-friends.mjs'),
     '--src',
-    path.join(ROOT, 'index.html'),
+    path.join(APP, 'index.html'),
     '--out',
     out,
     '--data',

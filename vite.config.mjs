@@ -1,6 +1,7 @@
 // Сборка «Карты путешествий»: исходники в src/, на выходе — один самодостаточный
 // index.html (стили, Leaflet, данные и код внутри файла), как и раньше.
-// После сборки файл копируется в корень репозитория: GitHub Pages отдаёт его оттуда.
+// После сборки файл копируется в папку app/ — в ней всё, что публикуется на сайт
+// (содержимое app/ становится корнем сайта: scripts/site-files.mjs).
 import { applyCsp } from './scripts/csp.mjs';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -11,8 +12,10 @@ import crypto from 'node:crypto';
 import { packGeoExact } from './src/lib/geo-pack.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// готовое приложение: index.html и всё, что лежит рядом с ним на сайте
+const APP_OUT = path.join(ROOT, 'app');
 
-// Шрифт флагов (78 КБ) — отдельным файлом fonts/flags.woff2: он нужен только
+// Шрифт флагов (78 КБ) — отдельным файлом app/fonts/flags.woff2: он нужен только
 // там, где система не рисует флаги-эмодзи (Chrome и Edge на Windows), и раньше,
 // вшитый в страницу, скачивался всеми. Маленький скрипт в <head> подключает его
 // по необходимости; сервис-воркер хранит файл для работы без сети. ?v= — хэш
@@ -29,7 +32,7 @@ function flagFont() {
 }
 
 // Шрифты интерфейса (Playfair Display, EB Garamond, Courier Prime; лицензия OFL)
-// — из пакетов @fontsource, файлами в fonts/ рядом с приложением. Наборы знаков
+// — из пакетов @fontsource, файлами в app/fonts/ рядом с приложением. Наборы знаков
 // разбиты как у Google (кириллица, латиница, расширенная латиница) с
 // unicode-range, так что браузер качает только нужные. ?v= — хэш файла.
 const APP_FONTS = [
@@ -226,37 +229,37 @@ function debugHook() {
 }
 
 function copyVendor(fromDir, toDir, files, rename) {
-  fs.mkdirSync(path.join(ROOT, toDir), { recursive: true });
-  for (const f of files) fs.copyFileSync(path.join(ROOT, fromDir, f), path.join(ROOT, toDir, rename || f));
+  fs.mkdirSync(path.join(APP_OUT, toDir), { recursive: true });
+  for (const f of files) fs.copyFileSync(path.join(ROOT, fromDir, f), path.join(APP_OUT, toDir, rename || f));
 }
 
-// готовый файл — в корень репозитория (вариант A: Pages отдаёт его из ветки)
-function copyToRoot() {
+// готовый файл — в app/ (Pages отдаёт содержимое app/ как корень сайта)
+function copyToApp() {
   return {
-    name: 'copy-to-root',
+    name: 'copy-to-app',
     closeBundle() {
       // политика безопасности считается по уже собранному файлу: хэши встроенных скриптов
       const out = path.join(ROOT, 'dist/index.html');
       // сборка упала раньше — не заслоняем её ошибку своей
       if (!fs.existsSync(out)) return;
       fs.writeFileSync(out, applyCsp(fs.readFileSync(out, 'utf8')));
-      fs.copyFileSync(out, path.join(ROOT, 'index.html'));
-      fs.mkdirSync(path.join(ROOT, 'fonts'), { recursive: true });
-      fs.copyFileSync(FLAG_FONT_SRC, path.join(ROOT, 'fonts/flags.woff2'));
+      fs.copyFileSync(out, path.join(APP_OUT, 'index.html'));
+      fs.mkdirSync(path.join(APP_OUT, 'fonts'), { recursive: true });
+      fs.copyFileSync(FLAG_FONT_SRC, path.join(APP_OUT, 'fonts/flags.woff2'));
       // шрифты интерфейса; лишние (от прошлых версий) — убираем
       const keep = new Set(['flags.woff2']);
       for (const f of appFontFaces().files) {
-        fs.copyFileSync(f.src, path.join(ROOT, 'fonts', f.name));
+        fs.copyFileSync(f.src, path.join(APP_OUT, 'fonts', f.name));
         keep.add(f.name);
       }
-      for (const f of fs.readdirSync(path.join(ROOT, 'fonts'))) if (!keep.has(f)) fs.rmSync(path.join(ROOT, 'fonts', f));
-      // «Подробная» карта: MapLibre GL и мост к Leaflet — в vendor/, грузятся только
+      for (const f of fs.readdirSync(path.join(APP_OUT, 'fonts'))) if (!keep.has(f)) fs.rmSync(path.join(APP_OUT, 'fonts', f));
+      // «Подробная» карта: MapLibre GL и мост к Leaflet — в app/vendor/, грузятся только
       // при выборе этой подложки (src/app/01a-vector-map.js). Версия — в имени
       // папки: обновили пакет — поменяйте её и в 01a-vector-map.js.
       copyVendor('node_modules/maplibre-gl/dist', 'vendor/maplibre-gl-6.16.0', ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css']);
-      fs.copyFileSync(path.join(ROOT, 'node_modules/maplibre-gl/LICENSE.txt'), path.join(ROOT, 'vendor/maplibre-gl-6.16.0/LICENSE.txt'));
+      fs.copyFileSync(path.join(ROOT, 'node_modules/maplibre-gl/LICENSE.txt'), path.join(APP_OUT, 'vendor/maplibre-gl-6.16.0/LICENSE.txt'));
       copyVendor('node_modules/@maplibre/maplibre-gl-leaflet', 'vendor', ['leaflet-maplibre-gl.js'], 'leaflet-maplibre-gl-0.1.4.js');
-      fs.copyFileSync(path.join(ROOT, 'node_modules/@maplibre/maplibre-gl-leaflet/LICENSE'), path.join(ROOT, 'vendor/leaflet-maplibre-gl-LICENSE'));
+      fs.copyFileSync(path.join(ROOT, 'node_modules/@maplibre/maplibre-gl-leaflet/LICENSE'), path.join(APP_OUT, 'vendor/leaflet-maplibre-gl-LICENSE'));
     }
   };
 }
@@ -265,7 +268,7 @@ export default defineConfig({
   root: 'src',
   base: './',
   json: { stringify: true },
-  plugins: [flagFont(), appFonts(), siteUrl(), geoPack(), appParts(), debugHook(), viteSingleFile({ removeViteModuleLoader: true }), copyToRoot()],
+  plugins: [flagFont(), appFonts(), siteUrl(), geoPack(), appParts(), debugHook(), viteSingleFile({ removeViteModuleLoader: true }), copyToApp()],
   build: {
     outDir: '../dist',
     emptyOutDir: true,

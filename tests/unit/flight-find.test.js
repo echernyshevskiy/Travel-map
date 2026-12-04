@@ -13,8 +13,8 @@ import {
   tripOrderFor,
   tripHops,
   localDateOf
-} from '../src/lib/flight-find.js';
-import { gtlExtract } from '../src/lib/timeline-parse.js';
+} from '../../src/lib/flight-find.js';
+import { gtlExtract } from '../../src/lib/timeline-parse.js';
 
 // данные синтетические: аэропорты и время — для примера
 const SVO = [55.97, 37.41],

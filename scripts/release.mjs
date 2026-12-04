@@ -4,8 +4,9 @@
 //   node scripts/release.mjs --backfill  — ещё и все прошлые версии, слитые через PR из ветки vX.YY
 //   … --dry-run                          — только показать, что было бы создано
 // Нужны переменные окружения GITHUB_TOKEN (права contents: write) и GITHUB_REPOSITORY.
-// Тег ставится на коммит слияния PR; к релизу прикладывается index.html из
+// Тег ставится на коммит слияния PR; к релизу прикладывается app/index.html из
 // этого коммита (готовое приложение — его можно скачать и открыть без сайта).
+// До переезда приложения в app/ файл лежал в корне — для старых коммитов берётся оттуда.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +51,21 @@ export function planReleases({ prs, tags, current, headSha, backfill }) {
   if (backfill) for (const [v, pr] of byVersion) add(v, pr);
   if (current) add(current, byVersion.get(current));
   return plan.sort((a, b) => cmpVersion(a.version, b.version));
+}
+
+// Где в коммите лежит готовое приложение: сейчас — app/index.html, в старых
+// коммитах — index.html в корне. show(путь) возвращает файл из коммита или
+// бросает ошибку, если его там нет. Возвращает { path, html } или null.
+export const APP_HTML_PATHS = ['app/index.html', 'index.html'];
+export function appHtmlAt(show) {
+  for (const p of APP_HTML_PATHS) {
+    try {
+      return { path: p, html: show(p) };
+    } catch (e) {
+      // в этом коммите файла по такому пути нет — пробуем следующий
+    }
+  }
+  return null;
 }
 
 export function releaseBody(item, repo) {
@@ -113,12 +129,9 @@ async function main() {
           draft: true
         })
       }));
-    let html = null;
-    try {
-      html = execFileSync('git', ['show', `${item.sha}:index.html`], { maxBuffer: 64 * 1024 * 1024 });
-    } catch (e) {
-      console.log(`  index.html в ${item.sha.slice(0, 7)} нет — релиз без вложения`);
-    }
+    const found = appHtmlAt(p => execFileSync('git', ['show', `${item.sha}:${p}`], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }));
+    const html = found && found.html;
+    if (!found) console.log(`  index.html в ${item.sha.slice(0, 7)} нет — релиз без вложения`);
     const name = `travel-map-${item.version}.html`;
     if (html && !(rel.assets || []).some(a => a.name === name)) {
       const url = rel.upload_url.replace(/\{.*\}$/, '') + `?name=${encodeURIComponent(name)}`;

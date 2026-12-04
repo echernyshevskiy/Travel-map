@@ -1,4 +1,4 @@
-// Сборка data/airports.txt — справочника аэропортов для журнала перелётов.
+// Сборка app/data/airports.txt — справочника аэропортов для журнала перелётов.
 // Запускается вручную, когда нужно обновить список:
 //   node scripts/build-airports.mjs <airports.csv>
 // airports.csv — из OurAirports (https://ourairports.com/data/, общественное
@@ -134,5 +134,5 @@ for (const [code, { r }] of best) {
   out.push([code, lat.toFixed(3), lng.toFixed(3), key, clean(city), clean(r.name), r.type[0].toUpperCase()].join('|'));
 }
 out.sort();
-fs.writeFileSync(path.join(root, 'data/airports.txt'), out.join('\n') + '\n');
+fs.writeFileSync(path.join(root, 'app/data/airports.txt'), out.join('\n') + '\n');
 console.log(`Аэропортов: ${out.length}, город по-русски: ${ru}, без страны на карте: ${noKey}`);

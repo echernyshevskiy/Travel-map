@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { countryFill, fillBand, FILL_STEPS } from '../src/lib/map-fill.js';
+import { countryFill, fillBand, FILL_STEPS } from '../../src/lib/map-fill.js';
 
 describe('заливка страны по визитам и масштабу (v3.20)', () => {
   it('на общем виде — прежняя шкала по числу визитов', () => {

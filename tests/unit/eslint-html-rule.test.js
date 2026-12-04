@@ -2,7 +2,7 @@
 // (scripts/eslint-html-rule.mjs): что пропускает и что ловит.
 import { describe, it } from 'vitest';
 import { RuleTester } from 'eslint';
-import rule from '../scripts/eslint-html-rule.mjs';
+import rule from '../../scripts/eslint-html-rule.mjs';
 
 RuleTester.describe = describe;
 RuleTester.it = it;

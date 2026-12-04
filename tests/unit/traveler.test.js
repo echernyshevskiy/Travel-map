@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { travelerProfile } from '../src/lib/traveler.js';
+import { travelerProfile } from '../../src/lib/traveler.js';
 
 const continentOf = k => ({ Russia: 'Европа', Georgia: 'Азия', France: 'Европа', Japan: 'Азия', Peru: 'Южная Америка', Egypt: 'Африка' })[k] || null;
 const city = (name, k, extra = {}) => ({ type: 'city', name, countryKey: k, year: 2024, status: 'visited', ...extra });

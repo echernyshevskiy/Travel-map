@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildTripList, tripMetaLine, filterTrips, placesWord, tripYearsLabel } from '../src/lib/trips.js';
+import { buildTripList, tripMetaLine, filterTrips, placesWord, tripYearsLabel } from '../../src/lib/trips.js';
 
 const e = (trip, year, extra = {}) => ({ type: 'city', name: 'x', trip, year, status: 'visited', ...extra });
 const countries = list => new Set(list.map(x => x.countryKey).filter(Boolean)).size;

@@ -87,7 +87,7 @@ test.describe('E5: две вкладки', () => {
     // вторая вкладка: тот же сайт из файлов сборки, чужие адреса закрыты
     await other.route('**/*', route => {
       const rel = route.request().url().slice(page.url().length).split(/[?#]/)[0] || 'index.html';
-      const file = path.join(__dirname, '..', decodeURIComponent(rel));
+      const file = path.join(__dirname, '..', 'app', decodeURIComponent(rel));
       return route.request().url().startsWith(page.url()) && fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
     });
     await other.goto(page.url());

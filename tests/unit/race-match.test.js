@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matchRaceTracks } from '../src/lib/race-match.js';
+import { matchRaceTracks } from '../../src/lib/race-match.js';
 
 // синтетика: два старта на 10 км в один месяц в разных городах
 const races = [

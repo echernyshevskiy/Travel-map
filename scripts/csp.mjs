@@ -5,7 +5,7 @@
 // которыми пользуется приложение, поэтому даже проскочивший код не сможет
 // отправить данные на посторонний адрес через fetch.
 // Вызывается из сборки (vite.config.mjs) и из build-friends.mjs; можно и вручную:
-//   node scripts/csp.mjs index.html friends/index.html
+//   node scripts/csp.mjs app/index.html app/friends/index.html
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +62,7 @@ export function applyCsp(html) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = process.argv.slice(2);
-  (files.length ? files : ['index.html']).forEach(f => {
+  (files.length ? files : ['app/index.html']).forEach(f => {
     fs.writeFileSync(f, applyCsp(fs.readFileSync(f, 'utf8')));
     console.log('CSP обновлена:', f);
   });

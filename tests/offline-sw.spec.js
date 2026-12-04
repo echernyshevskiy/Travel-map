@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, sampleEntries, sampleRaces } = require('./helpers');
+const { APP, sampleEntries, sampleRaces } = require('./helpers');
 const { openFreeMapMock, requests: ofmRequests, setVersion, VERSION } = require('./fixtures/openfreemap');
 
 test.use({ serviceWorkers: 'allow' });
@@ -35,11 +35,11 @@ test.beforeAll(async () => {
           return res.end();
         }
         res.writeHead(200, { 'Content-Type': TYPES['.html'] });
-        fs.createReadStream(path.join(ROOT, 'index.html')).pipe(res);
+        fs.createReadStream(path.join(APP, 'index.html')).pipe(res);
       }, pageNet.delayMs);
     }
-    const file = path.join(ROOT, rel);
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    const file = path.join(APP, rel);
+    if (!file.startsWith(APP) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404);
       return res.end();
     }

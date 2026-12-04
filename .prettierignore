@@ -1,11 +1,11 @@
 # Готовые файлы и сторонний код — не форматируем (их собирает сборка или они чужие)
-index.html
-friends/
+app/index.html
+app/friends/
+app/fonts/
+app/borders/
+app/covers/
+app/vendor/
 dist/
-fonts/
-borders/
-covers/
-vendor/
 src/vendor/
 src/data/
 scripts/data/

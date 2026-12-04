@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stampKeys, newStamps, stampWording } from '../src/lib/stamp.js';
+import { stampKeys, newStamps, stampWording } from '../../src/lib/stamp.js';
 
 const c = (countryKey, name, extra = {}) => ({ type: 'country', countryKey, name, year: 2026, status: 'visited', ...extra });
 

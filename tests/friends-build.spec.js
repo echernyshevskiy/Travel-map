@@ -4,7 +4,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { sampleEntries, sampleRaces, ROOT, readBaked } = require('./helpers');
+const { sampleEntries, sampleRaces, ROOT, APP, readBaked } = require('./helpers');
 
 test('скрипт собирает версию для друзей без личного', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
@@ -41,7 +41,7 @@ test('скрипт собирает версию для друзей без ли
   const log = execFileSync('node', [
     path.join(ROOT, 'scripts', 'build-friends.mjs'),
     '--src',
-    path.join(ROOT, 'index.html'),
+    path.join(APP, 'index.html'),
     '--out',
     out,
     '--data',
@@ -86,7 +86,7 @@ test('скрипт собирает версию для друзей без ли
   const again = execFileSync('node', [
     path.join(ROOT, 'scripts', 'build-friends.mjs'),
     '--src',
-    path.join(ROOT, 'index.html'),
+    path.join(APP, 'index.html'),
     '--out',
     out,
     '--data',
@@ -96,7 +96,7 @@ test('скрипт собирает версию для друзей без ли
   // пустые данные (скорее всего, сбой) не затирают версию для друзей
   fs.writeFileSync(dataFile, JSON.stringify({ entries: [] }));
   expect(() =>
-    execFileSync('node', [path.join(ROOT, 'scripts', 'build-friends.mjs'), '--src', path.join(ROOT, 'index.html'), '--out', out, '--data', dataFile], {
+    execFileSync('node', [path.join(ROOT, 'scripts', 'build-friends.mjs'), '--src', path.join(APP, 'index.html'), '--out', out, '--data', dataFile], {
       stdio: 'pipe'
     })
   ).toThrow();
@@ -119,15 +119,7 @@ test('все записи скрыты — публикуется пустая �
   const dataFile = path.join(tmp, 'data.json');
   const out = path.join(tmp, 'friends', 'index.html');
   const build = () =>
-    execFileSync('node', [
-      path.join(ROOT, 'scripts', 'build-friends.mjs'),
-      '--src',
-      path.join(ROOT, 'index.html'),
-      '--out',
-      out,
-      '--data',
-      dataFile
-    ]).toString();
+    execFileSync('node', [path.join(ROOT, 'scripts', 'build-friends.mjs'), '--src', path.join(APP, 'index.html'), '--out', out, '--data', dataFile]).toString();
   fs.writeFileSync(dataFile, JSON.stringify({ entries: sampleEntries() }));
   build();
   expect(readBaked(fs.readFileSync(out, 'utf8')).entries.length).toBeGreaterThan(0);
@@ -166,13 +158,9 @@ test('отложенная публикация: последние дни и т
   ];
   fs.writeFileSync(dataFile, JSON.stringify({ entries, races, tripMeta: { Текущая: { narrative: 'идёт сейчас' } } }));
   const build = (...extra) =>
-    execFileSync(
-      'node',
-      [path.join(ROOT, 'scripts', 'build-friends.mjs'), '--src', path.join(ROOT, 'index.html'), '--out', out, '--data', dataFile, ...extra],
-      {
-        env: { ...process.env, FRIENDS_DELAY_DAYS: '' }
-      }
-    ).toString();
+    execFileSync('node', [path.join(ROOT, 'scripts', 'build-friends.mjs'), '--src', path.join(APP, 'index.html'), '--out', out, '--data', dataFile, ...extra], {
+      env: { ...process.env, FRIENDS_DELAY_DAYS: '' }
+    }).toString();
   const log = build();
   expect(log).toContain('Задержка публикации 7 дн.');
   let baked = readBaked(fs.readFileSync(out, 'utf8'));

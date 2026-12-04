@@ -2,10 +2,10 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { openApp, ROOT, readBaked } = require('./helpers');
+const { openApp, APP, readBaked } = require('./helpers');
 
 test('в файле версии для друзей нет заметок и скрытых записей', async () => {
-  const html = fs.readFileSync(path.join(ROOT, 'friends', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(APP, 'friends', 'index.html'), 'utf8');
   const baked = readBaked(html);
   expect(baked, 'в сборке не найдены данные').toBeTruthy();
   expect(baked.readOnly).toBe(true);
