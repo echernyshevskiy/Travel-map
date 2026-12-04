@@ -32,7 +32,7 @@ function countryStyle(entry, isWishlist) {
   const c = pinCanvas(entry.color);
   return isWishlist
     ? { color: c, weight: 1.5, fillOpacity: 0, dashArray: '4,4' }
-    : { color: c, weight: 1.5, fillColor: c, fillOpacity: countryFillOpacity(entry.countryKey), dashArray: null };
+    : { color: c, weight: 1.5, fillColor: c, fillOpacity: countryFillOnMap(entry.countryKey), dashArray: null };
 }
 // При смене темы перекрашиваем только цвет: линии маршрутов, страны, дом и
 // регионы России. Видимость по ленте лет (прозрачность) не трогаем.
@@ -48,6 +48,7 @@ function repaintRouteInks() {
   });
   if (homeRegionLayer) homeRegionLayer.setStyle({ color: homeInk(), fillColor: homeInk() });
   if (ruRegionsLayer) ruRegionsLayer.setStyle(ruRegionStyle);
+  if (tripPathLayer) tripPathLayer.setStyle({ color: tripPathInk() });
   updateRouteStops();
 }
 function cityIcon(color, favorite, isWishlist, label) {
@@ -171,11 +172,16 @@ function sanitizeRace(r) {
   return out;
 }
 
-// линия маршрута: перелёт — тонкий пунктир (это путь по воздуху, а не по земле),
-// маршрут «по прямой» (сервис дорог не ответил) — штрихи, обычный трек — сплошная
+// линия маршрута: перелёт — круглые точки по дуге (путь по воздуху, а не по земле),
+// маршрут «по прямой» (сервис дорог не ответил) — длинные штрихи, обычный трек —
+// сплошная. Перелёт раньше был коротким штрихом '2,7' и путался с «хочу посетить»
+// (штрих без заливки): теперь у них разный рисунок — точки и штрихи (v3.20).
+// Тот же рисунок — в легенде (.lg-flight) и на мини-карте «Истории».
+const FLIGHT_DASH = '0.1,6';
+const STRAIGHT_DASH = '8,5';
 function routeLineStyle(entry) {
-  if (isFlight(entry)) return { color: pinCanvas(entry.color), weight: 2, opacity: 0.8, dashArray: '2,7', lineCap: 'round' };
-  return { color: pinCanvas(entry.color), weight: 3, opacity: 0.85, dashArray: entry.isEstimated ? '8,5' : null, lineCap: 'round' };
+  if (isFlight(entry)) return { color: pinCanvas(entry.color), weight: 2.6, opacity: 0.85, dashArray: FLIGHT_DASH, lineCap: 'round' };
+  return { color: pinCanvas(entry.color), weight: 3, opacity: 0.85, dashArray: entry.isEstimated ? STRAIGHT_DASH : null, lineCap: 'round' };
 }
 
 function migrateEntry(entry) {
@@ -243,14 +249,37 @@ function rebuildCountryVisitCounts() {
   });
 }
 
+// шкала по визитам — src/lib/map-fill.js; эта — для общего вида (глобус, подпись слоя)
 function countryFillOpacity(countryKey) {
-  const visits = countryVisitCounts.get(countryKey) || 0;
-  if (visits <= 1) return 0.28;
-  if (visits === 2) return 0.4;
-  if (visits === 3) return 0.52;
-  if (visits === 4) return 0.62;
-  return 0.72;
+  return countryFill(countryVisitCounts.get(countryKey) || 0);
 }
+// На карте ближе 5-го уровня заливка тише (v3.20): самые посещённые страны на
+// крупном приближении были сплошной яркой плитой. Ступень масштаба меняется
+// редко — перекрашиваем только страны и только при переходе через ступень,
+// а не на каждом кадре приближения.
+let countryFillBand = 0;
+function countryFillOnMap(countryKey) {
+  return countryFill(countryVisitCounts.get(countryKey) || 0, countryFillBand);
+}
+function repaintCountryFills() {
+  allEntries.forEach(entry => {
+    if (entry.type !== 'country' || entry.status === 'wishlist') return;
+    const layer = layers[entry.id];
+    if (!layer || !layer.setStyle) return;
+    // скрытые лентой лет (прозрачность 0) не трогаем — лента вернёт их уже с новой заливкой
+    let hidden = false;
+    if (layer.eachLayer) layer.eachLayer(p => (hidden = hidden || (p.options && p.options.opacity === 0)));
+    if (!hidden) layer.setStyle({ fillOpacity: countryFillOnMap(entry.countryKey) });
+  });
+}
+function updateCountryFillBand() {
+  const band = fillBand(map.getZoom());
+  if (band === countryFillBand) return;
+  countryFillBand = band;
+  repaintCountryFills();
+}
+map.on('zoomend', updateCountryFillBand);
+map.whenReady(updateCountryFillBand);
 
 // Сравниваем дёшево: длина и концы. Полное сравнение тысяч точек на каждом
 // обновлении стоило бы дороже, чем сама перерисовка, а подмена трека при

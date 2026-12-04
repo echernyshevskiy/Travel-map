@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.19
+  Версия: v3.20
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -637,6 +637,8 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
 
+    <!-- ключ значков списка (v3.20): форма значка — тип записи, без похода в свёрнутую легенду -->
+    <p class="list-key" id="listKey" data-mtab="list"><span class="list-key-item"><span class="dot country" aria-hidden="true"></span>страна</span> <span class="list-key-item"><span class="dot city" aria-hidden="true"></span>город</span> <span class="list-key-item"><span class="dot route" aria-hidden="true"></span>маршрут</span> <span><i>курсивом</i> — в планах</span></p>
     <div id="entryList" data-mtab="list"></div>
 
     <!-- «Поездки» (v3.19): карточки от новых к старым, строятся при первом открытии (44b-trips.js) -->
@@ -686,17 +688,22 @@ window.addEventListener('unhandledrejection', function(e){
         <span>Легенда</span><span class="legend-chevron">▾</span>
       </button>
       <div class="legend-body" id="legendBody">
-        <div><span class="dot country"></span> Страна (заливка)</div>
-        <div><span class="dot city"></span> Город (точка)</div>
-        <div><span class="dot route"></span> Маршрут</div>
-        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-style:italic;">пунктир — план / маршрут по прямой</div>
-        <div style="margin-top:4px;font-style:italic;">насыщенность заливки — число визитов</div>
-        <div style="margin-top:4px;font-style:italic;">🏠 синяя заливка — дом</div>
-        <div style="margin-top:4px;font-style:italic;" id="legendRuRegions">регионы России: заливка — были, штрих — проездом</div>
-        <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
-        <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
-        <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.19</div>
+        <!-- обозначения нарисованы теми же штрихами, что и на карте (v3.20): точки по дуге — перелёт,
+             штрих без заливки — «хочу посетить», длинный штрих по линии — маршрут по прямой -->
+        <ul class="legend-keys">
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><rect class="lg-country" x="6" y="2" width="16" height="10" rx="2"/></svg><span>Страна — заливка, ярче — чаще</span></li>
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><circle class="lg-city" cx="14" cy="7" r="4.5"/></svg><span>Город — точка</span></li>
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><path class="lg-route" d="M2 10 9 5l6 4 11-6"/></svg><span>Маршрут — линия</span></li>
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><path class="lg-flight" d="M2 12Q14 -3 26 12"/></svg><span>Перелёт — точки по дуге</span></li>
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><path class="lg-straight" d="M2 7h24"/></svg><span>Маршрут по прямой — без дорог</span></li>
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><rect class="lg-plan" x="6" y="2" width="16" height="10" rx="2"/></svg><span id="legendPlanText">Хочу посетить — штрих без заливки</span></li>
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><rect class="lg-home" x="6" y="2" width="16" height="10" rx="2"/></svg><span id="legendHomeText">Дом — синяя заливка</span></li>
+        </ul>
+        <p class="legend-note" id="legendRuRegions">регионы России: заливка — были, штрих — проездом</p>
+        <p class="legend-note" id="legendHeat" style="display:none;">тепловая карта: ярче — чаще; клетки — исследованные квадраты</p>
+        <p class="legend-note">нажмите на страну — название и флаг</p>
+        <!-- лицензии и номер версии — в окне «Источники», а не в теле легенды (v3.20) -->
+        <button type="button" class="legend-sources" id="legendSourcesBtn" aria-haspopup="dialog">Источники</button>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -965,6 +972,26 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div class="modal-sub" id="changelogSummary"></div>
     <div class="table-wrap"><div class="u-pad-modal" id="changelogBody"></div></div>
+  </div>
+</div>
+
+<!-- источники данных и номер версии (v3.20): раньше лежали в теле легенды -->
+<div class="modal-overlay" id="sourcesModal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+  <div class="modal-panel import-mode-panel">
+    <div class="modal-header">
+      <h2 id="sourcesTitle">Источники</h2>
+      <button id="closeSourcesModal" title="Закрыть" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="u-pad-modal sources-body">
+      <ul class="legend-credits">
+        <li>Флаги — <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0</li>
+        <li>Города — Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0</li>
+        <li>Границы стран — Natural Earth</li>
+        <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
+        <li>Подложки карты — подписаны в правом нижнем углу карты</li>
+      </ul>
+      <p class="sources-version">Версия <span id="legendVersion">v3.20</span></p>
+    </div>
   </div>
 </div>
 

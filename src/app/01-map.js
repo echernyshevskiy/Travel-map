@@ -176,6 +176,8 @@ function setBasemap(mode, opts) {
   if (plainBaseLayer && map.hasLayer(plainBaseLayer)) map.removeLayer(plainBaseLayer);
   hideVectorBasemap();
   basemapMode = mode;
+  // у «Подробной» свой тёмный стиль — фильтр тёмной темы для растров ей не нужен (v3.20)
+  document.getElementById('map').classList.toggle('vector-base', mode === 'vector');
   if (mode === 'vector') {
     document.getElementById('map').classList.remove('plain-base');
     showVectorBasemap().catch(err => {

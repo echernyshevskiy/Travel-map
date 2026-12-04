@@ -32,6 +32,11 @@ function applyReadOnlyUI() {
     const d = BAKED_SAVED_AT ? new Date(BAKED_SAVED_AT) : null;
     if (d && !isNaN(d)) legendVersion.textContent += ' · данные от ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
   }
+  // легенда — для зрителя: «хочу посетить» и «дом» здесь чужие (v3.20)
+  const planText = document.getElementById('legendPlanText');
+  if (planText) planText.textContent = 'В планах автора — штрих без заливки';
+  const homeText = document.getElementById('legendHomeText');
+  if (homeText) homeText.textContent = 'Дом автора — синяя заливка';
   if (!/только просмотр/i.test(document.title)) document.title += ' · только просмотр';
 }
 
@@ -356,6 +361,24 @@ function mapIsCramped() {
     const next = !legend.classList.contains('collapsed');
     apply(next);
     prefSet(KEY, next ? '1' : '0');
+  });
+})();
+
+// «Источники» (v3.20): лицензии данных и номер версии — в окне по тихой ссылке
+// из легенды, а не мелким текстом в её теле. «Назад», Esc и фокус — общие (32a).
+(function setupSourcesDialog() {
+  const modal = document.getElementById('sourcesModal');
+  const open = document.getElementById('legendSourcesBtn');
+  if (!modal || !open) return;
+  const close = () => {
+    modal.style.display = 'none';
+  };
+  open.addEventListener('click', () => {
+    modal.style.display = 'flex';
+  });
+  document.getElementById('closeSourcesModal').addEventListener('click', close);
+  modal.addEventListener('click', e => {
+    if (e.target === modal) close();
   });
 })();
 

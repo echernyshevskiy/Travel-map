@@ -6,6 +6,12 @@ let storyRouteLayers = {}; // entry.id -> L.Polyline of its real track, so route
 let storyObserver = null;
 let storyFlightTimer = null;
 
+// линия поездки «по порядку остановок» — ржавый карандаш текущей темы (v3.20):
+// в тёмной теме тот же светлый тон, что у точек, а не тёмная ржавчина на тёмной карте
+function tripPathInk() {
+  return pinCanvas('#A6592E');
+}
+
 function ensureStoryMap() {
   if (storyMap) return storyMap;
   storyMap = L.map('storyMap', { zoomControl: false, attributionControl: false, worldCopyJump: true });
@@ -35,7 +41,7 @@ function openTripStory(tripName) {
     const flag = e.type === 'country' || e.type === 'city' ? countryFlag(e.countryKey) : '';
     html += `
       <div class="story-card" data-entry-id="${e.id}" ${point ? `data-lat="${point[0] /* html-ok: координаты — числа */}" data-lng="${point[1] /* html-ok: координаты — числа */}"` : ''}>
-        ${photo ? `<img src="${escapeAttr(safeUrl(photo))}" class="story-card-img" loading="lazy" data-photo>` : `<div class="story-card-swatch" style="background:${e.color};"></div>`}
+        ${photo ? `<img src="${escapeAttr(safeUrl(photo))}" class="story-card-img" loading="lazy" data-photo>` : `<div class="story-card-swatch" style="background:${pinPaint(e.color)};"></div>`}
         <div class="story-card-body">
           <div class="story-card-step">Остановка ${i + 1} из ${entries.length} · ${typeLabel}</div>
           <h3>${flag ? flag + ' ' : ''}${escapeHtml(e.name)}</h3>
@@ -74,17 +80,20 @@ function openTripStory(tripName) {
         .forEach(e => {
           const coords = getEntryCoords(e);
           if (coords.length < 2) return;
+          // цвета и рисунок — как на большой карте, с учётом темы (v3.20)
           storyRouteLayers[e.id] = L.polyline(entryDrawCoords(e), {
-            color: e.color,
-            weight: 3,
+            color: pinCanvas(e.color),
+            weight: isFlight(e) ? 2.6 : 3,
             opacity: 0.9,
-            dashArray: isFlight(e) ? '2,7' : e.isEstimated ? '8,5' : null
+            lineCap: 'round',
+            dashArray: isFlight(e) ? FLIGHT_DASH : e.isEstimated ? STRAIGHT_DASH : null
           }).addTo(storyMap);
         });
       if (points.length) {
-        storyPathLayer = L.polyline(points, { color: '#A6592E', weight: 2, dashArray: '6,7', opacity: 0.8 }).addTo(storyMap);
+        const ink = tripPathInk();
+        storyPathLayer = L.polyline(points, { color: ink, weight: 2, dashArray: '6,7', opacity: 0.8 }).addTo(storyMap);
         storyMarkersLayer = L.layerGroup(
-          points.map(p => L.circleMarker(p, { radius: 5, color: '#2B3B2E', weight: 1.5, fillColor: '#A6592E', fillOpacity: 1 }))
+          points.map(p => L.circleMarker(p, { radius: 5, color: themeInk('--pin-ring', '#2B3B2E'), weight: 1.5, fillColor: ink, fillOpacity: 1 }))
         ).addTo(storyMap);
         storyMap.fitBounds(L.latLngBounds(points), { padding: [40, 40] });
       }
@@ -196,7 +205,7 @@ function focusTrip(tripName) {
     .map(getEntryRepresentativePoint)
     .filter(Boolean);
   if (points.length >= 2) {
-    tripPathLayer = L.polyline(points, { color: '#A6592E', weight: 2, opacity: 0.75, dashArray: '6,7' }).addTo(map);
+    tripPathLayer = L.polyline(points, { color: tripPathInk(), weight: 2, opacity: 0.75, dashArray: '6,7' }).addTo(map);
   }
 }
 

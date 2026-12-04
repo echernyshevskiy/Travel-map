@@ -37,7 +37,7 @@ test('светлая тема: дом и регионы — синие черн�
     homeFill: '#2a6a9e',
     regionFill: '#2a6a9e'
   });
-  await expect(page.getByText('синяя заливка — дом')).toBeAttached();
+  await expect(page.getByText('Дом — синяя заливка')).toBeAttached();
   await expectNoErrors(errors);
 });
 

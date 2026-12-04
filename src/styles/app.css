@@ -82,11 +82,22 @@
   /* Цвета, которые не зависят от темы (B5). В правилах ниже — только var(…);
      цвет с прозрачностью — rgb(var(--…-rgb) / 0.25). Проверка — scripts/style-check.mjs. */
   --map-sea: #cfe0dc; /* вода на контурной подложке (в тёмной теме — своя) */
-  --map-sea-day: #cfe0dc; /* вода под светлой подложкой мини-карт */
   --map-ink: #2b3b2e; /* подписи на мини-картах */
   --map-scale-line: #6e6547;
   --medal-gold: #c9a227;
+  /* значок группы отметок: светлая тема — тёмный мох со сливками, тёмная — светлый мох
+     с тёмными цифрами (v3.20: тёмные кружки на тёмной подложке не читались) */
   --cluster-fill: #3f5240;
+  --cluster-ink: #f3ecd8;
+  --cluster-ring: #2b3b2e;
+  --cluster-halo-rgb: 231 223 199;
+  /* Подложки-растры (OSM, рельеф) красятся фильтром, а не другими плитками:
+     новых внешних адресов не нужно, а фильтр на панели плиток — одна операция
+     для всей панели, без перерисовки слоёв. «Подробная» (MapLibre) лежит в той же
+     панели, но у неё свой тёмный стиль — свой фильтр. */
+  --tile-filter: sepia(0.35) saturate(0.75) brightness(1.03) contrast(0.95);
+  --tile-filter-mini: sepia(0.22) saturate(0.85) brightness(1.02);
+  --vector-filter: sepia(0.35) saturate(0.75) brightness(1.03) contrast(0.95);
   --heart: #d9704f; /* «любимый» в списке */
   --cream: #f3ecd8;
   --print-border: #ccc;
@@ -153,6 +164,16 @@
   --map-sea: #18201e;
   --plain-land-fill: #2a2b20;
   --plain-land-stroke: #4a4936;
+  --cluster-fill: #7a9686;
+  --cluster-ink: #14150f;
+  --cluster-ring: #e8e0c8;
+  --cluster-halo-rgb: 20 21 15;
+  /* «ночной атлас» (v3.20): светлую плитку выворачиваем в тёмную (invert + поворот
+     тона, чтобы вода осталась синеватой), затем тонируем сепией в тёплую оливу.
+     Раньше было только приглушение — светло-серая плита между тёмными панелями. */
+  --tile-filter: invert(1) hue-rotate(180deg) sepia(0.4) saturate(0.6) brightness(0.8) contrast(0.95);
+  --tile-filter-mini: invert(1) hue-rotate(180deg) sepia(0.4) saturate(0.6) brightness(0.8) contrast(0.95);
+  --vector-filter: sepia(0.25) saturate(0.6) brightness(0.75) contrast(1.05);
 }
 /* Контурная подложка в тёмной теме тоже тёмная — раньше оставалась светлой
    (цвет воды --map-sea меняется вместе с темой) */
@@ -177,9 +198,6 @@
 }
 .leaflet-touch .leaflet-bar {
   border-color: var(--line);
-}
-[data-theme='dark'] .leaflet-tile-pane {
-  filter: sepia(0.25) saturate(0.6) brightness(0.75) contrast(1.05);
 }
 .leaflet-popup-content-wrapper {
   background: var(--panel);
@@ -835,22 +853,103 @@ textarea {
   max-width: min(280px, calc(100% - 32px));
   box-sizing: border-box;
 }
-/* Правило рассчитано на строки легенды. После добавления сворачивания
-     содержимое обёрнуто в .legend-body — этот контейнер тоже подпадал под
-     селектор, становился flex-строкой и выстраивал всю легенду в ряд:
-     она не переносилась, вылезала за экран и заставляла браузер уменьшать
-     масштаб всей страницы. Ограничиваем селектор прямыми потомками тела. */
-.legend-body > div {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-.legend-body > div:first-child {
-  margin-top: 0;
-}
 .legend-body {
   display: block;
+}
+/* Обозначения (v3.20): образец нарисован тем же штрихом, что и на карте —
+   точки по дуге (перелёт), штрих без заливки (план), длинный штрих (по прямой).
+   Цвета — те же переменные точек, поэтому в тёмной теме образцы светлеют вместе
+   с картой. Слова — Garamond: тут читают, а не считают. */
+.legend-keys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.legend-keys li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-text);
+  line-height: 1.3;
+}
+.lg-sw {
+  flex: none;
+  width: 28px;
+  height: 14px;
+  overflow: visible;
+}
+.lg-country {
+  fill: color-mix(in srgb, var(--pin-rust) 45%, transparent);
+  stroke: var(--pin-rust);
+  stroke-width: 1.5;
+}
+.lg-city {
+  fill: var(--pin-moss);
+  stroke: var(--pin-ring);
+  stroke-width: 2;
+}
+.lg-route,
+.lg-flight,
+.lg-straight {
+  fill: none;
+  stroke: var(--pin-moss);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lg-route {
+  stroke-width: 3;
+}
+.lg-flight {
+  stroke-width: 2.6;
+  stroke-dasharray: 0.1 6; /* как FLIGHT_DASH в 09-layers.js */
+}
+.lg-straight {
+  stroke-width: 3;
+  stroke-linecap: butt;
+  stroke-dasharray: 8 5;
+}
+.lg-plan {
+  fill: none;
+  stroke: var(--pin-rust);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.lg-home {
+  fill: color-mix(in srgb, var(--map-home) 18%, transparent);
+  stroke: var(--map-home);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+.legend-note {
+  margin: 4px 0 0;
+  font-family: var(--font-text);
+  font-style: italic;
+  line-height: 1.35;
+}
+.legend-keys + .legend-note {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+/* тихая ссылка на лицензии и номер версии — окно «Источники» */
+.legend-sources {
+  display: block;
+  margin-top: 6px;
+  padding: 4px 0 0;
+  min-height: 24px;
+  background: none;
+  border: none;
+  font-family: var(--font-text);
+  font-size: var(--fs-1);
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.legend-sources:hover {
+  color: var(--text);
 }
 .color-row {
   display: flex;
@@ -879,7 +978,7 @@ textarea {
 }
 .color-sw.is-default {
   width: auto;
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 0 10px 0 30px;
   font-family: var(--font-text);
   font-size: var(--fs-3);
@@ -1184,16 +1283,42 @@ body.friend-welcome:not(.quiz-map) .map-glance {
   padding: 9px 20px;
   font-size: var(--fs-4);
 }
-.legend-body > div.legend-credits {
-  display: block;
-  margin-top: 6px;
-  padding-top: 5px;
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-1);
-  color: var(--text-dim); /* было opacity 0,55 — 2,4 : 1 */
-  line-height: 1.5;
-  /* источники читают, а не считают: латинские названия машинкой пестрили */
+/* окно «Источники» (v3.20): лицензии и номер версии, без прозрачности —
+   контраст не ниже 4,5 : 1 (раньше в легенде было 2,4 : 1 из-за opacity) */
+.legend-credits {
+  margin: 0;
+  padding: 0 0 0 18px;
   font-family: var(--font-text);
+  font-size: var(--fs-3);
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+.sources-version {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+  color: var(--text-dim);
+}
+/* ключ значков над списком (v3.20) */
+.list-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 6px 18px 2px;
+  font-family: var(--font-text);
+  font-size: var(--fs-1);
+  color: var(--text-dim);
+}
+.list-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.list-key .dot {
+  margin-top: 0;
 }
 /* подписи на контурной карте */
 .leaflet-label-pane {
@@ -1374,9 +1499,6 @@ details.sea-all > summary {
   border: 1px solid var(--text-dim);
   background: var(--panel);
   flex: none;
-}
-.legend .dot {
-  margin: 0;
 }
 .toast {
   position: fixed;
@@ -1866,7 +1988,7 @@ details.sea-all > summary {
   left: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 4px;
   box-shadow: 0 6px 20px rgb(var(--ink-rgb) / 0.22);
   z-index: var(--z-header-menu);
   min-width: 190px;
@@ -1993,7 +2115,7 @@ details.sea-all > summary {
   gap: 6px;
   padding: 4px 4px 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 20px;
   font-size: var(--fs-3);
   background: var(--panel);
 }
@@ -2370,7 +2492,7 @@ details.sea-all > summary {
 .recap-card {
   background: var(--panel-raised);
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 4px;
   padding: 12px 13px;
 }
 .recap-num {
@@ -2773,23 +2895,22 @@ details.sea-all > summary {
 .tp-mini-map {
   position: absolute;
   inset: 0;
-  background: var(--map-sea-day); /* под светлой подложкой — в обеих темах */
+  /* вода, пока плитки грузятся (или без сети): подложка теперь следует теме (v3.20) */
+  background: var(--map-sea);
 }
 .tp-route-map.plain .tp-mini-map {
   background: var(--map-sea);
 }
 /* рельеф чуть приглушаем в тон бумаге */
 .tp-mini-map .leaflet-tile-pane {
-  filter: sepia(0.22) saturate(0.85) brightness(1.02);
-}
-[data-theme='dark'] .tp-mini-map .leaflet-tile-pane {
-  filter: sepia(0.25) saturate(0.7) brightness(0.72) contrast(1.05);
+  filter: var(--tile-filter-mini);
 }
 .tp-mini-map .leaflet-control-attribution {
   font-size: var(--fs-1);
   line-height: 1.2;
   padding: 0 4px;
-  background: rgb(var(--cream-rgb) / 0.75);
+  /* фон плашки по теме (v3.20): сливочный фон под светлым текстом тёмной темы не читался */
+  background: var(--overlay);
 }
 .tp-map-label {
   background: rgb(var(--cream-rgb) / 0.88);
@@ -3150,7 +3271,7 @@ details.sea-all > summary {
   font-family: var(--font-figures);
   font-size: var(--fs-1);
   padding: 2px 7px;
-  border-radius: 10px;
+  border-radius: 20px;
   white-space: nowrap;
   border: 1px solid var(--line);
   color: var(--text-dim);
@@ -3557,7 +3678,7 @@ label.gtl-row small {
   z-index: var(--z-map-chip);
   background: var(--overlay);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 5px 8px 5px 12px;
   font-size: var(--fs-3);
   display: flex;
@@ -3724,7 +3845,7 @@ label.gtl-row small {
   font-family: var(--font-figures);
   font-size: var(--fs-1);
   padding: 1px 6px;
-  border-radius: 10px;
+  border-radius: 20px;
   border: 1px solid var(--sage);
   color: var(--sage);
 }
@@ -3930,7 +4051,7 @@ label.gtl-row small {
 .race-share {
   display: inline-block;
   padding: 1px 6px;
-  border-radius: 9px;
+  border-radius: 20px;
   font-family: var(--font-figures);
   font-size: var(--fs-1);
   border: 1px solid var(--line);
@@ -3966,7 +4087,7 @@ label.gtl-row small {
   margin-top: 10px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--panel-raised);
 }
 .race-form-grid {
@@ -4315,7 +4436,7 @@ label.gtl-row small {
   font-weight: 700;
   background: var(--amber);
   color: var(--on-accent);
-  border-radius: 9px;
+  border-radius: 20px;
   padding: 1px 6px;
   vertical-align: middle;
 }
@@ -4348,7 +4469,7 @@ label.gtl-row small {
   font-size: var(--fs-1);
   background: var(--amber-dim);
   color: var(--on-accent);
-  border-radius: 10px;
+  border-radius: 20px;
   padding: 1px 8px;
 }
 .diag-count-badge.ok {
@@ -5147,6 +5268,8 @@ label.gtl-row small {
 #storyMap {
   width: 100%;
   height: 100%;
+  /* без этого — серый фон Leaflet светлой плитой в тёмной теме, пока грузятся плитки */
+  background: var(--map-sea);
 }
 .story-feed {
   flex: 1;
@@ -5170,7 +5293,7 @@ label.gtl-row small {
   margin: 0 auto 44px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
   opacity: 0.45;
   transition: opacity 0.45s ease;
@@ -5238,7 +5361,10 @@ label.gtl-row small {
   }
 }
 .leaflet-tile-pane {
-  filter: sepia(0.35) saturate(0.75) brightness(1.03) contrast(0.95);
+  filter: var(--tile-filter);
+}
+#map.vector-base .leaflet-tile-pane {
+  filter: var(--vector-filter);
 }
 .type-toggle.type-locked .type-btn:not(.active) {
   opacity: 0.4;
@@ -5637,9 +5763,8 @@ body.tl-foldable.tl-folded .tl-open-btn {
   .map-glance .glance-num {
     font-size: var(--fs-5);
   }
-  .legend-body > div {
-    gap: 5px;
-    margin-top: 3px;
+  .legend-keys {
+    gap: 3px;
   }
   .map-controls {
     top: 10px;
@@ -5701,7 +5826,7 @@ body.tl-foldable.tl-folded .tl-open-btn {
     bottom: 12px;
     top: auto;
     min-width: 0;
-    border-radius: 8px;
+    border-radius: 6px;
     box-shadow: 0 -6px 28px rgb(var(--shade-rgb) / 0.35);
     z-index: var(--z-menu-phone);
   }
@@ -6031,7 +6156,7 @@ body.tl-foldable.tl-folded .tl-open-btn {
   display: inline-block;
   margin-top: 4px;
   padding: 2px 10px;
-  border-radius: 12px;
+  border-radius: 20px;
   background: var(--amber);
   color: var(--on-accent);
   font-size: var(--fs-2);
@@ -6089,7 +6214,7 @@ body.quiz-map .compass-rose {
   width: min(440px, calc(100% - 24px));
   background: var(--overlay);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 4px;
   box-shadow: 0 4px 18px rgb(var(--shade-rgb) / 0.25);
   padding: 10px 14px;
   text-align: center;
@@ -6235,6 +6360,7 @@ body.mnav #listSwitch button span {
   font-size: var(--fs-2); /* без прозрачности (v3.18): контраст был 2,97 / 3,24 */
 }
 body.mnav.list-stats #mnavSearchSection,
+body.mnav.list-stats #listKey,
 body.mnav.list-stats #entryList {
   display: none !important;
 }
@@ -6243,6 +6369,14 @@ body.mnav:not(.list-stats) #mnavStatsSection {
 }
 body.mnav #mnavSearchSection {
   order: -2;
+}
+body.mnav #listKey {
+  order: -1;
+  padding: 4px 14px 0;
+}
+/* общее правило вкладки делает блок — ключу нужна строка с отступами между пунктами */
+body.mnav.mtab-list #sidebar > #listKey {
+  display: flex;
 }
 body.mnav #entryList {
   order: -1;
@@ -6689,7 +6823,7 @@ body.globe-mode .service-status {
   color: var(--text-dim);
   background: var(--overlay);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 20px;
   padding: 4px 10px;
   white-space: nowrap;
   transition: opacity 0.6s;
@@ -7349,6 +7483,9 @@ body.stabs.stab-stats #sidebar > #mnavStatsSection,
 body.stabs.stab-list #sidebar > #entryList {
   display: block;
 }
+body.stabs.stab-list #sidebar > #listKey {
+  display: flex;
+}
 /* список на компьютере листается сам, панель — нет: запас под «наверх» не нужен */
 body.stabs.stab-list #sidebar::after {
   display: none;
@@ -7440,19 +7577,19 @@ body.stabs.stab-list #sidebar::after {
   color: inherit;
 }
 
-/* значок группы отметок на карте (одинаковый в обеих темах) */
+/* значок группы отметок на карте; в тёмной теме — светлый мох (v3.20) */
 .cluster-icon {
   border-radius: 50%;
   background: var(--cluster-fill);
-  border: 1.5px solid var(--map-ink);
+  border: 1.5px solid var(--cluster-ring);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--cream);
+  color: var(--cluster-ink);
   font-family: var(--font-figures);
   font-weight: 700;
   font-size: var(--fs-1);
-  box-shadow: 0 0 0 2px rgb(var(--halo-rgb) / 0.7);
+  box-shadow: 0 0 0 2px rgb(var(--cluster-halo-rgb) / 0.7);
 }
 .cluster-s {
   width: 22px;
