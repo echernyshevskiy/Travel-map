@@ -3,6 +3,13 @@
 // подписи кнопок масштаба — по-русски (их читают и экранные чтецы)
 L.Control.Zoom.mergeOptions({ zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' });
 let map = L.map('map', { worldCopyJump: true, maxZoom: 18 });
+// Порядок Tab (v3.18): кнопки приближения — раньше точек на карте. Слои
+// стоят выше по z-index, поэтому на вид ничего не меняется.
+{
+  const mc = map.getContainer();
+  const cc = mc.querySelector('.leaflet-control-container');
+  if (cc) mc.insertBefore(cc, map.getPane('mapPane'));
+}
 const WORLD_VIEW_BOUNDS = [
   [-58, -170],
   [78, 170]
@@ -287,6 +294,17 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('map-full')) setMapFullscreen(false);
 });
 
+// Значок с именем для экранного диктора (v3.18): Leaflet делает точку кнопкой,
+// но не называет её. Подпись ставится один раз — при создании значка, без
+// лишней работы на перерисовках карты.
+const LabeledDivIcon = L.DivIcon.extend({
+  createIcon(oldIcon) {
+    const div = L.DivIcon.prototype.createIcon.call(this, oldIcon);
+    if (this.options.label) div.setAttribute('aria-label', this.options.label);
+    return div;
+  }
+});
+
 let cityCluster;
 try {
   cityCluster = L.markerClusterGroup({
@@ -300,10 +318,11 @@ try {
       // Светлый ореол тоже ужат с 3 до 2 px — он добавлялся к видимому размеру.
       const size = count < 10 ? 22 : count < 50 ? 27 : 32;
       const cls = count < 10 ? 's' : count < 50 ? 'm' : 'l'; // размер и шрифт — в стилях (.cluster-icon)
-      return L.divIcon({
-        html: `<div class="cluster-icon cluster-${cls}">${count}</div>`,
+      return new LabeledDivIcon({
+        html: `<div class="cluster-icon cluster-${cls}" aria-hidden="true">${count}</div>`,
         className: '',
-        iconSize: [size, size]
+        iconSize: [size, size],
+        label: clusterLabel(count)
       });
     }
   });

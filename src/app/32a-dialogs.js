@@ -124,10 +124,20 @@ function dialogFocusInitial(el) {
     }
   }
 }
+// Кнопка, открывшая окно, могла спрятаться вместе со своим меню («Итоги ▾» →
+// «Паспорт»): тогда фокус возвращается на кнопку самого меню (v3.18).
+function dialogOpenerFallback(opener) {
+  if (!opener || !opener.isConnected) return null;
+  if (opener.getClientRects().length) return opener;
+  const menu = opener.closest('.header-menu');
+  const trigger = menu && (document.querySelector('[aria-controls="' + menu.id + '"]') || menu.previousElementSibling);
+  return trigger && trigger.getClientRects().length ? trigger : null;
+}
 function dialogRestoreFocus(el, opener) {
   const a = document.activeElement;
   if (a && a !== document.body && !el.contains(a)) return; // фокус уже увели намеренно
-  if (!opener || !opener.isConnected || !opener.getClientRects().length) return;
+  opener = dialogOpenerFallback(opener);
+  if (!opener) return;
   try {
     opener.focus({ preventScroll: true });
   } catch (e) {

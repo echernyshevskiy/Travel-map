@@ -255,3 +255,17 @@ describe('badgeCount', () => {
     expect(badgeCount('5')).toBe('5');
   });
 });
+
+describe('pinLabel и clusterLabel (v3.18)', () => {
+  it('имя точки — «Город, год», у мечты — «в планах»', async () => {
+    const { pinLabel } = await import('../src/lib/format.js');
+    expect(pinLabel('Тбилиси', 2023, false)).toBe('Тбилиси, 2023');
+    expect(pinLabel('Токио', 2027, true)).toBe('Токио, в планах');
+    expect(pinLabel('  Казань ', null, false)).toBe('Казань');
+    expect(pinLabel('', 2020, false)).toBe('Без названия, 2020');
+  });
+  it('имя кластера — число отметок со склонением', async () => {
+    const { clusterLabel } = await import('../src/lib/format.js');
+    expect([1, 2, 5, 11, 21, 104].map(clusterLabel)).toEqual(['1 отметка', '2 отметки', '5 отметок', '11 отметок', '21 отметка', '104 отметки']);
+  });
+});

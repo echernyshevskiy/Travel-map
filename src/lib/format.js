@@ -70,6 +70,19 @@ export function fmtDelta(min) {
   );
 }
 
+// Имя точки на карте для экранного диктора (v3.18): «Тбилиси, 2023»,
+// у мечты — «Токио, в планах».
+export function pinLabel(name, year, wishlist) {
+  const parts = [String(name || '').trim() || 'Без названия'];
+  if (wishlist) parts.push('в планах');
+  else if (year) parts.push(String(year));
+  return parts.join(', ');
+}
+// Имя кластера: «12 отметок»
+export function clusterLabel(n) {
+  return n + ' ' + pluralRu(n, ['отметка', 'отметки', 'отметок']);
+}
+
 // Склонение после числа: pluralRu(21, ['страна', 'страны', 'стран']) → «страна».
 export function pluralRu(n, [one, few, many]) {
   const a = Math.abs(Math.trunc(Number(n) || 0)),

@@ -242,12 +242,12 @@ function renderTable() {
           .join(' · ') || '—'
       }</td>
       <td class="table-actions"><div class="table-actions-inner">
-        ${!READ_ONLY && entry.status === 'wishlist' ? `<button style="color:var(--amber);" title="Отметить как посещённое" aria-label="Отметить как посещённое" data-act="visit">✓</button>` : ''}
+        ${!READ_ONLY && entry.status === 'wishlist' ? `<button style="color:var(--amber);" title="Отметить как посещённое" aria-label="Отметить «${escapeAttr(entry.name || '')}» как посещённое" data-act="visit">✓</button>` : ''}
         ${
           READ_ONLY
             ? ''
-            : `<button title="Редактировать" aria-label="Редактировать" data-act="edit">✎</button>
-        <button title="Удалить" aria-label="Удалить" data-act="del">✕</button>`
+            : `<button title="Редактировать" aria-label="Редактировать «${escapeAttr(entry.name || '')}»" data-act="edit">✎</button>
+        <button title="Удалить" aria-label="Удалить «${escapeAttr(entry.name || '')}»" data-act="del">✕</button>`
         }
       </div></td>
     </tr>`);

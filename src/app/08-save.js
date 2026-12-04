@@ -240,7 +240,8 @@ document.getElementById('fieldMonth').addEventListener('change', () => {
   if (season) document.getElementById('fieldSeason').value = season;
 });
 
-document.getElementById('saveBtn').addEventListener('click', async () => {
+document.getElementById('saveBtn').addEventListener('click', async ev => {
+  const byKeyboard = ev.detail === 0;
   if (READ_ONLY) {
     toast(VIEW_ONLY_MSG);
     return;
@@ -357,6 +358,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     const saved = await saveData();
     exitEditMode();
     rebuildAll();
+    editReturnFocus(byKeyboard);
     if (saved) showUndoToast('Изменения сохранены');
     if (saved) celebrateNewStamps(stampsBefore);
     return;
@@ -584,7 +586,10 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     toast(countryAsk && countryAsk.entry ? `Добавлено вместе со страной: ${COUNTRY_RU[countryAsk.key] || countryAsk.key}` : 'Добавлено');
 });
 
-document.getElementById('cancelEditBtn').addEventListener('click', () => exitEditMode());
+document.getElementById('cancelEditBtn').addEventListener('click', ev => {
+  exitEditMode();
+  editReturnFocus(ev.detail === 0);
+});
 
 // Были ли изменения в форме правки — чтобы при уходе без «Сохранить» сказать,
 // что они не сохранились (без изменений сообщение было бы лишним).
@@ -600,6 +605,7 @@ let editDirty = false;
 // «Сохранить изменения» — её легко было перезаписать (v3.14).
 function leaveEditMode() {
   if (!editingId) return;
+  editOpener = null; // ушли в другое место сами — фокус уже там
   const dirty = editDirty;
   exitEditMode();
   if (dirty) toast('Правка отменена — изменения не сохранены');
@@ -633,7 +639,7 @@ function exitEditMode() {
   document.getElementById('fieldFavorite').checked = false;
   setFieldColor(DEFAULT_COLOR[currentType]);
   currentStatus = 'visited';
-  document.querySelectorAll('.type-btn[data-status]').forEach(b => b.classList.toggle('active', b.dataset.status === 'visited'));
+  document.querySelectorAll('.type-btn[data-status]').forEach(b => setChipActive(b, b.dataset.status === 'visited'));
   document.getElementById('fieldYear').value = new Date().getFullYear();
   document.getElementById('fieldMonth').value = ''; // сбрасывался не всегда — из-за этого месяц расходился с сезоном
   setFormDates('', '');
@@ -690,7 +696,7 @@ function nextTripOrder(tripName) {
 document.querySelectorAll('.chip[data-layer]').forEach(chip => {
   chip.addEventListener('click', () => {
     const t = chip.dataset.layer;
-    chip.classList.toggle('active');
+    setChipActive(chip, !chip.classList.contains('active'));
     if (activeLayerTypes.has(t)) activeLayerTypes.delete(t);
     else activeLayerTypes.add(t);
     applyFilters();

@@ -261,24 +261,31 @@ function renderQuizSetup() {
     quizSave(st);
   } // у регионов свои наборы
   const body = document.getElementById('quizBody');
+  // настройки перерисовываются при каждом выборе — фокус клавиатуры возвращаем на ту же кнопку
+  const fa = document.activeElement;
+  const keep = fa && body.contains(fa) ? ['qmode', 'qformat', 'qset'].find(k => fa.dataset[k] != null) : null;
+  const keepVal = keep ? fa.dataset[keep] : null;
   const pool = quizPool(st.mode, st.set);
   const rec = st.records[quizRecordKey(st.mode, st.format, st.set)];
   const stat = st.stats[st.mode];
   body.innerHTML = `
     <div class="quiz-label">Режим</div>
     <div class="quiz-modes">${Object.entries(QUIZ_MODES)
-      .map(([k, m]) => `<button class="quiz-mode${st.mode === k ? ' active' : ''}" data-qmode="${k}"><b>${m.title}</b><span>${m.sub}</span></button>`)
+      .map(
+        ([k, m]) =>
+          `<button type="button" class="quiz-mode${st.mode === k ? ' active' : ''}" aria-pressed="${st.mode === k}" data-qmode="${k}"><b>${m.title}</b><span>${m.sub}</span></button>`
+      )
       .join('')}</div>
     <div class="quiz-label">Формат</div>
     <div class="quiz-chips">
-      <div class="chip${st.format === 'round' ? ' active' : ''}" data-qformat="round">Раунд · ${QUIZ_ROUND} вопросов</div>
-      <div class="chip${st.format === 'marathon' ? ' active' : ''}" data-qformat="marathon">Марафон · до первой ошибки</div>
+      <button type="button" class="chip${st.format === 'round' ? ' active' : ''}" aria-pressed="${st.format === 'round'}" data-qformat="round">Раунд · ${QUIZ_ROUND} вопросов</button>
+      <button type="button" class="chip${st.format === 'marathon' ? ' active' : ''}" aria-pressed="${st.format === 'marathon'}" data-qformat="marathon">Марафон · до первой ошибки</button>
     </div>
     <div class="quiz-label">${st.mode === 'ruregion' ? 'Регионы' : 'Страны'}</div>
     <div class="quiz-chips">${sets
       .map(([k, label]) => {
         const n = quizPool(st.mode, k).length;
-        return `<div class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" data-qset="${k}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</div>`;
+        return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${k}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
       })
       .join('')}</div>
     <div class="quiz-record">
@@ -312,6 +319,10 @@ function renderQuizSetup() {
     })
   );
   document.getElementById('quizStartBtn').addEventListener('click', () => quizStart());
+  if (keep) {
+    const again = [...body.querySelectorAll('[data-' + keep + ']')].find(x => x.dataset[keep] === keepVal);
+    if (again) again.focus({ preventScroll: true });
+  }
 }
 function quizStart() {
   const st = quizStore();

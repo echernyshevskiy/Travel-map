@@ -137,7 +137,7 @@ function updateRuRegions(visibleVisited) {
     }
   }
   const chip = document.getElementById('ruRegionsChip');
-  if (chip) chip.classList.toggle('active', ruRegionsOn);
+  if (chip) setChipActive(chip, ruRegionsOn);
   const leg = document.getElementById('legendRuRegions');
   if (leg) leg.style.display = ruRegionsOn ? '' : 'none';
   // на шаре регионы рисуются по тому же состоянию

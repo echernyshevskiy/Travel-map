@@ -50,10 +50,11 @@ function repaintRouteInks() {
   if (ruRegionsLayer) ruRegionsLayer.setStyle(ruRegionStyle);
   updateRouteStops();
 }
-function cityIcon(color, favorite, isWishlist) {
+function cityIcon(color, favorite, isWishlist, label) {
   const c = pinPaint(color || DEFAULT_COLOR.city);
   if (isWishlist) {
-    return L.divIcon({
+    return new LabeledDivIcon({
+      label,
       className: '',
       html: `<div style="width:12px;height:12px;border-radius:50%;background:transparent;border:2px dashed ${c};"></div>`,
       iconSize: [12, 12],
@@ -61,7 +62,8 @@ function cityIcon(color, favorite, isWishlist) {
     });
   }
   if (favorite) {
-    return L.divIcon({
+    return new LabeledDivIcon({
+      label,
       className: '',
       // векторное сердце с тёмной обводкой — как у обычных точек, без размытой тени
       html: `<svg width="18" height="16" viewBox="0 0 18 16" style="display:block;overflow:visible;"><path d="M9 15.2C4.6 11.9 1 9 1 5.3 1 2.9 2.9 1 5.2 1c1.5 0 2.9.8 3.8 2 .9-1.2 2.3-2 3.8-2C15.1 1 17 2.9 17 5.3c0 3.7-3.6 6.6-8 9.9z" style="fill:${c};stroke:var(--pin-ring);" stroke-width="2" stroke-linejoin="round"/></svg>`,
@@ -69,7 +71,8 @@ function cityIcon(color, favorite, isWishlist) {
       iconAnchor: [9, 9]
     });
   }
-  return L.divIcon({
+  return new LabeledDivIcon({
+    label,
     className: '',
     html: `<div style="width:12px;height:12px;border-radius:50%;background:${c};border:2px solid var(--pin-ring);"></div>`,
     iconSize: [12, 12],
@@ -267,7 +270,8 @@ function sameCoords(a, b) {
 // всех сотен слоёв — 0,1–0,2 с на каждое сохранение при замедленном процессоре.
 function layerSignature(entry) {
   const base = [entry.type, entry.color, entry.status, entry.favorite ? 1 : 0, entry.name || ''];
-  if (entry.type === 'city') base.push(entry.lat, entry.lng);
+  if (entry.type === 'city')
+    base.push(entry.lat, entry.lng, entry.year); // год — в имени точки для диктора
   else if (entry.type === 'route') base.push(entry.isEstimated ? 1 : 0, entry.coordsEncoded ? entryGeomKey(entry) : JSON.stringify(getEntryCoords(entry)));
   else base.push(entry.countryKey, countryFillOpacity(entry.countryKey));
   return base.join('\u0001');
@@ -332,8 +336,12 @@ function syncLayers() {
         layer = L.polyline(entryDrawCoords(entry), { ...routeLineStyle(entry), pane: 'routePane', renderer: routeRenderer });
         layer.__geomKey = entryGeomKey(entry);
       } else if (entry.type === 'city') {
-        // title — имя точки для экранного диктора и подсказка при наведении
-        layer = L.marker([entry.lat, entry.lng], { icon: cityIcon(entry.color, entry.favorite, isWishlist), title: entry.name || '', alt: entry.name || '' });
+        // title — подсказка при наведении; имя для диктора («Казань, 2022») — в значке (v3.18)
+        layer = L.marker([entry.lat, entry.lng], {
+          icon: cityIcon(entry.color, entry.favorite, isWishlist, pinLabel(entry.name, entry.year, isWishlist)),
+          title: entry.name || '',
+          alt: entry.name || ''
+        });
       } else {
         // country
         const geom = getCountryGeometry(entry.countryKey);
@@ -360,7 +368,7 @@ function syncLayers() {
       } else if (entry.type === 'city') {
         layer.setLatLng([entry.lat, entry.lng]);
         layer.options.title = layer.options.alt = entry.name || '';
-        layer.setIcon(cityIcon(entry.color, entry.favorite, isWishlist));
+        layer.setIcon(cityIcon(entry.color, entry.favorite, isWishlist, pinLabel(entry.name, entry.year, isWishlist)));
       } else {
         // у записи могла смениться страна — тогда и контур нужен другой
         if (layer.__countryKey !== entry.countryKey) {
