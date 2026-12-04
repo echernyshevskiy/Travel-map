@@ -222,8 +222,8 @@ function readFormContext() {
     month: parseInt(document.getElementById('fieldMonth').value) || undefined,
     purpose: document.getElementById('fieldPurpose').value,
     company,
-    community: company === 'group' ? document.getElementById('fieldCommunity').value || undefined : undefined,
-    season: document.getElementById('fieldSeason').value,
+    community: formCommunityValue(),
+    season: document.getElementById('fieldSeason').value || undefined,
     trip: document.getElementById('fieldTrip').value.trim()
   };
 }

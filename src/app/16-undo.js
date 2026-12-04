@@ -10,6 +10,7 @@ function showUndoToast(message) {
   const t = document.getElementById('toast');
   t.innerHTML = `<span class="toast-text">${escapeHtml(message)}</span><button type="button" id="undoDeleteBtn" class="toast-undo">Отменить</button>`;
   t.classList.add('has-undo');
+  placeToast();
   t.style.display = 'flex';
   document.getElementById('undoDeleteBtn').addEventListener('click', undoLastAction);
   clearTimeout(t._timer);

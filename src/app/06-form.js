@@ -20,6 +20,56 @@ function updateCommunityVisibility() {
   const company = document.getElementById('fieldCompany').value;
   document.getElementById('communityField').style.display = company === 'group' ? 'block' : 'none';
   if (company !== 'group') document.getElementById('fieldCommunity').value = '';
+  else fillCommunitySelect();
+  updateCommunityNewRow();
+}
+// Сообщество в форме (v3.22): «Не указано», сообщества, которые уже есть в
+// записях, и «+ своё сообщество» — поле для названия. Вшитого списка нет: у
+// нового человека были чужие клубы. Варианты кэшированы по версии данных
+// (communityOpts, 10-popups.js), список пересобирается, только когда они сменились.
+const COMMUNITY_NEW = '__new__';
+let communitySelectOpts = null;
+function fillCommunitySelect(want) {
+  const sel = document.getElementById('fieldCommunity');
+  const opts = communityOpts();
+  const value = want !== undefined ? want : sel.value;
+  if (opts !== communitySelectOpts) {
+    communitySelectOpts = opts;
+    sel.replaceChildren(
+      ...[['', 'Не указано'], ...opts.map(o => [o.key, o.ru]), [COMMUNITY_NEW, '+ своё сообщество']].map(([v, text]) => {
+        const o = document.createElement('option');
+        o.value = v;
+        o.textContent = text;
+        return o;
+      })
+    );
+  }
+  // значение, которого ещё нет в записях (только что введённое своё), — отдельным
+  // вариантом; при следующей смене данных список соберётся заново
+  if (value && value !== COMMUNITY_NEW && !opts.some(o => o.key === value)) {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = communityLabel(value) || value;
+    sel.insertBefore(o, sel.lastElementChild);
+    communitySelectOpts = null;
+  }
+  sel.value = value || '';
+  updateCommunityNewRow();
+}
+function updateCommunityNewRow(focus) {
+  const isNew = document.getElementById('fieldCommunity').value === COMMUNITY_NEW;
+  const input = document.getElementById('fieldCommunityNew');
+  document.getElementById('communityNewRow').hidden = !isNew;
+  if (!isNew) input.value = '';
+  else if (focus) input.focus();
+}
+// сообщество из формы для записи: undefined — не указано; своё — введённым
+// названием (или значением уже существующего сообщества с таким названием)
+function formCommunityValue() {
+  if (document.getElementById('fieldCompany').value !== 'group') return undefined;
+  const v = document.getElementById('fieldCommunity').value;
+  if (v === COMMUNITY_NEW) return communityValueFor(document.getElementById('fieldCommunityNew').value, communityOpts()) || undefined;
+  return v || undefined;
 }
 // Переключение формы под тип записи. Вынесено из обработчика клика: при правке
 // записи вкладку надо переключать программно — раньше форма оставалась на
@@ -71,11 +121,12 @@ function updateFormMoreSummary() {
   if (!row || !box) return;
   row.hidden = !box.hidden;
   if (row.hidden) return;
-  const community = document.getElementById('fieldCompany').value === 'group' && document.getElementById('fieldCommunity').value;
+  const community = communityLabel(formCommunityValue());
   const parts = [
     selectedOptionText('fieldPurpose'),
-    community ? selectedOptionText('fieldCommunity') : selectedOptionText('fieldCompany'),
-    selectedOptionText('fieldSeason')
+    community || selectedOptionText('fieldCompany'),
+    // сезон «Не указан» (v3.22) в строке не называем
+    document.getElementById('fieldSeason').value ? selectedOptionText('fieldSeason') : ''
   ];
   document.getElementById('formMoreSummaryText').textContent = parts.filter(Boolean).join(' · ');
 }

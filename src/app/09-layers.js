@@ -465,8 +465,15 @@ function syncLayers() {
 // Поэтому перед перерисовкой чистим выбор от того, чего в данных больше нет.
 function pruneStaleFilters() {
   // раздел «Сообщество» прячется, когда сообществ нет ни у одной записи, —
-  // оставшийся от прежних данных выбор тогда отсеял бы всё, а снять его негде
-  if (activeCommunities.size && !allEntries.some(e => e.community)) activeCommunities.clear();
+  // оставшийся от прежних данных выбор тогда отсеял бы всё, а снять его негде.
+  // Варианты сообществ берутся из данных (v3.22): выбор сообщества, которого
+  // больше нет ни в одной записи, тоже снимаем — его чипа уже нет
+  if (activeCommunities.size) {
+    const have = new Set(allEntries.map(e => e.community).filter(Boolean));
+    [...activeCommunities].forEach(k => {
+      if (!have.has(k)) activeCommunities.delete(k);
+    });
+  }
   const years = new Set(allEntries.map(e => e.year));
   [...activeYears].forEach(y => {
     if (!years.has(y)) activeYears.delete(y);
@@ -549,7 +556,7 @@ function buildFilterChips() {
     ['monthChips', MONTHS, activeMonths, e => e.month],
     ['purposeChips', PURPOSES, activePurposes, e => e.purpose],
     ['companyChips', COMPANIES, activeCompanies, e => e.company],
-    ['communityChips', COMMUNITIES, activeCommunities, e => e.community],
+    ['communityChips', communityOpts(), activeCommunities, e => e.community],
     ['seasonChips', SEASONS, activeSeasons, e => e.season],
     ['statusChips', STATUSES, activeStatuses, e => e.status || 'visited']
   ].forEach(([id, options, active, field]) => buildFixedChips(id, options, active, allEntries.map(field)));

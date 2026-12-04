@@ -124,7 +124,7 @@ function activeFilterItems() {
     [activeMonths, MONTHS],
     [activePurposes, PURPOSES],
     [activeCompanies, COMPANIES],
-    [activeCommunities, COMMUNITIES],
+    [activeCommunities, communityOpts()],
     [activeSeasons, SEASONS],
     [activeActivities, ACTIVITIES],
     [activeStatuses, STATUSES]

@@ -6,9 +6,26 @@ function companyLabel(key) {
   const p = COMPANIES.find(p => p.key === key);
   return p ? p.ru : null;
 }
+// сообщество — название из данных (своё) или прежнее название старого ключа;
+// это пользовательский текст: в разметку — только через escapeHtml
 function communityLabel(key) {
-  const c = COMMUNITIES.find(c => c.key === key);
-  return c ? c.ru : null;
+  return communityName(key);
+}
+// то же, уже экранированное, — для разметки (null, если сообщества нет)
+function communityHtml(key) {
+  const name = communityName(key);
+  return name ? escapeHtml(name) : null;
+}
+// Варианты сообществ для формы и фильтра (v3.22) — из записей, а не вшитым
+// списком. Пересчитываются только при новой версии данных (dataVersion растёт
+// в rebuildAll) или другом массиве записей — не на каждое открытие формы.
+let communityOptsCache = null;
+function communityOpts() {
+  const c = communityOptsCache;
+  if (c && c.v === dataVersion && c.list === allEntries && c.n === allEntries.length) return c.opts;
+  const opts = communityOptions(allEntries);
+  communityOptsCache = { v: dataVersion, list: allEntries, n: allEntries.length, opts };
+  return opts;
 }
 function seasonLabel(key) {
   const p = SEASONS.find(p => p.key === key);
@@ -90,7 +107,7 @@ function buildPopup(entry) {
   const extras = [
     seasonLabel(entry.season),
     companyLabel(entry.company),
-    communityLabel(entry.community),
+    communityHtml(entry.community),
     entry.type === 'route' ? activityLabel(entry.activity) : null
   ].filter(Boolean);
   if (extras.length) html += `<br><span class="u-dim">${extras.join(' · ')}</span>`;

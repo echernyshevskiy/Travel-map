@@ -39,8 +39,18 @@ let timelinePlaying = false;
 let timelineTimer = null;
 let activeLayerTypes = new Set(['country', 'city', 'route']);
 
+// На компьютере сообщение встаёт под шапкой (v3.22): вверху по центру оно на
+// 2–3 с закрывало её кнопки. Низ шапки меряется при показе — шапка бывает в две
+// строки и прячется во весь экран; положение задаёт --toast-top (app.css).
+// На телефоне сообщение остаётся вверху: там своя переменная не нужна.
+function placeToast() {
+  const h = document.querySelector('body > header');
+  const bottom = h && h.offsetParent !== null ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
+  document.documentElement.style.setProperty('--header-bottom', bottom + 'px');
+}
 function toast(msg) {
   const t = document.getElementById('toast');
+  placeToast();
   // новое сообщение вытесняет «…Отменить»: отмена больше недоступна — доводим
   // прежнее действие до конца, а не бросаем его на полпути
   if (t._undo) finishUndo(false);

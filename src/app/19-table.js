@@ -222,7 +222,7 @@ function renderTable() {
       <td class="name-cell">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${entry.type === 'city' && entry.favorite ? '❤ ' : ''}${escapeHtml(entry.name)}</td>
       <td>${escapeHtml(whenLabel(entry))}</td>
       <td>${purposeLabel(entry.purpose)}</td>
-      <td>${companyLabel(entry.company) || '—'}${communityLabel(entry.community) ? ' · ' + communityLabel(entry.community) : ''}</td>
+      <td>${companyLabel(entry.company) || '—'}${communityHtml(entry.community) ? ' · ' + communityHtml(entry.community) : ''}</td>
       <td>${seasonLabel(entry.season) || '—'}</td>
       <td>${activityOrDist}</td>
       <td>${entry.status === 'wishlist' ? 'План' : 'Посещено'}</td>

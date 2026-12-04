@@ -259,11 +259,16 @@ function closeQuiz() {
 }
 function renderQuizSetup() {
   const st = quizStore();
-  const sets = st.mode === 'ruregion' ? QUIZ_REGION_SETS : QUIZ_SETS;
+  // у регионов свои наборы; наборы без единого вопроса («· 0») не показываем
+  // (v3.22): у пустой карты «Где я был» был неактивной кнопкой с нулём
+  const allSets = st.mode === 'ruregion' ? QUIZ_REGION_SETS : QUIZ_SETS;
+  const setSize = new Map(allSets.map(([k]) => [k, quizPool(st.mode, k).length]));
+  const nonEmpty = allSets.filter(([k]) => setSize.get(k) > 0);
+  const sets = nonEmpty.length ? nonEmpty : allSets;
   if (!sets.some(x => x[0] === st.set)) {
     st.set = sets[0][0];
     quizSave(st);
-  } // у регионов свои наборы
+  }
   const body = document.getElementById('quizBody');
   // настройки перерисовываются при каждом выборе — фокус клавиатуры возвращаем на ту же кнопку
   const fa = document.activeElement;
@@ -288,7 +293,7 @@ function renderQuizSetup() {
     <div class="quiz-label">${st.mode === 'ruregion' ? 'Регионы' : 'Страны'}</div>
     <div class="quiz-chips">${sets
       .map(([k, label]) => {
-        const n = quizPool(st.mode, k).length;
+        const n = +setSize.get(k);
         return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${escapeAttr(k)}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
       })
       .join('')}</div>

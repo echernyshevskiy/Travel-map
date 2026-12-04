@@ -432,11 +432,6 @@ const COMPANIES = [
   { key: 'friends', ru: 'Друзья' },
   { key: 'parents', ru: 'Родители' }
 ];
-const COMMUNITIES = [
-  { key: 'sila_territorii', ru: 'Сила Территории' },
-  { key: 'power_of_running', ru: 'Power of Running' },
-  { key: 'route_community', ru: 'Route Community' }
-];
 const SEASONS = [
   { key: 'winter', ru: 'Зима' },
   { key: 'spring', ru: 'Весна' },

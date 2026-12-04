@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.21
+  Версия: v3.22
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -369,16 +369,19 @@ window.addEventListener('unhandledrejection', function(e){
 
       <div id="communityField" style="display:none;">
         <label>Сообщество</label>
+        <!-- варианты — из сообществ, которые уже есть в записях (v3.22, 06-form.js) -->
         <select id="fieldCommunity">
           <option value="">Не указано</option>
-          <option value="sila_territorii">Сила Территории</option>
-          <option value="power_of_running">Power of Running</option>
-          <option value="route_community">Route Community</option>
+          <option value="__new__">+ своё сообщество</option>
         </select>
+        <div id="communityNewRow" hidden>
+          <input type="text" id="fieldCommunityNew" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Название сообщества" aria-label="Название своего сообщества">
+        </div>
       </div>
 
       <label>Сезон</label>
       <select id="fieldSeason">
+        <option value="">Не указан</option>
         <option value="winter">Зима</option>
         <option value="spring">Весна</option>
         <option value="summer">Лето</option>
@@ -1013,7 +1016,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.21</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.22</span></p>
     </div>
   </div>
 </div>

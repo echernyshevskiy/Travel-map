@@ -92,7 +92,8 @@ export const SAFE_CALLS = new Set([
   'quizFlag',
   'purposeLabel',
   'companyLabel',
-  'communityLabel',
+  // сообщество — текст из данных (v3.22): в разметку только так, экранированным
+  'communityHtml',
   'seasonLabel',
   'monthLabel',
   'activityLabel',
