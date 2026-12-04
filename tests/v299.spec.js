@@ -56,7 +56,9 @@ test('«✕» в списке: строка остаётся на месте, в
   await expectNoErrors(errors);
 });
 
-test('сообщение с отменой: кнопка под палец, на телефоне — внизу над вкладками', async ({ page }, info) => {
+// v3.21: на телефоне сообщение вверху по центру, как в DESIGN.md: внизу оно ложилось
+// на кнопки открытой формы («Отмена», «Сохранить»)
+test('сообщение с отменой: кнопка под палец, на телефоне — вверху, над вкладками не висит', async ({ page }, info) => {
   const { errors } = await openApp(page);
   await openList(page, info);
   await page.locator('.entry-row[data-entry-id="ci_so"] [data-act="del"]').click();
@@ -70,7 +72,7 @@ test('сообщение с отменой: кнопка под палец, на
     const bar = await page.locator('#mnavBar').boundingBox();
     const tb = await t.boundingBox();
     expect(tb.y + tb.height).toBeLessThanOrEqual(bar.y);
-    expect(tb.y).toBeGreaterThan(page.viewportSize().height / 2);
+    expect(tb.y).toBeLessThan(page.viewportSize().height / 4);
   }
   await btn.click();
   await expect.poll(() => ids(page)).toContain('ci_so');

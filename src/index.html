@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.20
+  Версия: v3.21
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -215,19 +215,21 @@ window.addEventListener('unhandledrejection', function(e){
       <div id="routeFields" style="display:none;">
         <label>Тип активности</label>
         <select id="fieldActivity">
+          <!-- по умолчанию — пешком (v3.21): «Бег» был личной настройкой владельца; так же сбрасывает форма после сохранения -->
+          <option value="hiking" selected>Хайкинг</option>
           <option value="running">Бег</option>
-          <option value="hiking">Хайкинг</option>
           <option value="cycling">Вело</option>
           <option value="roadtrip">Автотрип</option>
           <option value="flight">Перелёт</option>
         </select>
 
         <div id="terrainField" style="display:none;">
-          <label>Покрытие <span class="u-dim-italic">(определяется по набору высоты, можно исправить)</span></label>
+          <label for="fieldTerrain">Покрытие трассы</label>
           <select id="fieldTerrain">
             <option value="road">Шоссе</option>
             <option value="trail">Трейл</option>
           </select>
+          <div class="hint">Шоссе или трейл — угадывается по набору высоты: от 18 м на километр считается трейлом. Поправьте, если не так.</div>
         </div>
 
         <div id="hikingDaysField" style="display:none;">
@@ -278,7 +280,7 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
 
         <div id="gpxSourceFields">
-          <label>GPX-файл (экспорт из Coros)</label>
+          <label>GPX-файл с треком <span class="u-dim-italic">(из часов, телефона или навигатора)</span></label>
           <div class="file-drop" id="fileDrop">Нажмите, чтобы выбрать один или несколько .gpx файлов</div>
           <input type="file" id="gpxInput" accept=".gpx" multiple style="display:none;">
           <div class="hint">Название можно не писать. Если файлов несколько, каждый трек назовётся по файлу, а с названием — «Название — имя файла». Год, цель, компания, сезон, поездка и цвет — общие для всех.</div>
@@ -573,34 +575,51 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div class="section" id="mnavStatsSection" data-mtab="list">
       <p class="section-title">Статистика (с учётом фильтров)</p>
-      <div class="stat-grid">
-        <div class="stat-row"><span>Лет с поездками</span><b id="statYearsF">0</b></div>
-        <div class="stat-row"><span>Месяцев в пути</span><b id="statMonthsTraveledF">0</b></div>
-        <div class="stat-row"><span>Месяцев в пути подряд, рекорд</span><b id="statMonthsStreakF">0</b></div>
-        <div class="stat-row"><span>Самый долгий перерыв</span><b id="statGapF">—</b></div>
-        <div class="stat-row"><span>Посещено стран</span><b id="statCountriesF">0</b></div>
-        <div class="stat-row"><span title="доля стран и территорий из справочника, а не площади Земли">Доля стран мира</span><b id="statWorldPct">0%</b></div>
-        <div class="stat-row"><span>Посещено городов</span><b id="statCitiesF">0</b></div>
-        <div class="stat-row"><span>Регионов России</span><b id="statRuRegionsF">0</b></div>
-        <div class="stat-row" title="Город засчитывается морю, если до берега не больше 20 км; залив — своему морю"><span>Морей</span><b id="statSeasF">0</b></div>
-        <div class="stat-row" title="Океаны, на берегу которых есть отметки (не через их моря)"><span>Океанов на берегу</span><b id="statOceansF">0</b></div>
-        <div class="stat-row" title="Квадраты сетки около 1,5 км, через которые прошли треки"><span>Исследовано квадратов</span><b id="statSquaresF">0</b></div>
-        <div class="stat-row" title="Наибольший сплошной квадрат из исследованных клеток"><span>Наибольший квадрат</span><b id="statMaxSquareF">—</b></div>
-        <div class="stat-row"><span>Пробегано маршрутов</span><b id="statRunningF">0</b></div>
-        <div class="stat-row"><span>Пройдено маршрутов</span><b id="statHikingF">0</b></div>
-        <div class="stat-row"><span>Велозаездов</span><b id="statCyclingF">0</b></div>
-        <div class="stat-row"><span>Проехано маршрутов</span><b id="statRoadtripF">0</b></div>
-        <div class="stat-row"><span>Суммарный набор высоты</span><b id="statElevationF">0 м</b></div>
-        <div class="stat-row"><span>Самый длинный маршрут</span><b id="statLongestF">—</b></div>
-        <div id="flightStatsRows" hidden>
-          <div class="stat-row"><span>Перелётов</span><b id="statFlightsF">0</b></div>
-          <div class="stat-row" title="По дуге большого круга между аэропортами"><span>Километров в воздухе</span><b id="statFlightKmF">0</b></div>
+      <!-- сводка (v3.21): четыре блока, у каждого одно ведущее число; пояснения — строкой
+           на виду, а не только при наведении (на телефоне наведения нет) -->
+      <div class="stat-blocks">
+        <section class="stat-block" aria-labelledby="sbPlacesT">
+          <h3 class="stat-block-title" id="sbPlacesT">Страны и места</h3>
+          <div class="stat-lead"><span>Посещено стран</span><b id="statCountriesF">0</b></div>
+          <p class="stat-note"><b id="statWorldPct">0%</b> стран мира — доля стран и территорий справочника, а не площади Земли</p>
+          <div class="stat-row"><span>Посещено городов</span><b id="statCitiesF">0</b></div>
+          <div class="stat-row"><span>Регионов России</span><b id="statRuRegionsF">0</b></div>
+          <div class="stat-row"><span>Морей</span><b id="statSeasF">0</b></div>
+          <div class="stat-row"><span>Океанов на берегу</span><b id="statOceansF">0</b></div>
+          <p class="stat-note">Море засчитывается, если город не дальше 20 км от берега; океан — только по своему берегу, не через моря.</p>
+          <div class="stat-row"><span>Самая дальняя точка<small class="stat-sub">от дома: <span id="statHomeF"></span></small></span><b id="statFarthestF">—</b></div>
+        </section>
+        <section class="stat-block" aria-labelledby="sbTimeT">
+          <h3 class="stat-block-title" id="sbTimeT">Время в пути</h3>
+          <div class="stat-lead"><span>Месяцев в пути</span><b id="statMonthsTraveledF">0</b></div>
+          <div class="stat-row"><span>Лет с поездками</span><b id="statYearsF">0</b></div>
+          <div class="stat-row"><span>Месяцев в пути подряд, рекорд</span><b id="statMonthsStreakF">0</b></div>
+          <div class="stat-row"><span>Самый долгий перерыв</span><b id="statGapF">—</b></div>
+        </section>
+        <section class="stat-block" aria-labelledby="sbRoutesT">
+          <h3 class="stat-block-title" id="sbRoutesT">Маршруты</h3>
+          <div class="stat-lead"><span>Километров по маршрутам</span><b id="statRouteKmF">0</b></div>
+          <div class="stat-split" role="list" aria-label="Маршрутов по видам">
+            <span role="listitem"><b id="statRunningF">0</b> бег</span>
+            <span role="listitem"><b id="statHikingF">0</b> пешком</span>
+            <span role="listitem"><b id="statCyclingF">0</b> вело</span>
+            <span role="listitem"><b id="statRoadtripF">0</b> авто</span>
+          </div>
+          <div class="stat-row"><span>Суммарный набор высоты</span><b id="statElevationF">0 м</b></div>
+          <div class="stat-row"><span>Самый длинный маршрут</span><b id="statLongestF">—</b></div>
+          <div class="stat-row"><span>Исследовано квадратов</span><b id="statSquaresF">0</b></div>
+          <div class="stat-row"><span>Наибольший квадрат</span><b id="statMaxSquareF">—</b></div>
+          <p class="stat-note">Квадрат — клетка сетки около 1,5 × 1,5 км, через которую прошёл трек (перелёты не в счёт). Наибольший квадрат — самый большой сплошной квадрат из таких клеток: 3×3 — девять клеток подряд.</p>
+        </section>
+        <section class="stat-block" id="flightStatsRows" aria-labelledby="sbFlightsT" hidden>
+          <h3 class="stat-block-title" id="sbFlightsT">Перелёты</h3>
+          <div class="stat-lead"><span>Перелётов</span><b id="statFlightsF">0</b></div>
+          <div class="stat-row"><span>Километров в воздухе</span><b id="statFlightKmF">0</b></div>
           <div class="stat-row"><span>Аэропортов</span><b id="statAirportsF">0</b></div>
           <div class="stat-row"><span>Самый длинный перелёт</span><b id="statLongestFlightF">—</b></div>
           <div class="stat-row"><span>Чаще всего летали</span><b id="statTopFlightF">—</b></div>
-        </div>
-        <div class="stat-row"><span>Дом</span><b id="statHomeF"></b></div>
-        <div class="stat-row"><span>Самая дальняя точка</span><b id="statFarthestF">—</b></div>
+          <p class="stat-note">Километры — по дуге большого круга между аэропортами; в «Маршруты» перелёты не входят.</p>
+        </section>
       </div>
 
       <p class="section-title u-mt16">По годам</p>
@@ -938,7 +957,11 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="recap-share">
         <div class="recap-share-title">Картинка, чтобы поделиться</div>
         <div class="chip-row" id="recapTemplates" role="group" aria-label="Шаблон картинки"></div>
-        <img id="recapPreview" class="recap-preview" alt="" hidden>
+        <!-- пока рисуется новая картинка, старая притушена и подписана (v3.21) -->
+        <div class="recap-preview-wrap" id="recapPreviewWrap" aria-busy="false">
+          <img id="recapPreview" class="recap-preview" alt="" hidden>
+          <span class="recap-preview-busy" id="recapPreviewBusy" role="status" hidden>Рисую картинку…</span>
+        </div>
         <div class="recap-share-btns">
           <button class="save-btn u-mt0" id="recapShare" hidden>Поделиться</button>
           <button class="cancel-edit u-mt0" id="recapDownload">Скачать картинкой</button>
@@ -990,7 +1013,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.20</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.21</span></p>
     </div>
   </div>
 </div>

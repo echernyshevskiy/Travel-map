@@ -114,7 +114,7 @@ function quizBounds(k) {
       : all;
   return L.latLngBounds(use.map(c => [c[1], c[0]]));
 }
-const QUIZ_SETS = [
+const QUIZ_SETS_ALL = [
   ['world', 'Весь мир'],
   ['Европа', 'Европа'],
   ['Азия', 'Азия'],
@@ -126,15 +126,19 @@ const QUIZ_SETS = [
   ['visited', READ_ONLY ? 'Где был автор' : 'Где я был'],
   ['planned', READ_ONLY ? 'Планы автора' : 'Мои планы']
 ];
+// В версии для друзей квиз — прежде всего про автора карты (v3.21): «Где был автор»
+// стоит первым и выбран по умолчанию, а не прячется в конце после частей света.
+const QUIZ_SETS = READ_ONLY ? [QUIZ_SETS_ALL.find(x => x[0] === 'visited'), ...QUIZ_SETS_ALL.filter(x => x[0] !== 'visited')] : QUIZ_SETS_ALL;
+const QUIZ_DEFAULT_SET = READ_ONLY ? 'visited' : 'world';
 const QUIZ_KEY = 'travel-map-quiz';
 const QUIZ_ROUND = 10;
 let quizState = null; // текущая игра
 
 function quizStore() {
   try {
-    return Object.assign({ mode: 'flag', format: 'round', set: 'world', records: {}, stats: {} }, JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}'));
+    return Object.assign({ mode: 'flag', format: 'round', set: QUIZ_DEFAULT_SET, records: {}, stats: {} }, JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}'));
   } catch (e) {
-    return { mode: 'flag', format: 'round', set: 'world', records: {}, stats: {} };
+    return { mode: 'flag', format: 'round', set: QUIZ_DEFAULT_SET, records: {}, stats: {} };
   }
 }
 function quizSave(st) {
@@ -285,7 +289,7 @@ function renderQuizSetup() {
     <div class="quiz-chips">${sets
       .map(([k, label]) => {
         const n = quizPool(st.mode, k).length;
-        return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${k}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
+        return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${escapeAttr(k)}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
       })
       .join('')}</div>
     <div class="quiz-record">

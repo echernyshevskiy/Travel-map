@@ -466,6 +466,16 @@ body.mnav .filter-apply .save-btn {
 .entry-year-head:first-child {
   padding-top: 0;
 }
+/* граница между прошлым и планами будущих лет (v3.21) — пометка на полях */
+.entry-future-head {
+  margin: 18px 0 2px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-2);
+  color: var(--text-dim);
+}
 .entry-year-head span {
   font-family: var(--font-figures);
   font-style: normal;
@@ -1440,9 +1450,69 @@ body.friend-welcome:not(.quiz-map) .map-glance {
   border-color: var(--amber);
   color: var(--on-accent);
 }
-.stats-nav button.sn-all {
-  color: var(--text-dim);
+/* лента листается (v3.21): у края, где ещё есть разделы, — затухание бумаги со
+   стрелкой; оба края липнут к краям ленты и не ловят нажатий */
+.stats-nav::before,
+.stats-nav::after {
+  position: sticky;
+  flex: none;
+  width: 34px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-text);
+  font-size: var(--fs-6);
+  line-height: 1;
+  color: var(--amber-ink);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.stats-nav::before {
+  content: '‹';
+  left: 0;
+  margin-right: -40px;
+  justify-content: flex-start;
+  background: linear-gradient(to left, transparent, var(--panel) 55%);
+}
+.stats-nav::after {
+  content: '›';
+  right: 0;
+  margin-left: -40px;
+  justify-content: flex-end;
+  background: linear-gradient(to right, transparent, var(--panel) 55%);
+}
+.stats-nav.more-left::before,
+.stats-nav.more-right::after {
+  opacity: 1;
+}
+/* «Свернуть всё» — отдельной строкой под лентой разделов, а не среди них */
+.stats-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin: -2px 0 2px;
+}
+.sn-all {
+  min-height: 44px;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
   font-style: italic;
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.sn-all:hover {
+  color: var(--amber-ink);
+}
+.sn-all:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
 }
 .stats-nav button:focus-visible {
   outline: 2px solid var(--amber);
@@ -2299,6 +2369,92 @@ details.sea-all > summary {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+/* Сводка статистики (v3.21): четыре блока атласа, разделённые линейкой, у каждого —
+   подпись прописными, одно ведущее число курсивом Playfair и под ним мелкие строки.
+   Пояснения — строкой выцветшими чернилами на виду. */
+.stat-blocks {
+  display: flex;
+  flex-direction: column;
+}
+.stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line);
+}
+.stat-block:first-child {
+  padding-top: 2px;
+  border-top: none;
+}
+.stat-block[hidden] {
+  display: none;
+}
+.stat-block-title {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+/* ведущее число: крупно слева, подпись рядом; в разметке подпись первой —
+   так её и читает диктор («Посещено стран 46») */
+.stat-lead {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 2px;
+}
+.stat-lead b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--text);
+}
+.stat-lead span {
+  font-family: var(--font-text);
+  font-size: var(--fs-4);
+  color: var(--text);
+}
+.stat-note {
+  margin: 0 0 2px;
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-1);
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+.stat-note b {
+  font-family: var(--font-figures);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--text);
+}
+.stat-sub {
+  display: block;
+  font-size: var(--fs-1);
+  font-style: italic;
+}
+/* маршруты по видам — одной строкой машинописных цифр */
+.stat-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  color: var(--text-dim);
+}
+.stat-split b {
+  font-family: var(--font-figures);
+  font-weight: 700;
+  color: var(--text);
+}
 .top-list {
   display: flex;
   flex-direction: column;
@@ -2483,33 +2639,93 @@ details.sea-all > summary {
   line-height: 1;
   text-transform: lowercase;
 }
-.recap-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-  padding: 14px 20px 8px;
+/* «Год в путешествиях» (v3.21): главное число — страны года — оттиском на лоскуте
+   паспортной бумаги (цвета паспорта одни в обеих темах); остальные цифры —
+   строками путевого журнала рядом, машинописью */
+.recap-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px 10px;
 }
 .recap-card {
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
   border-radius: 4px;
-  padding: 12px 13px;
+}
+.recap-stamp {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 136px;
+  box-sizing: border-box;
+  padding: 12px 8px 10px;
+  background:
+    repeating-linear-gradient(115deg, rgb(var(--pp-fiber-rgb) / 0.06) 0 2px, transparent 2px 9px), linear-gradient(var(--pp-paper-1), var(--pp-paper-2));
+  border: 2px solid var(--pp-cover-1);
+  color: var(--pp-cover-1);
+  text-align: center;
+  transform: rotate(-2.5deg);
+}
+.recap-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(var(--pp-oval-rgb) / 0.55);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.recap-stamp-year {
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+  letter-spacing: 2px;
 }
 .recap-num {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
-  font-size: 26px;
-  color: var(--text);
-  line-height: 1.1;
+  font-size: 52px;
+  line-height: 1;
+  margin: 2px 0 0;
 }
 .recap-label {
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.recap-stamp-new {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgb(var(--pp-oval-rgb) / 0.45);
   font-family: var(--font-figures);
   font-size: var(--fs-1);
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  color: var(--pp-ink);
+}
+.recap-figs {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-figures);
+  font-size: var(--fs-3);
   color: var(--text-dim);
-  margin-top: 3px;
+}
+.recap-figs li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.recap-figs li:last-child {
+  border-bottom: none;
+}
+.recap-figs b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-6);
+  color: var(--text);
 }
 .recap-hi {
   padding: 2px 20px 6px;
@@ -2558,6 +2774,30 @@ details.sea-all > summary {
 }
 /* нет отметок за год — картинки нет (display: block выше иначе пересилил бы hidden) */
 .recap-preview[hidden] {
+  display: none;
+}
+/* новая картинка рисуется — прежняя притушена и подписана (v3.21) */
+.recap-preview-wrap {
+  position: relative;
+}
+.recap-preview-wrap.is-busy .recap-preview {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+}
+.recap-preview-busy {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--sage-dim);
+  color: var(--on-accent);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  white-space: nowrap;
+}
+.recap-preview-busy[hidden] {
   display: none;
 }
 .recap-share-btns {
@@ -4440,6 +4680,13 @@ label.gtl-row small {
   padding: 1px 6px;
   vertical-align: middle;
 }
+/* новых замечаний нет (v3.21): тихое число карандашом, без ржавой заливки */
+.diag-badge.is-quiet {
+  background: none;
+  color: var(--text-dim);
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 .diag-section {
   padding: 16px 20px;
   border-bottom: 1px solid var(--line);
@@ -5307,9 +5554,48 @@ label.gtl-row small {
   object-fit: cover;
   display: block;
 }
-.story-card-swatch {
-  width: 100%;
-  height: 110px;
+/* остановка без фото (v3.21): оттиск штампа цветом записи на полосе бумаги —
+   номер остановки и флаг, чуть повёрнут, как поставленный от руки */
+.story-card-stamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 118px;
+  background: repeating-linear-gradient(115deg, rgb(var(--ink-rgb) / 0.03) 0 2px, transparent 2px 9px), var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.story-stamp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  box-sizing: border-box;
+  border: 2px solid var(--stamp-ink);
+  border-radius: 50%;
+  color: var(--stamp-ink);
+  transform: rotate(-7deg);
+  line-height: 1;
+}
+.story-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed var(--stamp-ink);
+  border-radius: 50%;
+}
+.story-stamp-flag {
+  font-family: var(--font-text);
+  font-size: var(--fs-5);
+}
+.story-stamp-num {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 30px;
 }
 .story-card-body {
   padding: 18px 22px;
@@ -6470,6 +6756,33 @@ body.mnav #moreActionsSlot .header-btn:hover,
 body.mnav #moreActionsSlot .header-menu-item:hover {
   color: var(--amber);
 }
+/* значки пунктов (v3.21): линейный рисунок в оттиске-рамке слева от подписи;
+   нажатие — рамка «вдавливается» чернилами, как штамп. В шапке компьютера их нет */
+.more-ico {
+  display: none;
+}
+body.mnav #moreActionsSlot .header-btn,
+body.mnav #moreActionsSlot .header-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+body.mnav #moreActionsSlot .more-ico {
+  display: block;
+  flex: none;
+  box-sizing: content-box;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--amber-ink);
+}
+body.mnav #moreActionsSlot .header-btn:active .more-ico,
+body.mnav #moreActionsSlot .header-menu-item:active .more-ico {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-accent);
+}
 body.mnav #moreActionsSlot .header-btn:focus-visible,
 body.mnav #moreActionsSlot .header-menu-item:focus-visible {
   outline: 2px solid var(--amber);
@@ -6605,9 +6918,11 @@ body.mnav #mnavBar {
 body.mnav.map-full #mnavBar {
   display: none;
 }
-/* сообщения на телефоне — внизу, над вкладками: там их видно и до «Отменить»
-     дотягивается большой палец; вверху они закрывали название и кнопки карты */
-/* печать на телефоне — сверху, во всю ширину: низ занят шторкой и «Отменить» */
+/* сообщения на телефоне — вверху по центру, как во всём приложении (v3.21):
+     внизу, над вкладками, они ложились на кнопки открытой формы («Отмена»,
+     «Сохранить»). Если сверху висит новая печать — сообщение под ней
+     (--new-stamp-gap ставит 29a-new-stamp.js) */
+/* печать на телефоне — сверху, во всю ширину: низ занят шторкой */
 body.mnav .new-stamp {
   top: calc(env(safe-area-inset-top, 0px) + 10px);
   left: 12px;
@@ -6615,13 +6930,10 @@ body.mnav .new-stamp {
   width: auto;
 }
 body.mnav .toast {
-  top: auto;
-  bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 10px);
+  top: calc(env(safe-area-inset-top, 0px) + 10px + var(--new-stamp-gap, 0px));
+  bottom: auto;
   width: max-content;
   max-width: calc(100% - 24px);
-}
-body.mnav.map-full .toast {
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 body.mnav .toast.has-undo {
   width: calc(100% - 24px);
@@ -7624,11 +7936,23 @@ body.stabs.stab-list #sidebar::after {
 /* ---------- телефон: читаемость и попадание пальцем (v2.84) ---------- */
 @media (max-width: 768px) {
   /* кнопки записи в списке: были ~21×21 и вплотную — легко удалить вместо правки */
+  /* строка компактнее (v3.21): кнопки справа от названия, а не отдельным рядом
+     под ним — было ~110 px и около четырёх записей на экран; зона касания та же */
   .entry-row {
     flex-wrap: wrap;
+    align-items: center;
+    padding: 4px 2px 4px 6px;
+    gap: 8px;
+  }
+  .entry-row .dot {
+    align-self: flex-start;
+    margin-top: 16px;
+  }
+  .entry-main {
+    padding: 6px 0;
   }
   .entry-actions {
-    gap: 2px;
+    gap: 0;
     align-items: center;
   }
   .entry-actions button,
@@ -7650,8 +7974,9 @@ body.stabs.stab-list #sidebar::after {
   .entry-actions button[data-act='del'] {
     margin-left: 6px;
   }
-  /* много значков (фото, Instagram, карта…) — отдельной строкой под названием */
-  .entry-actions:has(> :nth-child(4)) {
+  /* много значков (фото, Instagram, карта…) — отдельной строкой под названием;
+     четыре кнопки плана (♡ ✓ ✎ ✕) с v3.21 помещаются рядом с названием */
+  .entry-actions:has(> :nth-child(5)) {
     flex-basis: 100%;
     justify-content: flex-end;
   }

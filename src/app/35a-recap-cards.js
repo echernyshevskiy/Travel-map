@@ -67,6 +67,18 @@ function drawNumberRow(ctx, items, x0, x1, y, numPx) {
     ctx.fillText(label, cx, y + Math.round(numPx * 0.48));
   });
 }
+// Названия на холсте целиком (src/lib/name-lines.js). Одно очень длинное название
+// шире строки — шрифт уменьшается (до 26 px), а не режется. Шрифт — курсив Playfair.
+function fitRecapNames(ctx, names, maxW, maxLines, px) {
+  let size = px,
+    r;
+  for (;;) {
+    ctx.font = `italic 700 ${size}px 'Twemoji Country Flags','Playfair Display'`;
+    r = fitNameLines(names, t => ctx.measureText(t).width, maxW, maxLines);
+    if (size <= 26 || r.lines.every(l => ctx.measureText(l).width <= maxW)) return r;
+    size -= 2;
+  }
+}
 const kmText = km => (km >= 1 ? Math.round(km).toLocaleString('ru-RU') : '—');
 
 // Рамка карты по местам года: страны (по контуру), города, треки; с запасом
@@ -223,7 +235,7 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
   if (r.seasYear.length) {
     const short = n => n.replace(/^море /, '').replace(/ море$/, '');
     const list = [...r.newSeas, ...r.seasYear.filter(n => !r.newSeas.includes(n))].map(short);
-    hi.push([`моря и океаны · ${r.seasYear.length}` + (r.newSeas.length ? `, впервые ${r.newSeas.length}` : ''), list.join(', ')]);
+    hi.push([`моря и океаны · ${r.seasYear.length}` + (r.newSeas.length ? `, впервые ${r.newSeas.length}` : ''), list.join(', '), list]);
   }
 
   y += 10;
@@ -246,7 +258,7 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
   // строка морей может занять две строки — учитываем это в шаге
   const extra = rows.length && rows[rows.length - 1][0].startsWith('моря') ? 46 : 0;
   const step = Math.min(128, Math.floor((H - 150 - y - extra) / Math.max(1, rows.length)));
-  rows.forEach(([label, value]) => {
+  rows.forEach(([label, value, names]) => {
     ctx.fillStyle = CARD.dim;
     ctx.font = "24px 'Twemoji Country Flags','Courier Prime Figures','EB Garamond'";
     ctx.fillText(label.toUpperCase(), W / 2, y);
@@ -263,7 +275,9 @@ function drawRecapStatsCard(ctx, W, H, r, year) {
       return v;
     };
     let lines = [value];
-    if (ctx.measureText(value).width > W - 180) {
+    // список названий (моря) — переносом по названиям целиком, без «…» на полуслове (v3.21)
+    if (names) lines = fitRecapNames(ctx, names, W - 180, 2, 38).lines;
+    else if (ctx.measureText(value).width > W - 180) {
       const words = value.split(' ');
       let a = '';
       while (words.length && ctx.measureText((a ? a + ' ' : '') + words[0]).width <= W - 180) a = (a ? a + ' ' : '') + words.shift();
@@ -305,9 +319,15 @@ function drawRecapMapCard(ctx, W, H, r, year) {
     ctx.fillText(`ВПЕРВЫЕ · ${r.newCountries.length}`, W / 2, 1610);
     ctx.fillStyle = CARD.ink;
     ctx.font = "italic 700 36px 'Twemoji Country Flags','Playfair Display'";
-    let line = r.newCountries.map(k => COUNTRY_RU[k] || k).join(', ');
-    while (ctx.measureText(line).width > W - 180 && line.length > 8) line = line.slice(0, -4) + '…';
-    ctx.fillText(line, W / 2, 1662);
+    // названия стран целиком, в две строки; не влезли — «и ещё N» (v3.21)
+    const { lines } = fitRecapNames(
+      ctx,
+      r.newCountries.map(k => COUNTRY_RU[k] || k),
+      W - 180,
+      2,
+      36
+    );
+    lines.forEach((l, k) => ctx.fillText(l, W / 2, 1662 + k * 46));
   }
   drawCardFooter(ctx, W, H);
 }
@@ -393,10 +413,35 @@ let recapPreviewSeq = 0,
 // iPhone разрешает navigator.share только сразу после нажатия, а не после
 // долгой отрисовки
 let recapPreviewFile = null;
+// Смена вида или года (v3.21): на телефоне новая картинка рисуется 1–2 с, и всё это
+// время была видна прежняя — как будто нажатие не сработало. Теперь прежняя
+// сразу притушена и подписана «Рисую картинку…», пока не встанет новая.
+function setRecapPreviewBusy(on) {
+  const wrap = document.getElementById('recapPreviewWrap');
+  const busy = document.getElementById('recapPreviewBusy');
+  if (!wrap || !busy) return;
+  wrap.classList.toggle('is-busy', on);
+  wrap.setAttribute('aria-busy', on ? 'true' : 'false');
+  busy.hidden = !on;
+}
 async function updateRecapPreview() {
   const seq = ++recapPreviewSeq;
   const img = document.getElementById('recapPreview');
   const year = parseInt(document.getElementById('recapYear').value, 10);
+  setRecapPreviewBusy(!!year);
+  // дать браузеру показать «Рисую…» до долгой отрисовки холста
+  // (кадр может не прийти, если вкладка в фоне, — тогда по таймеру)
+  await new Promise(r => {
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      setTimeout(r, 0);
+    };
+    requestAnimationFrame(go);
+    setTimeout(go, 60);
+  });
+  if (seq !== recapPreviewSeq) return;
   const cv = year ? await renderRecapCard(year, recapTemplate) : null;
   if (seq !== recapPreviewSeq) return;
   if (recapPreviewUrl) URL.revokeObjectURL(recapPreviewUrl);
@@ -404,16 +449,21 @@ async function updateRecapPreview() {
   recapPreviewFile = null;
   if (!cv) {
     img.hidden = true;
+    setRecapPreviewBusy(false);
     return;
   }
   const blob = await canvasBlob(cv);
-  if (seq !== recapPreviewSeq || !blob) return;
+  if (seq !== recapPreviewSeq || !blob) {
+    if (seq === recapPreviewSeq) setRecapPreviewBusy(false);
+    return;
+  }
   recapPreviewFile = { key: `${year}|${recapTemplate}`, file: new File([blob], `travel-map-${year}-${recapTemplate}.png`, { type: 'image/png' }) };
   recapPreviewUrl = URL.createObjectURL(blob);
   img.src = recapPreviewUrl;
   img.className = 'recap-preview' + (recapTemplate === 'square' ? ' is-square' : '');
   img.alt = `Итоги ${year} года — ${(RECAP_TEMPLATES.find(t => t.key === recapTemplate) || {}).ru || ''}`;
   img.hidden = false;
+  setRecapPreviewBusy(false);
 }
 // можно ли отдать файл в системное меню «Поделиться» (телефоны, часть браузеров на компьютере)
 function canShareImage() {

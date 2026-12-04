@@ -118,6 +118,40 @@ function mnavApplyMode() {
     if (typeof sideTabsApplyMode === 'function' && document.body.classList.contains('stabs') === on) sideTabsApplyMode();
   }
 }
+// Значки пунктов «Ещё» (v3.21): линейные, тем же пером, что нижние вкладки, в
+// оттиске-рамке — оглавление атласа, а не голый текстовый список. Рисуются в коде
+// (никаких внешних картинок); в шапке компьютера скрыты стилями.
+const MORE_ICONS = {
+  openPassportBtn:
+    '<rect x="5" y="3" width="14" height="18" rx="1.5"/><circle cx="12" cy="10.5" r="3.2"/><path d="M8.8 10.5h6.4M12 7.3c-1.2 1-1.2 5.4 0 6.4M12 7.3c1.2 1 1.2 5.4 0 6.4M9 17h6"/>',
+  openRecapBtn:
+    '<circle cx="12" cy="10" r="6"/><path d="M12 6.8l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3zM8.5 15l-1.5 6 5-2.5 5 2.5-1.5-6"/>',
+  openCompareBtn: '<path d="M4 20V10M9 20V5M15 20v-8M20 20V7M3 20h18"/>',
+  openCalendarBtn: '<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/>',
+  openMilestonesBtn: '<path d="M6 21V4M6 4.5h11l-2.5 3.5L17 11.5H6"/>',
+  openCollectionsBtn: '<path d="M7 3.5h10v17l-5-3.5-5 3.5z"/><path d="M10 8h4"/>',
+  openTravelerBtn: '<circle cx="12" cy="12" r="8.5"/><path d="M12 5.5l1.8 6.5L12 18.5l-1.8-6.5zM5.5 12H8M16 12h2.5"/>',
+  openGalleryBtn: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.3"/>',
+  openDiaryBtn: '<path d="M6 3.5h11.5v17H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM8 3.5v17M11 8h4M11 11.5h4"/>',
+  exportSnapshotBtn: '<rect x="7" y="2.5" width="10" height="19" rx="1.5"/><path d="M10 18.5h4M12 6v6M9.5 8.5 12 6l2.5 2.5"/>',
+  openQuizBtn: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.6M12 16.8v.2"/>',
+  openRunningBtn: '<circle cx="14.5" cy="4.5" r="1.6"/><path d="M8 21l3-5.5 2.5 2V21M7 11l3.5-3.5h3l2 3.5 3 1M10.5 7.5 9 13l4.5 4.5"/>',
+  openPhotoImportBtn: '<path d="M12 3.5v10M8 9.5l4 4 4-4M4 14.5v4.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-4.5"/>',
+  openTableBtn: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
+  openDiagnosticsBtn: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5l1.8 1.8 3.2-3.6"/>',
+  openChangelogBtn: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4.5l3 2"/>'
+};
+(function setupMoreIcons() {
+  Object.entries(MORE_ICONS).forEach(([id, paths]) => {
+    const b = document.getElementById(id);
+    if (!b || b.querySelector('.more-ico')) return;
+    b.insertAdjacentHTML(
+      'afterbegin',
+      `<svg class="more-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths /* html-ok: свои значки из кода */}</svg>`
+    );
+  });
+})();
+
 // «Настройки» во вкладке «Ещё»: синхронизация, копии, дом и карта без сети
 // нужны редко, поэтому свёрнуты в один раздел. Раскрытие запоминается. Когда с
 // синхронизацией что-то не так, у свёрнутого заголовка горит точка. Проверка

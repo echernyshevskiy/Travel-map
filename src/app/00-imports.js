@@ -111,5 +111,8 @@ import { ribbonYears, yearStepAt, yearSteps, ribbonCaption } from '../lib/year-r
 import { buildTripList, tripMetaLine, filterTrips, placesWord, TRIP_SEARCH_FROM } from '../lib/trips.js';
 import { OFM_ORIGIN, vectorStyleUrl, russifyStyle, vectorTileKey, planDownload, tilesOf } from '../lib/vector-map.js';
 import { countryFill, fillBand } from '../lib/map-fill.js';
+import { sortForList, isFutureYear, metaLine } from '../lib/list-order.js';
+import { diagIssueKeys, countUnseen, shortKey } from '../lib/diag-seen.js';
+import { fitNameLines } from '../lib/name-lines.js';
 // проекция для режима «Глобус» (только нужные части d3-geo, ~30 КБ)
 import { geoOrthographic, geoPath, geoGraticule10, geoArea, geoCentroid, geoInterpolate } from 'd3-geo';

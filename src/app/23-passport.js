@@ -549,34 +549,57 @@ function computeDiagnostics() {
   };
 }
 
-// суммарное число находок — для бейджа на кнопке, чтобы не приходилось
-// открывать панель только ради того, чтобы узнать, есть ли что чинить
-function countDiagnosticsIssues() {
+// какие находки проверки считаются замечаниями для значка на кнопке — чтобы не
+// приходилось открывать панель только ради того, чтобы узнать, есть ли что чинить
+const DIAG_BADGE_CATS = [
+  'offCenter',
+  'farStops',
+  'adminNames',
+  'countryMismatches',
+  'outlierWaypoints',
+  'noMonth',
+  'similarPairs',
+  'similarTripPairs',
+  'missingCoords',
+  'brokenLinks',
+  'nonImagePhotos',
+  'duplicateGroups',
+  'noCountry',
+  'missingCountryYears',
+  'routesNoWpCountry',
+  'flightTrips',
+  'sameSpot'
+];
+
+// Значок тревожит только новыми замечаниями (v3.21, src/lib/diag-seen.js): что
+// было в окне проверки, когда его открывали, считается просмотренным. Новые —
+// ржавый счётчик с их числом; одни просмотренные — тихое число без заливки.
+const DIAG_SEEN_KEY = 'travel-map-diag-seen';
+function diagSeenKeys() {
   try {
-    const d = computeDiagnostics();
-    return (
-      d.offCenter.length +
-      d.farStops.length +
-      d.adminNames.length +
-      d.countryMismatches.length +
-      d.outlierWaypoints.length +
-      d.noMonth.length +
-      d.similarPairs.length +
-      d.similarTripPairs.length +
-      d.missingCoords.length +
-      d.brokenLinks.length +
-      d.nonImagePhotos.length +
-      d.duplicateGroups.length +
-      d.noCountry.length +
-      d.missingCountryYears.length +
-      d.routesNoWpCountry.length +
-      d.flightTrips.length +
-      d.sameSpot.length
-    );
-  } catch (err) {
-    logError('подсчёт замечаний проверки', err);
-    return 0;
+    const v = JSON.parse(localStorage.getItem(DIAG_SEEN_KEY) || '[]');
+    return new Set(Array.isArray(v) ? v : []);
+  } catch (e) {
+    return new Set();
   }
+}
+function diagKeysOf(d) {
+  return diagIssueKeys(d, DIAG_BADGE_CATS).map(shortKey);
+}
+// Всё, что сейчас в окне проверки, — просмотрено. После отрисовки окна, чтобы не
+// задерживать его открытие; значок рисуем сразу из тех же замечаний, без второго
+// полного расчёта проверки.
+function markDiagnosticsSeen(d) {
+  if (READ_ONLY) return;
+  setTimeout(() => {
+    try {
+      const keys = diagKeysOf(d);
+      prefSet(DIAG_SEEN_KEY, JSON.stringify([...new Set(keys)]));
+      drawDiagnosticsBadge(keys.length, 0);
+    } catch (err) {
+      logError('отметка просмотренных замечаний', err);
+    }
+  }, 0);
 }
 
 let diagBadgeTimer = null;
@@ -598,19 +621,39 @@ function updateDiagnosticsBadge() {
 function computeDiagnosticsBadgeNow() {
   const btn = document.getElementById('openDiagnosticsBtn');
   if (!btn || READ_ONLY) return;
-  const n = countDiagnosticsIssues();
+  let n = 0,
+    fresh = 0;
+  try {
+    const keys = diagKeysOf(computeDiagnostics());
+    n = keys.length;
+    fresh = countUnseen(keys, diagSeenKeys());
+  } catch (err) {
+    logError('подсчёт замечаний проверки', err);
+  }
+  drawDiagnosticsBadge(n, fresh);
+}
+// n — всего замечаний, fresh — из них новых (ещё не видел в окне проверки)
+function drawDiagnosticsBadge(n, fresh) {
+  const btn = document.getElementById('openDiagnosticsBtn');
+  if (!btn) return;
   const existing = btn.querySelector('.diag-badge');
   if (existing) existing.remove();
   // больше 99 — «99+», полное число в подсказке: шестизначное распирало кнопку в шапке
-  if (n > 0)
+  if (fresh > 0)
     btn.insertAdjacentHTML(
       'beforeend',
-      `<span class="diag-badge" title="Замечаний: ${n.toLocaleString('ru-RU')}">${badgeCount(n) /* html-ok: badgeCount — цифры и «+» */}</span>`
+      `<span class="diag-badge" title="${fresh === n ? 'Замечаний: ' + n.toLocaleString('ru-RU') : 'Новых замечаний: ' + fresh.toLocaleString('ru-RU') + ' из ' + n.toLocaleString('ru-RU') /* html-ok: числа */}">${badgeCount(fresh) /* html-ok: badgeCount — цифры и «+» */}</span>`
+    );
+  else if (n > 0)
+    btn.insertAdjacentHTML(
+      'beforeend',
+      `<span class="diag-badge is-quiet" title="Замечаний: ${n.toLocaleString('ru-RU')}, новых нет">${badgeCount(n) /* html-ok: badgeCount — цифры и «+» */}<span class="sr-only"> — новых нет</span></span>`
     );
   updateMoreDataDot();
 }
 
 function renderDiagnostics() {
+  const diag = computeDiagnostics();
   const container = document.getElementById('diagnosticsBody');
   const {
     offCenter,
@@ -632,7 +675,9 @@ function renderDiagnostics() {
     flightTrips,
     sameSpot,
     typeLabel
-  } = computeDiagnostics();
+  } = diag;
+  // всё, что сейчас в окне, — просмотрено: значок на кнопке успокаивается (v3.21)
+  markDiagnosticsSeen(diag);
 
   diagCleanTitles = [];
   let html = '';

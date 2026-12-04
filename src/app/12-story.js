@@ -22,6 +22,16 @@ function ensureStoryMap() {
   return storyMap;
 }
 
+// Остановка без фото (v3.21): оттиск штампа цветом записи — номер остановки и
+// флаг страны (у города без флага и у маршрута — знак типа, как в списке), а не
+// пустой цветной брусок
+function storyStampHtml(e, i, flag) {
+  const mark = flag || (e.type === 'route' ? '◆' : e.type === 'city' ? '●' : '■');
+  return `<div class="story-card-stamp" style="--stamp-ink:${pinPaint(e.color)};" aria-hidden="true">
+      <span class="story-stamp"><span class="story-stamp-flag">${mark}</span><b class="story-stamp-num">${i + 1 /* html-ok: число */}</b></span>
+    </div>`;
+}
+
 function openTripStory(tripName) {
   const entries = allEntries.filter(e => e.trip === tripName).sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
   if (entries.length === 0) return;
@@ -41,11 +51,11 @@ function openTripStory(tripName) {
     const flag = e.type === 'country' || e.type === 'city' ? countryFlag(e.countryKey) : '';
     html += `
       <div class="story-card" data-entry-id="${e.id}" ${point ? `data-lat="${point[0] /* html-ok: координаты — числа */}" data-lng="${point[1] /* html-ok: координаты — числа */}"` : ''}>
-        ${photo ? `<img src="${escapeAttr(safeUrl(photo))}" class="story-card-img" loading="lazy" data-photo>` : `<div class="story-card-swatch" style="background:${pinPaint(e.color)};"></div>`}
+        ${photo ? `<img src="${escapeAttr(safeUrl(photo))}" class="story-card-img" loading="lazy" data-photo>` : storyStampHtml(e, i, flag)}
         <div class="story-card-body">
           <div class="story-card-step">Остановка ${i + 1} из ${entries.length} · ${typeLabel}</div>
           <h3>${flag ? flag + ' ' : ''}${escapeHtml(e.name)}</h3>
-          <div class="story-card-meta">${escapeHtml(whenLabel(e))} · ${purposeLabel(e.purpose)}${e.season ? ' · ' + seasonLabel(e.season) : ''}</div>
+          <div class="story-card-meta">${metaLine([escapeHtml(whenLabel(e)), purposeLabel(e.purpose), e.season ? seasonLabel(e.season) : null]) /* html-ok: части экранированы или наши подписи */}</div>
           ${e.type === 'route' ? `<div class="story-card-meta" style="margin-top:4px;">${formatKm(e.distanceKm)}${e.isEstimated ? ' (по прямой)' : ''}</div>` : ''}
           ${e.notes ? `<p class="story-card-notes">${escapeHtml(e.notes)}</p>` : ''}
           ${e.instagramUrl ? `<a class="ig-badge" href="${escapeAttr(safeUrl(e.instagramUrl))}" target="_blank" rel="noopener">📷 Открыть в Instagram →</a>` : ''}

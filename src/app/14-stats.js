@@ -79,6 +79,9 @@ function updateFilteredStats(precomputedVisible) {
   document.getElementById('statCyclingF').textContent = cycling;
   document.getElementById('statRoadtripF').textContent = roadtrip;
   document.getElementById('statElevationF').textContent = `${Math.round(totalElevation).toLocaleString('ru-RU')} м`;
+  // ведущее число блока «Маршруты» (v3.21) — как «Всего км» в шапке, но с учётом фильтров
+  const routeKm = document.getElementById('statRouteKmF');
+  if (routeKm) routeKm.textContent = Math.round(routes.reduce((s, r) => s + (r.distanceKm || 0), 0)).toLocaleString('ru-RU');
   document.getElementById('statLongestF').textContent = longest ? `${longest.name} · ${formatKm(longest.distanceKm)}` : '—';
   renderFlightStats(visited);
   document.getElementById('statHomeF').textContent = HOME_LOCATION.name;

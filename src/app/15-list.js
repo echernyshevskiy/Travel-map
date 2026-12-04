@@ -48,6 +48,7 @@ let listLastYear = null;
 let listYearCounts = new Map();
 let listMoreObserver = null;
 let listGhostIds = new Set();
+let listNowYear = new Date().getFullYear();
 
 function entryGhostRowHtml(entry) {
   // высота — как у удалённой строки, до пикселя: ниже ничего не сдвигается
@@ -71,15 +72,17 @@ function entryRowHtml(entry) {
     communityLabel(entry.community),
     entry.type === 'route' ? activityLabel(entry.activity) : null
   ].filter(Boolean);
-  let meta = `${escapeHtml(whenLabel(entry))} · ${purposeLabel(entry.purpose)}`;
-  if (entry.type === 'route') {
-    meta += ` · ${formatKm(entry.distanceKm)}${entry.isEstimated ? ' (по прямой)' : ''}`;
-    if (entry.elevationGain !== null && entry.elevationGain !== undefined) meta += ` · +${Math.round(entry.elevationGain)}м`;
-  }
-  if (extras.length) meta += ` · ${extras.join(' · ')}`;
-  if (entry.trip) meta += ` · ${escapeHtml(entry.trip)}`;
-  if (entry.status === 'wishlist') meta += ` · план`;
-  if (entry.hidden && !READ_ONLY) meta += ` · 🔒`;
+  // только заполненные поля, без «—» на месте пустых (v3.21)
+  const meta = metaLine([
+    escapeHtml(whenLabel(entry)),
+    purposeLabel(entry.purpose),
+    entry.type === 'route' ? `${formatKm(entry.distanceKm)}${entry.isEstimated ? ' (по прямой)' : ''}` : null,
+    entry.type === 'route' && entry.elevationGain !== null && entry.elevationGain !== undefined ? `+${Math.round(entry.elevationGain)}м` : null,
+    ...extras,
+    entry.trip ? escapeHtml(entry.trip) : null,
+    entry.status === 'wishlist' ? 'план' : null,
+    entry.hidden && !READ_ONLY ? '🔒' : null
+  ]);
   const heart = entry.type === 'city' ? entry.favorite : null;
   // название записи в подписях кнопок: диктор говорит «Удалить «Тбилиси»», а не просто «Удалить» (v3.18)
   const nm = '«' + escapeAttr(entry.name || '') + '»';
@@ -87,7 +90,7 @@ function entryRowHtml(entry) {
     <div class="dot ${entry.type}" style="background:${pinPaint(entry.color)};"></div>
     <div class="entry-main" role="button" tabindex="0">
       <div class="entry-name" style="${entry.status === 'wishlist' ? 'font-style:italic;' : ''}">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${escapeHtml(entry.name)}</div>
-      <div class="entry-meta mono">${meta}</div>
+      <div class="entry-meta mono">${meta /* html-ok: части экранированы выше, остальное — наши подписи */}</div>
     </div>
     <div class="entry-actions">
       ${!READ_ONLY && heart !== null ? `<button title="${heart ? 'Убрать из любимых' : 'В любимые'}" aria-label="${heart ? 'Убрать из любимых' : 'В любимые'} ${nm}" data-act="fav" style="color:${heart ? 'var(--heart)' : 'var(--text-dim)'};">${heart ? '❤' : '♡'}</button>` : ''}
@@ -113,6 +116,9 @@ function appendListRows(container) {
   for (; listShown < upto; listShown++) {
     const entry = listVisible[listShown];
     if (entry.year !== listLastYear) {
+      // планы на будущие годы — после прошлого, под своей пометкой (v3.21)
+      if (isFutureYear(+entry.year, listNowYear) && !(listLastYear !== null && isFutureYear(+listLastYear, listNowYear)))
+        parts.push(`<div class="entry-future-head">Впереди — планы на будущие годы</div>`);
       listLastYear = entry.year;
       // год, где осталась только строка «удалено», — без «0»
       parts.push(`<div class="entry-year-head">${entry.year}<span>${listYearCounts.get(entry.year) || ''}</span></div>`);
@@ -162,7 +168,9 @@ function renderList(precomputedVisible) {
   const container = document.getElementById('entryList');
   const real = precomputedVisible || allEntries.filter(passesFilter);
   const ghosts = listGhostEntries();
-  const visible = real.concat(ghosts).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name));
+  // сначала текущий год и прошлое, планы будущих лет — после (src/lib/list-order.js)
+  listNowYear = new Date().getFullYear();
+  const visible = sortForList(real.concat(ghosts), listNowYear);
   const lc = document.getElementById('listSwitchCount');
   if (lc) lc.textContent = real.length ? String(real.length) : '';
   listVisible = [];

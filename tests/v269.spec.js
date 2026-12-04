@@ -62,14 +62,14 @@ test('статистика: строка разделов прокручивае
   await nav.locator('[data-sn]', { hasText: 'Моря' }).click();
   await expect(nav.locator('[data-sn].on')).toHaveText('Моря', { timeout: 4000 });
   // свёрнутый раздел раскрывается при переходе
-  await nav.locator('[data-sn-all]').click();
-  await expect(nav.locator('[data-sn-all]')).toHaveText('Развернуть всё');
+  await page.locator('[data-sn-all]').click(); // с v3.21 — строкой под лентой разделов
+  await expect(page.locator('[data-sn-all]')).toHaveText('Развернуть всё');
   expect(await page.evaluate(() => [...document.querySelectorAll('#mnavStatsSection > .section-title')].every(t => t.classList.contains('collapsed')))).toBe(
     true
   );
   await nav.locator('[data-sn]', { hasText: 'Города' }).click();
   await expect(page.locator('#topCitiesList')).toBeVisible();
-  await expect(nav.locator('[data-sn-all]')).toHaveText('Свернуть всё');
+  await expect(page.locator('[data-sn-all]')).toHaveText('Свернуть всё');
   await page.reload();
   await page.waitForFunction(() => window.__travelMap && __travelMap.allEntries);
   expect(
