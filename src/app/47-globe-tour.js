@@ -377,9 +377,14 @@ document.addEventListener('click', e => {
   setTimeout(() => globeTourStart(target), 0);
 });
 
-// ▶ у ползунка лет на шаре: на каждом году шар поворачивается к поездкам этого года
+// ▶ у ползунка лет на шаре: на каждом году шар поворачивается к поездкам этого года.
+// Внутри года шар перерисовывается несколько раз (точки появляются по календарю,
+// v3.17) — поворачиваем один раз, в начале года
+let globeTimelineTick = -1;
 mapRedrawHooks.push(() => {
   if (!globe.active || !timelinePlaying || globeTour.active) return;
+  if (globeTimelineTick === timelineYearTick) return;
+  globeTimelineTick = timelineYearTick;
   const y = timelineYears[timelineIndex];
   const pts = allEntries
     .filter(e => e.year === y && e.status !== 'wishlist' && passesFilter(e))

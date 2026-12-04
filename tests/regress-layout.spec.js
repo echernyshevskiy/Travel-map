@@ -135,7 +135,9 @@ for (const theme of ['light', 'dark']) {
     await page.waitForTimeout(300);
     const r = await page.evaluate(CONTRAST, [
       '#timelineYearLabel',
-      '#timelineModeBtn',
+      '#timelineBar .tl-title',
+      '.tl-mode-btn[aria-pressed="true"]',
+      '.tl-mode-btn[aria-pressed="false"]',
       '#mapFullBtn',
       '#topoToggleBtn',
       '.legend-toggle',
