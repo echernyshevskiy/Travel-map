@@ -42,10 +42,15 @@ const globe = {
 // экваторе 256·2^z пикселей на 360°, у шара — scale пикселей на радиан
 const globeScaleForZoom = z => (256 * Math.pow(2, z)) / (2 * Math.PI);
 const globeZoomForScale = s => Math.log2((s * 2 * Math.PI) / 256);
-// снизу карту закрывают сводка и ползунок лет, сверху — кнопки: шар ставим в свободную середину
+// снизу карту закрывают сводка и ползунок лет, сверху — кнопки: шар ставим в свободную середину.
+// Высота ленты лет разная (v3.17: на телефоне две строки, свёрнутая — нисколько) —
+// берём настоящую, ту же, по которой над лентой стоят сводка и легенда (--tl-top)
 function globeInsets() {
   const phone = globe.w <= 768;
-  return { top: phone ? 56 : 60, bottom: phone ? 170 : 110 };
+  const wrap = document.getElementById('mapWrap');
+  const tl = wrap && wrap.classList.contains('tl-measured') ? parseFloat(wrap.style.getPropertyValue('--tl-top')) : NaN;
+  const above = Number.isFinite(tl) ? tl : phone ? 72 : 76;
+  return { top: phone ? 56 : 60, bottom: above + (phone ? 98 : 34) };
 }
 function globeFitScale() {
   const i = globeInsets();
@@ -187,10 +192,8 @@ function globeResize() {
 
 // ---------- данные: что показывать ----------
 function globeIncluded(e) {
-  if (!passesFilter(e)) return false;
-  const y = timelineYears[timelineIndex];
-  if (y === undefined) return true;
-  return timelineMode === 'cumulative' ? e.year <= y : e.year === y;
+  // та же лента, что и на плоской карте: год, режим и доля года во время ▶ (v3.17)
+  return passesFilter(e) && timelineIncludes(e);
 }
 // Цвета записей идут через те же переменные темы, что и на плоской карте (pinCanvas):
 // в тёмной теме — высветленные. Палитра сбрасывается при смене темы (globe.colors = null),
@@ -1168,13 +1171,21 @@ function globePlaceTip() {
   const p = globe.proj(hit.ll);
   globe.tip.style.visibility = '';
   // не влезает над точкой — показываем под ней; по горизонтали — в пределах экрана
+  const body = globe.tip.querySelector('.globe-tip-body');
+  if (body) body.style.maxHeight = '';
   const tw = globe.tip.offsetWidth || 240,
     th = globe.tip.offsetHeight || 120;
   const left = Math.round(Math.max(tw / 2 + 6, Math.min(globe.w - tw / 2 - 6, p[0])));
-  // сверху — не под кнопками карты и шапкой (как у карточки на карте, v3.15)
+  // сверху — не под кнопками карты и шапкой (как у карточки на карте, v3.15), снизу —
+  // не под лентой лет и сводкой (v3.17): не влезает ни там, ни там — где места больше,
+  // и карточка становится ниже, прокручиваясь
   const area = globe.tip.offsetParent;
-  const safeTop = area ? popupSafeInsets(area, left - tw / 2, left + tw / 2).top : 8;
-  const below = p[1] - th - 14 < safeTop;
+  const ins = area ? popupSafeInsets(area, left - tw / 2, left + tw / 2) : { top: 8, bottom: 8 };
+  const roomAbove = p[1] - 14 - ins.top,
+    roomBelow = globe.h - ins.bottom - p[1] - 14;
+  const below = th > roomAbove && (th <= roomBelow || roomBelow > roomAbove);
+  const room = below ? roomBelow : roomAbove;
+  if (body && th > room) body.style.maxHeight = Math.max(120, Math.floor(room - (th - body.offsetHeight))) + 'px';
   globe.tip.classList.toggle('below', below);
   globe.tip.style.left = left + 'px';
   globe.tip.style.top = Math.round(p[1]) + 'px';

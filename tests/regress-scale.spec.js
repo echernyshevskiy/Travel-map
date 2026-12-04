@@ -81,6 +81,24 @@ test('запуск и отклик на большом архиве (CPU ×4)', 
     });
     y.value = y.max;
     applyTimelineOpacity();
+    // один подшаг ▶ (v3.17): записи самого людного месяца середины ленты появляются
+    // «по разнице» — пакетом в кластер, остановки только новых маршрутов, без
+    // перебора всех записей и перестройки всех остановок
+    timelineIndex = Math.floor(timelineYears.length / 2);
+    timelineCut = -1;
+    applyTimelineOpacity();
+    const py = timelineYears[timelineIndex];
+    const byMonth = new Map();
+    allEntries.forEach(e => {
+      if (e.year === py && e.month) byMonth.set(e.month, (byMonth.get(e.month) || []).concat(e));
+    });
+    const [pm, batch] = [...byMonth].sort((a, b) => b[1].length - a[1].length)[0];
+    timelineCut = (pm + 0.99) / 13;
+    out.playStep = t(() => timelineShowEntries(batch, true));
+    out.playStepSize = batch.length;
+    timelineCut = Infinity;
+    timelineIndex = timelineYears.length;
+    applyTimelineOpacity();
     globeEnter({ noFlyOut: true });
     await new Promise(r => setTimeout(r, 600));
     const fr = [];
@@ -108,6 +126,7 @@ test('запуск и отклик на большом архиве (CPU ×4)', 
   budget('подписи «Контуров»', m.labels, 600);
   budget('тепловая карта', m.heat, 1500);
   budget('лента лет', m.timeline, 600);
+  budget(`подшаг ▶ ленты лет (${m.playStepSize} записей)`, m.playStep, 120);
   budget('кадр глобуса', m.globeFrame, 250);
   budget('подготовка облёта', m.tourBuild, 150);
   await expectNoErrors(errors);

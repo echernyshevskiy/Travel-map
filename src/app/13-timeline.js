@@ -1,29 +1,78 @@
-// ---------- timeline ----------
+// ---------- лента лет «Как росла карта» (v3.17) ----------
+// Положения ползунка: 0…N−1 — годы, N — «Все годы» (ничего не скрыто). Без
+// касания лента стоит на «Все годы»: раньше ползунок стоял на последнем годе
+// вместе с будущими планами, и «2027» читалось как «показан 2027», хотя видно
+// было всё. В ленту входят только годы с посещёнными записями (ribbonYears).
+// Что видно, решает timelineIncludes: год и режим («К этому году» / «Только
+// этот год»), а во время ▶ ещё и доля текущего года timelineCut — записи года
+// появляются по календарю (yearStepAt: без месяца — первыми, дальше по месяцам
+// и дням). Вне проигрывания timelineCut = Infinity — год целиком.
 let timelineInitialized = false;
+let timelineCut = Infinity;
+// растёт на каждом новом годе проигрывания — облёт шара узнаёт по нему, что год сменился
+let timelineYearTick = 0;
+
+function timelineCurrentYear() {
+  return timelineYears[timelineIndex];
+}
+function timelineIncludes(e) {
+  const y = timelineYears[timelineIndex];
+  if (y === undefined) return true; // «Все годы»
+  if (timelineMode === 'single' ? e.year !== y : e.year > y) return false;
+  if (e.year < y || timelineCut === Infinity) return true;
+  return yearStepAt(e) <= timelineCut;
+}
+
 function updateTimelineRange() {
-  timelineYears = [...new Set(allEntries.map(e => e.year))].sort((a, b) => a - b);
+  // данные поменялись (импорт, синхронизация, правка) — проигрывание по старым данным не продолжаем
+  if (timelinePlaying) stopTimelinePlay({ apply: false });
+  const prevYear = timelineYears[timelineIndex];
+  const wasAll = !timelineInitialized || prevYear === undefined;
+  if (!timelineInitialized) timelineInitFold();
+  timelineYears = ribbonYears(allEntries);
   const bar = document.getElementById('timelineBar');
   const slider = document.getElementById('timelineSlider');
+  timelineInitialized = true;
   if (timelineYears.length === 0) {
+    timelineIndex = 0;
     bar.style.display = 'none';
+    timelinePlaceOverlays();
     return;
   }
   bar.style.display = 'flex';
-  slider.max = Math.max(timelineYears.length - 1, 0);
-  if (!timelineInitialized) {
-    timelineIndex = timelineYears.length - 1;
-    timelineInitialized = true;
-  } else {
-    if (timelineIndex >= timelineYears.length) timelineIndex = timelineYears.length - 1;
-    if (timelineIndex < 0) timelineIndex = 0;
+  slider.max = timelineYears.length;
+  if (wasAll) timelineIndex = timelineYears.length;
+  else {
+    // выбранный год остаётся выбранным; пропал — ближайший более ранний
+    const i = timelineYears.filter(y => y <= prevYear).length - 1;
+    timelineIndex = Math.max(0, i);
   }
   slider.value = timelineIndex;
   updateTimelineLabel();
+  timelinePlaceOverlays();
+}
+
+// Сколько стран видно сейчас — общим подсчётом (src/lib/countries.js). Дом — как в
+// «Статистике»: при «К этому году» без фильтров — всегда, иначе только при месте
+// в домашней стране (как в итогах года).
+function timelineCountries() {
+  const shown = allEntries.filter(e => timelineIncludes(e) && passesFilter(e));
+  const home = timelineMode === 'cumulative' && !anyFilterActive() ? 'any' : 'inHome';
+  return visitedCountryKeys(shown, { homeKey: HOME_COUNTRY_KEY, home }).size;
 }
 
 function updateTimelineLabel() {
-  const y = timelineYears[timelineIndex];
-  document.getElementById('timelineYearLabel').textContent = y !== undefined ? y : '—';
+  const y = timelineCurrentYear();
+  const text = ribbonCaption(y === undefined ? { year: null } : { year: y, mode: timelineMode, countries: timelineCountries() });
+  const label = document.getElementById('timelineYearLabel');
+  if (label.textContent !== text) label.textContent = text;
+  document.getElementById('timelineSlider').setAttribute('aria-valuetext', text);
+}
+
+function updateTimelineModeButtons() {
+  document.querySelectorAll('#timelineBar .tl-mode-btn').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.mode === timelineMode));
+  });
 }
 
 function timelineTargetStyle(entry, included) {
@@ -38,39 +87,19 @@ function timelineTargetStyle(entry, included) {
   }
   return null;
 }
+// Линия маршрута (холст), которая уже в нужном виде, не перекрашивается: на
+// большом архиве это сотни лишних перерисовок холста на каждом шаге ленты
+function setTimelineStyle(entry, layer, included) {
+  const style = timelineTargetStyle(entry, included);
+  if (!style) return;
+  if (layer instanceof L.Polyline && layer.options.opacity === style.opacity) return;
+  layer.setStyle(style);
+}
 
 // Кто ещё рисует отметки помимо слоёв Leaflet (глобус) — подписывается сюда:
 // вызывается после любого изменения фильтров, ползунка лет или данных
 const mapRedrawHooks = [];
-function applyTimelineOpacity() {
-  const currentYear = timelineYears[timelineIndex];
-  if (currentYear === undefined) return;
-  allEntries.forEach(entry => {
-    const layer = layers[entry.id];
-    if (!layer) return;
-    const included = timelineMode === 'cumulative' ? entry.year <= currentYear : entry.year === currentYear;
-    if (entry.type === 'city') {
-      // маркеры городов сгруппированы в кластеры — .setOpacity() на отдельном
-      // маркере кластер игнорирует (сам кружок с числом не меняется), поэтому
-      // временная невидимость реализована через добавление/удаление из кластера.
-      // Пересчитывается заново из фильтров+таймлайна каждый раз — не зависит
-      // от того, был ли город спрятан раньше, поэтому корректно работает
-      // при перемотке в обе стороны.
-      const shouldShow = passesFilter(entry) && included;
-      const onMap = cityCluster.hasLayer(layer);
-      if (shouldShow && !onMap) cityCluster.addLayer(layer);
-      else if (!shouldShow && onMap) cityCluster.removeLayer(layer);
-    } else {
-      if (!map.hasLayer(layer)) return;
-      const style = timelineTargetStyle(entry, included);
-      if (style) layer.setStyle(style);
-    }
-  });
-  try {
-    updateRouteStops();
-  } catch (err) {
-    logError('остановки маршрутов', err);
-  }
+function runMapRedrawHooks() {
   mapRedrawHooks.forEach(fn => {
     try {
       fn();
@@ -78,6 +107,40 @@ function applyTimelineOpacity() {
       logError('перерисовка карты', err);
     }
   });
+}
+
+// Полный пересчёт: фильтры, перемотка, смена режима. Города — пакетом
+// (addLayers/removeLayers), а не по одному: кластер пересчитывается один раз.
+// Пересчитывается заново из фильтров и ленты — не зависит от того, что было
+// видно раньше, поэтому верно и при перемотке назад.
+function applyTimelineOpacity() {
+  const add = [],
+    remove = [];
+  allEntries.forEach(entry => {
+    const layer = layers[entry.id];
+    if (!layer) return;
+    const included = timelineIncludes(entry);
+    if (entry.type === 'city') {
+      // маркеры городов сгруппированы в кластеры — .setOpacity() кластер
+      // игнорирует, поэтому невидимость — через добавление/удаление из кластера
+      const shouldShow = included && passesFilter(entry);
+      const onMap = cityCluster.hasLayer(layer);
+      if (shouldShow && !onMap) add.push(layer);
+      else if (!shouldShow && onMap) remove.push(layer);
+    } else {
+      if (!map.hasLayer(layer)) return;
+      setTimelineStyle(entry, layer, included);
+    }
+  });
+  if (remove.length) cityCluster.removeLayers(remove);
+  if (add.length) cityCluster.addLayers(add);
+  try {
+    updateRouteStops();
+  } catch (err) {
+    logError('остановки маршрутов', err);
+  }
+  runMapRedrawHooks();
+  updateTimelineLabel();
 }
 
 // Остановки рисуем на самой линии маршрута: координаты остановки — это центр
@@ -103,15 +166,19 @@ function routeStopCoords(e) {
   return coords;
 }
 
-function updateRouteStops() {
+// Что уже нарисовано: при ▶ остановки добавляются только у новых маршрутов,
+// а появившийся город убирает остановку со своим именем — без перестройки всех.
+const routeStopsState = { own: new Set(), seen: new Set(), byName: new Map() };
+const cityStopKey = e => (e.name || '').trim().toLowerCase();
+function routeStopsReset(own) {
   routeStopsLayer.clearLayers();
-  const currentYear = timelineYears[timelineIndex];
-  const inc = e => (currentYear === undefined ? true : timelineMode === 'cumulative' ? e.year <= currentYear : e.year === currentYear);
-  const shown = allEntries.filter(e => inc(e) && passesFilter(e));
-  // если у города есть своя отметка — точку остановки не дублируем
-  const own = new Set(shown.filter(e => e.type === 'city').map(e => (e.name || '').trim().toLowerCase()));
-  const seen = new Set();
-  shown.forEach(e => {
+  routeStopsState.own = own;
+  routeStopsState.seen = new Set();
+  routeStopsState.byName = new Map();
+}
+function routeStopsAdd(routes) {
+  const { own, seen, byName } = routeStopsState;
+  routes.forEach(e => {
     if (e.type !== 'route' || !Array.isArray(e.waypointCoords) || !Array.isArray(e.waypointNames)) return;
     const layer = layers[e.id];
     if (!layer || !map.hasLayer(layer)) return;
@@ -120,12 +187,13 @@ function updateRouteStops() {
       const name = (e.waypointNames[i] || '').trim();
       const c = shownAt[i];
       if (!orig || !c || !name || !isFinite(c[0]) || !isFinite(c[1])) return;
+      // если у города есть своя отметка — точку остановки не дублируем
       const key = name.toLowerCase();
       if (own.has(key)) return;
       const pk = key + '|' + orig[0].toFixed(2) + ',' + orig[1].toFixed(2);
       if (seen.has(pk)) return;
       seen.add(pk);
-      L.circleMarker(c, {
+      const marker = L.circleMarker(c, {
         pane: 'routePane',
         renderer: routeRenderer,
         radius: 4.5,
@@ -147,48 +215,298 @@ function updateRouteStops() {
           layer.openPopup(c);
         })
         .addTo(routeStopsLayer);
+      if (!byName.has(key)) byName.set(key, []);
+      byName.get(key).push(marker);
     });
   });
+}
+function routeStopsCitiesShown(cities) {
+  const { own, byName } = routeStopsState;
+  cities.forEach(e => {
+    const key = cityStopKey(e);
+    if (own.has(key)) return;
+    own.add(key);
+    const markers = byName.get(key);
+    if (!markers) return;
+    markers.forEach(m => routeStopsLayer.removeLayer(m));
+    byName.delete(key);
+  });
+}
+function updateRouteStops() {
+  const shown = allEntries.filter(e => timelineIncludes(e) && passesFilter(e));
+  routeStopsReset(new Set(shown.filter(e => e.type === 'city').map(cityStopKey)));
+  routeStopsAdd(shown.filter(e => e.type === 'route'));
 }
 
 const debouncedTimelineOpacity = debounce(applyTimelineOpacity, 40);
 document.getElementById('timelineSlider').addEventListener('input', e => {
+  // ползунок, который двигают пальцем, — по годам, без подшагов
+  if (timelinePlaying) stopTimelinePlay({ apply: false });
   timelineIndex = parseInt(e.target.value);
+  timelineCut = Infinity;
   updateTimelineLabel();
   debouncedTimelineOpacity();
 });
 
-document.getElementById('timelineModeBtn').addEventListener('click', () => {
-  timelineMode = timelineMode === 'cumulative' ? 'single' : 'cumulative';
-  document.getElementById('timelineModeBtn').textContent = timelineMode === 'cumulative' ? 'Накопительно' : 'Только этот год';
-  applyTimelineOpacity();
-});
+document.querySelectorAll('#timelineBar .tl-mode-btn').forEach(btn =>
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.mode;
+    if (mode === timelineMode) return;
+    if (timelinePlaying) stopTimelinePlay({ apply: false });
+    timelineMode = mode;
+    timelineCut = Infinity;
+    // «Только этот год» на «Все годы» ничего бы не изменил — берём последний год
+    if (mode === 'single' && timelineCurrentYear() === undefined && timelineYears.length) {
+      timelineIndex = timelineYears.length - 1;
+      document.getElementById('timelineSlider').value = timelineIndex;
+    }
+    updateTimelineModeButtons();
+    applyTimelineOpacity();
+  })
+);
 
 document.getElementById('timelinePlayBtn').addEventListener('click', () => {
   if (timelinePlaying) stopTimelinePlay();
   else startTimelinePlay();
 });
 
-function startTimelinePlay() {
-  if (timelineYears.length <= 1) return;
-  if (timelineIndex >= timelineYears.length - 1) timelineIndex = 0;
-  timelinePlaying = true;
-  document.getElementById('timelinePlayBtn').textContent = '⏸';
-  timelineTimer = setInterval(() => {
-    timelineIndex++;
-    if (timelineIndex >= timelineYears.length) {
-      timelineIndex = timelineYears.length - 1;
-      stopTimelinePlay();
-      return;
-    }
-    document.getElementById('timelineSlider').value = timelineIndex;
-    updateTimelineLabel();
-    applyTimelineOpacity();
-  }, 1100);
+// ---------- ▶: год за годом, внутри года — по календарю ----------
+// Год ~1,5 с. Шаг проигрывания меняет карту «по разнице»: добавляет только
+// записи, которые наступили (города — одним пакетом в кластер), остановки — только
+// у новых маршрутов; шар и подсказки перерисовываются не чаще TL_HOOKS_MS.
+// При «уменьшить движение» в системе — по годам целиком, без подшагов и оттиска.
+const TL_YEAR_MS = 1500;
+const TL_MIN_STEP_MS = 70; // шаги ближе друг к другу идут одним пакетом
+const TL_HOOKS_MS = 400;
+let timelinePlay = null; // { byYear, reduced, steps, i, t0, timer, hooksAt }
+
+function timelineReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function setTimelinePlayButton(playing) {
+  const b = document.getElementById('timelinePlayBtn');
+  b.textContent = playing ? '⏸' : '▶';
+  b.setAttribute('aria-label', playing ? 'Остановить' : 'Показать, как росла карта');
+  b.title = playing ? 'Остановить' : 'Показать, как росла карта, — год за годом';
+}
+function syncTimelineSlider() {
+  document.getElementById('timelineSlider').value = timelineIndex;
+  updateTimelineLabel();
 }
 
-function stopTimelinePlay() {
-  timelinePlaying = false;
-  clearInterval(timelineTimer);
-  document.getElementById('timelinePlayBtn').textContent = '▶';
+function startTimelinePlay() {
+  if (!timelineYears.length) return;
+  // с «Все годы» и с последнего года — с самого начала; с выбранного года — с него
+  if (timelineIndex >= timelineYears.length - 1) timelineIndex = 0;
+  const byYear = new Map();
+  allEntries.forEach(e => {
+    if (!byYear.has(e.year)) byYear.set(e.year, []);
+    byYear.get(e.year).push(e);
+  });
+  const reduced = timelineReducedMotion();
+  timelinePlaying = true;
+  timelinePlay = { byYear, reduced, steps: [], i: 0, t0: 0, timer: null, hooksAt: 0 };
+  setTimelinePlayButton(true);
+  // карта — «до начала года»: при «К этому году» — прошлые годы, текущий пуст
+  timelineCut = reduced ? Infinity : -1;
+  timelineYearTick++;
+  applyTimelineOpacity();
+  timelinePlayYear();
 }
+
+function timelinePlayYear() {
+  const P = timelinePlay;
+  if (!P) return;
+  syncTimelineSlider();
+  if (P.reduced) {
+    // год уже на карте целиком (startTimelinePlay / timelineNextYear)
+    P.timer = setTimeout(timelineNextYear, TL_YEAR_MS);
+    return;
+  }
+  P.steps = yearSteps(P.byYear.get(timelineCurrentYear()) || []);
+  P.i = 0;
+  P.t0 = performance.now();
+  P.hooksAt = 0; // начало года — шар перерисуется сразу (облёт поворачивает его к году)
+  timelinePlayTick();
+}
+
+// Один подшаг: всё, что «наступило» к этому моменту года, — одним пакетом
+function timelinePlayTick() {
+  const P = timelinePlay;
+  if (!P) return;
+  const elapsed = performance.now() - P.t0;
+  const reach = elapsed / TL_YEAR_MS;
+  const batch = [];
+  while (P.i < P.steps.length && P.steps[P.i].at <= reach) {
+    timelineCut = P.steps[P.i].at;
+    batch.push(...P.steps[P.i].entries);
+    P.i++;
+  }
+  timelineShowEntries(batch, true);
+  const next = P.i < P.steps.length ? P.steps[P.i].at * TL_YEAR_MS : TL_YEAR_MS;
+  P.timer = setTimeout(P.i < P.steps.length ? timelinePlayTick : timelineNextYear, Math.max(TL_MIN_STEP_MS, next - elapsed));
+}
+
+// Записи, которые только что стали видны: добавить на карту, ничего не пересчитывая заново
+function timelineShowEntries(list, animate) {
+  const cityLayers = [],
+    cities = [],
+    routes = [];
+  list.forEach(e => {
+    if (!passesFilter(e)) return;
+    const layer = layers[e.id];
+    if (!layer) return;
+    if (e.type === 'city') {
+      if (cityCluster.hasLayer(layer)) return;
+      cityLayers.push(layer);
+      cities.push(e);
+    } else if (map.hasLayer(layer)) {
+      setTimelineStyle(e, layer, true);
+      if (e.type === 'route') routes.push(e);
+    }
+  });
+  if (cityLayers.length) {
+    cityCluster.addLayers(cityLayers);
+    if (animate) timelineStampIn(cityLayers);
+  }
+  try {
+    if (cities.length) routeStopsCitiesShown(cities);
+    if (routes.length) routeStopsAdd(routes);
+  } catch (err) {
+    logError('остановки маршрутов', err);
+  }
+  const P = timelinePlay;
+  if (list.length || (P && !P.hooksAt)) timelineRunHooks(false);
+  if (list.length) updateTimelineLabel();
+}
+
+// Шар перерисовывается целиком — во время ▶ не чаще TL_HOOKS_MS (и сразу в начале года)
+function timelineRunHooks(force) {
+  const P = timelinePlay;
+  const now = performance.now();
+  if (P && !force && P.hooksAt && now - P.hooksAt < TL_HOOKS_MS) return;
+  if (P) P.hooksAt = now;
+  runMapRedrawHooks();
+}
+
+// Точка города «оттискивается»: только transform/opacity внутренней части значка
+// (сам значок Leaflet двигает через transform). У городов внутри кружка-кластера
+// значка нет — там растёт число.
+function timelineStampIn(markers) {
+  markers.forEach(m => {
+    const el = m.getElement && m.getElement();
+    if (!el) return;
+    el.classList.add('tl-stamp');
+    el.addEventListener('animationend', () => el.classList.remove('tl-stamp'), { once: true });
+  });
+}
+
+function timelineNextYear() {
+  const P = timelinePlay;
+  if (!P) return;
+  if (timelineIndex >= timelineYears.length - 1) {
+    // последний год показан — ставим «Все годы» (вместе с планами), как без касания
+    timelineIndex = timelineYears.length;
+    stopTimelinePlay({ apply: false });
+    syncTimelineSlider();
+    applyTimelineOpacity();
+    return;
+  }
+  const prev = timelineCurrentYear();
+  timelineIndex++;
+  timelineYearTick++;
+  if (timelineMode === 'single') timelineHideYear(prev);
+  if (P.reduced) {
+    timelineCut = Infinity;
+    timelineShowEntries(P.byYear.get(timelineCurrentYear()) || [], false);
+  } else timelineCut = -1;
+  timelinePlayYear();
+}
+
+// «Только этот год»: прошлый год уходит с карты целиком — пакетом
+function timelineHideYear(y) {
+  const P = timelinePlay;
+  const cityLayers = [];
+  ((P && P.byYear.get(y)) || []).forEach(e => {
+    const layer = layers[e.id];
+    if (!layer) return;
+    if (e.type === 'city') {
+      if (cityCluster.hasLayer(layer)) cityLayers.push(layer);
+    } else if (map.hasLayer(layer)) setTimelineStyle(e, layer, false);
+  });
+  if (cityLayers.length) cityCluster.removeLayers(cityLayers);
+  routeStopsReset(new Set());
+}
+
+function stopTimelinePlay(opts = {}) {
+  const P = timelinePlay;
+  timelinePlaying = false;
+  timelinePlay = null;
+  if (P) clearTimeout(P.timer);
+  clearInterval(timelineTimer);
+  setTimelinePlayButton(false);
+  // остановили посреди года — показать год целиком, как стоит ползунок
+  if (timelineCut !== Infinity) {
+    timelineCut = Infinity;
+    if (opts.apply !== false) applyTimelineOpacity();
+  }
+}
+
+// ---------- на телефоне лента сворачивается в кнопку «Годы» у кнопок карты ----------
+// Сводка и легенда стоят над лентой — их отступ берётся из её настоящей высоты
+// (на телефоне лента в две строки, на компьютере — в одну, свёрнутая — нисколько).
+const TL_FOLD_KEY = 'travel-map-timeline-folded';
+function timelinePlaceOverlays() {
+  const bar = document.getElementById('timelineBar');
+  const wrap = document.getElementById('mapWrap');
+  if (!bar || !wrap) return;
+  if (bar.style.display === 'none') {
+    wrap.classList.remove('tl-measured');
+    return;
+  }
+  const bottom = parseFloat(getComputedStyle(bar).bottom) || 0;
+  const h = bar.offsetHeight;
+  wrap.style.setProperty('--tl-top', Math.round(h ? bottom + h + 8 : bottom) + 'px');
+  wrap.classList.add('tl-measured');
+}
+function setTimelineFolded(folded) {
+  document.body.classList.toggle('tl-folded', folded);
+  document.getElementById('timelineOpenBtn').setAttribute('aria-expanded', String(!folded));
+  timelinePlaceOverlays();
+}
+// Свернуть можно, когда карте тесно (телефон, маленькая карта рядом с панелью);
+// на просторной карте лента видна всегда
+function timelineFoldable() {
+  return mapIsCramped();
+}
+// Решается при первой отрисовке данных (updateTimelineRange), а не при разборе
+// кода: телефонная раскладка (body.mnav) к тому времени уже включена и размер
+// карты настоящий. Маленькая карта (телефон с панелью сверху, 412 × 520) — по
+// умолчанию свёрнута; дальше — как оставил человек.
+function timelineInitFold() {
+  const wrap = document.getElementById('mapWrap');
+  const saved = prefGet(TL_FOLD_KEY);
+  document.body.classList.toggle('tl-foldable', timelineFoldable());
+  setTimelineFolded(saved === null ? !!(wrap && wrap.clientHeight && wrap.clientHeight < 480) : saved === '1');
+}
+(function setupTimelineFold() {
+  document.getElementById('timelineFoldBtn').addEventListener('click', () => {
+    setTimelineFolded(true);
+    prefSet(TL_FOLD_KEY, '1');
+    document.getElementById('timelineOpenBtn').focus();
+  });
+  document.getElementById('timelineOpenBtn').addEventListener('click', () => {
+    setTimelineFolded(false);
+    prefSet(TL_FOLD_KEY, '0');
+    document.getElementById('timelinePlayBtn').focus();
+  });
+  const bar = document.getElementById('timelineBar');
+  if (window.ResizeObserver) new ResizeObserver(() => timelinePlaceOverlays()).observe(bar);
+  window.addEventListener(
+    'resize',
+    debounce(() => {
+      document.body.classList.toggle('tl-foldable', timelineFoldable());
+      timelinePlaceOverlays();
+    }, 100)
+  );
+})();

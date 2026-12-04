@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.16
+  Версия: v3.17
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -647,6 +647,7 @@ window.addEventListener('unhandledrejection', function(e){
       <button id="mapFullBtn" class="topo-toggle-btn map-full-btn" title="Развернуть карту на весь экран" aria-label="Развернуть карту на весь экран">⤢</button>
       <button id="globeArcsBtn" class="topo-toggle-btn globe-only" title="Дуги из дома к посещённым странам" aria-pressed="true">✈ Дуги</button>
       <button id="globeToggleBtn" class="topo-toggle-btn" title="Показать Землю шаром" aria-pressed="false">🌍 Глобус</button>
+      <button id="timelineOpenBtn" class="topo-toggle-btn tl-open-btn" title="Показать ленту лет" aria-expanded="false" aria-controls="timelineBar">Годы</button>
       <button id="topoToggleBtn" class="topo-toggle-btn" title="Обычная карта OpenStreetMap — нажмите, чтобы переключить" aria-label="Обычная карта OpenStreetMap — нажмите, чтобы переключить">🗺 Обычная</button>
     </div>
     <div class="collection-chip" id="collectionChip" style="display:none;"></div>
@@ -688,7 +689,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.16</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.17</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -704,11 +705,25 @@ window.addEventListener('unhandledrejection', function(e){
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
     </div>
-    <div class="timeline-bar" id="timelineBar" style="display:none;">
-      <button id="timelinePlayBtn" title="Воспроизвести по годам" aria-label="Воспроизвести по годам">▶</button>
-      <div class="timeline-year" id="timelineYearLabel">—</div>
-      <input type="range" id="timelineSlider" aria-label="Год на ленте времени" min="0" max="0" value="0" step="1">
-      <button id="timelineModeBtn" title="Переключить режим" aria-label="Переключить режим">Накопительно</button>
+    <!-- лента лет «Как росла карта» (v3.17): без касания — «Все годы», ▶ показывает рост по календарю -->
+    <div class="timeline-bar" id="timelineBar" role="group" aria-labelledby="timelineTitle" style="display:none;">
+      <div class="tl-head">
+        <button type="button" id="timelinePlayBtn" class="tl-play" title="Показать, как росла карта, — год за годом" aria-label="Показать, как росла карта">▶</button>
+        <div class="tl-text">
+          <div class="tl-title" id="timelineTitle">Как росла карта</div>
+          <div class="tl-state" id="timelineYearLabel">Все годы</div>
+        </div>
+        <button type="button" id="timelineFoldBtn" class="tl-fold" title="Свернуть ленту лет в кнопку «Годы»" aria-label="Свернуть ленту лет">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="tl-controls">
+        <input type="range" id="timelineSlider" aria-label="Год" min="0" max="0" value="0" step="1">
+        <div class="tl-mode" role="group" aria-label="Что показывать на карте">
+          <button type="button" class="tl-mode-btn" data-mode="cumulative" aria-pressed="true">К этому году</button>
+          <button type="button" class="tl-mode-btn" data-mode="single" aria-pressed="false">Только этот год</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
