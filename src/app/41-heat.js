@@ -159,7 +159,7 @@ function updateHeat(visibleVisited) {
   const ms = document.getElementById('statMaxSquareF');
   if (ms) ms.textContent = heatMaxSquare ? `${heatMaxSquare}×${heatMaxSquare}` : '—';
   const chip = document.getElementById('heatChip');
-  if (chip) chip.classList.toggle('active', heatOn);
+  if (chip) setChipActive(chip, heatOn);
   const leg = document.getElementById('legendHeat');
   if (leg) leg.style.display = heatOn ? '' : 'none';
   drawHeat();

@@ -81,15 +81,17 @@ function entryRowHtml(entry) {
   if (entry.status === 'wishlist') meta += ` · план`;
   if (entry.hidden && !READ_ONLY) meta += ` · 🔒`;
   const heart = entry.type === 'city' ? entry.favorite : null;
+  // название записи в подписях кнопок: диктор говорит «Удалить «Тбилиси»», а не просто «Удалить» (v3.18)
+  const nm = '«' + escapeAttr(entry.name || '') + '»';
   return `<div class="entry-row" data-entry-id="${escapeAttr(entry.id)}">
     <div class="dot ${entry.type}" style="background:${pinPaint(entry.color)};"></div>
-    <div class="entry-main">
+    <div class="entry-main" role="button" tabindex="0">
       <div class="entry-name" style="${entry.status === 'wishlist' ? 'font-style:italic;' : ''}">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${escapeHtml(entry.name)}</div>
       <div class="entry-meta mono">${meta}</div>
     </div>
     <div class="entry-actions">
-      ${!READ_ONLY && heart !== null ? `<button title="${heart ? 'Убрать из любимых' : 'В любимые'}" aria-label="${heart ? 'Убрать из любимых' : 'В любимые'}" data-act="fav" style="color:${heart ? 'var(--heart)' : 'var(--text-dim)'};">${heart ? '❤' : '♡'}</button>` : ''}
-      ${!READ_ONLY && entry.status === 'wishlist' ? `<button style="color:var(--amber);" title="Отметить как посещённое" aria-label="Отметить как посещённое" data-act="visit">✓</button>` : ''}
+      ${!READ_ONLY && heart !== null ? `<button title="${heart ? 'Убрать из любимых' : 'В любимые'}" aria-label="${heart ? 'Убрать из любимых' : 'В любимые'} ${nm}" data-act="fav" style="color:${heart ? 'var(--heart)' : 'var(--text-dim)'};">${heart ? '❤' : '♡'}</button>` : ''}
+      ${!READ_ONLY && entry.status === 'wishlist' ? `<button style="color:var(--amber);" title="Отметить как посещённое" aria-label="Отметить ${nm} как посещённое" data-act="visit">✓</button>` : ''}
       ${entry.photos && entry.photos.length ? `<a href="${escapeAttr(safeUrl(entry.photos[0]))}" target="_blank" rel="noopener" title="Фото${entry.photos.length > 1 ? ' (' + entry.photos.length + ')' : ''}" aria-label="Открыть фото">🖼</a>` : ''}
       ${entry.instagramUrl ? `<a href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram">📷</a>` : ''}
       ${entry.mapLinkUrl ? `<a href="${escapeAttr(safeUrl(entry.mapLinkUrl))}" target="_blank" rel="noopener" title="Место на карте" aria-label="Место на карте">🗺️</a>` : ''}
@@ -97,8 +99,8 @@ function entryRowHtml(entry) {
       ${
         READ_ONLY
           ? ''
-          : `<button title="Редактировать" aria-label="Редактировать" data-act="edit">✎</button>
-      <button title="Удалить" aria-label="Удалить" data-act="del">✕</button>`
+          : `<button title="Редактировать" aria-label="Редактировать ${nm}" data-act="edit">✎</button>
+      <button title="Удалить" aria-label="Удалить ${nm}" data-act="del">✕</button>`
       }
     </div>
   </div>`;
@@ -233,6 +235,18 @@ document.getElementById('entryList').addEventListener('click', async ev => {
     // с клавиатуры (Enter / пробел) фокус пропал бы вместе с кнопкой — ставим на «Вернуть»
     if (ev.detail === 0) focusListRowAction(entry.id, 'restore');
   }
+});
+
+// строка списка с клавиатуры (v3.18): Enter или пробел на ней — как нажатие
+document.getElementById('entryList').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  const main = ev.target.closest && ev.target.closest('.entry-main');
+  if (!main || ev.target !== main) return;
+  const row = main.closest('.entry-row');
+  const entry = row && allEntries.find(e => e.id === row.dataset.entryId);
+  if (!entry) return;
+  ev.preventDefault();
+  focusEntry(entry);
 });
 
 function focusListRowAction(id, act) {
@@ -394,11 +408,46 @@ function focusEntry(entry) {
   }
 }
 
+// Откуда открыли правку (v3.18): после «Сохранить изменения» или «Отмена» фокус
+// возвращается туда — на кнопку ✎ в строке списка, в карточке, в таблице.
+let editOpener = null;
+function editOpenerOf(id) {
+  const a = document.activeElement;
+  if (!a || a === document.body) return null;
+  const where = a.closest('#entryList') ? 'list' : a.closest('.leaflet-popup') ? 'popup' : a.closest('#tableModal') ? 'table' : null;
+  return { id, el: a, where };
+}
+function editReturnFocus(byKeyboard) {
+  const o = editOpener;
+  editOpener = null;
+  if (!o) return;
+  const visible = el => !!(el && el.isConnected && el.getClientRects().length);
+  // строка списка перерисована после сохранения — ищем её кнопку заново
+  const rowBtn = () => {
+    const row = [...document.querySelectorAll('#entryList .entry-row')].find(r => r.dataset.entryId === o.id);
+    return row && (row.querySelector('[data-act="edit"]') || row.querySelector('.entry-main'));
+  };
+  let t = visible(o.el) ? o.el : o.where === 'list' && visible(rowBtn()) ? rowBtn() : null;
+  // с клавиатуры возвращаемся и туда, где правку начали: к списку, к точке на карте
+  if (!t && byKeyboard) {
+    if (o.where === 'list') {
+      mnavShow('list');
+      t = rowBtn();
+    } else if (o.where === 'popup') {
+      mnavShow('map');
+      const l = layers[o.id];
+      t = l && l._icon;
+    } else if (o.where === 'table') t = document.getElementById('openTableBtn');
+  }
+  if (visible(t)) t.focus();
+}
+
 function startEdit(entry) {
   if (READ_ONLY) {
     toast(VIEW_ONLY_MSG);
     return;
   }
+  editOpener = editOpenerOf(entry.id);
   editingId = entry.id;
   applyTypeUI(entry.type);
   document.getElementById('typeToggle').classList.add('type-locked');
@@ -445,7 +494,7 @@ function startEdit(entry) {
   }
   if (entry.type !== 'route') {
     currentStatus = entry.status || 'visited';
-    document.querySelectorAll('.type-btn[data-status]').forEach(b => b.classList.toggle('active', b.dataset.status === currentStatus));
+    document.querySelectorAll('.type-btn[data-status]').forEach(b => setChipActive(b, b.dataset.status === currentStatus));
   }
   setFormMoreOpen(entryHasMoreFields(entry));
   document.getElementById('cancelEditBtn').style.display = 'block';

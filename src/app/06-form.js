@@ -25,7 +25,7 @@ function updateCommunityVisibility() {
 // записи вкладку надо переключать программно — раньше форма оставалась на
 // «Стране», и поля города/маршрута (активность, точки, страна города) были скрыты.
 function applyTypeUI(type) {
-  document.querySelectorAll('.type-btn[data-type]').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  document.querySelectorAll('.type-btn[data-type]').forEach(b => setChipActive(b, b.dataset.type === type));
   currentType = type;
   document.getElementById('countryFields').style.display = currentType === 'country' ? 'block' : 'none';
   document.getElementById('cityFields').style.display = currentType === 'city' ? 'block' : 'none';
@@ -131,8 +131,7 @@ document.querySelectorAll('.type-btn[data-type]').forEach(btn => {
 
 document.querySelectorAll('.type-btn[data-status]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.type-btn[data-status]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    document.querySelectorAll('.type-btn[data-status]').forEach(b => setChipActive(b, b === btn));
     currentStatus = btn.dataset.status;
     renderCityCountryAsk();
   });
@@ -143,8 +142,7 @@ let routeSource = 'gpx';
 let routeWaypoints = [];
 document.querySelectorAll('.type-btn[data-source]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.type-btn[data-source]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    document.querySelectorAll('.type-btn[data-source]').forEach(b => setChipActive(b, b === btn));
     routeSource = btn.dataset.source;
     document.getElementById('gpxSourceFields').style.display = routeSource === 'gpx' ? 'block' : 'none';
     document.getElementById('citiesSourceFields').style.display = routeSource === 'cities' ? 'block' : 'none';

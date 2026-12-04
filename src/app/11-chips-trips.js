@@ -28,14 +28,40 @@ function markFilterPicked(container) {
   span.textContent = ' · ' + picked.slice(0, 2).join(', ') + (picked.length > 2 ? ' +' + (picked.length - 2) : '');
 }
 
+// Чип фильтра — настоящая кнопка (v3.18): доступен с клавиатуры, диктор
+// называет его «нажата / не нажата».
+function makeChip(label, active) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chip' + (active ? ' active' : '');
+  b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  b.textContent = label;
+  return b;
+}
+function setChipActive(chip, on) {
+  chip.classList.toggle('active', on);
+  chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+// Группа чипов перерисовывается при каждом нажатии. Чтобы фокус клавиатуры не
+// пропадал, до перерисовки запоминаем подпись чипа в фокусе, после — ставим
+// фокус на чип с той же подписью.
+function chipFocusLabel(container) {
+  const a = document.activeElement;
+  return a && a.parentElement === container ? a.textContent : null;
+}
+function chipRestoreFocus(container, label) {
+  if (label == null) return;
+  const c = [...container.children].find(x => x.textContent === label);
+  if (c) c.focus({ preventScroll: true });
+}
+
 function buildYearChips() {
   const years = [...new Set(allEntries.map(e => e.year))].sort((a, b) => b - a);
   const container = document.getElementById('yearChips');
+  const focused = chipFocusLabel(container);
   container.innerHTML = '';
   setFilterGroupShown(container, years.length > 1 || activeYears.size > 0);
-  const allChip = document.createElement('div');
-  allChip.className = 'chip' + (activeYears.size === 0 ? ' active' : '');
-  allChip.textContent = 'Все';
+  const allChip = makeChip('Все', activeYears.size === 0);
   allChip.addEventListener('click', () => {
     activeYears.clear();
     buildYearChips();
@@ -43,9 +69,7 @@ function buildYearChips() {
   });
   container.appendChild(allChip);
   years.forEach(y => {
-    const chip = document.createElement('div');
-    chip.className = 'chip' + (activeYears.has(y) ? ' active' : '');
-    chip.textContent = y;
+    const chip = makeChip(y, activeYears.has(y));
     chip.addEventListener('click', () => {
       if (activeYears.has(y)) activeYears.delete(y);
       else activeYears.add(y);
@@ -55,17 +79,17 @@ function buildYearChips() {
     container.appendChild(chip);
   });
   markFilterPicked(container);
+  chipRestoreFocus(container, focused);
 }
 
 // values — значения этого поля у записей: чипы рисуются только для них
 function buildFixedChips(containerId, allOptions, activeSet, values) {
   const container = document.getElementById(containerId);
+  const focused = chipFocusLabel(container);
   container.innerHTML = '';
   const options = values ? presentOptions(allOptions, values, activeSet) : allOptions;
   setFilterGroupShown(container, activeSet.size > 0 || (options.length > 0 && (!values || new Set(values).size > 1)));
-  const allChip = document.createElement('div');
-  allChip.className = 'chip' + (activeSet.size === 0 ? ' active' : '');
-  allChip.textContent = 'Все';
+  const allChip = makeChip('Все', activeSet.size === 0);
   allChip.addEventListener('click', () => {
     activeSet.clear();
     buildFixedChips(containerId, allOptions, activeSet, values);
@@ -73,9 +97,7 @@ function buildFixedChips(containerId, allOptions, activeSet, values) {
   });
   container.appendChild(allChip);
   options.forEach(o => {
-    const chip = document.createElement('div');
-    chip.className = 'chip' + (activeSet.has(o.key) ? ' active' : '');
-    chip.textContent = o.ru;
+    const chip = makeChip(o.ru, activeSet.has(o.key));
     chip.addEventListener('click', () => {
       if (activeSet.has(o.key)) activeSet.delete(o.key);
       else activeSet.add(o.key);
@@ -85,6 +107,7 @@ function buildFixedChips(containerId, allOptions, activeSet, values) {
     container.appendChild(chip);
   });
   markFilterPicked(container);
+  chipRestoreFocus(container, focused);
 }
 
 // синхронизирует адрес страницы с текущей выбранной поездкой — ровно одна
@@ -121,6 +144,7 @@ function applyTripFromUrl() {
 function buildTripChips() {
   const container = document.getElementById('tripChips');
   const trips = [...new Set(allEntries.map(e => e.trip).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+  const focused = chipFocusLabel(container);
   container.innerHTML = '';
   // без поездок группа не нужна: что такое тег «Поездка», объясняет форма
   setFilterGroupShown(container, trips.length > 0);
@@ -129,9 +153,7 @@ function buildTripChips() {
     clearTripCard();
     return;
   }
-  const allChip = document.createElement('div');
-  allChip.className = 'chip' + (activeTrips.size === 0 ? ' active' : '');
-  allChip.textContent = 'Все';
+  const allChip = makeChip('Все', activeTrips.size === 0);
   allChip.addEventListener('click', () => {
     activeTrips.clear();
     buildTripChips();
@@ -141,9 +163,7 @@ function buildTripChips() {
   });
   container.appendChild(allChip);
   trips.forEach(tr => {
-    const chip = document.createElement('div');
-    chip.className = 'chip' + (activeTrips.has(tr) ? ' active' : '');
-    chip.textContent = tr;
+    const chip = makeChip(tr, activeTrips.has(tr));
     chip.addEventListener('click', () => {
       if (activeTrips.has(tr)) activeTrips.delete(tr);
       else activeTrips.add(tr);
@@ -155,6 +175,7 @@ function buildTripChips() {
     container.appendChild(chip);
   });
   markFilterPicked(container);
+  chipRestoreFocus(container, focused);
   if (activeTrips.size === 1) renderTripCard([...activeTrips][0]);
   else clearTripCard();
 }

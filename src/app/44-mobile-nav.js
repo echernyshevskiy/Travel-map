@@ -43,6 +43,7 @@ function mnavShow(tab) {
   if (tab !== 'add') leaveEditMode();
   const wasOpen = mnavTab !== 'map';
   const changed = tab !== mnavTab;
+  const prevTab = mnavTab;
   mnavTab = tab;
   const body = document.body;
   ['list', 'filters', 'add', 'more'].forEach(t => body.classList.toggle('mtab-' + t, t === tab));
@@ -60,9 +61,21 @@ function mnavShow(tab) {
     mnavPushed = false;
     historyBackSilently();
   }
+  if (tab === 'map' && wasOpen) mnavReturnFocus(prevTab);
+}
+// Шторка закрылась, а фокус остался в ней (крестик, Esc, «Назад») — ставим его
+// на нижнюю вкладку, которая шторку открыла (v3.18), а не теряем.
+function mnavReturnFocus(prevTab) {
+  const a = document.activeElement;
+  const sheet = document.getElementById('sidebar');
+  if (a && a !== document.body && !(sheet && sheet.contains(a)) && a.id !== 'mnavCloseBtn') return;
+  const btn = document.querySelector('[data-mtab-btn="' + prevTab + '"]');
+  if (btn && btn.getClientRects().length) btn.focus({ preventScroll: true });
 }
 window.addEventListener('popstate', () => {
   if (mnavOn() && mnavTab !== 'map') {
+    const prevTab = mnavTab;
+    setTimeout(() => mnavReturnFocus(prevTab), 0);
     mnavTab = 'map'; // уже ушли назад по истории — второй раз не возвращаемся
     mnavPushed = false;
     leaveEditMode();

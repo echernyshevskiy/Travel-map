@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.17
+  Версия: v3.18
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -173,15 +173,15 @@ window.addEventListener('unhandledrejection', function(e){
       <h2 class="sr-only">Добавить отметку</h2>
       <label>Тип</label>
       <div class="type-toggle" id="typeToggle">
-        <div class="type-btn" data-type="country">Страна</div>
-        <div class="type-btn active" data-type="city">Город</div>
-        <div class="type-btn" data-type="route">Маршрут</div>
+        <button type="button" class="type-btn" aria-pressed="false" data-type="country">Страна</button>
+        <button type="button" class="type-btn active" aria-pressed="true" data-type="city">Город</button>
+        <button type="button" class="type-btn" aria-pressed="false" data-type="route">Маршрут</button>
       </div>
 
       <label id="statusLabel">Статус</label>
       <div class="type-toggle" id="statusToggle">
-        <div class="type-btn active" data-status="visited">Посещено</div>
-        <div class="type-btn" data-status="wishlist">Хочу посетить</div>
+        <button type="button" class="type-btn active" aria-pressed="true" data-status="visited">Посещено</button>
+        <button type="button" class="type-btn" aria-pressed="false" data-status="wishlist">Хочу посетить</button>
       </div>
 
       <div id="countryFields" style="display:none;">
@@ -272,8 +272,8 @@ window.addEventListener('unhandledrejection', function(e){
         <div id="routeSourceBlock">
         <label>Источник маршрута</label>
         <div class="type-toggle">
-          <div class="type-btn active" data-source="gpx">GPX-файл</div>
-          <div class="type-btn" data-source="cities">По городам</div>
+          <button type="button" class="type-btn active" aria-pressed="true" data-source="gpx">GPX-файл</button>
+          <button type="button" class="type-btn" aria-pressed="false" data-source="cities">По городам</button>
         </div>
 
         <div id="gpxSourceFields">
@@ -481,11 +481,11 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="section u-flex0" data-mtab="filters">
       <p class="section-title">Показывать</p>
       <div class="chips">
-        <div class="chip active" data-layer="country">Страны</div>
-        <div class="chip active" data-layer="city">Города</div>
-        <div class="chip active" data-layer="route">Маршруты</div>
-        <div class="chip active" id="ruRegionsChip" title="Закрасить посещённые регионы России">Регионы России</div>
-        <div class="chip" id="heatChip" title="Все треки одним слоем: чем чаще ходили, тем ярче. При приближении — исследованные квадраты">Тепловая карта</div>
+        <button type="button" class="chip active" aria-pressed="true" data-layer="country">Страны</button>
+        <button type="button" class="chip active" aria-pressed="true" data-layer="city">Города</button>
+        <button type="button" class="chip active" aria-pressed="true" data-layer="route">Маршруты</button>
+        <button type="button" class="chip active" aria-pressed="true" id="ruRegionsChip" title="Закрасить посещённые регионы России">Регионы России</button>
+        <button type="button" class="chip" aria-pressed="false" id="heatChip" title="Все треки одним слоем: чем чаще ходили, тем ярче. При приближении — исследованные квадраты">Тепловая карта</button>
       </div>
     </div>
 
@@ -638,7 +638,6 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 
   <div id="mapWrap">
-    <div id="map"></div>
     <button type="button" class="compass-rose" id="resetViewBtn" title="Общий вид карты" aria-label="Общий вид карты"><span>N</span></button>
     <div class="quiz-map-panel" id="quizMapPanel" style="display:none;" aria-live="polite"></div>
     <div class="service-status" id="serviceStatus" style="display:none;"></div>
@@ -689,7 +688,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.17</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.18</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -725,6 +724,8 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
       </div>
     </div>
+    <!-- карта — последней (v3.18): с клавиатуры сначала кнопки карты, лента лет, потом точки; слои кнопок выше по z-index -->
+    <div id="map"></div>
   </div>
 </div>
 <!-- Нижние вкладки на телефоне: карта на весь экран, остальное выезжает снизу -->

@@ -76,6 +76,8 @@ import {
   cleanFlightNo,
   flightsWord,
   pluralRu,
+  pinLabel,
+  clusterLabel,
   badgeCount,
   countWord,
   formatKm

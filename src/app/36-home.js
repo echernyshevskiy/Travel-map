@@ -16,9 +16,10 @@ function renderHomeRegion() {
     openCountryPopup(HOME_COUNTRY_KEY, ev.latlng);
   });
 
-  const homeIcon = L.divIcon({
+  const homeIcon = new LabeledDivIcon({
+    label: 'Дом: ' + HOME_LOCATION.name,
     className: '',
-    html: `<div class="home-marker">🏠</div>`,
+    html: `<div class="home-marker" aria-hidden="true">🏠</div>`,
     iconSize: [18, 18],
     iconAnchor: [9, 9]
   });

@@ -325,3 +325,27 @@ function popupSafeInsets(area, x0, x1) {
     }
   };
 })();
+
+// Фокус после карточки (v3.18): карточку закрыли крестиком или Esc — фокус
+// возвращается туда, откуда её открыли (строка списка, точка на карте), а если
+// того уже не видно (на телефоне список спрятался) — на саму точку карточки.
+(function popupFocusReturn() {
+  let opener = null;
+  map.on('popupopen', e => {
+    const a = document.activeElement;
+    const box = e.popup.getElement();
+    opener = a && a !== document.body && !(box && box.contains(a)) && a !== map.getContainer() ? a : null;
+  });
+  map.on('popupclose', e => {
+    const was = opener;
+    opener = null;
+    const box = e.popup.getElement();
+    const a = document.activeElement;
+    // фокус ушёл сам (нажали другое место, открыли другую вкладку) — не трогаем
+    if (a && a !== document.body && !(box && box.contains(a))) return;
+    const src = e.popup._source;
+    const icon = src && src._icon;
+    const target = [was, icon].find(el => el && el.isConnected && el.getClientRects().length);
+    if (target) target.focus({ preventScroll: true });
+  });
+})();
