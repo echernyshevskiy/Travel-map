@@ -40,6 +40,10 @@
   --z-toast: 3000;
   --z-boot: 5000; /* заставка при запуске */
 
+  /* всплывающее сообщение на компьютере — под шапкой (v3.22): низ шапки
+     (--header-bottom) меряет 02-storage.js при показе. На телефоне — своё место. */
+  --toast-top: calc(var(--header-bottom, 0px) + 10px);
+
   --bg: #ded4b6;
   --panel: #e7dfc7;
   --panel-raised: #d2c6a0;
@@ -1572,7 +1576,7 @@ details.sea-all > summary {
 }
 .toast {
   position: fixed;
-  top: 16px;
+  top: var(--toast-top);
   left: 50%;
   transform: translateX(-50%);
   background: var(--sage-dim);

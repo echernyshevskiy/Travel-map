@@ -69,7 +69,7 @@ function entryRowHtml(entry) {
   const extras = [
     seasonLabel(entry.season),
     companyLabel(entry.company),
-    communityLabel(entry.community),
+    communityHtml(entry.community),
     entry.type === 'route' ? activityLabel(entry.activity) : null
   ].filter(Boolean);
   // только заполненные поля, без «—» на месте пустых (v3.21)
@@ -476,9 +476,10 @@ function startEdit(entry) {
   document.getElementById('fieldTrip').value = entry.trip || '';
   document.getElementById('fieldPurpose').value = entry.purpose || 'tourism';
   document.getElementById('fieldCompany').value = entry.company || 'alone';
-  document.getElementById('fieldCommunity').value = entry.community || '';
   updateCommunityVisibility();
-  document.getElementById('fieldSeason').value = entry.season || 'summer';
+  if (entry.company === 'group') fillCommunitySelect(entry.community || '');
+  // запись без сезона так и остаётся без него (v3.22): раньше форма молча ставила «Лето»
+  document.getElementById('fieldSeason').value = entry.season || '';
   setFieldColor(entry.color || DEFAULT_COLOR[entry.type]);
   if (entry.type === 'route') {
     document.getElementById('fieldActivity').value = entry.activity || 'hiking';

@@ -190,6 +190,7 @@ document.getElementById('fieldYear').addEventListener('input', () => {
   }
 });
 document.getElementById('fieldCompany').addEventListener('change', updateCommunityVisibility);
+document.getElementById('fieldCommunity').addEventListener('change', () => updateCommunityNewRow(true));
 
 // ---------- точные даты в форме ----------
 function setExactDatesOpen(open) {
@@ -263,8 +264,11 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
   const stampsBefore = stampSnapshot(); // новая страна — новая печать (29a-new-stamp.js)
   const purpose = document.getElementById('fieldPurpose').value;
   const company = document.getElementById('fieldCompany').value;
-  const community = company === 'group' ? document.getElementById('fieldCommunity').value || undefined : undefined;
-  const season = document.getElementById('fieldSeason').value;
+  const community = formCommunityValue();
+  // своё сообщество после сохранения остаётся выбранным — уже вариантом списка
+  if (community && document.getElementById('fieldCommunity').value === COMMUNITY_NEW) fillCommunitySelect(community);
+  // «Не указан» (v3.22) — сезона в записи нет, а не «Лето»
+  const season = document.getElementById('fieldSeason').value || undefined;
   const color = document.getElementById('fieldColor').value;
   const status = currentType === 'route' ? 'visited' : currentStatus;
   const trip = document.getElementById('fieldTrip').value.trim();
@@ -647,7 +651,7 @@ function exitEditMode() {
   document.getElementById('fieldCompany').value = 'alone';
   document.getElementById('fieldCommunity').value = '';
   updateCommunityVisibility();
-  document.getElementById('fieldSeason').value = 'summer';
+  document.getElementById('fieldSeason').value = ''; // «Не указан»: без месяца сезон не угадываем (v3.22)
   updateFormMoreSummary();
 }
 

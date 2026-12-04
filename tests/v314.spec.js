@@ -48,7 +48,8 @@ async function expectCleanForm(page) {
   await expect(page.locator('#fieldName')).toHaveValue('');
   await expect(page.locator('#fieldPurpose')).toHaveValue('tourism');
   await expect(page.locator('#fieldCompany')).toHaveValue('alone');
-  await expect(page.locator('#fieldSeason')).toHaveValue('summer');
+  // сезон по умолчанию — «Не указан» (v3.22), а не «Лето»
+  await expect(page.locator('#fieldSeason')).toHaveValue('');
   await expect(page.locator('#fieldCityCountry')).toHaveValue('');
   await expect(page.locator('#fieldYear')).toHaveValue(String(new Date().getFullYear()));
 }
@@ -93,19 +94,21 @@ test('новая запись после правки не получает чу
   }
   await expectCleanForm(page);
   await expect(page.locator('#formMoreSummary')).toBeVisible();
-  await expect(page.locator('#formMoreSummaryText')).toHaveText('Туризм · Один · Лето');
+  await expect(page.locator('#formMoreSummaryText')).toHaveText('Туризм · Один');
   await addCountry(page, 'Финл', 'Финляндия');
   await expect.poll(() => page.evaluate(() => allEntries.some(e => e.countryKey === 'Finland'))).toBe(true);
   const fin = await page.evaluate(() => allEntries.find(e => e.countryKey === 'Finland'));
   expect(fin.purpose).toBe('tourism');
   expect(fin.company).toBe('alone');
-  expect(fin.season).toBe('summer');
+  expect(fin.season).toBeUndefined();
   expect(fin.year).toBe(new Date().getFullYear());
   await expectNoErrors(errors);
 });
 
 test('запомненные между записями цель · компания · сезон видны под «Подробнее»', async ({ page }, info) => {
-  const { errors } = await openApp(page, { entries: entries() });
+  // сообщества в форме — из данных (v3.22): нужна запись с сообществом
+  const club = { ...PARIS, id: 'ci_club', name: 'Лион', lat: 45.76, lng: 4.84, company: 'group', community: 'power_of_running' };
+  const { errors } = await openApp(page, { entries: [...entries(), club] });
   await openAdd(page, info);
   await page.locator('#formMoreToggle').click();
   await expect(page.locator('#formMoreSummary')).toBeHidden(); // поля и так на виду

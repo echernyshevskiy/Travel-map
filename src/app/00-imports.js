@@ -114,5 +114,6 @@ import { countryFill, fillBand } from '../lib/map-fill.js';
 import { sortForList, isFutureYear, metaLine } from '../lib/list-order.js';
 import { diagIssueKeys, countUnseen, shortKey } from '../lib/diag-seen.js';
 import { fitNameLines } from '../lib/name-lines.js';
+import { communityName, communityOptions, communityValueFor } from '../lib/communities.js';
 // проекция для режима «Глобус» (только нужные части d3-geo, ~30 КБ)
 import { geoOrthographic, geoPath, geoGraticule10, geoArea, geoCentroid, geoInterpolate } from 'd3-geo';

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T15:40:50+00:00",
+  "generatedAt": "2026-12-04T20:49:02+00:00",
   "title": "Design System: Карта путешествий",
   "extensions": {
     "colorMeta": {
@@ -398,7 +398,7 @@
       "name": "Поле ввода",
       "kind": "input",
       "refersTo": "input",
-      "description": "Поле «вдавлено» в лист: фон темнее панели, рамка ржавеет в фокусе.",
+      "description": "Поле «вдавлено» в лист: фон темнее панели, рамка ржавеет в фокусе. Необязательный список начинается с пустого варианта («Не указан»); список из данных заканчивается «+ своё …».",
       "html": "<label class=\"ds-label\">Город<input class=\"ds-input\" type=\"text\" placeholder=\"Начните вводить название…\"></label>",
       "css": ".ds-label{display:block;width:300px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a)} .ds-input{display:block;width:100%;margin-top:4px;box-sizing:border-box;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);border-radius:3px;padding:8px 10px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-4, 15px)} .ds-input::placeholder{color:var(--text-dim, #59513a);font-style:italic;opacity:1} .ds-input{caret-color:var(--amber, #924e28)} .ds-input:focus{outline:none;border-color:var(--amber-dim, #7c4222)}"
     },
@@ -430,7 +430,7 @@
       "name": "Всплывающее сообщение",
       "kind": "custom",
       "refersTo": "toast",
-      "description": "Пилюля глубокого мха вверху по центру; может нести «Отменить».",
+      "description": "Пилюля глубокого мха вверху по центру (на компьютере — под шапкой, не поверх её кнопок); может нести «Отменить».",
       "html": "<div class=\"ds-toast\">Отмечено: Казань · <u>Отменить</u></div>",
       "css": ".ds-toast{display:inline-block;background:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8);padding:8px 16px;border-radius:20px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px)}"
     }

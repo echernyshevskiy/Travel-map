@@ -214,7 +214,9 @@ test.describe('A5: короткая форма добавления', () => {
     for (const [id, v] of Object.entries(values)) await page.fill('#' + id, v);
     await page.selectOption('#fieldPurpose', 'sport');
     await page.selectOption('#fieldCompany', 'group');
-    await page.selectOption('#fieldCommunity', 'route_community');
+    // у пустой карты вшитых сообществ нет (v3.22) — своё вводится названием
+    await page.selectOption('#fieldCommunity', '__new__');
+    await page.fill('#fieldCommunityNew', 'Волжские бегуны');
     await page.selectOption('#fieldSeason', 'autumn');
     await page.selectOption('#fieldCityCountry', 'Russia');
     await page.check('#fieldFavorite');
@@ -237,7 +239,7 @@ test.describe('A5: короткая форма добавления', () => {
       notes: values.fieldNotes,
       purpose: 'sport',
       company: 'group',
-      community: 'route_community',
+      community: 'Волжские бегуны',
       season: 'autumn',
       countryKey: 'Russia',
       favorite: true,
@@ -249,7 +251,7 @@ test.describe('A5: короткая форма добавления', () => {
     await expect(page.locator('#formMoreToggle')).toHaveAttribute('aria-expanded', 'true');
     for (const [id, v] of Object.entries(values)) await expect(page.locator('#' + id)).toHaveValue(v);
     await expect(page.locator('#fieldPurpose')).toHaveValue('sport');
-    await expect(page.locator('#fieldCommunity')).toHaveValue('route_community');
+    await expect(page.locator('#fieldCommunity')).toHaveValue('Волжские бегуны');
     await expect(page.locator('#fieldSeason')).toHaveValue('autumn');
     await expect(page.locator('#fieldMonth')).toHaveValue('6');
     await expect(page.locator('#fieldFavorite')).toBeChecked();
