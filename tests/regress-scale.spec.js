@@ -99,6 +99,18 @@ test('запуск и отклик на большом архиве (CPU ×4)', 
     timelineCut = Infinity;
     timelineIndex = timelineYears.length;
     applyTimelineOpacity();
+    // «Поездки» (v3.19): первое открытие строит список с нуля, повторное берёт
+    // готовый (кэш по версии данных); ярлык поездки — подписи без пересчёта слоёв
+    tripsView.key = '';
+    tripsView.rendered = '';
+    out.tripsOpen = t(() => renderTripsView());
+    out.tripsReopen = t(() => renderTripsView());
+    out.tripsCount = document.querySelectorAll('#tripsView .trip-tile').length;
+    const someTrip = allEntries.find(e => e.trip).trip;
+    activeTrips.add(someTrip);
+    out.tripLabel = t(() => renderFilterBars(1));
+    activeTrips.clear();
+    renderFilterBars(allEntries.length);
     globeEnter({ noFlyOut: true });
     await new Promise(r => setTimeout(r, 600));
     const fr = [];
@@ -129,6 +141,10 @@ test('запуск и отклик на большом архиве (CPU ×4)', 
   budget(`подшаг ▶ ленты лет (${m.playStepSize} записей)`, m.playStep, 120);
   budget('кадр глобуса', m.globeFrame, 250);
   budget('подготовка облёта', m.tourBuild, 150);
+  expect(m.tripsCount).toBeGreaterThanOrEqual(30);
+  budget(`открытие «Поездок» (${m.tripsCount} поездок)`, m.tripsOpen, 150);
+  budget('повторное открытие «Поездок»', m.tripsReopen, 30);
+  budget('ярлык поездки на карте', m.tripLabel, 60);
   await expectNoErrors(errors);
 });
 

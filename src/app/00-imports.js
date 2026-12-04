@@ -108,6 +108,7 @@ import { levenshteinWithin } from '../lib/text-distance.js';
 import { stampKeys, newStamps, stampWording } from '../lib/stamp.js';
 import { visitedCountryKeys, countryAskFor, countryAccusative } from '../lib/countries.js';
 import { ribbonYears, yearStepAt, yearSteps, ribbonCaption } from '../lib/year-ribbon.js';
+import { buildTripList, tripMetaLine, filterTrips, placesWord, TRIP_SEARCH_FROM } from '../lib/trips.js';
 import { OFM_ORIGIN, vectorStyleUrl, russifyStyle, vectorTileKey, planDownload, tilesOf } from '../lib/vector-map.js';
 // проекция для режима «Глобус» (только нужные части d3-geo, ~30 КБ)
 import { geoOrthographic, geoPath, geoGraticule10, geoArea, geoCentroid, geoInterpolate } from 'd3-geo';

@@ -112,15 +112,29 @@ function buildFixedChips(containerId, allOptions, activeSet, values) {
 
 // синхронизирует адрес страницы с текущей выбранной поездкой — ровно одна
 // активная поездка отражается в #trip=..., иначе (несколько/ни одной) хэш убирается.
-// replaceState — чтобы клики по чипам не засоряли историю браузера
+// replaceState — чтобы клики по чипам не засоряли историю браузера.
+// Пометку шага истории (history.state) сохраняем (v3.19): со стёртой пометкой
+// запись шторки и запись под ней отличались только #trip=, браузер при «назад»
+// не присылал popstate — учёт шагов (32a-dialogs.js) сбивался, а ссылка на
+// поездку пропадала из адреса после закрытия шторки.
 function updateTripUrlHash() {
   if (activeTrips.size === 1) {
     const tripName = [...activeTrips][0];
-    history.replaceState(null, '', '#trip=' + encodeURIComponent(tripName));
+    history.replaceState(history.state, '', '#trip=' + encodeURIComponent(tripName));
   } else if (window.location.hash.startsWith('#trip=')) {
-    history.replaceState(null, '', window.location.pathname + window.location.search);
+    history.replaceState(history.state, '', window.location.pathname + window.location.search);
   }
 }
+
+// Шаг истории у шторки и окон снимается переходом «назад» — на запись без
+// #trip=. Пока поездка выбрана, ссылка на неё должна оставаться в адресе (v3.19).
+// Обработчик ставится раньше учёта шагов (32a-dialogs.js): тот гасит своё
+// событие для остальных.
+window.addEventListener('popstate', () =>
+  setTimeout(() => {
+    if (activeTrips.size === 1 && !window.location.hash.startsWith('#trip=')) updateTripUrlHash();
+  }, 0)
+);
 
 // открытие по прямой ссылке вида #trip=Армения — воспроизводит ровно то же,
 // что происходит по клику на чип этой поездки
@@ -351,6 +365,7 @@ function renderTripCard(tripName) {
     coverSelect.addEventListener('change', async () => {
       if (!tripMeta[tripName]) tripMeta[tripName] = {};
       tripMeta[tripName].coverPhoto = coverSelect.value;
+      tripsViewMetaChanged();
       await saveData();
       renderTripCard(tripName);
     });

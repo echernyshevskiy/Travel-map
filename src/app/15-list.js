@@ -664,7 +664,6 @@ document.addEventListener('click', e => {
     map.closePopup();
     startEdit(entry);
   } else if (act === 'trip') {
-    map.closePopup();
-    openTripPage(b.dataset.trip);
+    openTripFromMap(b.dataset.trip);
   }
 });

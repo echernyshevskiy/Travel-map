@@ -497,6 +497,23 @@ function rebuildAll() {
   rebuildCountryVisitCounts();
   syncLayers();
   T('слои');
+  buildFilterChips();
+  updateTripDatalist();
+  updateTimelineRange();
+  T('фильтры и лента лет');
+  applyFilters();
+  T('применение фильтров');
+  updateStats();
+  renderNewCountriesChart();
+  renderGlance();
+  renderWelcome();
+  updateRunningButton();
+  updateDiagnosticsBadge();
+  T('сводка и значки');
+  T.end();
+}
+// чипы всех групп фильтров — при перестройке и после снятия фильтра ярлыком (v3.19)
+function buildFilterChips() {
   buildYearChips();
   // в фильтрах — только то, что есть в данных (те же поля, что проверяет passesFilter)
   [
@@ -515,17 +532,4 @@ function rebuildAll() {
     allEntries.filter(e => e.type === 'route').map(e => e.activity)
   );
   buildTripChips();
-  updateTripDatalist();
-  updateTimelineRange();
-  T('фильтры и лента лет');
-  applyFilters();
-  T('применение фильтров');
-  updateStats();
-  renderNewCountriesChart();
-  renderGlance();
-  renderWelcome();
-  updateRunningButton();
-  updateDiagnosticsBadge();
-  T('сводка и значки');
-  T.end();
 }

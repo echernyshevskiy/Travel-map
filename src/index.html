@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.18
+  Версия: v3.19
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -158,6 +158,7 @@ window.addEventListener('unhandledrejection', function(e){
       <div id="sideTabs" role="tablist" aria-label="Разделы панели">
         <button type="button" role="tab" id="stab-add" data-stab="add">Добавить</button>
         <button type="button" role="tab" id="stab-list" data-stab="list">Список</button>
+        <button type="button" role="tab" id="stab-trips" data-stab="trips">Поездки</button>
         <button type="button" role="tab" id="stab-stats" data-stab="stats">Статистика</button>
         <button type="button" role="tab" id="stab-filters" data-stab="filters">Фильтры</button>
         <button type="button" role="tab" id="stab-data" data-stab="data">Данные</button>
@@ -425,11 +426,13 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <!-- сколько отметок отобрано и сброс — над группами, чтобы результат был виден до карты -->
-    <div class="section u-flex0" data-mtab="filters">
+    <!-- место под счётчик, «Сбросить все» и выбранное зарезервировано заранее (v3.19): сетка годов не прыгает при первом выборе -->
+    <div class="section u-flex0 filter-summary-section" id="filterSummarySection" data-mtab="filters">
       <div class="filter-summary">
         <p class="filter-count" id="filterCount" aria-live="polite"></p>
-        <button type="button" class="filter-reset" id="resetFiltersBtn" style="display:none;">Сбросить все</button>
+        <button type="button" class="filter-reset" id="resetFiltersBtn" style="visibility:hidden;">Сбросить все</button>
       </div>
+      <div class="filter-active" id="filterActiveRow" role="group" aria-label="Выбранные фильтры"></div>
     </div>
 
     <div class="section" data-mtab="filters">
@@ -635,6 +638,11 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <div id="entryList" data-mtab="list"></div>
+
+    <!-- «Поездки» (v3.19): карточки от новых к старым, строятся при первом открытии (44b-trips.js) -->
+    <div class="section trips-section" id="tripsSection" data-mtab="trips">
+      <div id="tripsView"></div>
+    </div>
   </div>
 
   <div id="mapWrap">
@@ -688,7 +696,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div style="margin-top:4px;font-style:italic;display:none;" id="legendHeat">тепловая карта: ярче — чаще; клетки — исследованные квадраты</div>
         <div style="margin-top:4px;font-style:italic;">нажатие на страну — название и флаг</div>
         <div class="legend-credits">флаги: <a class="u-inherit-color" href="https://github.com/twitter/twemoji" target="_blank" rel="noopener">Twemoji</a>, CC BY 4.0 · города: Natural Earth, <a class="u-inherit-color" href="https://github.com/hflabs/city" target="_blank" rel="noopener">hflabs/city</a>, CC BY-SA 4.0 · границы: Natural Earth, регионы: © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</div>
-        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.18</div>
+        <div style="margin-top:2px;font-size:var(--fs-1);color:var(--text-dim);" id="legendVersion">v3.19</div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
@@ -724,6 +732,8 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
       </div>
     </div>
+    <!-- выбранная поездка и фильтры — бумажными ярлыками над лентой лет; при 0 найденных — плашка со сбросом (v3.19) -->
+    <div class="map-filter-bar" id="mapFilterBar" hidden></div>
     <!-- карта — последней (v3.18): с клавиатуры сначала кнопки карты, лента лет, потом точки; слои кнопок выше по z-index -->
     <div id="map"></div>
   </div>
@@ -733,6 +743,7 @@ window.addEventListener('unhandledrejection', function(e){
   <button type="button" class="mnav-btn" data-mtab-btn="map" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Карта</span></button>
   <button type="button" class="mnav-btn" data-mtab-btn="list" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Список</span></button>
   <button type="button" class="mnav-btn" data-mtab-btn="filters" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></svg><span>Фильтры</span><i class="mnav-dot" id="mnavFilterDot"></i></button>
+  <button type="button" class="mnav-btn" data-mtab-btn="trips" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12.5" rx="1.5"/><path d="M9 7.5V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2v2.3M3 12.5h18M10.5 12.5v2h3v-2"/></svg><span>Поездки</span></button>
   <button type="button" class="mnav-btn" data-mtab-btn="add" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Добавить</span></button>
   <button type="button" class="mnav-btn" data-mtab-btn="more" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>Ещё</span><i class="mnav-dot" id="mnavSyncDot"></i></button>
 </div></nav>

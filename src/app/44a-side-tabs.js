@@ -17,6 +17,7 @@ function sideTabOf(el) {
   const m = el.dataset.mtab;
   if (m === 'add') return 'add';
   if (m === 'filters') return 'filters';
+  if (m === 'trips') return 'trips';
   if (m === 'more' && el.id !== 'moreSection') return 'data';
   return null;
 }
@@ -34,7 +35,7 @@ function sideTabShow(tab, opts = {}) {
   if (tab !== 'add') leaveEditMode();
   const changed = tab !== sideTabCurrent();
   document.body.dataset.stab = tab;
-  ['add', 'list', 'stats', 'filters', 'data'].forEach(t => document.body.classList.toggle('stab-' + t, t === tab));
+  ['add', 'list', 'trips', 'stats', 'filters', 'data'].forEach(t => document.body.classList.toggle('stab-' + t, t === tab));
   document.querySelectorAll('#sideTabs [data-stab]').forEach(b => {
     const on = b.dataset.stab === tab;
     b.setAttribute('aria-selected', String(on));
@@ -58,6 +59,7 @@ function sideTabShow(tab, opts = {}) {
     bar.scrollLeft = Math.max(0, btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2);
   }
   if (opts.focus && btn) btn.focus();
+  if (tab === 'trips') renderTripsView();
 }
 // вызов из mnavShow(): тот же раздел, что открылся бы на телефоне
 function sideTabFromMtab(mtab) {

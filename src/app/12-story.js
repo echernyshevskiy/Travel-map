@@ -292,7 +292,8 @@ function applyFilters() {
   // полная перерисовка при этом не запускается
   const resetBtn = document.getElementById('resetFiltersBtn');
   const filtering = !!anyFilterActive();
-  if (resetBtn) resetBtn.style.display = filtering ? '' : 'none';
+  // место под кнопку занято всегда (v3.19): её появление больше не сдвигает сетку годов
+  if (resetBtn) resetBtn.style.visibility = filtering ? '' : 'hidden';
   const countEl = document.getElementById('filterCount');
   if (countEl) {
     const n = visible.length,
@@ -300,6 +301,7 @@ function applyFilters() {
     countEl.textContent = filtering ? `Показано ${n} ${recordsWord(n)} из ${m}` : m ? `Всего ${m} ${recordsWord(m)}` : '';
   }
   updateMnavBadge();
+  renderFilterBars(visible.length);
   T('прочее');
   T.end();
 }

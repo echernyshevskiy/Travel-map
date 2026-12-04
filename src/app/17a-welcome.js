@@ -46,16 +46,10 @@ function openAddFromEmpty() {
 // Закрыли крестиком или воспользовались кнопкой — больше не появляется.
 const FRIEND_WELCOME_KEY = 'travel-map-friend-welcome';
 
-// «Поездки» — раздел фильтров с поездками (отдельный просмотр поездок — позже)
+// «Поездки» — свой просмотр с карточками поездок (v3.19)
 function openTripsFromWelcome() {
-  mnavShow('filters');
-  const chips = document.getElementById('tripChips');
-  const section = chips && chips.closest('.section');
-  if (!section) return;
-  const body = chips.closest('.section-body');
-  const title = body && body.previousElementSibling;
-  if (body && body.style.display === 'none' && title && title.classList.contains('collapsible')) title.click();
-  setTimeout(() => section.scrollIntoView({ block: 'start' }), mnavOn() ? 280 : 0);
+  if (mnavOn()) mnavShow('trips');
+  else sideTabShow('trips', { focus: true });
 }
 
 function setupFriendWelcome(box) {
