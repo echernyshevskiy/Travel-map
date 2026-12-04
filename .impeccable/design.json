@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T20:49:02+00:00",
+  "generatedAt": "2026-12-04T21:59:56+00:00",
   "title": "Design System: Карта путешествий",
   "extensions": {
     "colorMeta": {
@@ -296,7 +296,27 @@
       {
         "name": "float-button",
         "value": "0 2px 8px rgb(43 59 46 / 0.18)",
-        "purpose": "Круглые плавающие кнопки."
+        "purpose": "Круглые плавающие кнопки; ярлыки поездки и фильтров и плашка «ничего не найдено» над лентой лет."
+      },
+      {
+        "name": "welcome-plate",
+        "value": "0 3px 14px rgb(24 18 10 / 0.18)",
+        "purpose": "Плашка первого экрана: пустая карта и приветствие в версии для друзей."
+      },
+      {
+        "name": "header-menu",
+        "value": "0 6px 20px rgb(43 59 46 / 0.22)",
+        "purpose": "Выпадающее меню шапки на компьютере."
+      },
+      {
+        "name": "sticky-footer",
+        "value": "0 -6px 12px -8px rgb(24 18 10 / 0.25)",
+        "purpose": "Прилипший низ формы («Сохранить», «Отмена») и фильтров («Показать на карте»)."
+      },
+      {
+        "name": "press",
+        "value": "inset 0 2px 0 rgb(24 18 10 / 0.28)",
+        "purpose": "Оттиск при нажатии, вместе со сдвигом на 1 px вниз."
       },
       {
         "name": "modal-scrim",
@@ -307,18 +327,43 @@
     "motion": [
       {
         "name": "press",
+        "value": "transform 0.08s; translateY(1px)",
+        "purpose": "Оттиск при нажатии; при prefers-reduced-motion — без сдвига."
+      },
+      {
+        "name": "state",
         "value": "0.12s",
-        "purpose": "Смена состояния кнопок-переключателей."
+        "purpose": "Смена состояния кнопок-переключателей и наведение."
       },
       {
         "name": "collapse",
         "value": "transform 0.15s ease",
-        "purpose": "Поворот треугольника сворачиваемого раздела."
+        "purpose": "Поворот треугольника сворачиваемого раздела; затухание краёв ленты подразделов."
       },
       {
         "name": "sheet",
         "value": "transform 0.24s ease",
         "purpose": "Выезд шторки на телефоне; при prefers-reduced-motion — без анимации."
+      },
+      {
+        "name": "pin-stamp",
+        "value": "0.32s ease-out: scale 1.9 → 0.88 → 1, opacity 0 → 1",
+        "purpose": "Точка проступает оттиском при проигрывании ленты лет; при prefers-reduced-motion — сразу."
+      },
+      {
+        "name": "ribbon-year",
+        "value": "1.5s на год",
+        "purpose": "Шаг ▶ в ленте лет; внутри года записи идут по календарю (без месяца — первыми, дальше по месяцам и дням)."
+      },
+      {
+        "name": "toast",
+        "value": "2.6s",
+        "purpose": "Сколько видно обычное сообщение."
+      },
+      {
+        "name": "row-flash",
+        "value": "entryFlash 1.6s ease-out",
+        "purpose": "Подсветка строки списка после «В списке»; при prefers-reduced-motion — рамка."
       },
       {
         "name": "fade",
@@ -398,15 +443,15 @@
       "name": "Поле ввода",
       "kind": "input",
       "refersTo": "input",
-      "description": "Поле «вдавлено» в лист: фон темнее панели, рамка ржавеет в фокусе. Необязательный список начинается с пустого варианта («Не указан»); список из данных заканчивается «+ своё …».",
+      "description": "Поле «вдавлено» в лист: фон темнее панели, рамка ржавеет в фокусе, с клавиатуры — ещё ржавый контур 2 px. Необязательный список начинается с пустого варианта («Не указан»); список из данных заканчивается «+ своё …».",
       "html": "<label class=\"ds-label\">Город<input class=\"ds-input\" type=\"text\" placeholder=\"Начните вводить название…\"></label>",
-      "css": ".ds-label{display:block;width:300px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a)} .ds-input{display:block;width:100%;margin-top:4px;box-sizing:border-box;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);border-radius:3px;padding:8px 10px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-4, 15px)} .ds-input::placeholder{color:var(--text-dim, #59513a);font-style:italic;opacity:1} .ds-input{caret-color:var(--amber, #924e28)} .ds-input:focus{outline:none;border-color:var(--amber-dim, #7c4222)}"
+      "css": ".ds-label{display:block;width:300px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a)} .ds-input{display:block;width:100%;margin-top:4px;box-sizing:border-box;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);border-radius:3px;padding:8px 10px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-4, 15px)} .ds-input::placeholder{color:var(--text-dim, #59513a);font-style:italic;opacity:1} .ds-input{caret-color:var(--amber, #924e28)} .ds-input:focus{outline:none;border-color:var(--amber-dim, #7c4222)} .ds-input:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:1px}"
     },
     {
       "name": "Чипы фильтров",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Курсивные ярлыки фильтров; выбранный — глубокая ржавчина.",
+      "description": "Курсивные ярлыки фильтров — кнопки с aria-pressed; выбранный — глубокая ржавчина. На телефоне зона касания 44 px.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip is-on\">Отдых</button><button class=\"ds-chip\">Работа</button><button class=\"ds-chip\">С семьёй</button></div>",
       "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:6px} .ds-chip{padding:5px 10px;background:var(--bg, #ded4b6);border:1px solid var(--line, #c4b78f);border-radius:3px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-style:italic;font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a);cursor:pointer} .ds-chip:hover{color:var(--text, #2b3b2e)} .ds-chip.is-on{background:var(--amber-dim, #7c4222);border-color:var(--amber-dim, #7c4222);color:var(--on-accent, #f3ecd8)} .ds-chip:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
     },
@@ -422,33 +467,65 @@
       "name": "Нижние вкладки (телефон)",
       "kind": "nav",
       "refersTo": "tab-bar",
-      "description": "Пять вкладок внизу экрана; выбранная — ржавая с чертой сверху.",
-      "html": "<nav class=\"ds-mnav\"><button class=\"ds-mnav-btn is-on\" aria-selected=\"true\">Карта</button><button class=\"ds-mnav-btn\">Список</button><button class=\"ds-mnav-btn\">Фильтры</button><button class=\"ds-mnav-btn\">Добавить</button><button class=\"ds-mnav-btn\">Ещё</button></nav>",
-      "css": ".ds-mnav{display:flex;width:380px;height:58px;background:var(--panel, #e7dfc7);border-top:1px solid var(--line, #c4b78f);box-shadow:0 -2px 12px rgba(24,18,10,.1)} .ds-mnav-btn{flex:1;position:relative;background:none;border:none;color:var(--text-dim, #59513a);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-2, 13px);cursor:pointer} .ds-mnav-btn.is-on{color:var(--amber, #924e28)} .ds-mnav-btn.is-on::before{content:'';position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--amber, #924e28)} .ds-mnav-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:-2px}"
+      "description": "Шесть вкладок внизу экрана; выбранная — ржавая с чертой сверху.",
+      "html": "<nav class=\"ds-mnav\"><button class=\"ds-mnav-btn is-on\" aria-selected=\"true\">Карта</button><button class=\"ds-mnav-btn\">Список</button><button class=\"ds-mnav-btn\">Фильтры</button><button class=\"ds-mnav-btn\">Поездки</button><button class=\"ds-mnav-btn\">Добавить</button><button class=\"ds-mnav-btn\">Ещё</button></nav>",
+      "css": ".ds-mnav{display:flex;width:412px;height:58px;background:var(--panel, #e7dfc7);border-top:1px solid var(--line, #c4b78f);box-shadow:0 -2px 12px rgba(24,18,10,.1)} .ds-mnav-btn{flex:1;position:relative;background:none;border:none;color:var(--text-dim, #59513a);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-2, 13px);cursor:pointer} .ds-mnav-btn.is-on{color:var(--amber, #924e28)} .ds-mnav-btn.is-on::before{content:'';position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--amber, #924e28)} .ds-mnav-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:-2px}"
     },
     {
       "name": "Всплывающее сообщение",
       "kind": "custom",
       "refersTo": "toast",
-      "description": "Пилюля глубокого мха вверху по центру (на компьютере — под шапкой, не поверх её кнопок); может нести «Отменить».",
-      "html": "<div class=\"ds-toast\">Отмечено: Казань · <u>Отменить</u></div>",
-      "css": ".ds-toast{display:inline-block;background:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8);padding:8px 16px;border-radius:20px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px)}"
+      "description": "Пилюля глубокого мха вверху по центру (на компьютере — на 10 px ниже шапки, не поверх её кнопок); с «Отменить» — прямоугольник 6 px с кнопкой в сливочной рамке.",
+      "html": "<div class=\"ds-toast\">Отмечено: Казань</div> <div class=\"ds-toast ds-toast-undo\"><span>Отметка удалена</span><button>Отменить</button></div>",
+      "css": ".ds-toast{display:inline-block;background:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8);padding:8px 16px;border-radius:20px;font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px)} .ds-toast-undo{display:inline-flex;align-items:center;gap:14px;padding:6px 6px 6px 16px;border-radius:6px} .ds-toast-undo button{min-height:34px;padding:0 14px;background:none;border:1px solid var(--on-accent, #f3ecd8);border-radius:4px;color:var(--on-accent, #f3ecd8);font:inherit;font-size:var(--fs-4, 15px);cursor:pointer} .ds-toast-undo button:hover{background:var(--on-accent, #f3ecd8);color:var(--sage-dim, #2e3d30)}"
+    },
+    {
+      "name": "Карточка места",
+      "kind": "card",
+      "refersTo": "card-action",
+      "description": "Карточка над точкой: главная кнопка «Править» — ржавая и шире, «В списке» — картон; удаление — тихая ссылка сургучными чернилами. Кнопки 44 px, нажатие — оттиск.",
+      "html": "<div class=\"ds-epop\"><b class=\"ds-epop-name\">Казань</b><span class=\"ds-epop-meta\">июн 2025 · Отдых</span><button class=\"ds-epop-trip\">Поволжье, лето</button><div class=\"ds-epop-acts\"><button class=\"ds-epop-btn ds-epop-primary\">Править</button><button class=\"ds-epop-btn\">≡ В списке</button></div><button class=\"ds-epop-del\">Удалить отметку</button></div>",
+      "css": ".ds-epop{width:240px;padding:12px 14px;background:var(--panel, #e7dfc7);color:var(--text, #2b3b2e);border-radius:4px;box-shadow:0 3px 14px rgb(0 0 0 / .35);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px)} .ds-epop-name{display:block;font-family:var(--font-display, 'Twemoji Country Flags', 'Playfair Display', serif);font-style:italic;font-size:var(--fs-5, 16px)} .ds-epop-meta{display:block;margin:2px 0 6px;font-family:var(--font-figures, 'Twemoji Country Flags', 'Courier Prime Figures', 'EB Garamond', monospace);font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a)} .ds-epop-trip{min-height:44px;padding:4px 10px;background:var(--panel-raised, #d2c6a0);border:1px solid var(--line, #c4b78f);border-radius:3px;color:var(--amber-ink, #7c4222);font-family:inherit;font-size:inherit;font-style:italic;cursor:pointer} .ds-epop-acts{display:flex;gap:6px;margin-top:10px} .ds-epop-btn{flex:1 1 auto;min-height:44px;padding:8px 12px;background:var(--panel-raised, #d2c6a0);border:1px solid var(--line, #c4b78f);border-radius:3px;color:var(--text, #2b3b2e);font-family:inherit;font-size:inherit;cursor:pointer} .ds-epop-btn:hover,.ds-epop-trip:hover{border-color:var(--amber-dim, #7c4222);color:var(--amber-ink, #7c4222)} .ds-epop-primary{flex-grow:2;background:var(--amber, #924e28);border-color:var(--amber, #924e28);color:var(--on-accent, #f3ecd8);font-weight:600} .ds-epop-primary:hover{background:var(--amber-dim, #7c4222);color:var(--on-accent, #f3ecd8)} .ds-epop-btn:active,.ds-epop-trip:active{transform:translateY(1px);box-shadow:inset 0 2px 0 rgb(24 18 10 / .28)} .ds-epop-del{display:block;min-height:44px;margin:4px auto 0;background:none;border:none;color:var(--danger-ink, #85301f);font-family:inherit;font-size:var(--fs-2, 13px);text-decoration:underline;text-underline-offset:3px;cursor:pointer} .ds-epop-del:hover{color:var(--danger, #9c3b2e)} .ds-epop-btn:focus-visible,.ds-epop-trip:focus-visible,.ds-epop-del:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+    },
+    {
+      "name": "Лента лет «Как росла карта»",
+      "kind": "custom",
+      "refersTo": "segment",
+      "description": "Плашка у нижнего края карты: ▶, подпись и состояние, ползунок и режим. Выбранный режим — ржавая заливка; нажатие — оттиск.",
+      "html": "<div class=\"ds-tl\"><button class=\"ds-tl-play\" aria-label=\"Показать, как росла карта\">▶</button><div class=\"ds-tl-text\"><div class=\"ds-tl-title\">Как росла карта</div><div class=\"ds-tl-state\">К 2019 году · 12 стран</div></div><input class=\"ds-tl-range\" type=\"range\" min=\"0\" max=\"10\" value=\"6\" aria-label=\"Год\"><div class=\"ds-tl-mode\"><button class=\"ds-tl-mode-btn is-on\" aria-pressed=\"true\">К этому году</button><button class=\"ds-tl-mode-btn\">Только этот год</button></div></div>",
+      "css": ".ds-tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;width:720px;padding:6px 12px 6px 8px;background:var(--overlay, rgba(231,223,199,.95));border:1px solid var(--line, #c4b78f);border-radius:6px;color:var(--text, #2b3b2e);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif)} .ds-tl-play{width:40px;height:40px;border-radius:50%;border:1px solid var(--amber, #924e28);background:var(--amber, #924e28);color:var(--on-accent, #f3ecd8);font-size:var(--fs-4, 15px);cursor:pointer} .ds-tl-play:hover{background:var(--amber-dim, #7c4222);border-color:var(--amber-dim, #7c4222)} .ds-tl-play:active,.ds-tl-mode-btn:active{transform:translateY(1px) scale(.96)} .ds-tl-text{display:flex;flex-direction:column;line-height:1.25} .ds-tl-title{font-weight:600;font-size:var(--fs-1, 12px);letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim, #59513a)} .ds-tl-state{font-family:var(--font-display, 'Twemoji Country Flags', 'Playfair Display', serif);font-style:italic;font-weight:700;font-size:var(--fs-5, 16px)} .ds-tl-range{flex:1 1 140px;height:40px;margin:0;accent-color:var(--amber, #924e28)} .ds-tl-mode{display:flex;border:1px solid var(--line, #c4b78f);border-radius:3px;background:var(--bg, #ded4b6)} .ds-tl-mode-btn{min-height:40px;padding:0 12px;border:0;border-radius:2px;background:transparent;color:var(--text-dim, #59513a);font-family:inherit;font-size:var(--fs-3, 14px);cursor:pointer} .ds-tl-mode-btn+.ds-tl-mode-btn{border-left:1px solid var(--line, #c4b78f)} .ds-tl-mode-btn.is-on{background:var(--amber, #924e28);color:var(--on-accent, #f3ecd8)} .ds-tl-play:focus-visible,.ds-tl-mode-btn:focus-visible,.ds-tl-range:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+    },
+    {
+      "name": "Выбранное в фильтрах на карте",
+      "kind": "chip",
+      "refersTo": "map-label",
+      "description": "Бумажные ярлыки над лентой лет: выбранная поездка (рамка глубокой ржавчиной) и фильтры курсивом с ✕. 44 px, тень плавающей кнопки.",
+      "html": "<div class=\"ds-mf\"><span class=\"ds-mf-trip\"><button class=\"ds-mf-open\">Поездка: <b>Армения</b> · <span class=\"ds-mf-n\">12 мест</span></button><button class=\"ds-mf-x\" aria-label=\"Снять поездку\">✕</button></span><button class=\"ds-mf-chip\">2019 <span aria-hidden=\"true\">✕</span></button><button class=\"ds-mf-chip\">Отдых <span aria-hidden=\"true\">✕</span></button></div>",
+      "css": ".ds-mf{display:flex;gap:6px;flex-wrap:wrap;padding:12px;background:var(--map-sea, #cfe0dc);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif)} .ds-mf-trip{display:inline-flex;background:var(--panel, #e7dfc7);border:1px solid var(--amber-dim, #7c4222);border-radius:4px;box-shadow:0 2px 8px rgb(43 59 46 / .18)} .ds-mf-open{min-height:44px;padding:4px 4px 4px 12px;background:none;border:none;color:var(--text, #2b3b2e);font-family:inherit;font-size:var(--fs-3, 14px);cursor:pointer} .ds-mf-open b{font-family:var(--font-display, 'Twemoji Country Flags', 'Playfair Display', serif);font-style:italic} .ds-mf-n{font-family:var(--font-figures, 'Twemoji Country Flags', 'Courier Prime Figures', 'EB Garamond', monospace);font-size:var(--fs-2, 13px);color:var(--text-dim, #59513a)} .ds-mf-x{width:44px;min-height:44px;background:none;border:none;border-left:1px solid var(--line, #c4b78f);color:var(--text-dim, #59513a);cursor:pointer} .ds-mf-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:var(--panel, #e7dfc7);border:1px solid var(--line, #c4b78f);border-radius:4px;box-shadow:0 2px 8px rgb(43 59 46 / .18);color:var(--text, #2b3b2e);font-family:inherit;font-style:italic;font-size:var(--fs-2, 13px);cursor:pointer} .ds-mf-chip span{font-style:normal;color:var(--text-dim, #59513a)} .ds-mf-chip:hover,.ds-mf-open:hover,.ds-mf-x:hover{color:var(--amber-ink, #7c4222)} .ds-mf-chip:active,.ds-mf-x:active{transform:translateY(1px)} .ds-mf-chip:focus-visible,.ds-mf-open:focus-visible,.ds-mf-x:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:-2px}"
+    },
+    {
+      "name": "Плашка первого экрана (друзья)",
+      "kind": "card",
+      "refersTo": "badge",
+      "description": "Вклеенный лист на месте сводки: знак компаса, заголовок Playfair, две кнопки в ряд; рядом — значок «Только просмотр» из шапки.",
+      "html": "<section class=\"ds-welcome\"><div class=\"ds-welcome-head\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"20\" r=\"17.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-dasharray=\"3 2.6\"/><circle cx=\"20\" cy=\"20\" r=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"/><path d=\"M20 9.5l2.6 10.5L20 30.5l-2.6-10.5z\" fill=\"currentColor\" fill-opacity=\".85\"/></svg><h2>Карта путешествий</h2></div><p>Нажмите на страну или город, чтобы увидеть, когда там были и в какой поездке.</p><div class=\"ds-welcome-acts\"><button class=\"ds-welcome-main\">Паспорт</button><button class=\"ds-welcome-second\">Поездки</button></div><p class=\"ds-welcome-note\"><span class=\"ds-ro\">Только просмотр</span> менять здесь ничего нельзя</p></section>",
+      "css": ".ds-welcome{width:340px;padding:16px 18px 14px;background:var(--panel, #e7dfc7);border:1px solid var(--line, #c4b78f);border-radius:4px;box-shadow:0 3px 14px rgb(24 18 10 / .18);color:var(--text, #2b3b2e);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif)} .ds-welcome-head{display:flex;align-items:center;gap:12px;color:var(--amber, #924e28)} .ds-welcome h2{margin:0;color:var(--text, #2b3b2e);font-family:var(--font-display, 'Twemoji Country Flags', 'Playfair Display', serif);font-style:italic;font-weight:700;font-size:var(--fs-6, 20px)} .ds-welcome p{margin:10px 0 12px;font-size:var(--fs-3, 14px);line-height:1.45;color:var(--text-dim, #59513a)} .ds-welcome-acts{display:flex;gap:8px} .ds-welcome-main,.ds-welcome-second{flex:1 1 0;min-height:44px;padding:10px;border-radius:3px;font-family:inherit;font-size:var(--fs-5, 16px);font-weight:600;cursor:pointer;transition:background .12s,transform .08s,box-shadow .08s} .ds-welcome-main{background:var(--amber, #924e28);border:none;color:var(--on-accent, #f3ecd8)} .ds-welcome-main:hover{background:var(--amber-dim, #7c4222)} .ds-welcome-second{background:var(--panel-raised, #d2c6a0);border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e)} .ds-welcome-second:hover{border-color:var(--amber-dim, #7c4222);color:var(--amber-ink, #7c4222)} .ds-welcome-main:active,.ds-welcome-second:active{transform:translateY(1px);box-shadow:inset 0 2px 0 rgb(24 18 10 / .28)} .ds-welcome-main:focus-visible,.ds-welcome-second:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px} .ds-ro{display:inline-block;padding:2px 8px;border-radius:20px;background:var(--amber-dim, #7c4222);color:var(--on-accent, #f3ecd8);font-size:var(--fs-1, 12px);font-weight:600;vertical-align:middle}"
     }
   ],
   "narrative": {
     "northStar": "Дорожный атлас путешественника",
-    "overview": "Приложение — это старый атлас, в котором хозяин ведёт свои пометки: тёплая бумага, тёмно-зелёные чернила, ржавый карандаш для того, что важно сейчас, и мох для того, что уже отмечено. Карта занимает почти весь экран и остаётся главным героем; панели, окна и кнопки лежат на ней как вклеенные листы и бумажные ярлыки, а не как стеклянные плашки поверх веб-приложения.\n\nПлотность — рабочая, как у атласа с полями: много сведений, мелкие машинописные цифры, курсивные заголовки, тонкие линейки-разделители. Украшение живёт в типографике и бумаге (лёгкая штриховка шапки, курсив Playfair, моноширинные подписи), а не в рамках и текстурах поверх интерфейса. Паспорт со штампами, обложка и итоги года — места, где атлас позволяет себе больше материала: бордовая обложка, золото, оттиски печатей.\n\nЭлементы управления должны ощущаться **осязаемыми, как штамп** (решение владельца): нажатие — это оттиск, выбранное состояние — плотная заливка чернилами, а не подсветка. Сейчас большинство элементов плоские; новые и дорабатываемые элементы двигаются в эту сторону через состояние «вдавлено» и плотные заливки, а не через объёмные тени. Отвергнутый ориентир, подтверждённый владельцем: облик типового приложения — белый фон, синие кнопки, скруглённые карточки с мягкими тенями.",
+    "overview": "Приложение — это старый атлас, в котором хозяин ведёт свои пометки: тёплая бумага, тёмно-зелёные чернила, ржавый карандаш для того, что важно сейчас, и мох для того, что уже отмечено. Карта занимает почти весь экран и остаётся главным героем; панели, окна и кнопки лежат на ней как вклеенные листы и бумажные ярлыки, а не как стеклянные плашки поверх веб-приложения.\n\nПлотность — рабочая, как у атласа с полями: много сведений, мелкие машинописные цифры, курсивные заголовки, тонкие линейки-разделители. Украшение живёт в типографике и бумаге (лёгкая штриховка шапки, курсив Playfair, моноширинные подписи), а не в рамках и текстурах поверх интерфейса. Паспорт со штампами, обложка и итоги года — места, где атлас позволяет себе больше материала: бордовая обложка, золото, оттиски печатей.\n\nЭлементы управления должны ощущаться **осязаемыми, как штамп** (решение владельца): нажатие — это оттиск, выбранное состояние — плотная заливка чернилами, а не подсветка. Оттиск уже есть у кнопок карточки места, плашки первого экрана, ленты лет, «Поездок», ярлыков фильтров на карте и пунктов «Ещё» (кнопка опускается на 1 px и получает внутреннюю тень сверху); главная кнопка формы, чипы, переключатели и кнопки шапки пока плоские. Новые и дорабатываемые элементы получают то же состояние «вдавлено», а не объёмную тень или свечение. Отвергнутый ориентир, подтверждённый владельцем: облик типового приложения — белый фон, синие кнопки, скруглённые карточки с мягкими тенями.",
     "keyCharacteristics": [
       "Тёплая бумажная палитра в светлой теме и «ночной атлас» (тёмная олива, свет лампы) в тёмной; тема по умолчанию — как в системе.",
       "Три шрифта с чёткими ролями: Playfair Display курсивом — заголовки, EB Garamond — текст и кнопки, Courier Prime — цифры, подписи, легенда.",
       "Почти прямые углы (3–4 px), тонкие линейки 1 px, тени только у того, что действительно парит над картой.",
       "Ржавый акцент для действия и текущего выбора, мох — для «отмечено» и подтверждений.",
-      "Телефон первым: нижние вкладки, шторка снизу, кнопки на карте от 40 px."
+      "Телефон первым: шесть нижних вкладок, шторка снизу, кнопки на карте от 40 px, а у новых элементов и на телефоне — зона касания 44 px."
     ],
     "rules": [
       {
         "name": "Правило двух карандашей",
-        "body": "Ржавый — для действия и текущего выбора, мох — для отмеченного и подтверждённого. Третьего яркого акцента в интерфейсе нет; сургуч — только для опасного. Выбранное в любом переключателе панели или окна («Записи / Статистика», вкладки импорта, график бега, режим квиза) — ржавая заливка со сливочным текстом и углами 3 px, а не моховая пилюля и не одна рамка. Моховая заливка остаётся только у включённых режимов на самой карте («Контуры», «Дуги»); кнопка-переход («Глобус» ↔ «Карта») не заливается.",
+        "body": "Ржавый — для действия и текущего выбора, мох — для отмеченного и подтверждённого. Третьего яркого акцента в интерфейсе нет; сургуч — только для опасного. Выбранное в любом переключателе панели или окна («Записи / Статистика», подразделы «Статистики», режим ленты лет, вкладки импорта, график бега, режим квиза) — ржавая заливка со сливочным текстом и углами 3 px, а не моховая пилюля и не одна рамка. Моховая заливка остаётся только у включённых режимов на самой карте («Контуры», «Дуги»); кнопка-переход («Глобус» ↔ «Карта») не заливается.",
         "section": "colors"
       },
       {
@@ -493,7 +570,8 @@
       "Do задавать шрифт только переменными `--font-display`, `--font-text`, `--font-figures` (флаги в них уже впереди): цифры и счётчики — машинкой, заголовки окон — Playfair курсивом, остальное — EB Garamond.",
       "Do проверять каждый новый элемент в светлой и тёмной теме, на телефоне (412 × 860) и компьютере (1366 × 900).",
       "Do показывать нажатие и выбор как оттиск или плотную заливку чернилами.",
-      "Do делать кнопки на карте и в нижней панели не меньше 40 px."
+      "Do делать кнопки на карте и в нижней панели не меньше 40 px, а новые кнопки и всё, что нажимают на телефоне, — 44 px.",
+      "Do ставить на виду одно главное действие (ржавая заливка), а удаление делать тихой ссылкой сургучными чернилами, если оно отменяемо."
     ],
     "donts": [
       "Don't превращать атлас в типовое приложение: белый фон, синие кнопки, скруглённые карточки с мягкими тенями (отвергнуто владельцем).",
