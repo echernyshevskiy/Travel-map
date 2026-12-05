@@ -115,6 +115,9 @@
   --pp-cover-3: #4a0e18;
   --pp-gold: #d8b978;
   --pp-ink: #3a2a1a;
+  /* выцветшие чернила паспорта для мелких подписей (v3.25): непрозрачные, от 5,7 : 1
+     на любой бумаге паспорта — полупрозрачная сепия давала 1,9–3,3 : 1 */
+  --pp-ink-faded: #6a5232;
   /* каналы цвета для полупрозрачных теней и тонов */
   --black-rgb: 0 0 0;
   --white-rgb: 255 255 255;
@@ -822,6 +825,67 @@ textarea {
 }
 .entry-actions a:hover {
   color: var(--amber);
+}
+/* значки ссылок в строке (v3.25): линейные, ржавыми чернилами, как пункты «Ещё»,
+   а не цветные эмодзи — третьего яркого акцента в списке нет */
+.entry-actions a.row-link {
+  color: var(--amber-ink);
+}
+.entry-actions a.row-link:hover {
+  color: var(--amber);
+}
+.row-ico {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.mf-lock {
+  display: inline-block;
+  vertical-align: -2px;
+  color: var(--text-dim);
+}
+.mf-lock .row-ico {
+  width: 13px;
+  height: 13px;
+}
+/* подпись под названием: куски неразрывны вместе со своей «·» спереди; кусок
+   длиннее строки переносится внутри себя, а не торчит за край (v3.25) */
+.entry-meta .mf {
+  display: inline-block;
+  max-width: 100%;
+}
+/* компьютер (v3.25): кнопки — в строке названия, подпись под ними на всю ширину
+   строки. Раньше кнопки занимали всю высоту строки справа, подписи оставалось
+   149–205 px, и переносы прыгали от строки к строке. Название оставляет место
+   под кнопки (--acts — их число, ставит 15-list.js) */
+@media (min-width: 769px) {
+  .entry-row:not(.entry-ghost) {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: start;
+  }
+  .entry-row:not(.entry-ghost) > .dot {
+    grid-area: 1 / 1;
+  }
+  .entry-row:not(.entry-ghost) > .entry-main {
+    grid-area: 1 / 2 / 2 / 4;
+  }
+  .entry-row:not(.entry-ghost) > .entry-actions {
+    grid-area: 1 / 3;
+    margin-top: -2px;
+  }
+  .entry-row:not(.entry-ghost) .entry-name {
+    padding-right: calc(var(--acts, 0) * 28px + 4px);
+  }
+  .entry-actions {
+    gap: 2px;
+  }
+  .entry-actions button,
+  .entry-actions a {
+    width: 26px;
+    padding: 0;
+  }
 }
 .legend-toggle {
   display: flex;
@@ -4879,10 +4943,10 @@ body.friend-welcome .tl-count {
 }
 .pp-page-head {
   font-family: var(--font-figures);
-  font-size: var(--fs-1);
+  font-size: var(--fs-2);
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: rgb(var(--pp-sepia-rgb) / 0.5);
+  color: var(--pp-ink-faded);
   border-bottom: 1px solid rgb(var(--pp-sepia-light-rgb) / 0.25);
   padding-bottom: 5px;
   margin-bottom: 10px;
@@ -4927,8 +4991,8 @@ body.friend-welcome .tl-count {
   right: 0;
   text-align: center;
   font-family: var(--font-figures);
-  font-size: var(--fs-1);
-  color: rgb(var(--pp-sepia-rgb) / 0.45);
+  font-size: var(--fs-2);
+  color: var(--pp-ink-faded);
 }
 .pp-empty-page {
   display: flex;
@@ -4939,7 +5003,7 @@ body.friend-welcome .tl-count {
   font-family: var(--font-text);
   font-style: italic;
   font-size: var(--fs-2);
-  color: rgb(var(--pp-sepia-rgb) / 0.4);
+  color: var(--pp-ink-faded);
   text-align: center;
   padding: 0 12px;
 }
@@ -5089,8 +5153,8 @@ body.friend-welcome .tl-count {
   display: block;
   font-family: var(--font-figures);
   font-style: normal;
-  font-size: var(--fs-1);
-  color: rgb(var(--pp-sepia-rgb) / 0.65);
+  font-size: var(--fs-2);
+  color: var(--pp-ink-faded);
   margin-top: 1px;
   line-height: 1.35;
 }
@@ -5114,8 +5178,8 @@ body.friend-welcome .tl-count {
 }
 .pp-bio-photo span {
   font-family: var(--font-figures);
-  font-size: var(--fs-1);
-  color: rgb(var(--pp-sepia-rgb) / 0.6);
+  font-size: var(--fs-2);
+  color: var(--pp-ink-faded);
   text-align: center;
   letter-spacing: 0.5px;
   padding: 0 4px;
@@ -5135,10 +5199,10 @@ body.friend-welcome .tl-count {
 .pp-bio-field label {
   display: block;
   font-family: var(--font-figures);
-  font-size: var(--fs-1);
+  font-size: var(--fs-2);
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: rgb(var(--pp-sepia-rgb) / 0.55);
+  color: var(--pp-ink-faded);
 }
 .pp-bio-field div {
   font-family: var(--font-text);
@@ -8015,6 +8079,11 @@ body.stabs.stab-list #sidebar::after {
   /* «Удалить» — чуть в стороне от «Редактировать» */
   .entry-actions button[data-act='del'] {
     margin-left: 6px;
+  }
+  /* линейные значки ссылок — того же размера, что знаки кнопок рядом (v3.25) */
+  .entry-actions .row-ico {
+    width: 20px;
+    height: 20px;
   }
   /* много значков (фото, Instagram, карта…) — отдельной строкой под названием;
      четыре кнопки плана (♡ ✓ ✎ ✕) с v3.21 помещаются рядом с названием */
