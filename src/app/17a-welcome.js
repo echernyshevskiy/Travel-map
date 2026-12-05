@@ -19,6 +19,9 @@ function renderWelcome() {
   if (allEntries.length > 0 && !welcomeDone()) prefSet(WELCOME_KEY, 'done');
   const show = !READ_ONLY && allEntries.length === 0 && !welcomeDone();
   box.hidden = !show;
+  // свёрнутая «Легенда» стоит вплотную под плашкой и задевала её край (v3.23);
+  // на пустой карте объяснять нечего — пока плашка видна, легенда спрятана
+  document.body.classList.toggle('map-welcome-on', show);
   if (!show) return;
   const home = document.getElementById('mapWelcomeHome');
   if (home) home.textContent = HOME_LOCATION.name;
@@ -126,5 +129,6 @@ function setupFriendWelcome(box) {
   document.getElementById('mapWelcomeClose').addEventListener('click', () => {
     prefSet(WELCOME_KEY, 'done');
     box.hidden = true;
+    document.body.classList.remove('map-welcome-on');
   });
 })();

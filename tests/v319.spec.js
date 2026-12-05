@@ -227,8 +227,10 @@ test('поиск при открытой клавиатуре (412 × 520): св
   expect(own).toBeLessThanOrEqual(5);
   await expect(sug.locator('.ws-world')).toHaveText(/Найти новое место/);
   await expect(sug).not.toContainText('Страны');
-  // поле, свои записи и «Найти новое место…» видны над нижними вкладками
-  const barTop = (await page.locator('#mnavBar').boundingBox()).y;
+  // поле, свои записи и «Найти новое место…» видны над клавиатурой; нижние
+  // вкладки, пока она открыта, спрятаны (v3.23) — граница по краю окна
+  await expect(page.locator('#mnavBar')).toBeHidden();
+  const barTop = 520;
   for (const loc of [page.locator('#globalSearch'), sug.locator('.ws-own').first(), sug.locator('.ws-own').nth(2), sug.locator('.ws-world')]) {
     const b = await box(loc);
     expect(b.y).toBeGreaterThanOrEqual(0);

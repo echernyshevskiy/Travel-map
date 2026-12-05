@@ -163,6 +163,8 @@ test('лицензии и номер версии — в окне «Источн
 
 test('версия для друзей: легенда — для зрителя, версия и дата данных — в «Источниках»', async ({ page }) => {
   const { errors } = await openApp(page, { build: 'friends' });
+  // пока видна плашка первого захода, легенда спрятана (v3.23) — закрываем её
+  await page.locator('.map-welcome-close').click();
   await expandLegend(page);
   await expect(page.locator('#legendPlanText')).toHaveText(/В планах автора/);
   await expect(page.locator('#legendHomeText')).toHaveText(/Дом автора/);

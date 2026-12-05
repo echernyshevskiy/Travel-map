@@ -1,5 +1,9 @@
 // ---------- нижние вкладки на телефоне ----------
-// Раскладка включается на узком и достаточно высоком экране (не ниже 601 px);
+// Раскладка включается на узком экране (до 768 px), если он стоит вертикально
+// или достаточно высок (не ниже 601 px). Раньше нужна была высота от 601 px, и
+// маленький iPhone с панелями Safari (~550 px) получал компьютерную раскладку:
+// без вкладок, с обрезанной шапкой (v3.23). Порог высоты остался только для
+// телефона боком — у него своя раскладка (app.css, orientation: landscape).
 // CSS её стили привязаны к классу body.mnav, который ставится здесь. Кнопки
 // шапки переезжают во вкладку «Ещё» (сами элементы, не копии — обработчики на
 // них остаются), при выходе возвращаются на место.
@@ -17,7 +21,57 @@ function mnavWanted() {
     mnavSizeW = w;
     mnavSizeH = h;
   } else mnavSizeH = Math.max(mnavSizeH, h);
-  return MNAV_MQ.matches && mnavSizeH >= 601;
+  // «стоя» — тоже по наибольшей высоте при этой ширине: с клавиатурой окно
+  // становится шире, чем выше, но раскладка от этого не меняется
+  return MNAV_MQ.matches && (mnavSizeH >= mnavSizeW || mnavSizeH >= 601);
+}
+// ---------- клавиатура на телефоне (v3.23) ----------
+// Пока курсор в текстовом поле шторки и клавиатура открыта, нижние вкладки
+// спрятаны, а шторка опускается до низа окна (стили body.mnav-typing): 58 px
+// вкладок над клавиатурой съедали место у полей, подсказки уходили под них.
+// Клавиатура открыта — окно (или видимая его часть на iPhone) заметно ниже,
+// чем было при этой ширине. Только по фокусу нельзя: на Android «Назад» убирает
+// клавиатуру, а курсор остаётся в поле — вкладки пропали бы без причины.
+// Всё дёшево: чтение размеров окна и один класс, без перерисовки панели.
+const MNAV_TEXT_INPUT = /^(text|search|number|url|email|tel|password)$/;
+function mnavTextField(el) {
+  if (!el || !el.tagName) return false;
+  if (el.tagName === 'TEXTAREA') return true;
+  return el.tagName === 'INPUT' && MNAV_TEXT_INPUT.test(el.type);
+}
+function mnavKeyboardUp() {
+  const vv = window.visualViewport;
+  const h = Math.min(window.innerHeight, vv ? vv.height * vv.scale : Infinity);
+  return h < mnavSizeH - 120;
+}
+function mnavFocusedField() {
+  const el = document.activeElement;
+  const sheet = document.getElementById('sidebar');
+  return mnavTextField(el) && sheet && sheet.contains(el) ? el : null;
+}
+// поле в фокусе — к верху шторки, под её закреплённую шапку (и переключатель
+// «Записи / Статистика» в «Списке»): ниже остаётся место для подсказок
+function mnavFieldToTop(el) {
+  const sheet = document.getElementById('sidebar');
+  if (!el || !sheet || !sheet.contains(el)) return;
+  let top = sheet.getBoundingClientRect().top;
+  ['mnavSheetHead', 'listSwitch'].forEach(id => {
+    const n = document.getElementById(id);
+    const r = n && n.offsetParent ? n.getBoundingClientRect() : null;
+    if (r && r.height) top = Math.max(top, r.bottom);
+  });
+  const d = el.getBoundingClientRect().top - top - 30; // 30 — место для подписи поля
+  if (Math.abs(d) > 6) sheet.scrollTop += d;
+}
+let mnavTypingField = null;
+function mnavUpdateTyping() {
+  const el = mnavOn() && mnavTab !== 'map' ? mnavFocusedField() : null;
+  const on = !!el && mnavKeyboardUp();
+  const body = document.body;
+  if (body.classList.contains('mnav-typing') !== on) body.classList.toggle('mnav-typing', on);
+  // поле поднимаем, когда клавиатура открылась или курсор перешёл в другое поле
+  if (on && el !== mnavTypingField) requestAnimationFrame(() => mnavFieldToTop(el));
+  mnavTypingField = on ? el : null;
 }
 const MNAV_TITLES = { list: 'Список', filters: 'Фильтры', trips: 'Поездки', add: 'Новая отметка', more: 'Ещё' };
 const MNAV_TABS = ['list', 'filters', 'trips', 'add', 'more'];
@@ -63,6 +117,7 @@ function mnavShow(tab) {
     historyBackSilently();
   }
   if (tab === 'map' && wasOpen) mnavReturnFocus(prevTab);
+  mnavUpdateTyping(); // шторка закрылась — вкладки возвращаются, даже если поле не потеряло фокус
   // «Поездки» строятся только при открытии и берутся из кэша, пока данные не менялись (v3.19)
   if (tab === 'trips') renderTripsView();
 }
@@ -85,6 +140,7 @@ window.addEventListener('popstate', () => {
     MNAV_TABS.forEach(t => document.body.classList.remove('mtab-' + t));
     document.body.classList.remove('mtab-open');
     document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === 'map')));
+    mnavUpdateTyping();
   }
 });
 function mnavApplyMode() {
@@ -248,11 +304,21 @@ function updateMnavBadge() {
   window.addEventListener('resize', mnavApplyMode);
   // клавиатура открылась (окно стало ниже) — поле формы, в котором курсор, должно
   // остаться видным над закреплёнными кнопками (отступ — scroll-padding в app.css)
+  // Открытая клавиатура (v3.23) поднимает поле к верху шторки — mnavUpdateTyping.
   window.addEventListener('resize', () => {
+    mnavUpdateTyping();
+    if (document.body.classList.contains('mnav-typing')) return;
     const el = document.activeElement;
     if (mnavOn() && mnavTab === 'add' && el && el !== document.body && document.getElementById('addEntrySection').contains(el)) {
       el.scrollIntoView({ block: 'nearest' });
     }
+  });
+  // iPhone не уменьшает окно под клавиатуру — уменьшается только видимая часть
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', mnavUpdateTyping);
+  document.addEventListener('focusin', mnavUpdateTyping);
+  // курсор ушёл из поля: новое место фокуса известно только после события
+  document.addEventListener('focusout', () => {
+    if (document.body.classList.contains('mnav-typing')) setTimeout(mnavUpdateTyping, 0);
   });
   mnavApplyMode();
 })();

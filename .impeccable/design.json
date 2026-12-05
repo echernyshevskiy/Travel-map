@@ -386,7 +386,7 @@
       },
       {
         "name": "phone-tabs",
-        "value": "768px (при высоте от 601px)"
+        "value": "768px (вертикально или при высоте от 601px)"
       },
       {
         "name": "phone-landscape",
