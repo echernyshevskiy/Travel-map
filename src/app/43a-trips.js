@@ -26,10 +26,14 @@ function tripInfo(name) {
   return tripsList().find(t => t.name === name) || null;
 }
 
+// Обложка грузится лениво и с чужого сайта — 3–5 с на телефоне. Пока её нет,
+// на её месте тот же год оттиском, что у поездки без фото (v3.27), а не пустой
+// квадрат картона; фото проступает поверх, когда загрузилось (.is-loaded).
 function tripTileHtml(t) {
+  const stamp = `<span class="trip-tile-stamp" aria-hidden="true">${escapeHtml(t.stampYear)}</span>`;
   const lead = t.cover
-    ? `<img class="trip-tile-cover" src="${escapeAttr(safeUrl(t.cover))}" alt="" loading="lazy" width="56" height="56">`
-    : `<span class="trip-tile-stamp" aria-hidden="true">${escapeHtml(t.stampYear)}</span>`;
+    ? `<span class="trip-tile-lead">${stamp}<img class="trip-tile-cover" src="${escapeAttr(safeUrl(t.cover))}" alt="" loading="lazy" width="56" height="56"></span>`
+    : stamp;
   return `<li><button type="button" class="trip-tile" data-trip="${escapeAttr(t.name)}">${lead /* html-ok: собрано выше с экранированием */}<span class="trip-tile-text"><span class="trip-tile-name">${escapeHtml(t.name)}</span><span class="trip-tile-meta">${escapeHtml(tripMetaLine(t))}</span></span><span class="trip-tile-go" aria-hidden="true">›</span></button></li>`;
 }
 
@@ -232,19 +236,21 @@ function renderFilterBars(visibleCount) {
     root.addEventListener('input', e => {
       if (e.target.id === 'tripsSearch') filterTripsView();
     });
-    // обложка не загрузилась — вместо неё год, как у поездок без фото
+    // обложка загрузилась — проступает поверх года; не загрузилась — убираем
+    // её, и остаётся год, как у поездок без фото
+    root.addEventListener(
+      'load',
+      e => {
+        const img = e.target;
+        if (img && img.tagName === 'IMG' && img.classList.contains('trip-tile-cover')) img.classList.add('is-loaded');
+      },
+      true
+    );
     root.addEventListener(
       'error',
       e => {
         const img = e.target;
-        if (!img || img.tagName !== 'IMG' || !img.classList.contains('trip-tile-cover')) return;
-        const tile = img.closest('.trip-tile');
-        const t = tile && tripInfo(tile.dataset.trip);
-        const stamp = document.createElement('span');
-        stamp.className = 'trip-tile-stamp';
-        stamp.setAttribute('aria-hidden', 'true');
-        stamp.textContent = t ? t.stampYear : '';
-        img.replaceWith(stamp);
+        if (img && img.tagName === 'IMG' && img.classList.contains('trip-tile-cover')) img.remove();
       },
       true
     );

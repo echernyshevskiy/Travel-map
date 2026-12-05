@@ -403,7 +403,7 @@ function renderQuizQuestion() {
     <div class="quiz-prompt">${prompt}</div>
     <div class="quiz-options">${q.options.map((o, i) => `<button class="quiz-opt" data-qopt="${i}"><kbd>${i + 1}</kbd>${label(o)}</button>`).join('')}</div>
     <div class="quiz-feedback" id="quizFeedback"></div>
-    <div class="quiz-actions" id="quizNext" style="display:none;"><button class="save-btn" id="quizNextBtn">Дальше →</button></div>`;
+    <div class="quiz-actions quiz-next-slot" id="quizNext"><button class="save-btn" id="quizNextBtn">Дальше →</button></div>`;
   body.querySelectorAll('[data-qopt]').forEach(b => b.addEventListener('click', () => quizAnswer(+b.dataset.qopt)));
 }
 function quizAnswer(i) {
@@ -433,7 +433,7 @@ function quizAnswer(i) {
     (trip ? `<br><span class="quiz-trip">${escapeHtml(trip)}</span>` : '');
   const last = q.i + 1 >= q.queue.length || (q.format === 'marathon' && !ok);
   const next = document.getElementById('quizNext');
-  next.style.display = 'flex';
+  next.classList.add('is-shown');
   document.getElementById('quizNextBtn').textContent = last ? 'Итог →' : 'Дальше →';
   document.getElementById('quizNextBtn').addEventListener('click', () => quizNext(ok));
   document.getElementById('quizNextBtn').focus();

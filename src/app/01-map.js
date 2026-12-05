@@ -139,7 +139,10 @@ const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
 // при запуске сразу ставим ту подложку, что выбрана (раньше всегда сначала
 // грузилась обычная — лишние запросы к OSM, если включены «Подробная» или рельеф)
 const SAVED_BASEMAP = prefGet('travel-map-basemap');
-if (!SAVED_BASEMAP || SAVED_BASEMAP === 'street') streetLayer.addTo(map);
+if (!SAVED_BASEMAP || SAVED_BASEMAP === 'street') {
+  streetLayer.addTo(map);
+  document.getElementById('map').classList.add('street-base');
+}
 
 // Подложка грузится с внешних серверов, а они в некоторых странах блокируются —
 // пользователь видит вместо карты плитки с ошибкой. Но вся геометрия стран уже
@@ -178,6 +181,7 @@ function setBasemap(mode, opts) {
   basemapMode = mode;
   // у «Подробной» свой тёмный стиль — фильтр тёмной темы для растров ей не нужен (v3.20)
   document.getElementById('map').classList.toggle('vector-base', mode === 'vector');
+  document.getElementById('map').classList.toggle('street-base', mode === 'street'); // фон в стыках плиток — вода
   if (mode === 'vector') {
     document.getElementById('map').classList.remove('plain-base');
     showVectorBasemap().catch(err => {

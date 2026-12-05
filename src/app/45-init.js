@@ -21,9 +21,19 @@ function applyReadOnlyUI() {
   if (bulkBar) bulkBar.style.setProperty('display', 'none', 'important');
   const selectAllTh = document.getElementById('selectAllCheckbox');
   if (selectAllTh) selectAllTh.style.display = 'none';
-  const backupHint = document.getElementById('backupHint');
-  // тексты для зрителя — без обращения к владельцу и без «RO» (v3.15)
-  if (backupHint) backupHint.textContent = 'Это версия только для просмотра — менять записи здесь нельзя. Данные карты можно скачать себе.';
+  // «Настройки» у зрителя не нужны (v3.27, решение владельца): синхронизации и дома
+  // у друзей нет и раньше, а «Резервная копия» отдавала все данные карты файлами
+  // (JSON, таблицы, GPX/KML). «Карта без сети» — тоже автора: скачать заранее
+  // подробную подложку района, где он сам будет без интернета; зрителю, который
+  // заглядывает в чужую карту, она ни к чему, а места в браузере берёт до 50 МБ.
+  // Без этих разделов нет и «Настроек» в «Ещё» (вместе с подписью «есть что
+  // проверить»), и вкладки «Данные» на компьютере.
+  ['backupSection', 'offlineMapSection', 'moreDataToggle'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+  const dataTab = document.getElementById('stab-data');
+  if (dataTab) dataTab.hidden = true;
   const h1 = document.querySelector('header h1');
   if (h1) h1.insertAdjacentHTML('beforeend', ' <span class="ro-badge">Только просмотр</span>');
   const legendVersion = document.getElementById('legendVersion');

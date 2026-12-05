@@ -190,6 +190,20 @@ function setupTripMiniMaps(body, tripEntries) {
   } else holders.forEach(start);
 }
 
+// Сводка поездки (v3.27): одно ведущее число — как в блоках «Статистики», Playfair
+// курсивом 40 px с подписью рядом, — остальное машинописной строкой под ним.
+// Раньше было 5–6 одинаковых плиток «число + подпись», типовой вид приложения.
+// stats — пары [число, подпись] по важности: первая (дни, иначе города…) — ведущая.
+function tripStatsHtml(stats) {
+  if (!stats.length) return '';
+  const [lead, ...rest] = stats;
+  const facts = rest.map(([v, l]) => `<b>${v /* html-ok: число */}</b> ${l /* html-ok: наша подпись */}`);
+  return `<div class="tp-stats">
+      <div class="tp-lead"><b>${lead[0] /* html-ok: числа и подписи сводки поездки */}</b><span>${lead[1] /* html-ok: числа и подписи сводки поездки */}</span></div>
+      ${facts.length ? `<div class="tp-facts">${metaFragmentsHtml(facts) /* html-ok: числа и наши подписи */}</div>` : ''}
+    </div>`;
+}
+
 function renderTripPage() {
   destroyTripMiniMaps();
   const tripName = tripPageName;
@@ -282,7 +296,7 @@ function renderTripPage() {
             ? `<div class="tp-stop-note" ${READ_ONLY ? '' : `data-tp-edit="${escapeAttr(e.id)}" title="Нажмите, чтобы изменить" style="cursor:text;"`}>${escapeHtml(note)}</div>`
             : READ_ONLY
               ? ''
-              : `<button class="tp-add-note" data-tp-note="${escapeAttr(e.id)}">+ добавить заметку</button>`
+              : `<button type="button" class="tp-add-note" data-tp-note="${escapeAttr(e.id)}" aria-label="Добавить заметку к «${escapeAttr(e.name || '')}»">+ заметка</button>`
         }
       </div>
     </div>`;
@@ -292,7 +306,6 @@ function renderTripPage() {
   body.innerHTML = `
     ${coverCandidate ? `<div class="tp-hero"><img class="tp-cover" src="${escapeAttr(safeUrl(coverCandidate))}" alt="" data-photo></div>` : ''}
     <div class="tp-head">
-      <div class="tp-title">${escapeHtml(tripName)}</div>
       <div class="tp-period">${escapeHtml(period)}</div>
       ${flags ? `<div class="tp-flags">${flags}</div>` : ''}
       <div class="tp-actions">
@@ -302,7 +315,7 @@ function renderTripPage() {
       ${stops.length ? `<button type="button" class="cancel-edit tp-tour-btn" data-tour-trip="${escapeAttr(tripName)}">🌍 Облёт на глобусе</button>` : ''}
     </div>
     ${meta.narrative ? `<div class="tp-intro">${escapeHtml(meta.narrative)}</div>` : ''}
-    ${stats.length ? `<div class="tp-stats">${stats.map(([v, l]) => `<div class="tp-stat"><b>${v /* html-ok: числа и подписи сводки поездки */}</b><span>${l /* html-ok: числа и подписи сводки поездки */}</span></div>`).join('')}</div>` : ''}
+    ${tripStatsHtml(stats)}
     ${stops.length ? `<div class="tp-section">Маршрут · ${stops.length} ${stops.length === 1 ? 'остановка' : stops.length < 5 ? 'остановки' : 'остановок'}</div>${stopsHtml}` : ''}
   `;
 

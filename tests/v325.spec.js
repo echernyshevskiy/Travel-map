@@ -36,7 +36,7 @@ test('компьютер 1366×900: подпись не рвёт куски, «�
   await showList(page, info);
   const r = await page.evaluate(() => {
     const out = { rows: 0, multi: 0, hang: [], split: [], narrow: [], btnOff: [] };
-    document.querySelectorAll('#entryList .entry-row:not(.entry-ghost)').forEach(row => {
+    document.querySelectorAll('#entryList .entry-row').forEach(row => {
       const meta = row.querySelector('.entry-meta');
       const name = row.querySelector('.entry-name');
       const acts = row.querySelector('.entry-actions');
@@ -86,7 +86,7 @@ test('компьютер 1366×900: подпись не рвёт куски, «�
   await expectNoErrors(errors);
 });
 
-test('компьютер: название не заезжает под семь кнопок строки (♡, четыре ссылки, ✎, ✕)', async ({ page }, info) => {
+test('компьютер: название не заезжает под шесть кнопок строки (♡, четыре ссылки, ✎; ✕ убран в v3.27)', async ({ page }, info) => {
   test.skip(isPhone(info), 'раскладка компьютера');
   const { errors } = await openApp(page);
   await showList(page, info);
@@ -116,7 +116,7 @@ test('компьютер: название не заезжает под семь
     const right = Math.max(...[...range.getClientRects()].map(x => x.right));
     return { n: row.querySelectorAll('.entry-actions > *').length, right, actsLeft: row.querySelector('.entry-actions').getBoundingClientRect().left };
   });
-  expect(r.n).toBe(7);
+  expect(r.n).toBe(6);
   expect(r.right).toBeLessThanOrEqual(r.actsLeft + 1);
   await expectNoErrors(errors);
 });

@@ -579,10 +579,17 @@ const DIAG_BADGE_CATS = [
 // Значок тревожит только новыми замечаниями (v3.21, src/lib/diag-seen.js): что
 // было в окне проверки, когда его открывали, считается просмотренным. Новые —
 // ржавый счётчик с их числом; одни просмотренные — тихое число без заливки.
+// Если проверку здесь ещё ни разу не открывали (v3.27), «последнего просмотра» нет:
+// тогда точкой отсчёта становится первый подсчёт. Раньше без неё все замечания
+// считались новыми, и «99+» горело ржавым, пока окно не откроют — у новичка, на
+// новом устройстве, да и у владельца, если он туда не заходит.
 const DIAG_SEEN_KEY = 'travel-map-diag-seen';
+// null — отсчёта ещё нет (проверку здесь не открывали и значок не считали)
 function diagSeenKeys() {
   try {
-    const v = JSON.parse(localStorage.getItem(DIAG_SEEN_KEY) || '[]');
+    const raw = localStorage.getItem(DIAG_SEEN_KEY);
+    if (raw === null) return null;
+    const v = JSON.parse(raw);
     return new Set(Array.isArray(v) ? v : []);
   } catch (e) {
     return new Set();
@@ -631,7 +638,9 @@ function computeDiagnosticsBadgeNow() {
   try {
     const keys = diagKeysOf(computeDiagnostics());
     n = keys.length;
-    fresh = countUnseen(keys, diagSeenKeys());
+    const seen = diagSeenKeys();
+    if (seen === null) prefSet(DIAG_SEEN_KEY, JSON.stringify([...new Set(keys)]));
+    else fresh = countUnseen(keys, seen);
   } catch (err) {
     logError('подсчёт замечаний проверки', err);
   }

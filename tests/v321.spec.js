@@ -193,14 +193,14 @@ test('список: без прочерков, планы будущих лет 
     const btn = await page.locator('.entry-row[data-entry-id="ci_kz"] [data-act="edit"]').boundingBox();
     expect(btn.width).toBeGreaterThanOrEqual(44);
     expect(btn.height).toBeGreaterThanOrEqual(44);
-    // план с четырьмя кнопками (♡ ✓ ✎ ✕) — тоже в одну строку с названием
+    // план с тремя кнопками (♡ ✓ ✎; ✕ убран в v3.27) — тоже в одну строку с названием
     const plan = { ...sampleEntries()[3], id: 'plan_city', name: 'Кутаиси', status: 'wishlist', year: now - 1 };
     await page.evaluate(p => {
       allEntries.push(p);
       rebuildAll();
     }, plan);
     const row = page.locator('.entry-row[data-entry-id="plan_city"]');
-    await expect(row.locator('.entry-actions > *')).toHaveCount(4);
+    await expect(row.locator('.entry-actions > *')).toHaveCount(3);
     expect((await row.boundingBox()).height).toBeLessThanOrEqual(80);
   }
   // «Показать в списке» находит запись будущего года в том же порядке
@@ -326,7 +326,9 @@ test('значок «Проверка данных»: ржавый — толь�
   const { errors } = await openApp(page, { entries });
   const badge = page.locator('#openDiagnosticsBtn .diag-badge');
   await expect(badge).toBeAttached();
-  await expect(badge).not.toHaveClass(/is-quiet/);
+  // v3.27: проверку здесь ещё не открывали — отсчёт с первого подсчёта, замечания
+  // не «новые», значок тихий (раньше «99+» горело ржавым, пока окно не откроют)
+  await expect(badge).toHaveClass(/is-quiet/);
   const total = await badge.evaluate(b => b.firstChild.textContent);
   // открыли проверку — всё в ней просмотрено
   await page.evaluate(() => document.getElementById('openDiagnosticsBtn').click());

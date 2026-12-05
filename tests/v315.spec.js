@@ -167,15 +167,11 @@ test('версия для друзей: русский заголовок, бе�
   await expect(page).toHaveTitle('Карта путешествий · только просмотр');
   expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe('Карта путешествий · только просмотр');
   await expect(page.locator('header h1')).toContainText('Только просмотр');
-  // подсказка про копию — для зрителя, и синхронизация её не перезаписывает
-  const hint = page.locator('#backupHint');
-  const hintText = await hint.textContent();
-  expect(hintText).not.toMatch(/read-only|RO\b/);
-  await page.evaluate(() => renderSyncStatus());
-  await expect(hint).toHaveText(hintText);
+  // v3.27: «Резервной копии» и «Настроек» у зрителя нет вовсе (tests/v327.spec.js)
+  await expect(page.locator('#backupHint')).toHaveCount(0);
   // видимые тексты основных разделов
   const OWNER = /(^|[^а-яё])(вы|ваш[а-яё]*|вам|вас)(?![а-яё])/i;
-  const tabs = isPhone(info) ? ['list', 'filters', 'more'] : ['list', 'stats', 'filters', 'data'];
+  const tabs = isPhone(info) ? ['list', 'filters', 'more'] : ['list', 'stats', 'filters'];
   for (const t of tabs) {
     if (isPhone(info)) await page.click(`[data-mtab-btn="${t}"]`);
     else await page.click(`#stab-${t}`);

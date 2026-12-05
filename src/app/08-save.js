@@ -595,6 +595,17 @@ document.getElementById('cancelEditBtn').addEventListener('click', ev => {
   editReturnFocus(ev.detail === 0);
 });
 
+// «Удалить отметку» в правке (v3.27): удаление уходит из строк списка, здесь и в
+// карточке места оно остаётся — с той же отменой в сообщении. Правка закрывается
+// без «изменения не сохранены»: запись удалена целиком.
+document.getElementById('editDeleteBtn').addEventListener('click', async ev => {
+  const id = editingId;
+  if (!id) return;
+  exitEditMode();
+  editReturnFocus(ev.detail === 0);
+  await deleteEntry(id);
+});
+
 // Были ли изменения в форме правки — чтобы при уходе без «Сохранить» сказать,
 // что они не сохранились (без изменений сообщение было бы лишним).
 let editDirty = false;
@@ -627,6 +638,7 @@ function exitEditMode() {
   document.getElementById('typeToggle').classList.remove('type-locked');
   document.getElementById('routeSourceBlock').style.display = '';
   document.getElementById('cancelEditBtn').style.display = 'none';
+  document.getElementById('editDeleteBtn').hidden = true;
   document.getElementById('saveBtn').textContent = 'Сохранить';
   setFormMoreOpen(false);
   resetEntryFormFields();

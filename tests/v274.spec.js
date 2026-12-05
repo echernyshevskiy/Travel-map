@@ -36,7 +36,7 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
     await page.click('[data-mtab-btn="more"]');
     await page.click('#moreDataToggle');
     const slot = page.locator('#moreActionsSlot');
-    // число кнопок прежнее: 6 кнопок шапки + 10 пунктов «Итогов» (выпадающая кнопка «Итоги ▾» скрыта)
+    // 6 кнопок шапки + 11 пунктов «Итогов» (выпадающая кнопка «Итоги ▾» скрыта); v3.27: + «Статистика»
     const ids = await slot.locator('button.header-btn:visible, button.header-menu-item:visible').evaluateAll(bs => bs.map(b => b.id));
     expect(ids.sort()).toEqual([
       'exportSnapshotBtn',
@@ -53,6 +53,7 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
       'openQuizBtn',
       'openRecapBtn',
       'openRunningBtn',
+      'openStatsBtn',
       'openTableBtn',
       'openTravelerBtn'
     ]);
@@ -64,6 +65,12 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
         const dl = page.waitForEvent('download');
         await page.locator('#' + id).click();
         expect((await dl).suggestedFilename()).toMatch(/\.png$/);
+        continue;
+      }
+      if (id === 'openStatsBtn') {
+        // «Статистика» (v3.27) не окно, а вид «Списка»
+        await page.locator('#' + id).click();
+        await expect(page.locator('body')).toHaveClass(/list-stats/);
         continue;
       }
       await page.locator('#' + id).click();

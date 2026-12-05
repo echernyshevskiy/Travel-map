@@ -73,8 +73,6 @@ function finishUndo(expired) {
     a.tripsToCleanup.forEach(cleanupTripMetaIfOrphaned);
     if (expired) saveData();
   }
-  // строка «Удалено · Вернуть» в списке больше не нужна
-  if (a.type === 'delete' && a.ghost) renderList();
 }
 
 // Новое отменяемое действие: прежнее становится окончательным.

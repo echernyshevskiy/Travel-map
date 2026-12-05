@@ -100,6 +100,8 @@
      для всей панели, без перерисовки слоёв. «Подробная» (MapLibre) лежит в той же
      панели, но у неё свой тёмный стиль — свой фильтр. */
   --tile-filter: sepia(0.35) saturate(0.75) brightness(1.03) contrast(0.95);
+  /* вода OpenStreetMap (#aad3df) после фильтра выше — фон под плитками «Обычной» (v3.27) */
+  --tile-sea: #d2ded6;
   --tile-filter-mini: sepia(0.22) saturate(0.85) brightness(1.02);
   --vector-filter: sepia(0.35) saturate(0.75) brightness(1.03) contrast(0.95);
   --heart: #d9704f; /* «любимый» в списке */
@@ -179,6 +181,7 @@
      тона, чтобы вода осталась синеватой), затем тонируем сепией в тёплую оливу.
      Раньше было только приглушение — светло-серая плита между тёмными панелями. */
   --tile-filter: invert(1) hue-rotate(180deg) sepia(0.4) saturate(0.6) brightness(0.8) contrast(0.95);
+  --tile-sea: #283233;
   --tile-filter-mini: invert(1) hue-rotate(180deg) sepia(0.4) saturate(0.6) brightness(0.8) contrast(0.95);
   --vector-filter: sepia(0.25) saturate(0.6) brightness(0.75) contrast(1.05);
 }
@@ -332,7 +335,8 @@ body.map-empty header #openDiagnosticsBtn {
 body:not(.mnav) #sidebar > .filter-apply {
   display: none !important;
 }
-body.mnav.mtab-filters #sidebar > .filter-apply {
+body.mnav.mtab-filters #sidebar > .filter-apply,
+body.mnav[data-mclosing='filters']:not(.mtab-open) #sidebar > .filter-apply {
   position: sticky;
   bottom: 0;
   z-index: 3;
@@ -859,23 +863,23 @@ textarea {
    149–205 px, и переносы прыгали от строки к строке. Название оставляет место
    под кнопки (--acts — их число, ставит 15-list.js) */
 @media (min-width: 769px) {
-  .entry-row:not(.entry-ghost) {
+  .entry-row {
     display: grid;
     grid-template-columns: 10px minmax(0, 1fr) auto;
     column-gap: 10px;
     align-items: start;
   }
-  .entry-row:not(.entry-ghost) > .dot {
+  .entry-row > .dot {
     grid-area: 1 / 1;
   }
-  .entry-row:not(.entry-ghost) > .entry-main {
+  .entry-row > .entry-main {
     grid-area: 1 / 2 / 2 / 4;
   }
-  .entry-row:not(.entry-ghost) > .entry-actions {
+  .entry-row > .entry-actions {
     grid-area: 1 / 3;
     margin-top: -2px;
   }
-  .entry-row:not(.entry-ghost) .entry-name {
+  .entry-row .entry-name {
     padding-right: calc(var(--acts, 0) * 28px + 4px);
   }
   .entry-actions {
@@ -975,6 +979,26 @@ textarea {
   fill: var(--pin-moss);
   stroke: var(--pin-ring);
   stroke-width: 2;
+}
+/* любимый город и группа точек — как на карте (cityIcon, .cluster-icon) */
+.lg-heart {
+  fill: var(--pin-moss);
+  stroke: var(--pin-ring);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.lg-cluster {
+  fill: var(--cluster-fill);
+  stroke: var(--cluster-ring);
+  stroke-width: 1.2;
+}
+.lg-cluster-n {
+  fill: var(--cluster-ink);
+  font-family: var(--font-figures);
+  font-size: var(--fs-1);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
 }
 .lg-route,
 .lg-flight,
@@ -1907,38 +1931,6 @@ details.sea-all > summary {
     display: none !important;
   }
 }
-/* строка только что удалённой записи: на своём месте, пока можно вернуть */
-.entry-row.entry-ghost {
-  align-items: center;
-  overflow: hidden;
-  cursor: default;
-  border: 1px dashed var(--line);
-}
-.entry-row.entry-ghost:hover {
-  background: none;
-}
-.entry-ghost .entry-name {
-  color: var(--text-dim);
-  text-decoration: line-through;
-}
-.entry-ghost .dot {
-  opacity: 0.45;
-}
-.ghost-restore {
-  flex-shrink: 0;
-  min-height: 34px;
-  padding: 0 14px;
-  background: none;
-  border: 1px solid var(--amber-dim);
-  border-radius: 4px;
-  color: var(--amber-dim);
-  font-family: var(--font-text);
-  font-size: var(--fs-4);
-  cursor: pointer;
-}
-.ghost-restore:hover {
-  background: var(--panel-raised);
-}
 .hint {
   font-size: var(--fs-1);
   color: var(--text-dim);
@@ -2003,6 +1995,13 @@ details.sea-all > summary {
   display: flex;
   align-items: baseline;
   gap: 6px;
+}
+/* знак типа вместо флага (■ ● ◆, как ключ над списком; v3.27) — шириной с флаг */
+.ws-glyph {
+  display: inline-block;
+  min-width: 1.25em;
+  text-align: center;
+  color: var(--text-dim);
 }
 .ws-item .ws-sub,
 #homeSuggest .ws-sub {
@@ -2149,6 +2148,19 @@ details.sea-all > summary {
 }
 /* в карточке на карте ссылке Leaflet красит синим (#0078a8): в тёмной теме
    контраст был 3,0 — цвет текста темы (v3.18) */
+/* линейные значки в ссылках карточек (v3.27) — ржавыми чернилами, как в строках
+   списка, вместо цветных эмодзи 📷 🗺️ 📄 🗂 */
+.ig-badge .row-ico,
+.ig-caption .row-ico {
+  flex: none;
+  color: var(--amber-ink);
+}
+.link-with-ico .row-ico {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 4px;
+  color: var(--amber-ink);
+}
 .leaflet-container a.ig-badge {
   color: var(--text);
 }
@@ -3065,20 +3077,12 @@ details.sea-all > summary {
 .tp-head {
   padding: 16px 20px 4px;
 }
-.tp-title {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 26px;
-  line-height: 1.15;
-  color: var(--text);
-}
+/* название поездки — только в заголовке окна (v3.27): внутри оно повторяло его */
 .tp-period {
   font-family: var(--font-figures);
-  font-size: var(--fs-1);
+  font-size: var(--fs-2);
   color: var(--text-dim);
   letter-spacing: 1px;
-  margin-top: 5px;
 }
 .tp-flags {
   margin-top: 7px;
@@ -3108,36 +3112,46 @@ details.sea-all > summary {
   padding: 4px 8px 0 0;
   color: var(--amber);
 }
+/* сводка поездки (v3.27): одно ведущее число, как в блоках «Статистики», и
+   машинописная строка остального — запись в путевом журнале, а не плитки */
 .tp-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 8px;
-  padding: 16px 20px;
+  margin: 14px 20px 10px;
+  padding: 12px 0 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
-.tp-stat {
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 9px 10px;
-  text-align: center;
+.tp-lead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
-.tp-stat b {
-  display: block;
+.tp-lead b {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
-  font-size: var(--fs-6);
+  font-size: 40px;
+  line-height: 1;
   color: var(--text);
-  line-height: 1.1;
 }
-.tp-stat span {
-  display: block;
-  margin-top: 3px;
+.tp-lead span {
+  font-family: var(--font-text);
+  font-size: var(--fs-4);
+  color: var(--text);
+}
+.tp-facts {
+  margin-top: 8px;
   font-family: var(--font-figures);
-  font-size: var(--fs-1);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  font-size: var(--fs-2);
+  line-height: 1.6;
   color: var(--text-dim);
+}
+.tp-facts b {
+  font-weight: 700;
+  color: var(--text);
+}
+.tp-facts .mf {
+  display: inline-block;
+  max-width: 100%;
 }
 .tp-section {
   font-family: var(--font-figures);
@@ -3343,25 +3357,34 @@ details.sea-all > summary {
 .tp-note-actions button:hover {
   border-color: var(--amber-dim);
 }
+/* «+ заметка» (v3.27): тихая ссылка, а не штриховая кнопка под каждой
+   остановкой. С мышью видна у остановки под курсором или в фокусе; на
+   сенсорном экране наведения нет — там она всегда видна, но тихая */
 .tp-add-note {
-  margin-top: 7px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 0;
   background: none;
-  border: 1px dashed var(--line);
+  border: none;
   color: var(--text-dim);
-  border-radius: 4px;
   cursor: pointer;
   font-family: var(--font-text);
+  font-style: italic;
   font-size: var(--fs-2);
-  padding: 5px 10px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 .tp-add-note:hover {
-  border-color: var(--amber-dim);
-  color: var(--amber);
+  color: var(--amber-ink);
+}
+@media (hover: hover) {
+  .tp-stop:not(:hover) .tp-add-note:not(:focus-visible) {
+    opacity: 0;
+  }
 }
 @media (max-width: 768px) {
-  .tp-title {
-    font-size: var(--fs-6);
-  }
   .tp-cover {
     max-height: 170px;
   }
@@ -3369,9 +3392,12 @@ details.sea-all > summary {
     padding: 12px 14px;
     gap: 9px;
   }
+  .tp-stats {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
   .tp-head,
   .tp-intro,
-  .tp-stats,
   .tp-section {
     padding-left: 14px;
     padding-right: 14px;
@@ -3413,6 +3439,14 @@ details.sea-all > summary {
 /* режим без подложки: фон карты — «вода», контуры стран рисуются поверх */
 #map.plain-base {
   background: var(--map-sea);
+}
+/* v3.27: на «Обычной» в стыках плиток (масштаб экрана 125 %, дробный зум) светился
+   фон карты — тонкие светлые линии над океаном. Фон под плитками — та же вода,
+   что на плитках, и стык не виден. Плитки не растягиваем: растянутая плитка
+   размывает край и даёт ту же линию */
+#map.street-base,
+#storyMap.street-base {
+  background: var(--tile-sea);
 }
 .cpop {
   font-family: var(--font-text);
@@ -5678,11 +5712,20 @@ body.friend-welcome .tl-count {
   border: 1px solid var(--line);
   border-radius: 4px;
   overflow: hidden;
-  opacity: 0.45;
+}
+/* неактивная карточка (v3.27): притушены только фото и штамп, а текст —
+   выцветшими чернилами (не ниже 4,5 : 1). Раньше вся карточка была
+   полупрозрачной, и «Остановка N из M» читалась на грани (~2 : 1) */
+.story-card > :not(.story-card-body) {
   transition: opacity 0.45s ease;
 }
-.story-card.active {
-  opacity: 1;
+.story-card:not(.active) > :not(.story-card-body) {
+  opacity: 0.45;
+}
+.story-card:not(.active) .story-card-step,
+.story-card:not(.active) .story-card-body h3,
+.story-card:not(.active) .story-card-notes {
+  color: var(--text-dim);
 }
 /* карточку можно выбрать нажатием или с клавиатуры (v3.26) */
 .story-card {
@@ -6598,9 +6641,12 @@ body.tl-foldable.tl-folded .tl-open-btn {
 .quiz-opt[disabled] {
   cursor: default;
 }
+/* место под ответ (до трёх строк) и «Дальше →» занято с самого начала (v3.27):
+   окно квиза стоит по центру, и когда они появлялись, оно перецентрировалось —
+   варианты ответа и кнопки прыгали на ~30 px */
 .quiz-feedback {
   margin-top: 12px;
-  min-height: 44px;
+  min-height: calc(3 * 1.5em);
   font-size: var(--fs-4);
   line-height: 1.5;
   text-align: center;
@@ -6642,6 +6688,9 @@ body.tl-foldable.tl-folded .tl-open-btn {
 .quiz-actions button {
   flex: 1;
   margin-top: 0;
+}
+.quiz-next-slot:not(.is-shown) {
+  visibility: hidden;
 }
 @media (max-width: 480px) {
   .quiz-modes,
@@ -6783,6 +6832,19 @@ body.mnav.mtab-add #sidebar > [data-mtab='add'],
 body.mnav.mtab-more #sidebar > [data-mtab='more'] {
   display: block;
 }
+/* шторка уезжает с тем, что в ней было (v3.27): до конца движения видна прежняя
+   вкладка (data-mclosing ставит 44-mobile-nav.js), а не пустой лист */
+body.mnav[data-mclosing='list']:not(.mtab-open) #sidebar > [data-mtab='list'],
+body.mnav[data-mclosing='filters']:not(.mtab-open) #sidebar > [data-mtab='filters'],
+body.mnav[data-mclosing='add']:not(.mtab-open) #sidebar > [data-mtab='add'],
+body.mnav[data-mclosing='more']:not(.mtab-open) #sidebar > [data-mtab='more'],
+body.mnav[data-mclosing='trips']:not(.mtab-open) #sidebar > [data-mtab='trips'] {
+  display: block;
+}
+body.mnav[data-mclosing='more']:not(.mtab-open):not(.more-data-open) #sidebar > [data-mtab='more']:not(#moreSection),
+body.mnav[data-mclosing='list']:not(.mtab-open) #glanceBar:empty {
+  display: none;
+}
 body.mnav.mtab-list #glanceBar:empty {
   display: none;
 }
@@ -6794,7 +6856,8 @@ body.mnav #glanceBar {
   order: -3;
 }
 /* переключатель «Записи / Статистика»: длинный список больше не отделяет от статистики */
-body.mnav.mtab-list #sidebar > #listSwitch {
+body.mnav.mtab-list #sidebar > #listSwitch,
+body.mnav[data-mclosing='list']:not(.mtab-open) #sidebar > #listSwitch {
   display: flex;
 }
 body.mnav #listSwitch {
@@ -6842,7 +6905,8 @@ body.mnav #listKey {
   padding: 4px 14px 0;
 }
 /* общее правило вкладки делает блок — ключу нужна строка с отступами между пунктами */
-body.mnav.mtab-list #sidebar > #listKey {
+body.mnav.mtab-list #sidebar > #listKey,
+body.mnav[data-mclosing='list']:not(.mtab-open) #sidebar > #listKey {
   display: flex;
 }
 body.mnav #entryList {
@@ -6979,6 +7043,14 @@ body.mnav #moreActionsSlot #moreGroupSummary {
   margin-top: 0;
 }
 body.mnav #moreActionsSlot #openPassportBtn {
+  order: 11;
+}
+/* «Статистика» (v3.27) — первой в «Итогах»; в шапке компьютера её нет: там вкладка панели */
+#openStatsBtn {
+  display: none;
+}
+body.mnav #moreActionsSlot #openStatsBtn {
+  display: flex;
   order: 11;
 }
 body.mnav #moreActionsSlot #openRecapBtn {
@@ -7883,6 +7955,13 @@ body.mnav #addEntrySection {
 .epop-delete:hover {
   color: var(--danger);
 }
+/* «Удалить отметку» в конце формы правки (v3.27) — та же тихая ссылка, что в карточке */
+.form-delete {
+  margin: 14px 0 0;
+}
+.form-delete[hidden] {
+  display: none;
+}
 .epop-btn:focus-visible,
 .epop-trip:focus-visible,
 .epop-delete:focus-visible,
@@ -8157,14 +8236,9 @@ body.stabs.stab-list #sidebar::after {
     font-size: var(--fs-5);
     padding: 0;
   }
-  /* «Вернуть» и «Отменить» — под палец, не меньше 44 px */
-  .ghost-restore,
+  /* «Отменить» — под палец, не меньше 44 px */
   .toast-undo {
     min-height: 44px;
-  }
-  /* «Удалить» — чуть в стороне от «Редактировать» */
-  .entry-actions button[data-act='del'] {
-    margin-left: 6px;
   }
   /* линейные значки ссылок — того же размера, что знаки кнопок рядом (v3.25) */
   .entry-actions .row-ico {
@@ -8172,7 +8246,7 @@ body.stabs.stab-list #sidebar::after {
     height: 20px;
   }
   /* много значков (фото, Instagram, карта…) — отдельной строкой под названием;
-     четыре кнопки плана (♡ ✓ ✎ ✕) с v3.21 помещаются рядом с названием */
+     три кнопки плана (♡ ✓ ✎) помещаются рядом с названием */
   .entry-actions:has(> :nth-child(5)) {
     flex-basis: 100%;
     justify-content: flex-end;
@@ -8470,16 +8544,35 @@ body.stabs.stab-trips #sidebar > [data-mtab='trips'] {
   box-shadow: inset 3px 0 0 var(--amber);
 }
 .trip-tile-cover,
-.trip-tile-stamp {
+.trip-tile-stamp,
+.trip-tile-lead {
   flex: none;
   width: 56px;
   height: 56px;
   border-radius: 3px;
 }
+/* обложка поверх года-оттиска (v3.27): пока фото грузится, виден год, а не
+   пустой картон; загрузилось — проступает */
+.trip-tile-lead {
+  position: relative;
+}
 .trip-tile-cover {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
   object-fit: cover;
   border: 1px solid var(--line);
   background: var(--panel-raised);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.trip-tile-cover.is-loaded {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-tile-cover {
+    transition: none;
+  }
 }
 /* без фото — год оттиском штампа, а не пустой цветной брусок */
 .trip-tile-stamp {

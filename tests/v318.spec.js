@@ -225,7 +225,6 @@ for (const build of ['edit', 'friends']) {
     if (build === 'edit') {
       await showTab(page, info, 'list');
       const row = page.locator('.entry-row[data-entry-id="ci_tb"]');
-      await expect(row.locator('[data-act="del"]')).toHaveAttribute('aria-label', 'Удалить «Тбилиси»');
       await expect(row.locator('[data-act="edit"]')).toHaveAttribute('aria-label', 'Редактировать «Тбилиси»');
     }
     await expectNoErrors(errors);

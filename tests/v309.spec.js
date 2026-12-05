@@ -63,8 +63,8 @@ test('карточка места с очень длинной заметкой 
 
 test('проверка данных показывает первые строки раздела, значок — «99+»', async ({ page }) => {
   const { errors } = await openApp(page, { entries: entries(60), races: [] });
-  await expect(page.locator('#openDiagnosticsBtn .diag-badge')).toHaveText('99+');
-  await expect(page.locator('#openDiagnosticsBtn .diag-badge')).toHaveAttribute('title', /^Замечаний: \d[\d\s ]*\d$/);
+  await expect(page.locator('#openDiagnosticsBtn .diag-badge')).toHaveText(/^99\+/); // у тихого значка ещё скрытое «— новых нет» для экранного диктора
+  await expect(page.locator('#openDiagnosticsBtn .diag-badge')).toHaveAttribute('title', /^Замечаний: \d[\d\s ]*\d, новых нет$/); // v3.27: первый подсчёт — точка отсчёта
   await page.evaluate(() => {
     document.getElementById('diagnosticsModal').style.display = 'flex';
     renderDiagnostics();

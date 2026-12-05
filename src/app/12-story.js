@@ -26,11 +26,13 @@ function storyUseOutline() {
       interactive: false
     });
   storyOutline.addTo(storyMap);
+  storyMap.getContainer().classList.remove('street-base');
   if (storyOutline.bringToBack) storyOutline.bringToBack();
 }
 function storyUseTiles() {
   if (storyOutline && storyMap.hasLayer(storyOutline)) storyMap.removeLayer(storyOutline);
   storyTileErrors = 0;
+  storyMap.getContainer().classList.add('street-base'); // фон в стыках плиток — вода (v3.27)
   if (!storyMap.hasLayer(storyTiles)) storyTiles.addTo(storyMap);
 }
 
@@ -52,6 +54,20 @@ function ensureStoryMap() {
     storyJump = null;
     storyMap.invalidateSize({ pan: false });
   });
+  // v3.27: рамка карты меняет размер и после открытия (окно, шрифты, полоса прокрутки
+  // ленты) — карта пересчитывает размер сразу, а не на следующем перелёте. Иначе
+  // плитки и контуры ложились по старому размеру: прямоугольник посреди пустой воды
+  if (window.ResizeObserver) {
+    let w = 0,
+      h = 0;
+    new ResizeObserver(([e]) => {
+      const r = e.contentRect;
+      if (!r.width || !r.height || (r.width === w && r.height === h)) return;
+      w = r.width;
+      h = r.height;
+      storyMap.invalidateSize({ pan: false });
+    }).observe(document.getElementById('storyMap'));
+  }
   return storyMap;
 }
 
@@ -110,9 +126,9 @@ function openTripStory(tripName) {
           <div class="story-card-meta">${metaLine([escapeHtml(whenLabel(e)), purposeLabel(e.purpose), e.season ? seasonLabel(e.season) : null]) /* html-ok: части экранированы или наши подписи */}</div>
           ${e.type === 'route' ? `<div class="story-card-meta" style="margin-top:4px;">${formatKm(e.distanceKm)}${e.isEstimated ? ' (по прямой)' : ''}</div>` : ''}
           ${e.notes ? `<p class="story-card-notes">${escapeHtml(e.notes)}</p>` : ''}
-          ${e.instagramUrl ? `<a class="ig-badge" href="${escapeAttr(safeUrl(e.instagramUrl))}" target="_blank" rel="noopener">📷 Открыть в Instagram →</a>` : ''}
-          ${e.mapLinkUrl ? `<a class="ig-badge" href="${escapeAttr(safeUrl(e.mapLinkUrl))}" target="_blank" rel="noopener">🗺️ Место на карте →</a>` : ''}
-          ${e.docLinkUrl ? `<a class="ig-badge" href="${escapeAttr(safeUrl(e.docLinkUrl))}" target="_blank" rel="noopener">📄 Документ →</a>` : ''}
+          ${e.instagramUrl ? `<a class="ig-badge" href="${escapeAttr(safeUrl(e.instagramUrl))}" target="_blank" rel="noopener">${listIcon('insta') /* html-ok: свой значок */}Открыть в Instagram →</a>` : ''}
+          ${e.mapLinkUrl ? `<a class="ig-badge" href="${escapeAttr(safeUrl(e.mapLinkUrl))}" target="_blank" rel="noopener">${listIcon('map') /* html-ok: свой значок */}Место на карте →</a>` : ''}
+          ${e.docLinkUrl ? `<a class="ig-badge" href="${escapeAttr(safeUrl(e.docLinkUrl))}" target="_blank" rel="noopener">${listIcon('doc') /* html-ok: свой значок */}Документ →</a>` : ''}
         </div>
       </div>
     `;

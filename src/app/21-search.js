@@ -120,6 +120,7 @@ function closeWorldSuggest() {
   worldOpen = false;
 }
 const WS_TYPE_RU = { country: 'страна', city: 'город', route: 'маршрут' };
+const WS_GLYPH = { country: '■', city: '●', route: '◆' };
 // свои записи первыми: сначала те, чьё название начинается с запроса, затем свежие
 // Сколько места под полем до нижних вкладок (или края окна): при открытой
 // клавиатуре на телефоне его мало — список подсказок подгоняется под него, а
@@ -165,7 +166,8 @@ function renderWorldSuggest(q, online) {
   let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${mine}</div>`;
   own.top.forEach(e => {
     worldResults.push({ kind: 'entry', id: e.id });
-    const flag = (e.countryKey && countryFlag(e.countryKey)) || '📍';
+    // без флага — знак типа, как в ключе над списком (■ ● ◆), а не красная булавка (v3.27)
+    const flag = (e.countryKey && countryFlag(e.countryKey)) || `<span class="ws-glyph" aria-hidden="true">${WS_GLYPH[e.type] || '●'}</span>`;
     const sub = [WS_TYPE_RU[e.type] || '', e.status === 'wishlist' ? 'в планах' : e.year || ''].filter(Boolean).join(' · ');
     html += `<div class="suggest-item ws-item ws-own" data-ws="${worldResults.length - 1}">${flag /* html-ok: флаг из справочника */} ${escapeHtml(e.name)}<span class="ws-sub">${escapeHtml(sub)}</span></div>`;
   });
@@ -198,7 +200,7 @@ function renderWorldSuggest(q, online) {
       .map(c => {
         worldResults.push({ kind: 'city', city: c });
         const ru = c.countryKey ? COUNTRY_RU[c.countryKey] || c.countryKey : '';
-        return `<div class="suggest-item ws-item" data-ws="${worldResults.length - 1}">${c.countryKey ? countryFlag(c.countryKey) || '' : '📍'} ${escapeHtml(c.name)}<span class="ws-sub">${escapeHtml(c.region || ru)}${c.capital ? ' · столица' : c.pop ? ' · ' + popText(c.pop) : ''}</span></div>`;
+        return `<div class="suggest-item ws-item" data-ws="${worldResults.length - 1}">${(c.countryKey && countryFlag(c.countryKey)) || '<span class="ws-glyph" aria-hidden="true">●</span>'} ${escapeHtml(c.name)}<span class="ws-sub">${escapeHtml(c.region || ru)}${c.capital ? ' · столица' : c.pop ? ' · ' + popText(c.pop) : ''}</span></div>`;
       })
       .join('');
   if (cities.length) html += `<div class="ws-head">Города</div>` + cityHtml(cities);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T21:59:56+00:00",
+  "generatedAt": "2026-12-05T21:13:14+00:00",
   "title": "Design System: Карта путешествий",
   "extensions": {
     "colorMeta": {
@@ -213,6 +213,27 @@
         "cssVar": "--pp-gold",
         "canonical": "oklch(79.8% 0.091 85.0)",
         "tonalRamp": ["#100a02", "#2f250f", "#554216", "#7e611e", "#a0854b", "#bfac85", "#dbd0ba", "#f5eede"]
+      },
+      "tile-sea": {
+        "role": "neutral",
+        "displayName": "Вода под плитками",
+        "cssVar": "--tile-sea",
+        "canonical": "oklch(88.9% 0.017 156.9)",
+        "tonalRamp": ["#0a0c0a", "#242825", "#404742", "#5f6962", "#828c85", "#a9b0ab", "#ced2cf", "#ecefed"]
+      },
+      "passport-ink": {
+        "role": "neutral",
+        "displayName": "Чернила паспорта",
+        "cssVar": "--pp-ink",
+        "canonical": "oklch(29.9% 0.036 65.8)",
+        "tonalRamp": ["#0e0a07", "#2b251f", "#4f4337", "#746251", "#978574", "#b9aca0", "#d7cfc8", "#f3ede9"]
+      },
+      "passport-ink-faded": {
+        "role": "neutral",
+        "displayName": "Выцветшие чернила паспорта",
+        "cssVar": "--pp-ink-faded",
+        "canonical": "oklch(45.6% 0.057 73.6)",
+        "tonalRamp": ["#0f0a05", "#2d251a", "#53422c", "#7a6141", "#9d8566", "#bcab96", "#d9d0c4", "#f4ede5"]
       }
     },
     "darkTheme": {
@@ -241,7 +262,8 @@
       "pin-teal": "#74b4b6",
       "cluster-fill": "#7a9686",
       "cluster-ink": "#14150f",
-      "cluster-ring": "#e8e0c8"
+      "cluster-ring": "#e8e0c8",
+      "tile-sea": "#283233"
     },
     "typographyMeta": {
       "display": {

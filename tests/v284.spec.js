@@ -4,19 +4,15 @@ const { test, expect } = require('@playwright/test');
 const { openApp, expectNoErrors } = require('./helpers');
 
 test.describe('телефон: читаемость и попадание пальцем', () => {
-  test('кнопки записи в списке — не меньше 40 px, «Удалить» не вплотную', async ({ page }, info) => {
+  test('кнопки записи в списке — не меньше 40 px', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'только телефон');
     const { errors } = await openApp(page);
     await page.evaluate(() => mnavShow('list'));
     await page.waitForSelector('.entry-row .entry-actions button');
     const r = await page.evaluate(() => {
       const boxes = [...document.querySelectorAll('.entry-row .entry-actions button, .entry-row .entry-actions a')].map(b => b.getBoundingClientRect());
-      const row = document.querySelector('.entry-row [data-act="del"]').closest('.entry-row');
-      const edit = row.querySelector('[data-act="edit"]').getBoundingClientRect();
-      const del = row.querySelector('[data-act="del"]').getBoundingClientRect();
       return {
         min: Math.min(...boxes.map(b => Math.min(b.width, b.height))),
-        gap: del.left - edit.right,
         overflow: document.documentElement.scrollWidth - innerWidth,
         // название не сжато значками: у каждой записи ему осталось больше трети строки
         name: Math.min(
@@ -27,7 +23,6 @@ test.describe('телефон: читаемость и попадание пал
       };
     });
     expect(r.min).toBeGreaterThanOrEqual(39.5); // 40 с допуском на доли пикселя
-    expect(r.gap).toBeGreaterThanOrEqual(6);
     expect(r.overflow).toBeLessThanOrEqual(0);
     expect(r.name).toBeGreaterThan(0.33);
     await expectNoErrors(errors);

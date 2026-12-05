@@ -72,8 +72,8 @@ test('кнопка «наверх» не закрывает «Удалить» �
   });
   await expect(page.locator('#scrollTopBtn')).toBeVisible();
   const overlap = await page.evaluate(() => {
-    const dels = [...document.querySelectorAll('#entryList [data-act="del"]')];
-    const a = dels[dels.length - 1].getBoundingClientRect();
+    const acts = [...document.querySelectorAll('#entryList .entry-actions > :last-child')];
+    const a = acts[acts.length - 1].getBoundingClientRect();
     const b = document.getElementById('scrollTopBtn').getBoundingClientRect();
     return !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
   });
