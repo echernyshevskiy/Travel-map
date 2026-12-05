@@ -298,24 +298,30 @@ async function openStory(page, info, { mocks, street = true, theme }) {
   await page.evaluate(stops => {
     allEntries.push(...stops);
     openTripStory('Кавказ 2023');
+    // Активной становится карточка, видная сильнее всех, при равенстве — верхняя.
+    // Если две карточки видны целиком, прокрутка ко второй её не выбирает; высокие
+    // карточки (целиком не видна ни одна) делают выбор однозначным
+    document.querySelectorAll('#storyFeed .story-card').forEach(c => (c.style.minHeight = '80vh'));
   }, STOPS);
   await page.waitForFunction(() => storyMap && storyMap.getSize().y > 0);
   return errors;
 }
-// прокрутить к карточке k и дождаться, пока карта долетит до активной остановки
-// (у конца ленты активной может стать следующая — она видна целиком); вернуть её номер
+// прокрутить к карточке k и дождаться, пока карта долетит до активной остановки;
+// вернуть её номер. Активной должна стать k или дальше (у конца ленты — следующая,
+// она видна целиком): пока активна прежняя карточка, а карта уже стоит на ней,
+// проверка иначе сработала бы сразу, на старой остановке (так было на быстрой машине CI)
 async function goToStop(page, k, zoom) {
   await page.evaluate(k => document.querySelectorAll('#storyFeed .story-card')[k].scrollIntoView({ block: 'center' }), k);
   const h = await page.waitForFunction(
-    zoom => {
+    ({ k, zoom }) => {
       const cards = [...document.querySelectorAll('#storyFeed .story-card')];
       const i = cards.findIndex(c => c.classList.contains('active'));
-      if (i < 0) return false;
+      if (i < k) return false;
       const c = storyMap.getCenter();
       const ok = storyMap.getZoom() === zoom && Math.abs(c.lat - +cards[i].dataset.lat) < 0.01 && Math.abs(c.lng - +cards[i].dataset.lng) < 0.01;
       return ok ? i + 1 : false;
     },
-    zoom,
+    { k, zoom },
     { timeout: 10_000 }
   );
   return (await h.jsonValue()) - 1;
