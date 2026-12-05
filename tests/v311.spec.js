@@ -19,7 +19,7 @@ test('«Ещё»: три группы по смыслу, настройки св
       expect(tops[id], id).toBeLessThan(tops[to]);
     }
   };
-  between(['openPassportBtn', 'openRecapBtn', 'openCalendarBtn', 'openMilestonesBtn', 'openTravelerBtn'], 'moreGroupSummary', 'moreGroupMedia');
+  between(['openStatsBtn', 'openPassportBtn', 'openRecapBtn', 'openCalendarBtn', 'openMilestonesBtn', 'openTravelerBtn'], 'moreGroupSummary', 'moreGroupMedia');
   between(['openGalleryBtn', 'openDiaryBtn', 'exportSnapshotBtn', 'openQuizBtn'], 'moreGroupMedia', 'moreGroupData');
   between(['openPhotoImportBtn', 'openTableBtn', 'openDiagnosticsBtn', 'openChangelogBtn'], 'moreGroupData', 'moreDataToggle');
   // все пункты одного веса: ни один не залит

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.26
+  Версия: v3.27
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -121,6 +121,8 @@ window.addEventListener('unhandledrejection', function(e){
     <p class="section-title more-group-title" id="moreGroupMedia" role="heading" aria-level="3">Фото и игры</p>
     <p class="section-title more-group-title" id="moreGroupData" role="heading" aria-level="3">Данные</p>
     <button type="button" class="more-data-toggle" id="moreDataToggle" aria-expanded="false">Настройки<span class="more-data-dot" id="moreDataDot" hidden><span class="sr-only">— есть что проверить</span></span></button>
+    <!-- «Статистика» в «Ещё» на телефоне (v3.27): тот же вид, что «Список» → «Статистика»; на компьютере — вкладка панели -->
+    <button id="openStatsBtn" class="header-btn" type="button">Статистика</button>
     <button id="openTableBtn" class="header-btn">Таблица отметок</button>
     <div class="header-menu-wrap">
       <button id="openSummaryMenu" class="header-btn" aria-haspopup="true" aria-expanded="false">Итоги ▾</button>
@@ -423,6 +425,9 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="hint" style="margin-top:2px;">Запись не попадёт в версию для друзей. Заметки туда не попадают никогда.</div>
       </div>
 
+      <!-- удаление в правке (v3.27): тихая ссылка в конце формы, как в карточке места; в строках списка его больше нет -->
+      <button type="button" class="epop-delete form-delete" id="editDeleteBtn" hidden>Удалить отметку</button>
+
       <!-- кнопки закреплены внизу формы и видны всегда, в том числе при открытой клавиатуре -->
       <div class="form-actions" id="formActions">
         <!-- город в стране без отметки: отметить и страну этим же «Сохранить» (v3.16) -->
@@ -536,7 +541,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
 
-    <div class="section u-flex0" data-mtab="more">
+    <div class="section u-flex0" id="backupSection" data-mtab="more">
       <p class="section-title">Резервная копия</p>
       <button class="cancel-edit u-mt0" id="exportBtn">Скачать данные (JSON)</button>
       <button class="cancel-edit" id="exportCsvBtn">Скачать таблицу (CSV)</button>
@@ -717,6 +722,9 @@ window.addEventListener('unhandledrejection', function(e){
         <ul class="legend-keys">
           <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><rect class="lg-country" x="6" y="2" width="16" height="10" rx="2"/></svg><span>Страна — заливка, ярче — чаще</span></li>
           <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><circle class="lg-city" cx="14" cy="7" r="4.5"/></svg><span>Город — точка</span></li>
+          <!-- v3.27: сердце и кружок с числом тоже есть на карте — объяснены здесь -->
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><path class="lg-heart" d="M14 13.2C10.6 10.7 8 8.5 8 5.6 8 3.8 9.4 2.4 11.2 2.4c1.1 0 2.2.6 2.8 1.5.6-.9 1.7-1.5 2.8-1.5 1.8 0 3.2 1.4 3.2 3.2 0 2.9-2.6 5.1-6 7.6z"/></svg><span>Любимый город — сердце</span></li>
+          <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><circle class="lg-cluster" cx="14" cy="7" r="7"/><text class="lg-cluster-n" x="14" y="7">5</text></svg><span>Кружок с числом — несколько мест рядом</span></li>
           <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><path class="lg-route" d="M2 10 9 5l6 4 11-6"/></svg><span>Маршрут — линия</span></li>
           <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><path class="lg-flight" d="M2 12Q14 -3 26 12"/></svg><span>Перелёт — точки по дуге</span></li>
           <li><svg class="lg-sw" viewBox="0 0 28 14" aria-hidden="true"><path class="lg-straight" d="M2 7h24"/></svg><span>Маршрут по прямой — без дорог</span></li>
@@ -1020,7 +1028,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.26</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.27</span></p>
     </div>
   </div>
 </div>

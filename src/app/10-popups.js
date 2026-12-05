@@ -95,8 +95,10 @@ function buildPopup(entry) {
   const wishTag = entry.status === 'wishlist' ? ' <span style="color:var(--amber);font-style:italic;">· план</span>' : '';
   const flag = entry.type === 'country' ? countryFlag(entry.countryKey) : entry.type === 'city' ? countryFlag(entry.countryKey) : '';
   const flagPrefix = flag ? `${flag} ` : '';
+  // только заполненное, без «дек 2012 · —» на месте пустой цели (v3.27, как в списке)
+  const when = metaLine([escapeHtml(whenLabel(entry)), purposeLabel(entry.purpose)]);
   let html = `<div class="epop">
-    <b>${flagPrefix}${heart}${escapeHtml(entry.name)}</b>${wishTag}<br><span class="u-dim">${escapeHtml(whenLabel(entry))} · ${purposeLabel(entry.purpose)}</span>`;
+    <b>${flagPrefix}${heart}${escapeHtml(entry.name)}</b>${wishTag}${when ? `<br><span class="u-dim">${when /* html-ok: части экранированы или наши подписи */}</span>` : ''}`;
   if (entry.type === 'city' && entry.countryKey && flag)
     html += `<br><span class="u-dim">${flag} ${escapeHtml(COUNTRY_RU[entry.countryKey] || entry.countryKey)}</span>`;
   if (entry.type === 'country') html += buildCountryInfoHtml(entry.countryKey) + buildCountryTravelHtml(entry.countryKey);
@@ -141,7 +143,7 @@ function buildPopup(entry) {
     </a>`;
   }
   if (albums.length) {
-    html += `<br>${albums.map(u => `<a href="${escapeAttr(safeUrl(u))}" target="_blank" rel="noopener">🗂 ${escapeHtml(shortLinkLabel(u))}</a>`).join(' · ')}`;
+    html += `<br>${albums.map(u => `<a href="${escapeAttr(safeUrl(u))}" target="_blank" rel="noopener" class="link-with-ico">${listIcon('album') /* html-ok: свой значок */}${escapeHtml(shortLinkLabel(u))}</a>`).join(' · ')}`;
   }
   if (photos.length > 1 && cover) {
     html += `<div style="font-family:var(--font-figures);font-size:var(--fs-1);color:var(--text-dim);margin-top:3px;">фото: ${photos.length}</div>`;
@@ -150,14 +152,16 @@ function buildPopup(entry) {
     if (cover) {
       html += `<a class="ig-card" href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener">
         <img src="${escapeAttr(safeUrl(cover))}" alt="" width="240" height="130" loading="lazy" data-photo>
-        <span class="ig-caption">📷 Открыть в Instagram →</span>
+        <span class="ig-caption">${listIcon('insta') /* html-ok: свой значок */}Открыть в Instagram →</span>
       </a>`;
     } else {
-      html += `<a class="ig-badge" href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener">📷 Пост в Instagram →</a>`;
+      html += `<a class="ig-badge" href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener">${listIcon('insta') /* html-ok: свой значок */}Пост в Instagram →</a>`;
     }
   }
-  if (entry.mapLinkUrl) html += `<a class="ig-badge" href="${escapeAttr(safeUrl(entry.mapLinkUrl))}" target="_blank" rel="noopener">🗺️ Место на карте →</a>`;
-  if (entry.docLinkUrl) html += `<a class="ig-badge" href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener">📄 Документ →</a>`;
+  if (entry.mapLinkUrl)
+    html += `<a class="ig-badge" href="${escapeAttr(safeUrl(entry.mapLinkUrl))}" target="_blank" rel="noopener">${listIcon('map') /* html-ok: свой значок */}Место на карте →</a>`;
+  if (entry.docLinkUrl)
+    html += `<a class="ig-badge" href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener">${listIcon('doc') /* html-ok: свой значок */}Документ →</a>`;
   if (entry.type === 'route') {
     html += `<button type="button" class="popup-tour-btn" data-tour-entry="${escapeAttr(entry.id)}">🌍 Облёт на глобусе${entry.trip ? ' · вся поездка' : ''}</button>`;
   }

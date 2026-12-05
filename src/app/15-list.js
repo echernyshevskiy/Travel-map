@@ -47,32 +47,20 @@ let listShown = 0;
 let listLastYear = null;
 let listYearCounts = new Map();
 let listMoreObserver = null;
-let listGhostIds = new Set();
 let listNowYear = new Date().getFullYear();
-
-function entryGhostRowHtml(entry) {
-  // высота — как у удалённой строки, до пикселя: ниже ничего не сдвигается
-  const h = lastAction && lastAction.rowHeight;
-  const size = h ? ` style="height:${Math.round(h)}px;"` : '';
-  return `<div class="entry-row entry-ghost" data-ghost-id="${escapeAttr(entry.id)}"${size}>
-    <div class="dot ${entry.type}" style="background:${pinPaint(entry.color)};"></div>
-    <div class="entry-main">
-      <div class="entry-name">${escapeHtml(entry.name)}</div>
-      <div class="entry-meta">удалено</div>
-    </div>
-    <button type="button" class="ghost-restore" data-act="restore" aria-label="Вернуть «${escapeAttr(entry.name)}»">Вернуть</button>
-  </div>`;
-}
 
 // Значки ссылок в строке (v3.25): линейные, тем же пером, что пункты «Ещё», ржавыми
 // чернилами — вместо цветных эмодзи 🖼 📷 🗺️ 📄 🔒, которые светились третьим
-// ярким акцентом. Рисуются в коде, никаких внешних картинок.
+// ярким акцентом. Рисуются в коде, никаких внешних картинок. С v3.27 те же значки
+// стоят в ссылках карточек «Истории» и карточки места (.ig-badge).
 const LIST_ICONS = {
   photo: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.3"/>',
   insta: '<rect x="3.5" y="7" width="17" height="13" rx="1.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/><circle cx="12" cy="13.5" r="3.3"/>',
   map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
   doc: '<path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18M9 11.5h6M9 15h6"/>',
-  lock: '<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>'
+  lock: '<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+  // альбом (v3.27) — стопка карточек; в карточке места вместо 🗂
+  album: '<rect x="3" y="8" width="15" height="12" rx="1.5"/><path d="M6 8V5h15v12h-3M3 17l4-4 3 3 3-3 5 5"/>'
 };
 function listIcon(name) {
   return `<svg class="row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LIST_ICONS[name] /* html-ok: свои значки из кода */}</svg>`;
@@ -91,7 +79,6 @@ function metaFragmentsHtml(parts) {
 }
 
 function entryRowHtml(entry) {
-  if (listGhostIds.has(entry.id)) return entryGhostRowHtml(entry);
   const extras = [
     seasonLabel(entry.season),
     companyLabel(entry.company),
@@ -110,7 +97,9 @@ function entryRowHtml(entry) {
     entry.hidden && !READ_ONLY ? `<span class="mf-lock" role="img" aria-label="скрыта от друзей" title="Скрыта от друзей">${listIcon('lock')}</span>` : null
   ]);
   const heart = entry.type === 'city' ? entry.favorite : null;
-  // название записи в подписях кнопок: диктор говорит «Удалить «Тбилиси»», а не просто «Удалить» (v3.18)
+  // название записи в подписях кнопок: диктор говорит «Редактировать «Тбилиси»» (v3.18).
+  // Удаления в строке нет (v3.27, решение владельца): ✕ значил и «закрыть», и
+  // «удалить». Удаляют в карточке места и в форме правки — с той же отменой.
   const nm = '«' + escapeAttr(entry.name || '') + '»';
   const photoN = entry.photos && entry.photos.length;
   const acts = [
@@ -132,8 +121,7 @@ function entryRowHtml(entry) {
     entry.docLinkUrl
       ? `<a class="row-link" href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener" title="Документ" aria-label="Документ ${nm}">${listIcon('doc')}</a>`
       : '',
-    READ_ONLY ? '' : `<button title="Редактировать" aria-label="Редактировать ${nm}" data-act="edit">✎</button>`,
-    READ_ONLY ? '' : `<button title="Удалить" aria-label="Удалить ${nm}" data-act="del">✕</button>`
+    READ_ONLY ? '' : `<button title="Редактировать" aria-label="Редактировать ${nm}" data-act="edit">✎</button>`
   ].filter(Boolean);
   // --acts — число кнопок: на компьютере они стоят в строке названия, и название
   // оставляет под них место, а подпись ниже идёт на всю ширину строки (v3.25)
@@ -194,24 +182,15 @@ function showMoreEntries(container) {
   appendListRows(container);
 }
 
-// Только что удалённая из списка запись остаётся на своём месте строкой
-// «Удалено · Вернуть», пока доступна отмена: список не прыгает, и второе касание
-// той же точки не удаляет следующую запись (v2.99).
-function listGhostEntries() {
-  if (READ_ONLY || !lastAction || lastAction.type !== 'delete' || !lastAction.ghost) return [];
-  return lastAction.items.map(it => it.entry);
-}
-
 // Без аргумента — то, что на карте сейчас (фильтры и лента лет, 13-timeline.js)
 function renderList(precomputedVisible) {
   const container = document.getElementById('entryList');
   const real = precomputedVisible || mapShown.list;
   listMapStale = false;
   const tlLine = listTimelineLineHtml(real.length);
-  const ghosts = listGhostEntries();
   // сначала текущий год и прошлое, планы будущих лет — после (src/lib/list-order.js)
   listNowYear = new Date().getFullYear();
-  const visible = sortForList(real.concat(ghosts), listNowYear);
+  const visible = sortForList(real, listNowYear);
   const lc = document.getElementById('listSwitchCount');
   if (lc) lc.textContent = real.length ? String(real.length) : '';
   listVisible = [];
@@ -245,7 +224,6 @@ function renderList(precomputedVisible) {
   // счётчик по годам одним проходом
   listYearCounts = new Map();
   real.forEach(e => listYearCounts.set(e.year, (listYearCounts.get(e.year) || 0) + 1));
-  listGhostIds = new Set(ghosts.map(e => e.id));
   container.innerHTML = tlLine;
   appendListRows(container);
 }
@@ -262,18 +240,6 @@ document.getElementById('entryList').addEventListener('click', async ev => {
   }
   const row = ev.target.closest('.entry-row');
   if (!row) return;
-  if (row.dataset.ghostId) {
-    if (ev.target.closest('[data-act="restore"]')) {
-      ev.stopPropagation();
-      // «Вернуть» стоит там же, где был «✕»: второе касание двойного тапа
-      // не должно сразу отменять удаление — пропускаем касания в первые 0,5 с
-      if (ev.detail > 0 && lastAction && Date.now() - (lastAction.at || 0) < 500) return;
-      await undoLastAction();
-      // с клавиатуры — фокус на вернувшуюся строку, а не в никуда
-      if (ev.detail === 0) focusListRowAction(row.dataset.ghostId, 'del');
-    }
-    return;
-  }
   const entry = allEntries.find(e => e.id === row.dataset.entryId);
   if (!entry) return;
   const actEl = ev.target.closest('[data-act]');
@@ -289,11 +255,6 @@ document.getElementById('entryList').addEventListener('click', async ev => {
     await saveData();
     rebuildAll();
   } else if (act === 'edit') startEdit(entry);
-  else if (act === 'del') {
-    await deleteEntry(entry.id, { fromList: true, rowHeight: row.getBoundingClientRect().height });
-    // с клавиатуры (Enter / пробел) фокус пропал бы вместе с кнопкой — ставим на «Вернуть»
-    if (ev.detail === 0) focusListRowAction(entry.id, 'restore');
-  }
 });
 
 // строка списка с клавиатуры (v3.18): Enter или пробел на ней — как нажатие
@@ -307,13 +268,6 @@ document.getElementById('entryList').addEventListener('keydown', ev => {
   ev.preventDefault();
   focusEntry(entry);
 });
-
-function focusListRowAction(id, act) {
-  const list = document.getElementById('entryList');
-  const row = [...list.querySelectorAll('.entry-row')].find(r => (r.dataset.entryId || r.dataset.ghostId) === id);
-  const btn = row && row.querySelector(`[data-act="${act}"]`);
-  if (btn) btn.focus();
-}
 
 let routeAnimLayer = null;
 let routeAnimTimer = null;
@@ -559,6 +513,7 @@ function startEdit(entry) {
   }
   setFormMoreOpen(entryHasMoreFields(entry));
   document.getElementById('cancelEditBtn').style.display = 'block';
+  document.getElementById('editDeleteBtn').hidden = false;
   document.getElementById('saveBtn').textContent = 'Сохранить изменения';
   editDirty = false; // правка другой записи начинается с нетронутой формы
   renderCityCountryAsk(); // в правке «и отметить страну» не предлагается
@@ -598,9 +553,9 @@ function editShowCurrentPlace(entry) {
   }
 }
 
-let lastAction = null; // { type:'delete', items:[{entry,index}], tripsToCleanup:Set, ghost? } | { type:'edit', id, snapshot }
+let lastAction = null; // { type:'delete', items:[{entry,index}], tripsToCleanup:Set } | { type:'edit', id, snapshot }
 
-async function deleteEntry(id, opts = {}) {
+async function deleteEntry(id) {
   if (READ_ONLY) {
     toast(VIEW_ONLY_MSG);
     return;
@@ -618,8 +573,6 @@ async function deleteEntry(id, opts = {}) {
     type: 'delete',
     items: [{ entry: removed, index }],
     tripsToCleanup: removed.trip ? new Set([removed.trip]) : new Set(),
-    ghost: !!opts.fromList,
-    rowHeight: opts.rowHeight || 0,
     at: Date.now()
   });
   const saved = await saveData();

@@ -107,6 +107,13 @@ function setListView(view) {
   else if (view === 'entries' && mnavTab === 'list') listFollowMap();
 }
 document.querySelectorAll('#listSwitch [data-lsw]').forEach(b => b.addEventListener('click', () => setListView(b.dataset.lsw)));
+// «Статистика» в «Ещё» (v3.27, решение владельца): на телефоне она живёт в «Списке»
+// (переключатель «Записи / Статистика»), а этот пункт открывает тот же вид — его
+// там не искали. На компьютере пункта нет: «Статистика» — своя вкладка панели.
+document.getElementById('openStatsBtn').addEventListener('click', () => {
+  mnavShow('list');
+  setListView('stats');
+});
 function mnavShow(tab) {
   if (!mnavOn()) {
     sideTabFromMtab(tab);
@@ -120,11 +127,14 @@ function mnavShow(tab) {
   const prevTab = mnavTab;
   mnavTab = tab;
   const body = document.body;
+  if (tab === 'map' && wasOpen) mnavKeepWhileClosing(prevTab);
+  else if (tab !== 'map') mnavKeepWhileClosing(null);
   MNAV_TABS.forEach(t => body.classList.toggle('mtab-' + t, t === tab));
   body.classList.toggle('mtab-open', tab !== 'map');
   document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === tab)));
   const title = document.getElementById('mnavSheetTitle');
-  if (title) title.textContent = MNAV_TITLES[tab] || '';
+  // заголовок уезжающей шторки остаётся прежним (v3.27)
+  if (title && tab !== 'map') title.textContent = MNAV_TITLES[tab] || '';
   editTabsSync();
   if (changed && tab !== 'map') document.getElementById('sidebar').scrollTop = 0;
   // «Назад» на Android закрывает панель, а не уходит со страницы.
@@ -143,6 +153,22 @@ function mnavShow(tab) {
   // список догоняет карту, если ленту лет двигали, пока шторка была закрыта (v3.26)
   if (tab === 'list') listFollowMap();
 }
+// Шторка уезжает вниз 0,24 с. Раньше её разделы прятались сразу, и вниз ехал
+// пустой бумажный лист. Теперь до конца движения видна та вкладка, что была
+// открыта (body[data-mclosing], стили — app.css), — шторка уезжает целиком (v3.27).
+let mnavClosingTimer = null;
+function mnavKeepWhileClosing(prevTab) {
+  const body = document.body;
+  clearTimeout(mnavClosingTimer);
+  if (!prevTab || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    delete body.dataset.mclosing;
+    return;
+  }
+  body.dataset.mclosing = prevTab;
+  mnavClosingTimer = setTimeout(() => {
+    if (mnavTab === 'map') delete body.dataset.mclosing;
+  }, 300);
+}
 // Шторка закрылась, а фокус остался в ней (крестик, Esc, «Назад») — ставим его
 // на нижнюю вкладку, которая шторку открыла (v3.18), а не теряем.
 function mnavReturnFocus(prevTab) {
@@ -159,6 +185,7 @@ window.addEventListener('popstate', () => {
     mnavTab = 'map'; // уже ушли назад по истории — второй раз не возвращаемся
     mnavPushed = false;
     leaveEditMode();
+    mnavKeepWhileClosing(prevTab);
     MNAV_TABS.forEach(t => document.body.classList.remove('mtab-' + t));
     document.body.classList.remove('mtab-open');
     document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === 'map')));
@@ -200,6 +227,7 @@ function mnavApplyMode() {
 // оттиске-рамке — оглавление атласа, а не голый текстовый список. Рисуются в коде
 // (никаких внешних картинок); в шапке компьютера скрыты стилями.
 const MORE_ICONS = {
+  openStatsBtn: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6M12 12H3.5"/>',
   openPassportBtn:
     '<rect x="5" y="3" width="14" height="18" rx="1.5"/><circle cx="12" cy="10.5" r="3.2"/><path d="M8.8 10.5h6.4M12 7.3c-1.2 1-1.2 5.4 0 6.4M12 7.3c1.2 1 1.2 5.4 0 6.4M9 17h6"/>',
   openRecapBtn:
