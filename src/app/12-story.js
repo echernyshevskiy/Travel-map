@@ -12,14 +12,67 @@ function tripPathInk() {
   return pinCanvas('#A6592E');
 }
 
+// Подложка мини-карты (v3.25): плитки OpenStreetMap, а если большая карта сейчас
+// на «Контурах» (выбор человека или сбой подложки) или плитки здесь не грузятся —
+// те же контуры стран. Раньше при отказе плиток оставались только вода, линия и точки.
+let storyTiles = null;
+let storyOutline = null;
+let storyTileErrors = 0;
+function storyUseOutline() {
+  if (!storyMap || (storyOutline && storyMap.hasLayer(storyOutline))) return;
+  if (storyTiles && storyMap.hasLayer(storyTiles)) storyMap.removeLayer(storyTiles);
+  if (!storyOutline)
+    storyOutline = L.geoJSON(COUNTRIES_GEOJSON, {
+      style: { color: '#B8A98A', weight: 0.7, fillColor: '#EFE7D2', fillOpacity: 1, interactive: false, className: 'plain-land' },
+      interactive: false
+    });
+  storyOutline.addTo(storyMap);
+  if (storyOutline.bringToBack) storyOutline.bringToBack();
+}
+function storyUseTiles() {
+  if (storyOutline && storyMap.hasLayer(storyOutline)) storyMap.removeLayer(storyOutline);
+  storyTileErrors = 0;
+  if (!storyMap.hasLayer(storyTiles)) storyTiles.addTo(storyMap);
+}
+
 function ensureStoryMap() {
   if (storyMap) return storyMap;
   storyMap = L.map('storyMap', { zoomControl: false, attributionControl: false, worldCopyJump: true });
   storyMap.setView([20, 0], 2); // establish a valid view immediately — vector layers/invalidateSize
   // throw "Set map center and zoom first" otherwise; fitBounds() below
   // overrides this placeholder as soon as real points are known
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, referrerPolicy: TILE_REFERRER }).addTo(storyMap);
+  storyTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, referrerPolicy: TILE_REFERRER });
+  // как у большой карты: считаем только отказы подряд, любая загрузка — подложка жива
+  storyTiles.on('tileload', () => (storyTileErrors = 0));
+  storyTiles.on('tileerror', () => {
+    if (++storyTileErrors >= 4) storyUseOutline();
+  });
+  // после перелёта к остановке — пересчитать размер (дешёво, если он не менялся),
+  // чтобы плитки легли по видимой области, а не по старой
+  storyMap.on('moveend', () => {
+    storyJump = null;
+    storyMap.invalidateSize({ pan: false });
+  });
   return storyMap;
+}
+
+// Вкладка ушла в фон посреди перелёта: браузер перестаёт давать кадры, и перелёт
+// замирает на полпути — карта остаётся «разъехавшейся», плитки вне окна. Поэтому
+// при уходе в фон перелёт сразу завершается в точке назначения, в фоне новые
+// перелёты не анимируются, а при возврате размер карты пересчитывается.
+let storyJump = null; // как мгновенно оказаться в цели текущего перелёта
+document.addEventListener('visibilitychange', () => {
+  if (!storyMap || document.getElementById('storyModal').style.display === 'none') return;
+  if (document.hidden) {
+    const jump = storyJump;
+    storyJump = null;
+    if (jump) jump();
+  } else storyMap.invalidateSize({ pan: false });
+});
+function storyGo(fly, jump) {
+  if (document.hidden) return jump();
+  storyJump = jump;
+  fly();
 }
 
 // Остановка без фото (v3.21): оттиск штампа цветом записи — номер остановки и
@@ -70,6 +123,8 @@ function openTripStory(tripName) {
 
   document.getElementById('storyModal').style.display = 'flex';
   ensureStoryMap();
+  if (basemapMode === 'plain') storyUseOutline();
+  else storyUseTiles();
 
   setTimeout(() => {
     try {
@@ -135,7 +190,10 @@ function openTripStory(tripName) {
           const bounds = routeLayer.getBounds();
           const dist = storyMap.getCenter().distanceTo(bounds.getCenter());
           const duration = Math.min(2.8, Math.max(1.1, dist / 350000)); // further away = more time for tiles to load
-          storyMap.flyToBounds(bounds, { padding: [50, 50], duration });
+          storyGo(
+            () => storyMap.flyToBounds(bounds, { padding: [50, 50], duration }),
+            () => storyMap.fitBounds(bounds, { padding: [50, 50], animate: false })
+          );
           return;
         }
         const lat = parseFloat(item.target.dataset.lat);
@@ -143,7 +201,12 @@ function openTripStory(tripName) {
         if (!isNaN(lat) && !isNaN(lng)) {
           const dist = storyMap.getCenter().distanceTo([lat, lng]);
           const duration = Math.min(2.8, Math.max(1.1, dist / 350000));
-          storyMap.flyTo([lat, lng], 10, { duration });
+          // на контурах крупнее страны смотреть не на что — они грубые
+          const z = storyOutline && storyMap.hasLayer(storyOutline) ? 6 : 10;
+          storyGo(
+            () => storyMap.flyTo([lat, lng], z, { duration }),
+            () => storyMap.setView([lat, lng], z, { animate: false })
+          );
         }
       }, 180);
     },

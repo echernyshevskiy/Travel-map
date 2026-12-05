@@ -113,7 +113,7 @@ import { ribbonYears, yearStepAt, yearSteps, ribbonCaption } from '../lib/year-r
 import { buildTripList, tripMetaLine, filterTrips, placesWord, TRIP_SEARCH_FROM } from '../lib/trips.js';
 import { OFM_ORIGIN, vectorStyleUrl, russifyStyle, vectorTileKey, planDownload, tilesOf } from '../lib/vector-map.js';
 import { countryFill, fillBand } from '../lib/map-fill.js';
-import { sortForList, isFutureYear, metaLine } from '../lib/list-order.js';
+import { sortForList, isFutureYear, metaLine, metaParts } from '../lib/list-order.js';
 import { diagIssueKeys, countUnseen, shortKey } from '../lib/diag-seen.js';
 import { fitNameLines } from '../lib/name-lines.js';
 import { communityName, communityOptions, communityValueFor } from '../lib/communities.js';

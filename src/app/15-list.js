@@ -64,6 +64,32 @@ function entryGhostRowHtml(entry) {
   </div>`;
 }
 
+// Значки ссылок в строке (v3.25): линейные, тем же пером, что пункты «Ещё», ржавыми
+// чернилами — вместо цветных эмодзи 🖼 📷 🗺️ 📄 🔒, которые светились третьим
+// ярким акцентом. Рисуются в коде, никаких внешних картинок.
+const LIST_ICONS = {
+  photo: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.3"/>',
+  insta: '<rect x="3.5" y="7" width="17" height="13" rx="1.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/><circle cx="12" cy="13.5" r="3.3"/>',
+  map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  doc: '<path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18M9 11.5h6M9 15h6"/>',
+  lock: '<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>'
+};
+function listIcon(name) {
+  return `<svg class="row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LIST_ICONS[name] /* html-ok: свои значки из кода */}</svg>`;
+}
+
+// Строка под названием (v3.25): каждый кусок («дек 2012», «Туризм», название
+// поездки) неразрывен вместе со своей «·» спереди — перенос только между кусками,
+// точка не повисает в конце строки, значение не рвётся посередине.
+function metaFragmentsHtml(parts) {
+  return metaParts(parts)
+    .map(
+      (p, i) =>
+        `<span class="mf">${i ? '<span class="mf-sep" aria-hidden="true">·</span> ' : ''}${p /* html-ok: части экранированы в entryRowHtml или наши подписи */}</span>`
+    )
+    .join(' ');
+}
+
 function entryRowHtml(entry) {
   if (listGhostIds.has(entry.id)) return entryGhostRowHtml(entry);
   const extras = [
@@ -73,7 +99,7 @@ function entryRowHtml(entry) {
     entry.type === 'route' ? activityLabel(entry.activity) : null
   ].filter(Boolean);
   // только заполненные поля, без «—» на месте пустых (v3.21)
-  const meta = metaLine([
+  const meta = metaFragmentsHtml([
     escapeHtml(whenLabel(entry)),
     purposeLabel(entry.purpose),
     entry.type === 'route' ? `${formatKm(entry.distanceKm)}${entry.isEstimated ? ' (по прямой)' : ''}` : null,
@@ -81,31 +107,43 @@ function entryRowHtml(entry) {
     ...extras,
     entry.trip ? escapeHtml(entry.trip) : null,
     entry.status === 'wishlist' ? 'план' : null,
-    entry.hidden && !READ_ONLY ? '🔒' : null
+    entry.hidden && !READ_ONLY ? `<span class="mf-lock" role="img" aria-label="скрыта от друзей" title="Скрыта от друзей">${listIcon('lock')}</span>` : null
   ]);
   const heart = entry.type === 'city' ? entry.favorite : null;
   // название записи в подписях кнопок: диктор говорит «Удалить «Тбилиси»», а не просто «Удалить» (v3.18)
   const nm = '«' + escapeAttr(entry.name || '') + '»';
-  return `<div class="entry-row" data-entry-id="${escapeAttr(entry.id)}">
+  const photoN = entry.photos && entry.photos.length;
+  const acts = [
+    !READ_ONLY && heart !== null
+      ? `<button title="${heart ? 'Убрать из любимых' : 'В любимые'}" aria-label="${heart ? 'Убрать из любимых' : 'В любимые'} ${nm}" data-act="fav" style="color:${heart ? 'var(--heart)' : 'var(--text-dim)'};">${heart ? '❤' : '♡'}</button>`
+      : '',
+    !READ_ONLY && entry.status === 'wishlist'
+      ? `<button style="color:var(--amber);" title="Отметить как посещённое" aria-label="Отметить ${nm} как посещённое" data-act="visit">✓</button>`
+      : '',
+    photoN
+      ? `<a class="row-link" href="${escapeAttr(safeUrl(entry.photos[0]))}" target="_blank" rel="noopener" title="Фото${photoN > 1 ? ' (' + photoN + ')' : ''}" aria-label="Открыть фото ${nm}">${listIcon('photo')}</a>`
+      : '',
+    entry.instagramUrl
+      ? `<a class="row-link" href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram ${nm}">${listIcon('insta')}</a>`
+      : '',
+    entry.mapLinkUrl
+      ? `<a class="row-link" href="${escapeAttr(safeUrl(entry.mapLinkUrl))}" target="_blank" rel="noopener" title="Место на карте" aria-label="Место на карте ${nm}">${listIcon('map')}</a>`
+      : '',
+    entry.docLinkUrl
+      ? `<a class="row-link" href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener" title="Документ" aria-label="Документ ${nm}">${listIcon('doc')}</a>`
+      : '',
+    READ_ONLY ? '' : `<button title="Редактировать" aria-label="Редактировать ${nm}" data-act="edit">✎</button>`,
+    READ_ONLY ? '' : `<button title="Удалить" aria-label="Удалить ${nm}" data-act="del">✕</button>`
+  ].filter(Boolean);
+  // --acts — число кнопок: на компьютере они стоят в строке названия, и название
+  // оставляет под них место, а подпись ниже идёт на всю ширину строки (v3.25)
+  return `<div class="entry-row" data-entry-id="${escapeAttr(entry.id)}" style="--acts:${acts.length};">
     <div class="dot ${entry.type}" style="background:${pinPaint(entry.color)};"></div>
     <div class="entry-main" role="button" tabindex="0">
       <div class="entry-name" style="${entry.status === 'wishlist' ? 'font-style:italic;' : ''}">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${escapeHtml(entry.name)}</div>
       <div class="entry-meta mono">${meta /* html-ok: части экранированы выше, остальное — наши подписи */}</div>
     </div>
-    <div class="entry-actions">
-      ${!READ_ONLY && heart !== null ? `<button title="${heart ? 'Убрать из любимых' : 'В любимые'}" aria-label="${heart ? 'Убрать из любимых' : 'В любимые'} ${nm}" data-act="fav" style="color:${heart ? 'var(--heart)' : 'var(--text-dim)'};">${heart ? '❤' : '♡'}</button>` : ''}
-      ${!READ_ONLY && entry.status === 'wishlist' ? `<button style="color:var(--amber);" title="Отметить как посещённое" aria-label="Отметить ${nm} как посещённое" data-act="visit">✓</button>` : ''}
-      ${entry.photos && entry.photos.length ? `<a href="${escapeAttr(safeUrl(entry.photos[0]))}" target="_blank" rel="noopener" title="Фото${entry.photos.length > 1 ? ' (' + entry.photos.length + ')' : ''}" aria-label="Открыть фото">🖼</a>` : ''}
-      ${entry.instagramUrl ? `<a href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram">📷</a>` : ''}
-      ${entry.mapLinkUrl ? `<a href="${escapeAttr(safeUrl(entry.mapLinkUrl))}" target="_blank" rel="noopener" title="Место на карте" aria-label="Место на карте">🗺️</a>` : ''}
-      ${entry.docLinkUrl ? `<a href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener" title="Документ" aria-label="Документ">📄</a>` : ''}
-      ${
-        READ_ONLY
-          ? ''
-          : `<button title="Редактировать" aria-label="Редактировать ${nm}" data-act="edit">✎</button>
-      <button title="Удалить" aria-label="Удалить ${nm}" data-act="del">✕</button>`
-      }
-    </div>
+    <div class="entry-actions">${acts.join('') /* html-ok: части экранированы выше */}</div>
   </div>`;
 }
 
