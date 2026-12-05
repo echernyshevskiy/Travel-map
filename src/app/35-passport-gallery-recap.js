@@ -13,8 +13,10 @@ function buildBioSpreadHtml(allStamps) {
   const pct = Math.round((nCountries / COUNTRY_LIST.length) * 100);
   const homeCity = HOME_LOCATION.name.split(',')[0].trim();
 
+  // «46» рядом с «печатей: 45» на обложке — пояснение, откуда разница (v3.24)
+  const homeNote = passportHomeNoStamp(allStamps) ? `${allStamps.length} ${pluralRu(allStamps.length, ['печать', 'печати', 'печатей'])} + дом` : '';
   const fields = [
-    ['Стран посещено', String(nCountries)],
+    ['Стран посещено', String(nCountries), homeNote],
     ['Городов посещено', String(cities)],
     ['Доля стран мира', `${pct}%`],
     ['Первая запись', firstYear ? String(firstYear) : '—'],
@@ -57,7 +59,10 @@ function buildBioSpreadHtml(allStamps) {
       <div class="pp-bio-fields">
         ${fields
           .slice(0, 3)
-          .map(([l, v]) => `<div class="pp-bio-field"><label>${escapeHtml(l)}</label><div>${escapeHtml(v)}</div></div>`)
+          .map(
+            ([l, v, note]) =>
+              `<div class="pp-bio-field"><label>${escapeHtml(l)}</label><div>${escapeHtml(v)}${note ? ` <small class="pp-bio-home">${escapeHtml(note)}</small>` : ''}</div></div>`
+          )
           .join('')}
       </div>
     </div>
@@ -74,14 +79,19 @@ function buildBioSpreadHtml(allStamps) {
   return `<div class="pp-spread">${left}${right}</div>`;
 }
 
+// дом засчитан в странах, но печати у него нет (нет своей записи «Страна»)
+function passportHomeNoStamp(allStamps) {
+  return visitedCountries().has(HOME_COUNTRY_KEY) && !allStamps.some(s => s.countryKey === HOME_COUNTRY_KEY);
+}
+
 function renderPassport() {
   const { all: allStamps, shown: stamps, pages } = passportPages();
 
-  // печатей — по записям-странам; стран — общее число, вместе с домом (у дома печати нет)
+  // печатей — по записям-странам; стран — общее число, вместе с домом. У дома печати
+  // нет, поэтому стран на одну больше, чем печатей, — так и пишем (v3.24)
   const countries = visitedCountries();
-  const homeNoStamp = countries.has(HOME_COUNTRY_KEY) && !allStamps.some(s => s.countryKey === HOME_COUNTRY_KEY);
   document.getElementById('passportCount').textContent =
-    `Собрано печатей: ${allStamps.length} · стран${homeNoStamp ? ' вместе с домом' : ''}: ${countries.size} из ${COUNTRY_LIST.length} (${Math.round((countries.size / COUNTRY_LIST.length) * 100)}% стран мира)` +
+    `Собрано печатей: ${allStamps.length}${passportHomeNoStamp(allStamps) ? ' + дом — без печати' : ''} · стран: ${countries.size} из ${COUNTRY_LIST.length} (${Math.round((countries.size / COUNTRY_LIST.length) * 100)}% стран мира)` +
     (passportSearchQuery ? ` · показано: ${stamps.length}` : '');
 
   const book = document.getElementById('passportBook');

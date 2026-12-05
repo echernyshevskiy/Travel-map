@@ -198,8 +198,11 @@ function computeTripSummary(tripName) {
   const entries = allEntries.filter(e => e.trip === tripName);
   const visited = entries.filter(e => e.status !== 'wishlist');
   const years = [...new Set(visited.map(e => e.year))].sort((a, b) => a - b);
-  // страны поездки — общее определение; дом — если поездка была по нему (v3.16)
-  const countries = visitedCountriesIn(visited).size;
+  // страны поездки — страны всех её мест: записи-страны, города, точки маршрутов
+  // (v3.24; раньше — только записи-страны: под восемью флагами стояло «2 страны»).
+  // Дом — если поездка была по нему. Флаги на странице поездки — тот же набор.
+  const countryKeys = placeCountryKeys(visited.length ? visited : entries, { withPlans: !visited.length });
+  const countries = visited.length ? countryKeys.size : 0;
   const cities = distinctCityKeys(getAllCityVisits(visited)).size;
   const routes = visited.filter(e => e.type === 'route' && !isFlight(e));
   const totalKm = routes.reduce((s, r) => s + r.distanceKm, 0);
@@ -240,6 +243,7 @@ function computeTripSummary(tripName) {
     entries,
     years,
     countries,
+    countryKeys,
     cities,
     routesCount: routes.length,
     totalKm,

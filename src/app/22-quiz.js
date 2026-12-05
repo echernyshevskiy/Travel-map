@@ -155,6 +155,26 @@ function quizVisitedKeys() {
   // общее определение (v3.16): записи-страны плюс дом — «в своей стране вы, конечно, были»
   return visitedCountries();
 }
+// Почему посещённой страны нет в наборе «Где я был» этого режима (v3.24): в шапке
+// 46, а в квизе 44 — без пояснения это выглядело ошибкой подсчёта
+function quizGapReason(mode, k) {
+  if (!COUNTRY_RU[k]) return 'unknown';
+  if (QUIZ_EXCLUDE.has(k)) return 'excluded';
+  if (mode === 'capital' || mode === 'country') {
+    if (QUIZ_NO_CAPITAL.has(k)) return 'disputed-capital';
+    if (!quizCapital(k)) return 'no-capital';
+    return 'capital-in-name';
+  }
+  if (mode === 'map') return 'no-shape';
+  return 'no-flag';
+}
+function quizVisitedGapNote(mode) {
+  if (mode === 'ruregion') return '';
+  const visited = quizVisitedKeys();
+  const pool = new Set(quizPool(mode, 'visited'));
+  const missing = [...visited].filter(k => !pool.has(k)).map(k => ({ name: COUNTRY_RU[k] || k, reason: quizGapReason(mode, k) }));
+  return quizGapNote({ total: visited.size, inQuiz: pool.size, missing, whose: READ_ONLY ? 'автора' : 'ваших' });
+}
 function quizPlannedKeys() {
   return new Set(allEntries.filter(e => e.type === 'country' && e.status === 'wishlist' && e.countryKey).map(e => e.countryKey));
 }
@@ -277,6 +297,8 @@ function renderQuizSetup() {
   const pool = quizPool(st.mode, st.set);
   const rec = st.records[quizRecordKey(st.mode, st.format, st.set)];
   const stat = st.stats[st.mode];
+  // пояснение к «Где я был · 44» — когда этот набор выбран или его число видно на кнопке
+  const gapNote = sets.some(x => x[0] === 'visited') ? quizVisitedGapNote(st.mode) : '';
   body.innerHTML = `
     <div class="quiz-label">Режим</div>
     <div class="quiz-modes">${Object.entries(QUIZ_MODES)
@@ -297,6 +319,7 @@ function renderQuizSetup() {
         return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${escapeAttr(k)}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
       })
       .join('')}</div>
+    ${gapNote ? `<p class="quiz-gap">${escapeHtml(gapNote)}</p>` : ''}
     <div class="quiz-record">
       ${pool.length ? `В наборе ${st.mode === 'ruregion' ? 'регионов' : 'стран'}: <b>${pool.length}</b>${st.format === 'round' && pool.length < QUIZ_ROUND ? ` — раунд будет короче` : ''}` : 'В этом наборе нет подходящих стран'}<br>
       ${rec ? (st.format === 'round' ? `Рекорд: <b>${+rec.best} из ${+rec.total}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}` : `Рекорд серии: <b>${+rec.best}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}`) : 'Рекорда в этой комбинации пока нет'}

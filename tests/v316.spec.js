@@ -51,7 +51,8 @@ test('стран везде одинаково: шапка, сводка, ста
 
   // паспорт: в числе стран дом есть, печатей у него нет
   await page.evaluate(() => document.getElementById('openPassportBtn').click());
-  await expect(page.locator('#passportCount')).toContainText('Собрано печатей: 2 · стран вместе с домом: 3');
+  // v3.24: разница «2 печати — 3 страны» объяснена прямо в строке
+  await expect(page.locator('#passportCount')).toContainText('Собрано печатей: 2 + дом — без печати · стран: 3');
   await page.locator('#ppNext').click();
   await expect(page.locator('.pp-bio-photo b')).toHaveText('3');
   await expect(page.locator('.pp-mrz')).toContainText('3COUNTRIES');

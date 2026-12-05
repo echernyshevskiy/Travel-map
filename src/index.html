@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.23
+  Версия: v3.24
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -107,11 +107,13 @@ window.addEventListener('unhandledrejection', function(e){
 <header>
   <h1>Карта <span>путешествий</span></h1>
   <div class="header-actions">
-    <div class="stats mono">
+    <!-- Счётчики шапки — весь архив; сводка на карте показывает то, что видно сейчас (v3.24) -->
+    <div class="stats mono" title="Весь архив — без ленты лет и фильтров">
+      <span class="stats-scope">Всего:</span>
       <span>Стран <b id="statCountries">0</b></span>
       <span>Городов <b id="statCities">0</b></span>
       <span>Маршрутов <b id="statRoutes">0</b></span>
-      <span>Всего км <b id="statKm">0</b></span>
+      <span>Км <b id="statKm">0</b></span>
     </div>
     <!-- Подзаголовки видны только во вкладке «Ещё» на телефоне; порядок кнопок там задаёт CSS.
          Три группы по смыслу — «Итоги», «Фото и игры», «Данные», в самом низу свёрнутые «Настройки». -->
@@ -1016,7 +1018,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.23</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.24</span></p>
     </div>
   </div>
 </div>

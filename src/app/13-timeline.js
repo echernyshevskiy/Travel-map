@@ -52,21 +52,52 @@ function updateTimelineRange() {
   timelinePlaceOverlays();
 }
 
-// Сколько стран видно сейчас — общим подсчётом (src/lib/countries.js). Дом — как в
-// «Статистике»: при «К этому году» без фильтров — всегда, иначе только при месте
-// в домашней стране (как в итогах года).
-function timelineCountries() {
-  const shown = allEntries.filter(e => timelineIncludes(e) && passesFilter(e));
-  const home = timelineMode === 'cumulative' && !anyFilterActive() ? 'any' : 'inHome';
-  return visitedCountryKeys(shown, { homeKey: HOME_COUNTRY_KEY, home }).size;
+// ---------- что на карте сейчас: страны и города видимых записей (v3.24) ----------
+// Один счёт на подпись ленты и сводку на карте — они не могут разойтись. Копится
+// «по разнице» (src/lib/map-view.js): полный пересчёт — заодно с перебором записей
+// в applyTimelineOpacity (перемотка, режим, фильтры), при ▶ — только новые записи
+// подшага. Раньше подпись ленты на каждом подшаге заново перебирала весь архив.
+const mapViewTally = createMapViewTally(HOME_COUNTRY_KEY);
+// Дом — как в «Статистике»: при «К этому году» (и «Все годы») без фильтров — всегда,
+// иначе только при видимом месте в домашней стране (как в итогах года).
+function mapViewHome() {
+  return (timelineCurrentYear() === undefined || timelineMode === 'cumulative') && !anyFilterActive() ? 'any' : 'inHome';
+}
+// { all, countries, cities }: all — видно всё (лента на «Все годы», фильтров нет)
+function mapViewNow() {
+  return {
+    all: timelineCurrentYear() === undefined && !anyFilterActive(),
+    countries: mapViewTally.countries(mapViewHome()),
+    cities: mapViewTally.cities()
+  };
+}
+// Сводка перерисовывается не чаще раза за кадр, сколько бы подшагов и фильтров ни пришлось на него
+let mapViewFrame = 0;
+function scheduleMapView() {
+  if (mapViewFrame) return;
+  mapViewFrame = window.requestAnimationFrame ? requestAnimationFrame(mapViewFlush) : setTimeout(mapViewFlush, 16);
+}
+function mapViewFlush() {
+  if (mapViewFrame) (window.cancelAnimationFrame || clearTimeout)(mapViewFrame);
+  mapViewFrame = 0;
+  renderGlance();
 }
 
-function updateTimelineLabel() {
+// Подпись над ползунком: год и режим. Число стран — в сводке на карте (то же
+// число, тем же счётом), поэтому на ленте оно спрятано (.tl-count) и видно, только
+// пока сводку закрывает плашка версии для друзей. Диктору число читается всегда.
+// stale — счёт ещё не пересчитан (ползунок двигают, перерисовка отложена): без числа.
+function updateTimelineLabel(stale) {
   const y = timelineCurrentYear();
-  const text = ribbonCaption(y === undefined ? { year: null } : { year: y, mode: timelineMode, countries: timelineCountries() });
+  const head = ribbonCaption(y === undefined ? { year: null } : { year: y, mode: timelineMode });
+  const n = y === undefined || stale ? null : mapViewTally.countries(mapViewHome());
   const label = document.getElementById('timelineYearLabel');
-  if (label.textContent !== text) label.textContent = text;
-  document.getElementById('timelineSlider').setAttribute('aria-valuetext', text);
+  const html = n === null ? escapeHtml(head) : `${escapeHtml(head)}<span class="tl-count"> · ${+n} ${escapeHtml(countWord(n, 'country'))}</span>`;
+  if (label.__html !== html) {
+    label.innerHTML = html;
+    label.__html = html;
+  }
+  document.getElementById('timelineSlider').setAttribute('aria-valuetext', n === null ? head : ribbonCaption({ year: y, mode: timelineMode, countries: n }));
 }
 
 function updateTimelineModeButtons() {
@@ -116,14 +147,17 @@ function runMapRedrawHooks() {
 function applyTimelineOpacity() {
   const add = [],
     remove = [];
+  mapViewTally.clear();
   allEntries.forEach(entry => {
+    const included = timelineIncludes(entry);
+    const shown = included && passesFilter(entry);
+    if (shown) mapViewTally.add(entry);
     const layer = layers[entry.id];
     if (!layer) return;
-    const included = timelineIncludes(entry);
     if (entry.type === 'city') {
       // маркеры городов сгруппированы в кластеры — .setOpacity() кластер
       // игнорирует, поэтому невидимость — через добавление/удаление из кластера
-      const shouldShow = included && passesFilter(entry);
+      const shouldShow = shown;
       const onMap = cityCluster.hasLayer(layer);
       if (shouldShow && !onMap) add.push(layer);
       else if (!shouldShow && onMap) remove.push(layer);
@@ -141,6 +175,7 @@ function applyTimelineOpacity() {
   }
   runMapRedrawHooks();
   updateTimelineLabel();
+  scheduleMapView();
 }
 
 // Остановки рисуем на самой линии маршрута: координаты остановки — это центр
@@ -244,7 +279,7 @@ document.getElementById('timelineSlider').addEventListener('input', e => {
   if (timelinePlaying) stopTimelinePlay({ apply: false });
   timelineIndex = parseInt(e.target.value);
   timelineCut = Infinity;
-  updateTimelineLabel();
+  updateTimelineLabel(true);
   debouncedTimelineOpacity();
 });
 
@@ -354,6 +389,7 @@ function timelineShowEntries(list, animate) {
     routes = [];
   list.forEach(e => {
     if (!passesFilter(e)) return;
+    mapViewTally.add(e);
     const layer = layers[e.id];
     if (!layer) return;
     if (e.type === 'city') {
@@ -377,7 +413,10 @@ function timelineShowEntries(list, animate) {
   }
   const P = timelinePlay;
   if (list.length || (P && !P.hooksAt)) timelineRunHooks(false);
-  if (list.length) updateTimelineLabel();
+  if (list.length) {
+    updateTimelineLabel();
+    scheduleMapView();
+  }
 }
 
 // Шар перерисовывается целиком — во время ▶ не чаще TL_HOOKS_MS (и сразу в начале года)
@@ -436,6 +475,10 @@ function timelineHideYear(y) {
   });
   if (cityLayers.length) cityCluster.removeLayers(cityLayers);
   routeStopsReset(new Set());
+  // на карте пусто до первого подшага нового года — и в сводке тоже
+  mapViewTally.clear();
+  updateTimelineLabel();
+  scheduleMapView();
 }
 
 function stopTimelinePlay(opts = {}) {
