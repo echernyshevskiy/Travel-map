@@ -29,6 +29,28 @@ const OVERFLOW = () => {
   return { page: document.documentElement.scrollWidth - W, bad: [...new Set(bad)].slice(0, 8) };
 };
 
+// v3.23: маленький телефон (iPhone с панелями Safari) при загрузке получал
+// компьютерную раскладку — шапка обрезалась справа, форма не помещалась
+for (const [w, h] of [
+  [375, 560],
+  [412, 520]
+]) {
+  test(`маленький телефон ${w}×${h} при загрузке: нижние вкладки, ничего не шире экрана`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'проверка для телефона');
+    await page.setViewportSize({ width: w, height: h });
+    const { errors } = await openApp(page);
+    await expect(page.locator('#mnavBar')).toBeVisible();
+    for (const tab of ['map', 'list', 'filters', 'add', 'more']) {
+      if (tab !== 'map') await page.locator(`[data-mtab-btn="${tab}"]`).click();
+      await page.waitForTimeout(250);
+      const r = await page.evaluate(OVERFLOW);
+      expect(r.page, `${tab}: страница шире экрана`).toBeLessThanOrEqual(0);
+      expect(r.bad, tab).toEqual([]);
+    }
+    await expectNoErrors(errors);
+  });
+}
+
 test('телефон: ни экран карты, ни вкладки, ни окна не шире экрана', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'проверка для телефона');
   const d = largeData(encodePolyline);

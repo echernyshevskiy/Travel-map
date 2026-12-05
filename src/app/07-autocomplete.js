@@ -77,6 +77,7 @@ function renderCountrySuggestions() {
   if (countryMatches.length === 0) {
     countrySuggestBox.innerHTML = `<div class="suggest-empty">Ничего не найдено</div>`;
     countrySuggestBox.style.display = 'block';
+    fitSuggestBox(countrySuggestBox);
     return;
   }
   countrySuggestBox.innerHTML = '';
@@ -88,6 +89,7 @@ function renderCountrySuggestions() {
     countrySuggestBox.appendChild(el);
   });
   countrySuggestBox.style.display = 'block';
+  fitSuggestBox(countrySuggestBox);
 }
 function pickCountry(m) {
   pendingCountryKey = m.key;
@@ -153,6 +155,7 @@ async function fetchCitySuggestions(q, online) {
     if (!quick.length) citySuggestBox.innerHTML = '';
     citySuggestBox.insertAdjacentHTML('beforeend', '<div class="suggest-empty">Ищу в сети…</div>');
     citySuggestBox.style.display = 'block';
+    fitSuggestBox(citySuggestBox);
     const res = await queryNominatimSettlements(q).catch(err => {
       if (quick.length) return [];
       throw err;
@@ -172,6 +175,7 @@ function renderCitySuggestions() {
     citySuggestBox.innerHTML = `<div class="suggest-empty">Ничего не найдено</div>`;
     citySuggestBox.style.display = 'block';
     offerOnlineSearch(citySuggestBox, 'city');
+    fitSuggestBox(citySuggestBox);
     return;
   }
   citySuggestBox.innerHTML = '';
@@ -184,6 +188,7 @@ function renderCitySuggestions() {
   });
   citySuggestBox.style.display = 'block';
   offerOnlineSearch(citySuggestBox, 'city');
+  fitSuggestBox(citySuggestBox);
 }
 function pickCity(m) {
   pendingLatLng = { lat: m.lat, lng: m.lng };

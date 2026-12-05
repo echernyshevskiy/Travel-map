@@ -301,6 +301,24 @@ const suggestSeq = { city: 0, routeCity: 0, photo: 0, waypoint: 0 };
 // В сеть приложение идёт по явному действию — строка «Искать в сети» под
 // подсказками или Enter, когда в справочнике ничего не нашлось.
 const suggestOnline = {}; // поле → функция сетевого поиска для текущего текста (или null)
+// Подсказки под полем шторки на телефоне (v3.23): список — не ниже верха
+// закреплённых «Сохранить»/«Отмена» (или низа шторки). При открытой клавиатуре
+// он уходил под кнопки и нижние вкладки: из пяти строк видно три, «Искать в
+// сети» — не видно. Одно чтение размеров при показе списка, не на каждую клавишу.
+function fitSuggestBox(box) {
+  const sheet = document.getElementById('sidebar');
+  if (!mnavOn() || !sheet || !sheet.contains(box) || box.style.display === 'none') {
+    if (box.style.maxHeight) box.style.maxHeight = '';
+    return;
+  }
+  let bottom = sheet.getBoundingClientRect().bottom;
+  const actions = box.closest('#addEntrySection') ? document.getElementById('formActions') : null;
+  if (actions && actions.offsetParent) bottom = Math.min(bottom, actions.getBoundingClientRect().top);
+  // iPhone кладёт клавиатуру поверх окна: видна только верхняя его часть
+  const vv = window.visualViewport;
+  if (vv) bottom = Math.min(bottom, vv.offsetTop + vv.height);
+  box.style.maxHeight = Math.max(96, Math.floor(bottom - box.getBoundingClientRect().top - 6)) + 'px';
+}
 function offerOnlineSearch(box, key) {
   const fn = suggestOnline[key];
   if (!fn || navigator.onLine === false) return;
@@ -528,6 +546,7 @@ function renderRouteCitySuggestions() {
     routeCitySuggestBox.innerHTML = `<div class="suggest-empty">Ничего не найдено</div>`;
     routeCitySuggestBox.style.display = 'block';
     offerOnlineSearch(routeCitySuggestBox, 'routeCity');
+    fitSuggestBox(routeCitySuggestBox);
     return;
   }
   routeCitySuggestBox.innerHTML = '';
@@ -540,6 +559,7 @@ function renderRouteCitySuggestions() {
   });
   routeCitySuggestBox.style.display = 'block';
   offerOnlineSearch(routeCitySuggestBox, 'routeCity');
+  fitSuggestBox(routeCitySuggestBox);
 }
 
 function addRouteWaypoint(m) {

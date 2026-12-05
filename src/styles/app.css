@@ -8580,3 +8580,87 @@ body.quiz-map .map-filter-bar {
   color: var(--amber-ink);
   font-weight: 600;
 }
+
+/* ---------- v3.23: телефон — клавиатура и зона касания ---------- */
+/* Клавиатура открыта, курсор в поле шторки (body.mnav-typing, 44-mobile-nav.js):
+   нижние вкладки спрятаны, шторка опускается до низа окна — верх её на месте,
+   а полям достаётся на 58 px больше. Карта под шторкой размер не меняет. */
+body.mnav.mnav-typing #mnavBar {
+  display: none;
+}
+body.mnav.mnav-typing #sidebar {
+  bottom: 0;
+  height: calc(min(74vh, 100% - 120px) + 58px + env(safe-area-inset-bottom, 0px));
+}
+/* «Искать в сети» — последней строкой подсказок и всегда на виду: длинный
+   список листается под ней, а не уносит её за край */
+body.mnav #sidebar .suggest-online {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel-raised);
+  border-top: 1px solid var(--line);
+}
+/* Всё, что нажимают на телефоне, — от 44 px; на компьютере форма прежняя, плотная */
+body.mnav #typeToggle .type-btn,
+body.mnav #statusToggle .type-btn,
+body.mnav #listSwitch button {
+  min-height: 44px;
+}
+body.mnav #sidebar .suggest-item {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+body.mnav #sidebar select,
+body.mnav #sidebar input[type='text'],
+body.mnav #sidebar input[type='number'] {
+  min-height: 44px;
+}
+/* «Сохранить» и «Отмена» в одну строку: обе по 44 px, а закреплённый низ формы
+   ниже прежнего (~66 px вместо ~96) — полям над клавиатурой остаётся больше */
+body.mnav .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.mnav .form-actions .form-ask {
+  flex: 1 0 100%;
+  margin: 0;
+}
+body.mnav .form-actions .save-btn {
+  order: 2;
+  flex: 2 1 0;
+  min-height: 44px;
+}
+body.mnav .form-actions .cancel-edit {
+  order: 1;
+  flex: 1 1 0;
+  min-height: 44px;
+  margin: 0;
+  font-size: var(--fs-4);
+}
+/* «изменить» в строке «цель · компания · сезон» — ссылка того же вида, а поле
+   касания 44 px: отступы внутри, отрицательные поля снаружи, строка не растёт;
+   у строки поля побольше, чтобы касание не задевало соседей */
+body.mnav .form-more-summary {
+  margin: 8px 0 12px;
+}
+body.mnav #formMoreSummaryEdit {
+  padding: 13px 6px;
+  margin: -13px -6px;
+}
+/* Плашка первого экрана (v3.23) — над лентой лет по её настоящей высоте
+   (--tl-top, 13-timeline.js), а не на 116 px от низа: на телефоне лента в две
+   строки выше, и плашка ложилась на неё. «Легенда» стоит на той же высоте
+   справа и закрывала угол «Поездок» и строку «Только просмотр» — пока плашка
+   видна, легенду прячем, как и сводку. */
+@media (max-width: 768px) {
+  #mapWrap.tl-measured .map-welcome {
+    bottom: calc(var(--tl-top) + 4px);
+  }
+}
+body.friend-welcome:not(.quiz-map) .legend,
+body.map-welcome-on:not(.quiz-map) .legend {
+  display: none !important;
+}

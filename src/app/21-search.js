@@ -128,7 +128,9 @@ const WS_ROW = 46;
 function suggestRoom() {
   const input = document.getElementById('globalSearch');
   if (!input) return 340;
-  const bottom = mnavOn() ? document.getElementById('mnavBar').getBoundingClientRect().top : window.innerHeight;
+  // вкладки спрятаны, пока открыта клавиатура (v3.23) — тогда до края окна
+  const bar = mnavOn() ? document.getElementById('mnavBar').getBoundingClientRect() : null;
+  const bottom = bar && bar.height ? bar.top : window.innerHeight;
   return Math.max(3 * WS_ROW, Math.floor(bottom - input.getBoundingClientRect().bottom - 8));
 }
 function ownSearchHits(q, limit) {
