@@ -1387,6 +1387,42 @@ body.friend-welcome:not(.quiz-map) .map-glance {
   font-size: var(--fs-2);
   color: var(--text-dim);
 }
+/* лента лет не на «Все годы» (v3.26): список показывает то же, что карта, —
+   тихая строка сверху говорит, что именно, и возвращает всё одним нажатием */
+.list-tl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 4px 14px 6px;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+  color: var(--text-dim);
+}
+.list-tl-all {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--amber);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--amber-ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  cursor: pointer;
+}
+.list-tl-all:hover {
+  background: var(--amber);
+  color: var(--on-accent);
+}
+.list-tl-all:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+body.mnav .list-tl-all {
+  min-height: 44px;
+}
 /* ключ значков над списком (v3.20) */
 .list-key {
   display: flex;
@@ -5236,8 +5272,9 @@ body.friend-welcome .tl-count {
   color: rgb(var(--pp-oval-rgb) / 0.55);
   transform: rotate(-8deg);
   position: absolute;
-  top: 14px;
-  right: 14px;
+  /* под шапкой страницы, а не на ней: в углу шапки овал накрывал номер страницы «2» (v3.26) */
+  top: 46px;
+  right: 12px;
 }
 .pp-mrz {
   margin-top: 10px;
@@ -5647,6 +5684,14 @@ body.friend-welcome .tl-count {
 .story-card.active {
   opacity: 1;
 }
+/* карточку можно выбрать нажатием или с клавиатуры (v3.26) */
+.story-card {
+  cursor: pointer;
+}
+.story-card:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
 .story-card-img {
   width: 100%;
   max-height: 280px;
@@ -5918,6 +5963,7 @@ body.map-full #mapWrap {
 /* нажатие — оттиск, а не свечение */
 .tl-play:active,
 .tl-mode-btn:active,
+.tl-all:active,
 .tl-fold:active {
   transform: translateY(1px) scale(0.96);
 }
@@ -5995,8 +6041,30 @@ body.map-full #mapWrap {
   background: var(--amber);
   color: var(--on-accent);
 }
+/* «Все годы» (v3.26): видна, пока лента не на «Все годы» — вернуть всё одним нажатием */
+.tl-all {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--amber);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--amber-ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tl-all[hidden] {
+  display: none;
+}
+.tl-all:hover {
+  background: var(--amber);
+  color: var(--on-accent);
+}
 .tl-play:focus-visible,
 .tl-mode-btn:focus-visible,
+.tl-all:focus-visible,
 .tl-fold:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
@@ -6084,6 +6152,13 @@ body.tl-foldable.tl-folded .tl-open-btn {
     min-height: 44px;
     padding: 0 9px;
     font-size: var(--fs-2);
+  }
+  .tl-all {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  body.tl-foldable .tl-all + .tl-fold {
+    margin-left: 0;
   }
 }
 /* самые узкие телефоны (320–360 px): подпись переносится, а не обрезается */
@@ -7689,6 +7764,17 @@ body.stab-add #sidebar:has(#cityCountryAsk:not([hidden])) {
 }
 body.mnav .form-actions {
   padding-bottom: 12px;
+}
+/* Форма на телефоне, прокрученная до конца (v3.26): закреплённый низ — вплотную
+   к краю шторки. Мешал запас под кнопку «наверх» после последнего раздела панели
+   (64 px) и линия под разделом формы. Сама кнопка «наверх» во вкладке «Добавить»
+   не нужна — она ложилась на «Сохранить». */
+body.mnav.mtab-add #sidebar::after,
+body.mnav.mtab-add #scrollTopBtn {
+  display: none !important;
+}
+body.mnav #addEntrySection {
+  border-bottom: 0;
 }
 .add-here-popup .leaflet-popup-content {
   margin: 10px 12px;

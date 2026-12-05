@@ -341,3 +341,20 @@ function applyCityCountryAsk(st, ctx) {
   return entry;
 }
 ['change', 'input'].forEach(ev => document.getElementById('fieldCityCountry').addEventListener(ev, renderCityCountryAsk));
+
+// Подсказки под полями формы закрываются, как только курсор ушёл из поля — куда
+// угодно: Tab, «Далее» на клавиатуре телефона, переход в другое поле из кода
+// (v3.26). Раньше их закрывало только касание вне поля, и при переходе без
+// касания список оставался висеть поверх следующих полей. Нажатие в самом списке
+// курсор из поля не уводит (mousedown без фокуса) — выбор подсказки срабатывает.
+(function setupSuggestClose() {
+  document.querySelectorAll('#addEntrySection .suggest-box').forEach(box => {
+    const input = box.previousElementSibling;
+    if (!input || input.tagName !== 'INPUT') return;
+    box.addEventListener('mousedown', e => e.preventDefault());
+    input.addEventListener('focusout', e => {
+      if (e.relatedTarget && box.contains(e.relatedTarget)) return;
+      box.style.display = 'none';
+    });
+  });
+})();

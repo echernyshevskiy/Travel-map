@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { visitedCountryKeys, countVisitedCountries, entryLandKeys, countryAskFor, countryAccusative } from '../../src/lib/countries.js';
+import { visitedCountryKeys, countVisitedCountries, entryLandKeys, countryAskFor, countryAccusative, countryKeyByName } from '../../src/lib/countries.js';
 
 const country = (k, extra = {}) => ({ type: 'country', name: k, countryKey: k, year: 2024, status: 'visited', ...extra });
 const city = (k, extra = {}) => ({ type: 'city', name: 'город', countryKey: k, year: 2024, status: 'visited', ...extra });
@@ -85,5 +85,28 @@ describe('countryAccusative — «отметить страну …»', () => {
       expect(a.length).toBe(n.length);
       if (a !== n) expect(a).toMatch(/(у|ю)($|[\s-])/);
     });
+  });
+});
+
+describe('countryKeyByName — запись «Страна» без ключа (v3.26)', () => {
+  const ru = { georgia: 'Грузия', france: 'Франция', 'french guiana': 'Французская Гвиана', belarus: 'Беларусь', 'côte d’ivoire': 'Кот-д’Ивуар' };
+  it('точное совпадение по-русски или по-английски — ключ', () => {
+    expect(countryKeyByName('Грузия', ru)).toBe('georgia');
+    expect(countryKeyByName('  франция ', ru)).toBe('france');
+    expect(countryKeyByName('Georgia', ru)).toBe('georgia');
+  });
+  it('«ё» и лишние пробелы не мешают', () => {
+    const r2 = { x: 'Тёплая  страна' };
+    expect(countryKeyByName('теплая страна', r2)).toBe('x');
+  });
+  it('нет точного совпадения — null, не угадываем', () => {
+    expect(countryKeyByName('Франц', ru)).toBe(null);
+    expect(countryKeyByName('Грузия 2019', ru)).toBe(null);
+    expect(countryKeyByName('', ru)).toBe(null);
+    expect(countryKeyByName(null, ru)).toBe(null);
+    expect(countryKeyByName('Грузия', null)).toBe(null);
+  });
+  it('название подходит к двум странам — null', () => {
+    expect(countryKeyByName('Конго', { 'congo-a': 'Конго', 'congo-b': 'конго' })).toBe(null);
   });
 });

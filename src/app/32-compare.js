@@ -241,8 +241,12 @@ function buildPageHtml(stamps, pageNum, side) {
 
 // Разбивка печатей на страницы и развороты — одна на отрисовку и на печать,
 // чтобы количество страниц нигде не разошлось
+// Печать — только у записи «Страна» с ключом справочника, как в числе стран
+// (src/lib/countries.js) и в новых печатях (src/lib/stamp.js). Раньше записи без
+// ключа (старый импорт) собирались в одну лишнюю печать, которой не было в числе
+// стран; теперь их показывает «Проверка данных» и связывает со справочником (v3.26).
 function passportPages() {
-  const countries = allEntries.filter(e => e.type === 'country' && e.status !== 'wishlist');
+  const countries = allEntries.filter(e => e.type === 'country' && e.status !== 'wishlist' && e.countryKey);
   const byKey = {};
   countries.forEach(e => {
     if (!byKey[e.countryKey]) byKey[e.countryKey] = { name: e.name, years: [], count: 0, color: e.color, countryKey: e.countryKey, lastYear: -Infinity };

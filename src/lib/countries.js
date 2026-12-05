@@ -117,3 +117,25 @@ export function countryAccusative(name) {
     })
     .join(' ');
 }
+
+// Ключ страны по названию записи (v3.26) — для записей «Страна» без ключа
+// справочника (так бывает после старого импорта). У такой записи нет флага, она
+// не входит в число стран, а паспорт раньше давал ей печать — печатей
+// становилось больше, чем стран. Теперь печать — только с ключом, а «Проверка
+// данных» предлагает связать запись со справочником. Связываем, только если
+// название точно совпадает с одной страной справочника (по-русски или
+// по-английски, без учёта регистра и «ё»); иначе null — угадывать нельзя,
+// запись получила бы чужую печать.
+//   ruByKey — справочник { ключ: русское название }.
+const normCountryName = s =>
+  String(s || '')
+    .trim()
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/\s+/g, ' ');
+export function countryKeyByName(name, ruByKey) {
+  const n = normCountryName(name);
+  if (!n || !ruByKey) return null;
+  const hits = Object.keys(ruByKey).filter(k => normCountryName(ruByKey[k]) === n || normCountryName(k) === n);
+  return hits.length === 1 ? hits[0] : null;
+}

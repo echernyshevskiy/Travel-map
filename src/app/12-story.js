@@ -3,7 +3,6 @@ let storyMap = null;
 let storyPathLayer = null;
 let storyMarkersLayer = null;
 let storyRouteLayers = {}; // entry.id -> L.Polyline of its real track, so route stops show their actual shape
-let storyObserver = null;
 let storyFlightTimer = null;
 
 // линия поездки «по порядку остановок» — ржавый карандаш текущей темы (v3.20):
@@ -103,7 +102,7 @@ function openTripStory(tripName) {
     const typeLabel = e.type === 'country' ? 'Страна' : e.type === 'city' ? 'Город' : 'Маршрут';
     const flag = e.type === 'country' || e.type === 'city' ? countryFlag(e.countryKey) : '';
     html += `
-      <div class="story-card" data-entry-id="${e.id}" ${point ? `data-lat="${point[0] /* html-ok: координаты — числа */}" data-lng="${point[1] /* html-ok: координаты — числа */}"` : ''}>
+      <div class="story-card" role="article" tabindex="0" data-entry-id="${e.id}" ${point ? `data-lat="${point[0] /* html-ok: координаты — числа */}" data-lng="${point[1] /* html-ok: координаты — числа */}"` : ''}>
         ${photo ? `<img src="${escapeAttr(safeUrl(photo))}" class="story-card-img" loading="lazy" data-photo>` : storyStampHtml(e, i, flag)}
         <div class="story-card-body">
           <div class="story-card-step">Остановка ${i + 1} из ${entries.length} · ${typeLabel}</div>
@@ -167,60 +166,95 @@ function openTripStory(tripName) {
     }
   }, 60);
 
-  if (storyObserver) storyObserver.disconnect();
-  storyObserver = new IntersectionObserver(
-    observed => {
-      // a fast scroll/swipe can make the browser report several cards crossing
-      // the threshold in one batch — react only to whichever is most visible
-      // right now, not whichever happens to be last in that batch, or the
-      // camera can appear to "skip" a middle card entirely
-      const visible = observed.filter(item => item.isIntersecting);
-      if (visible.length === 0) return;
-      const item = visible.reduce((best, cur) => (cur.intersectionRatio > best.intersectionRatio ? cur : best));
-      item.target.parentElement.querySelectorAll('.story-card').forEach(c => c.classList.remove('active'));
-      item.target.classList.add('active');
-      // debounce: fast scrolling through several cards should settle on the last
-      // one before we commit to a flight, instead of stacking several half-finished
-      // camera moves on top of each other
-      clearTimeout(storyFlightTimer);
-      storyFlightTimer = setTimeout(() => {
-        if (!storyMap) return;
-        const routeLayer = storyRouteLayers[item.target.dataset.entryId];
-        if (routeLayer) {
-          const bounds = routeLayer.getBounds();
-          const dist = storyMap.getCenter().distanceTo(bounds.getCenter());
-          const duration = Math.min(2.8, Math.max(1.1, dist / 350000)); // further away = more time for tiles to load
-          storyGo(
-            () => storyMap.flyToBounds(bounds, { padding: [50, 50], duration }),
-            () => storyMap.fitBounds(bounds, { padding: [50, 50], animate: false })
-          );
-          return;
-        }
-        const lat = parseFloat(item.target.dataset.lat);
-        const lng = parseFloat(item.target.dataset.lng);
-        if (!isNaN(lat) && !isNaN(lng)) {
-          const dist = storyMap.getCenter().distanceTo([lat, lng]);
-          const duration = Math.min(2.8, Math.max(1.1, dist / 350000));
-          // на контурах крупнее страны смотреть не на что — они грубые
-          const z = storyOutline && storyMap.hasLayer(storyOutline) ? 6 : 10;
-          storyGo(
-            () => storyMap.flyTo([lat, lng], z, { duration }),
-            () => storyMap.setView([lat, lng], z, { animate: false })
-          );
-        }
-      }, 180);
-    },
-    { root: feed, threshold: 0.55 }
-  );
-  feed.querySelectorAll('.story-card[data-lat]').forEach(card => storyObserver.observe(card));
+  storyActive = null;
+  storyPinnedAt = 0;
+  storyPickActive();
 }
+
+// ---------- какая остановка активна (v3.26) ----------
+// Активна карточка у линии чтения (src/lib/story-focus.js), а не «видная сильнее
+// всех»: при равенстве та выбирала верхнюю, и когда все карточки видны целиком
+// (компьютер, остановок мало), мини-карта навсегда оставалась у первой.
+// Нажатие на карточку или фокус в ней (Tab) делает активной её.
+let storyActive = null;
+let storyPinnedAt = 0; // когда карточку выбрали нажатием: прокрутка от фокуса её не перебивает
+let storyScrollFrame = 0;
+function storyPickActive() {
+  storyScrollFrame = 0;
+  const feed = document.getElementById('storyFeed');
+  if (!feed || document.getElementById('storyModal').style.display === 'none') return;
+  const cards = [...feed.querySelectorAll('.story-card')];
+  if (!cards.length) return;
+  const box = feed.getBoundingClientRect();
+  const y = storyReadingLine(feed.scrollTop, feed.scrollHeight - feed.clientHeight, feed.clientHeight);
+  const i = nearestCard(
+    cards.map(c => {
+      const r = c.getBoundingClientRect();
+      return { top: r.top - box.top, bottom: r.bottom - box.top };
+    }),
+    y
+  );
+  if (i >= 0) storyActivate(cards[i]);
+}
+function storyActivate(card) {
+  if (!card || card === storyActive) return;
+  if (storyActive) storyActive.classList.remove('active');
+  storyActive = card;
+  card.classList.add('active');
+  // debounce: быстрая прокрутка через несколько карточек — перелёт только к той,
+  // на которой остановились, а не несколько недолётов поверх друг друга
+  clearTimeout(storyFlightTimer);
+  storyFlightTimer = setTimeout(() => {
+    if (!storyMap || storyActive !== card) return;
+    const routeLayer = storyRouteLayers[card.dataset.entryId];
+    if (routeLayer) {
+      const bounds = routeLayer.getBounds();
+      const dist = storyMap.getCenter().distanceTo(bounds.getCenter());
+      const duration = Math.min(2.8, Math.max(1.1, dist / 350000)); // further away = more time for tiles to load
+      storyGo(
+        () => storyMap.flyToBounds(bounds, { padding: [50, 50], duration }),
+        () => storyMap.fitBounds(bounds, { padding: [50, 50], animate: false })
+      );
+      return;
+    }
+    const lat = parseFloat(card.dataset.lat);
+    const lng = parseFloat(card.dataset.lng);
+    if (!isNaN(lat) && !isNaN(lng)) {
+      const dist = storyMap.getCenter().distanceTo([lat, lng]);
+      const duration = Math.min(2.8, Math.max(1.1, dist / 350000));
+      // на контурах крупнее страны смотреть не на что — они грубые
+      const z = storyOutline && storyMap.hasLayer(storyOutline) ? 6 : 10;
+      storyGo(
+        () => storyMap.flyTo([lat, lng], z, { duration }),
+        () => storyMap.setView([lat, lng], z, { animate: false })
+      );
+    }
+  }, 180);
+}
+(function setupStoryFeed() {
+  const feed = document.getElementById('storyFeed');
+  feed.addEventListener(
+    'scroll',
+    () => {
+      // сразу после нажатия на карточку прокрутка (браузер подводит её к фокусу) выбор не меняет
+      if (performance.now() - storyPinnedAt < 400) return;
+      if (!storyScrollFrame) storyScrollFrame = requestAnimationFrame(storyPickActive);
+    },
+    { passive: true }
+  );
+  const pin = e => {
+    const card = e.target.closest && e.target.closest('.story-card');
+    if (!card || !feed.contains(card)) return;
+    storyPinnedAt = performance.now();
+    storyActivate(card);
+  };
+  feed.addEventListener('click', pin);
+  feed.addEventListener('focusin', pin);
+})();
 
 function closeTripStory() {
   document.getElementById('storyModal').style.display = 'none';
-  if (storyObserver) {
-    storyObserver.disconnect();
-    storyObserver = null;
-  }
+  storyActive = null;
   clearTimeout(storyFlightTimer);
 }
 
@@ -359,11 +393,12 @@ function applyFilters() {
     if (!should && has) removeEntryLayer(entry, layer);
   });
   T('слои');
-  applyTimelineOpacity();
+  applyTimelineOpacity({ list: false });
   T('лента лет');
   listLimit = LIST_FIRST; // новый набор результатов показываем с первой порции
   tableLimit = LIST_PAGE;
-  renderList(visible);
+  // список — то, что на карте: фильтры и лента лет (набор собран в applyTimelineOpacity)
+  renderList();
   T('список');
   // при запуске статистика не видна сразу — досчитаем, когда браузер свободен
   // (без готового списка: к тому времени фильтры могли поменяться)

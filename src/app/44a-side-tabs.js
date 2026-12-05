@@ -60,6 +60,8 @@ function sideTabShow(tab, opts = {}) {
   }
   if (opts.focus && btn) btn.focus();
   if (tab === 'trips') renderTripsView();
+  // список догоняет карту, если ленту лет двигали, пока он был скрыт (v3.26)
+  if (tab === 'list') listFollowMap();
 }
 // вызов из mnavShow(): тот же раздел, что открылся бы на телефоне
 function sideTabFromMtab(mtab) {
@@ -136,6 +138,10 @@ function showEntryInList(id) {
     toast('Запись скрыта фильтрами — сбросьте их, чтобы увидеть её в списке');
     return;
   }
+  if (!timelineIncludes(entry)) {
+    toast('Запись вне выбранных лет — нажмите «Все годы» на ленте, чтобы увидеть её в списке');
+    return;
+  }
   map.closePopup();
   if (mnavOn()) {
     setListView('entries');
@@ -144,7 +150,7 @@ function showEntryInList(id) {
   let row = document.querySelector(`#entryList .entry-row[data-entry-id="${CSS.escape(id)}"]`);
   if (!row) {
     // запись дальше показанной части списка — раскрываем список до неё
-    const visible = sortForList(allEntries.filter(passesFilter), new Date().getFullYear());
+    const visible = sortForList(mapShown.list, new Date().getFullYear());
     const idx = visible.findIndex(e => e.id === id);
     if (idx >= 0) {
       listLimit = Math.max(listLimit, idx + 1);

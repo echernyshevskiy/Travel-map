@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.25
+  Версия: v3.26
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -751,6 +751,8 @@ window.addEventListener('unhandledrejection', function(e){
           <div class="tl-title" id="timelineTitle">Как росла карта</div>
           <div class="tl-state" id="timelineYearLabel">Все годы</div>
         </div>
+        <!-- лента не на «Все годы» — вернуть всё одним нажатием (v3.26) -->
+        <button type="button" id="timelineAllBtn" class="tl-all" title="Показать все годы на карте и в списке" hidden>Все годы</button>
         <button type="button" id="timelineFoldBtn" class="tl-fold" title="Свернуть ленту лет в кнопку «Годы»" aria-label="Свернуть ленту лет">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -1018,7 +1020,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.25</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.26</span></p>
     </div>
   </div>
 </div>

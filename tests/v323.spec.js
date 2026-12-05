@@ -171,6 +171,8 @@ test('клавиатура в правке: то же самое; клавиат
   });
   await expect(page.locator('#cancelEditBtn')).toBeVisible();
   await page.setViewportSize({ width: 412, height: 520 });
+  // в правке в поле — место записи (v3.26): чтобы искать другое, отметку сбрасывают
+  await page.locator('#citySelectedTag .selected-tag button').click();
   await page.locator('#citySearch').click();
   await expect(page.locator('#mnavBar')).toBeHidden();
   await page.locator('#citySearch').pressSequentially('Мос');
