@@ -149,6 +149,8 @@ test('Esc в правке — отмена', async ({ page }, info) => {
 test('Esc в поиске города при правке закрывает только подсказки', async ({ page }, info) => {
   const { errors } = await openApp(page, { entries: entries() });
   await editFromList(page, info, 'ci_kz');
+  // в правке в поле — место записи (v3.26): чтобы искать другое, отметку сбрасывают
+  await page.click('#citySelectedTag .selected-tag button');
   await page.fill('#citySearch', 'Каз');
   const box = page.locator('#citySuggest');
   await expect(box).toBeVisible();

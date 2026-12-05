@@ -98,6 +98,20 @@ function updateTimelineLabel(stale) {
     label.__html = html;
   }
   document.getElementById('timelineSlider').setAttribute('aria-valuetext', n === null ? head : ribbonCaption({ year: y, mode: timelineMode, countries: n }));
+  // Лента не на «Все годы» — рядом с подписью кнопка «Все годы», а свёрнутая
+  // кнопка «Годы» называет год: раньше после паузы часть точек пропадала, и
+  // объясняла это только мелкая подпись ленты (v3.26)
+  const all = document.getElementById('timelineAllBtn');
+  if (all && all.hidden !== (y === undefined)) all.hidden = y === undefined;
+  const open = document.getElementById('timelineOpenBtn');
+  // на кнопке — один год (не шире «Годы»: кнопки карты на телефоне не переносятся)
+  const openText = y === undefined ? 'Годы' : String(y);
+  if (open && open.textContent !== openText) {
+    open.textContent = openText;
+    open.title = y === undefined ? 'Показать ленту лет' : `На карте — ${head}. Показать ленту лет`;
+    if (y === undefined) open.removeAttribute('aria-label');
+    else open.setAttribute('aria-label', `${y}: лента лет, на карте — ${head}. Показать ленту`);
+  }
 }
 
 function updateTimelineModeButtons() {
@@ -144,14 +158,21 @@ function runMapRedrawHooks() {
 // (addLayers/removeLayers), а не по одному: кластер пересчитывается один раз.
 // Пересчитывается заново из фильтров и ленты — не зависит от того, что было
 // видно раньше, поэтому верно и при перемотке назад.
-function applyTimelineOpacity() {
+function applyTimelineOpacity(opts = {}) {
   const add = [],
     remove = [];
   mapViewTally.clear();
+  const shownList = [];
+  let filteredN = 0;
   allEntries.forEach(entry => {
     const included = timelineIncludes(entry);
-    const shown = included && passesFilter(entry);
-    if (shown) mapViewTally.add(entry);
+    const passes = passesFilter(entry);
+    if (passes) filteredN++;
+    const shown = included && passes;
+    if (shown) {
+      mapViewTally.add(entry);
+      shownList.push(entry);
+    }
     const layer = layers[entry.id];
     if (!layer) return;
     if (entry.type === 'city') {
@@ -176,6 +197,55 @@ function applyTimelineOpacity() {
   runMapRedrawHooks();
   updateTimelineLabel();
   scheduleMapView();
+  mapShown.list = shownList;
+  mapShown.filteredN = filteredN;
+  listMapStale = true;
+  // applyFilters рисует список сам, сразу после этого перебора
+  if (opts.list !== false) listFollowMap();
+}
+
+// ---------- список следует за картой (v3.26) ----------
+// Список показывает то же, что карта: фильтры и ленту лет. Раньше он следовал
+// только за фильтрами, и на «К 2023 году» в нём стояли записи 2024–2025.
+// Набор берётся из того же перебора, что и карта (applyTimelineOpacity), а при ▶ —
+// «по разнице» (timelineShowEntries), без отдельного прохода по архиву.
+// Во время ▶ список не перестраивается на каждом подшаге: скрытый (шторка
+// закрыта, другая вкладка) обновится, когда его откроют; видимый — раз в год
+// проигрывания и на паузе.
+const mapShown = { list: [], filteredN: 0 };
+let listMapStale = true;
+function listIsShown() {
+  if (mnavOn()) return mnavTab === 'list' && !document.body.classList.contains('list-stats');
+  if (sideTabsOn()) return sideTabCurrent() === 'list';
+  return true;
+}
+// force — нарисовать сейчас, даже если список не виден
+function listFollowMap(force) {
+  if (!listMapStale) return;
+  if (!force && !listIsShown()) return;
+  const P = timelinePlay;
+  // во время ▶ видимый список — не чаще раза за год проигрывания
+  if (P && !force) {
+    if (P.listAt === timelineYearTick) return;
+    P.listAt = timelineYearTick;
+  }
+  listLimit = LIST_FIRST;
+  renderList();
+}
+// Строка над списком, пока лента не на «Все годы»: что показано и как вернуть всё
+function listTimelineLineHtml(n) {
+  const y = timelineCurrentYear();
+  if (y === undefined) return '';
+  const head = ribbonCaption({ year: y, mode: timelineMode });
+  return `<div class="list-tl" id="listTimeline"><span class="list-tl-text">${escapeHtml(head)} · ${+n} из ${+mapShown.filteredN}</span> <button type="button" class="list-tl-all" data-tl-all>Все годы</button></div>`;
+}
+// «Все годы»: лента на всё, ничего не скрыто — с ленты на карте и из строки над списком
+function timelineShowAll() {
+  if (timelinePlaying) stopTimelinePlay({ apply: false });
+  timelineIndex = timelineYears.length;
+  timelineCut = Infinity;
+  syncTimelineSlider();
+  applyTimelineOpacity();
 }
 
 // Остановки рисуем на самой линии маршрута: координаты остановки — это центр
@@ -300,6 +370,13 @@ document.querySelectorAll('#timelineBar .tl-mode-btn').forEach(btn =>
   })
 );
 
+document.getElementById('timelineAllBtn').addEventListener('click', e => {
+  const hadFocus = document.activeElement === e.currentTarget;
+  timelineShowAll();
+  // кнопка спряталась — фокус на ползунок, а не в никуда
+  if (hadFocus) document.getElementById('timelineSlider').focus();
+});
+
 document.getElementById('timelinePlayBtn').addEventListener('click', () => {
   if (timelinePlaying) stopTimelinePlay();
   else startTimelinePlay();
@@ -353,6 +430,7 @@ function timelinePlayYear() {
   const P = timelinePlay;
   if (!P) return;
   syncTimelineSlider();
+  listFollowMap();
   if (P.reduced) {
     // год уже на карте целиком (startTimelinePlay / timelineNextYear)
     P.timer = setTimeout(timelineNextYear, TL_YEAR_MS);
@@ -390,6 +468,8 @@ function timelineShowEntries(list, animate) {
   list.forEach(e => {
     if (!passesFilter(e)) return;
     mapViewTally.add(e);
+    mapShown.list.push(e);
+    listMapStale = true;
     const layer = layers[e.id];
     if (!layer) return;
     if (e.type === 'city') {
@@ -477,6 +557,8 @@ function timelineHideYear(y) {
   routeStopsReset(new Set());
   // на карте пусто до первого подшага нового года — и в сводке тоже
   mapViewTally.clear();
+  mapShown.list = [];
+  listMapStale = true;
   updateTimelineLabel();
   scheduleMapView();
 }
@@ -493,6 +575,8 @@ function stopTimelinePlay(opts = {}) {
     timelineCut = Infinity;
     if (opts.apply !== false) applyTimelineOpacity();
   }
+  // пауза — видимый список догоняет карту (подшаги его не трогали)
+  if (opts.apply !== false) listFollowMap();
 }
 
 // ---------- на телефоне лента сворачивается в кнопку «Годы» у кнопок карты ----------

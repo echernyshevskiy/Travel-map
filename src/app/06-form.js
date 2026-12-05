@@ -306,6 +306,13 @@ const suggestOnline = {}; // поле → функция сетевого пои
 // он уходил под кнопки и нижние вкладки: из пяти строк видно три, «Искать в
 // сети» — не видно. Одно чтение размеров при показе списка, не на каждую клавишу.
 function fitSuggestBox(box) {
+  // подсказки пришли, когда курсор уже ушёл из поля (поиск идёт с задержкой) —
+  // не открывать их поверх следующих полей (v3.26, см. setupSuggestClose)
+  const input = box.previousElementSibling;
+  if (box.closest('#addEntrySection') && input && input.tagName === 'INPUT' && document.activeElement !== input) {
+    box.style.display = 'none';
+    return;
+  }
   const sheet = document.getElementById('sidebar');
   if (!mnavOn() || !sheet || !sheet.contains(box) || box.style.display === 'none') {
     if (box.style.maxHeight) box.style.maxHeight = '';

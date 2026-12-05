@@ -202,9 +202,12 @@ function listGhostEntries() {
   return lastAction.items.map(it => it.entry);
 }
 
+// Без аргумента — то, что на карте сейчас (фильтры и лента лет, 13-timeline.js)
 function renderList(precomputedVisible) {
   const container = document.getElementById('entryList');
-  const real = precomputedVisible || allEntries.filter(passesFilter);
+  const real = precomputedVisible || mapShown.list;
+  listMapStale = false;
+  const tlLine = listTimelineLineHtml(real.length);
   const ghosts = listGhostEntries();
   // сначала текущий год и прошлое, планы будущих лет — после (src/lib/list-order.js)
   listNowYear = new Date().getFullYear();
@@ -218,8 +221,10 @@ function renderList(precomputedVisible) {
   if (visible.length === 0) {
     // «данных нет вообще» и «фильтры всё отсеяли» — разные ситуации,
     // и подсказка нужна разная: во втором случае с кнопкой сброса
-    if (allEntries.length > 0 && anyFilterActive()) {
-      container.innerHTML = `<div class="empty-state">Под текущие фильтры ничего не попало.<br><button class="cancel-edit" id="emptyResetFiltersBtn" style="margin-top:9px;">Сбросить все фильтры</button></div>`;
+    if (allEntries.length > 0 && tlLine && !anyFilterActive()) {
+      container.innerHTML = `${tlLine}<div class="empty-state">За эти годы на карте пока ничего нет.</div>`;
+    } else if (allEntries.length > 0 && anyFilterActive()) {
+      container.innerHTML = `${tlLine}<div class="empty-state">Под текущие фильтры ничего не попало.<br><button class="cancel-edit" id="emptyResetFiltersBtn" style="margin-top:9px;">Сбросить все фильтры</button></div>`;
       const btn = document.getElementById('emptyResetFiltersBtn');
       if (btn) btn.addEventListener('click', resetAllFilters);
     } else if (allEntries.length === 0) {
@@ -241,12 +246,20 @@ function renderList(precomputedVisible) {
   listYearCounts = new Map();
   real.forEach(e => listYearCounts.set(e.year, (listYearCounts.get(e.year) || 0) + 1));
   listGhostIds = new Set(ghosts.map(e => e.id));
-  container.innerHTML = '';
+  container.innerHTML = tlLine;
   appendListRows(container);
 }
 
 // один обработчик на весь список вместо четырёх на каждую строку
 document.getElementById('entryList').addEventListener('click', async ev => {
+  // «Все годы» в строке над списком (v3.26): лента — на все годы, список — целиком
+  if (ev.target.closest('[data-tl-all]')) {
+    timelineShowAll();
+    // с клавиатуры кнопка пропала вместе со строкой — фокус на первую запись
+    const first = ev.detail === 0 && document.querySelector('#entryList .entry-main');
+    if (first) first.focus();
+    return;
+  }
   const row = ev.target.closest('.entry-row');
   if (!row) return;
   if (row.dataset.ghostId) {
@@ -539,6 +552,7 @@ function startEdit(entry) {
     document.getElementById('fieldFavorite').checked = !!entry.favorite;
     document.getElementById('fieldCityCountry').value = entry.countryKey || '';
   }
+  editShowCurrentPlace(entry);
   if (entry.type !== 'route') {
     currentStatus = entry.status || 'visited';
     document.querySelectorAll('.type-btn[data-status]').forEach(b => setChipActive(b, b.dataset.status === currentStatus));
@@ -549,11 +563,38 @@ function startEdit(entry) {
   editDirty = false; // правка другой записи начинается с нетронутой формы
   renderCityCountryAsk(); // в правке «и отметить страну» не предлагается
   mnavShow('add');
+  editTabsSync(); // на компьютере mnavShow выбирает вкладку, но подпись меняет здесь
   // про линию говорим только у маршрутов: у города и страны её нет
   if (entry.type === 'route') {
     toast(
       hasRecordedTrack(entry) ? 'Линия трека при правке не меняется — остальное можно изменить' : 'При замене или удалении точки линия маршрута перестроится'
     );
+  }
+}
+
+// В правке поле «Город» (и «Страна») было пустым, а «Название» заполнено — было
+// непонятно, что из них важно и не потеряется ли место (v3.26). Теперь в поле —
+// место записи, отметкой, как после выбора из подсказок. Место меняется, только
+// если сбросить отметку и выбрать другое; сброс без выбора оставляет прежнее
+// (координаты и страна в правке не трогаются, 08-save.js). Форма «Добавить»
+// остаётся чистой: выход из правки снимает отметку (exitEditMode).
+function editShowCurrentPlace(entry) {
+  const country = entry.countryKey ? COUNTRY_RU[entry.countryKey] || entry.countryKey : '';
+  if (entry.type === 'city') {
+    const place = [entry.name, country].filter(Boolean).join(', ');
+    setSelectedTag('citySelectedTag', `Сейчас: ${place}`, () => (document.getElementById('citySelectedTag').innerHTML = ''));
+    const btn = document.querySelector('#citySelectedTag .selected-tag button');
+    if (btn) {
+      btn.title = 'Выбрать другое место';
+      btn.setAttribute('aria-label', `Выбрать другое место вместо «${place}»`);
+    }
+  } else if (entry.type === 'country' && country) {
+    setSelectedTag('countrySelectedTag', `Сейчас: ${country}`, () => (document.getElementById('countrySelectedTag').innerHTML = ''));
+    const btn = document.querySelector('#countrySelectedTag .selected-tag button');
+    if (btn) {
+      btn.title = 'Выбрать другую страну';
+      btn.setAttribute('aria-label', `Выбрать другую страну вместо «${country}»`);
+    }
   }
 }
 

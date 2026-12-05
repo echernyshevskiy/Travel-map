@@ -77,6 +77,23 @@ const MNAV_TITLES = { list: 'Список', filters: 'Фильтры', trips: '�
 const MNAV_TABS = ['list', 'filters', 'trips', 'add', 'more'];
 let mnavTab = 'map';
 let mnavPushed = false; // панель добавила шаг в историю браузера
+// Правка — не «Добавить» (v3.26): пока идёт правка, нижняя вкладка «Добавить» не
+// подсвечена — шторка подписана «Правка отметки», а на компьютере вкладка формы
+// называется «Правка». Раньше подсвечивалась «Добавить», хотя запись правят, а не
+// добавляют. Любая вкладка уводит из правки и отменяет её (v3.14), поэтому
+// подсвечивать вкладку, откуда пришли, тоже было бы неправдой.
+function editTabsSync() {
+  const editing = !!editingId;
+  if (mnavOn()) {
+    const addBtn = document.querySelector('[data-mtab-btn="add"]');
+    if (addBtn) addBtn.setAttribute('aria-selected', String(mnavTab === 'add' && !editing));
+    const title = document.getElementById('mnavSheetTitle');
+    if (title && mnavTab === 'add') title.textContent = editing ? 'Правка отметки' : MNAV_TITLES.add;
+  }
+  const st = document.getElementById('stab-add');
+  const label = editing ? 'Правка' : 'Добавить';
+  if (st && st.textContent !== label) st.textContent = label;
+}
 function mnavOn() {
   return document.body.classList.contains('mnav');
 }
@@ -85,7 +102,9 @@ function setListView(view) {
   document.querySelectorAll('#listSwitch [data-lsw]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lsw === view)));
   const sb = document.getElementById('sidebar');
   if (sb && mnavOn()) sb.scrollTop = 0;
-  if (!mnavOn()) sideTabFromMtab('list'); // на компьютере «Записи» и «Статистика» — отдельные вкладки
+  if (!mnavOn())
+    sideTabFromMtab('list'); // на компьютере «Записи» и «Статистика» — отдельные вкладки
+  else if (view === 'entries' && mnavTab === 'list') listFollowMap();
 }
 document.querySelectorAll('#listSwitch [data-lsw]').forEach(b => b.addEventListener('click', () => setListView(b.dataset.lsw)));
 function mnavShow(tab) {
@@ -105,7 +124,8 @@ function mnavShow(tab) {
   body.classList.toggle('mtab-open', tab !== 'map');
   document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === tab)));
   const title = document.getElementById('mnavSheetTitle');
-  if (title) title.textContent = tab === 'add' && editingId ? 'Правка отметки' : MNAV_TITLES[tab] || '';
+  if (title) title.textContent = MNAV_TITLES[tab] || '';
+  editTabsSync();
   if (changed && tab !== 'map') document.getElementById('sidebar').scrollTop = 0;
   // «Назад» на Android закрывает панель, а не уходит со страницы.
   // Шаг истории общий с окнами (32a-dialogs.js): снимаем его тем же способом,
@@ -120,6 +140,8 @@ function mnavShow(tab) {
   mnavUpdateTyping(); // шторка закрылась — вкладки возвращаются, даже если поле не потеряло фокус
   // «Поездки» строятся только при открытии и берутся из кэша, пока данные не менялись (v3.19)
   if (tab === 'trips') renderTripsView();
+  // список догоняет карту, если ленту лет двигали, пока шторка была закрыта (v3.26)
+  if (tab === 'list') listFollowMap();
 }
 // Шторка закрылась, а фокус остался в ней (крестик, Esc, «Назад») — ставим его
 // на нижнюю вкладку, которая шторку открыла (v3.18), а не теряем.

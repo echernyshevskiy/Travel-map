@@ -641,6 +641,7 @@ function exitEditMode() {
   document.getElementById('editWaypointsField').style.display = 'none';
   editWaypointIndex = -1;
   document.getElementById('fieldFavorite').checked = false;
+  editTabsSync(); // форма снова «Добавить» — и вкладка тоже
   setFieldColor(DEFAULT_COLOR[currentType]);
   currentStatus = 'visited';
   document.querySelectorAll('.type-btn[data-status]').forEach(b => setChipActive(b, b.dataset.status === 'visited'));

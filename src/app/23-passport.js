@@ -239,6 +239,9 @@ function computeDiagnostics() {
   );
 
   const noCountry = allEntries.filter(e => e.type === 'city' && !e.countryKey);
+  // записи «Страна» без ключа справочника (v3.26): ни флага, ни печати, ни места в
+  // числе стран; key — страна справочника с точно таким названием, если она одна
+  const countryNoKey = allEntries.filter(e => e.type === 'country' && !e.countryKey).map(e => ({ entry: e, key: countryKeyByName(e.name, COUNTRY_RU) }));
 
   function looksLikeUrl(raw) {
     if (!raw) return true; // пусто — не ошибка, просто не заполнено
@@ -540,6 +543,7 @@ function computeDiagnostics() {
     nonImagePhotos,
     duplicateGroups,
     noCountry,
+    countryNoKey,
     missingCountryYears,
     routesNoWpCountry,
     tripSuggestions,
@@ -565,6 +569,7 @@ const DIAG_BADGE_CATS = [
   'nonImagePhotos',
   'duplicateGroups',
   'noCountry',
+  'countryNoKey',
   'missingCountryYears',
   'routesNoWpCountry',
   'flightTrips',
@@ -669,6 +674,7 @@ function renderDiagnostics() {
     nonImagePhotos,
     duplicateGroups,
     noCountry,
+    countryNoKey,
     missingCountryYears,
     routesNoWpCountry,
     tripSuggestions,
@@ -821,6 +827,19 @@ function renderDiagnostics() {
     e => `<div class="diag-row" data-diag-id="${e.id}">${escapeHtml(e.name)}<div class="diag-row-meta">${e.year}</div></div>`
   );
   html += buildDiagSection(
+    'Страна не связана со справочником',
+    'Бывает после старого импорта: у записи «Страна» нет страны из справочника. У неё нет флага, печати в паспорте, и она не входит в число стран. Если название точно совпадает со страной справочника — свяжите одной кнопкой, иначе откройте правку и выберите страну.',
+    countryNoKey,
+    'Все записи «Страна» связаны со справочником.',
+    (
+      m,
+      i
+    ) => `<div class="diag-row u-cur-default"><span class="u-cur-pointer" data-diag-id="${escapeAttr(m.entry.id)}">${escapeHtml(m.entry.name || 'Без названия')}</span>
+      <div class="diag-row-meta">${escapeHtml(String(m.entry.year || ''))}${m.entry.status === 'wishlist' ? ' · план' : ''}${m.key ? '' : ' · по названию страна не нашлась'}</div>
+      ${m.key && !READ_ONLY ? `<div class="diag-merge"><button data-linkcountry="${i}">Связать: ${escapeHtml(COUNTRY_RU[m.key] || m.key)}</button></div>` : ''}
+    </div>`
+  );
+  html += buildDiagSection(
     'Есть города, но страна за этот год не отмечена',
     'Визиты стран считаются по годам, поэтому такой пропуск занижает топ стран, «новых стран в год» и выдачу при фильтре по году.',
     missingCountryYears,
@@ -921,6 +940,23 @@ function renderDiagnostics() {
     }
     return true;
   }
+
+  // запись «Страна» без ключа — связать со страной справочника по точному названию (v3.26)
+  container.querySelectorAll('[data-linkcountry]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const m = countryNoKey[parseInt(btn.dataset.linkcountry, 10)];
+      if (!m || !m.key || m.entry.countryKey) return;
+      recordBulkAction('связь со справочником', [m.entry], ['countryKey'], []);
+      const stampsBefore = stampSnapshot();
+      m.entry.countryKey = m.key;
+      btn.disabled = true;
+      const saved = await saveData();
+      rebuildAll();
+      renderDiagnostics();
+      if (saved) showUndoToast(`«${m.entry.name}» — ${COUNTRY_RU[m.key] || m.key}`);
+      if (saved) celebrateNewStamps(stampsBefore);
+    });
+  });
 
   container.querySelectorAll('[data-fixcountry-idx]').forEach(btn => {
     btn.addEventListener('click', async () => {
