@@ -218,16 +218,9 @@ function renderTripPage() {
       f.year === l.year && f.month === l.month ? `${monthLabel(f.month)} ${f.year}` : `${monthLabel(f.month)} ${f.year} — ${monthLabel(l.month)} ${l.year}`;
   }
 
-  // страны поездки с флагами
-  const keys = [...new Set(s.entries.map(e => e.countryKey).filter(Boolean))];
-  const routeKeys = [];
-  // страны пересадок (Доха по пути) — не страны поездки
-  s.entries.forEach(e =>
-    (isFlight(e) ? [] : e.waypointCountryKeys || []).forEach(k => {
-      if (k && !routeKeys.includes(k)) routeKeys.push(k);
-    })
-  );
-  const allKeys = [...new Set([...keys, ...routeKeys])];
+  // страны поездки с флагами — те же, что в числе «N стран» ниже (v3.24): страны
+  // всех её мест, без стран пересадок (Доха по пути) — computeTripSummary
+  const allKeys = [...s.countryKeys];
   const flags = allKeys.map(k => `${countryFlag(k) || ''} ${escapeHtml(COUNTRY_RU[k] || k)}`).join(' · ');
 
   const photos = [];

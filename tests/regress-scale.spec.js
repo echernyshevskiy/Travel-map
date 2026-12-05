@@ -99,6 +99,25 @@ test('запуск и отклик на большом архиве (CPU ×4)', 
     timelineCut = Infinity;
     timelineIndex = timelineYears.length;
     applyTimelineOpacity();
+    // v3.24: год ▶ целиком — все подшаги середины ленты вместе со сводкой на карте
+    // (mapViewFlush — перерисовка, которая обычно ждёт кадра). Сводка считается «по
+    // разнице»: подшаг не перебирает весь архив
+    timelineIndex = Math.floor(timelineYears.length / 2);
+    timelineCut = -1;
+    applyTimelineOpacity();
+    mapViewFlush();
+    const yearList = allEntries.filter(e => e.year === timelineYears[timelineIndex]);
+    out.playYear = t(() =>
+      yearSteps(yearList).forEach(s => {
+        timelineCut = s.at;
+        timelineShowEntries(s.entries, false);
+        mapViewFlush();
+      })
+    );
+    out.playYearSize = yearList.length;
+    timelineCut = Infinity;
+    timelineIndex = timelineYears.length;
+    applyTimelineOpacity();
     // «Поездки» (v3.19): первое открытие строит список с нуля, повторное берёт
     // готовый (кэш по версии данных); ярлык поездки — подписи без пересчёта слоёв
     tripsView.key = '';
@@ -139,6 +158,7 @@ test('запуск и отклик на большом архиве (CPU ×4)', 
   budget('тепловая карта', m.heat, 1500);
   budget('лента лет', m.timeline, 600);
   budget(`подшаг ▶ ленты лет (${m.playStepSize} записей)`, m.playStep, 120);
+  budget(`год ▶ целиком со сводкой (${m.playYearSize} записей)`, m.playYear, 150);
   budget('кадр глобуса', m.globeFrame, 250);
   budget('подготовка облёта', m.tourBuild, 150);
   expect(m.tripsCount).toBeGreaterThanOrEqual(30);

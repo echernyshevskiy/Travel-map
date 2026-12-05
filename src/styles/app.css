@@ -352,6 +352,14 @@ body.mnav .filter-apply .save-btn {
   color: var(--text);
   font-weight: 700;
 }
+/* «Всего:» — счётчики шапки не следуют за лентой и фильтрами, в отличие от сводки на карте */
+.stats .stats-scope {
+  margin-right: -8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: var(--fs-1);
+  align-self: center;
+}
 .layout {
   flex: 1;
   display: flex;
@@ -4423,6 +4431,18 @@ label.gtl-row small {
   color: var(--line);
   font-size: var(--fs-4);
 }
+/* «из 46» — тихо рядом с тем, что на карте сейчас (v3.24) */
+.glance-num .glance-of {
+  margin-left: 4px;
+}
+/* число стран на ленте лет — то же, что в сводке; видно, только пока сводку
+   закрывает плашка версии для друзей (диктору — всегда, через aria-valuetext) */
+.tl-count {
+  display: none;
+}
+body.friend-welcome .tl-count {
+  display: inline;
+}
 .glance-note {
   margin-top: 5px;
   font-family: var(--font-figures);
@@ -5126,6 +5146,17 @@ label.gtl-row small {
   color: var(--pp-ink);
   font-weight: 600;
   line-height: 1.25;
+}
+/* «45 печатей + дом» — почему стран на одну больше, чем печатей (v3.24); чернила
+   непрозрачные — полупрозрачная сепия на бумаге паспорта слишком бледная */
+.pp-bio-field .pp-bio-home {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-figures);
+  font-size: var(--fs-1);
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  color: var(--pp-ink);
 }
 .pp-bio-oval {
   width: 40px;
@@ -6340,6 +6371,13 @@ body.tl-foldable.tl-folded .tl-open-btn {
 .quiz-chips .chip.disabled {
   opacity: 0.4;
   pointer-events: none;
+}
+/* почему в «Где я был» меньше стран, чем в шапке (v3.24) */
+.quiz-gap {
+  margin: 8px 0 0;
+  font-size: var(--fs-2);
+  color: var(--text-dim);
+  line-height: 1.45;
 }
 .quiz-record {
   margin-top: 12px;

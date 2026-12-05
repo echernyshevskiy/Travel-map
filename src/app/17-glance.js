@@ -1,7 +1,10 @@
-// ---------- сводка над панелью ----------
-// Считается по ВСЕМ данным, а не по текущим фильтрам — в этом её отличие от
-// блока статистики ниже. Вторая строка привязана ко времени: именно отношение
-// ко «сейчас» делает такую сводку живой, а не ещё одним набором чисел.
+// ---------- сводка на карте ----------
+// Показывает то, что на карте сейчас (v3.24): лента лет (год и режим) и фильтры.
+// Рядом тихо — общее число: «22 страны из 46». Без фильтров и на «Все годы» —
+// общие числа, как в шапке и паспорте. Раньше сводка всегда считала всё и
+// стояла рядом с лентой «К 2015 году · 22 страны» с числом 46.
+// Вторая строка привязана ко времени: именно отношение ко «сейчас» делает
+// такую сводку живой, а не ещё одним набором чисел.
 
 function glanceTimeLine() {
   // 1) ближайший старт, если записан — это самое живое, что есть
@@ -38,50 +41,75 @@ function glanceTimeLine() {
   return `с последней поездки — <b>${years} ${years === 1 ? 'год' : years < 5 ? 'года' : 'лет'}</b> · ${where}`;
 }
 
+// Общие числа и строка о времени меняются только с данными — считаем раз на версию
+// данных, а не на каждом шаге ленты лет. Страны — общее определение (записи-страны
+// плюс дом, src/lib/countries.js); города — вместе с остановками маршрутов, как в
+// статистике: иначе под одним словом «городов» стояли бы два разных числа.
+let glanceTotalsCache = null;
+function glanceTotals() {
+  const c = glanceTotalsCache;
+  if (c && c.v === dataVersion && c.list === allEntries && c.n === allEntries.length) return c;
+  const visited = allEntries.filter(e => e.status !== 'wishlist');
+  glanceTotalsCache = {
+    v: dataVersion,
+    list: allEntries,
+    n: allEntries.length,
+    visited: visited.length,
+    countries: visited.length ? visitedCountries().size : 0,
+    cities: distinctCityKeys(getAllCityVisits(visited)).size,
+    noteHtml: visited.length ? glanceTimeLine() : ''
+  };
+  return glanceTotalsCache;
+}
+
+const glanceSep = sep => `<span class="glance-sep" aria-hidden="true">${sep}</span>`;
+let glanceDrawn = { fullHtml: null, compactHtml: null };
 function renderGlance() {
   const bar = document.getElementById('glanceBar');
   if (!bar) return;
-  const visited = allEntries.filter(e => e.status !== 'wishlist');
-  if (visited.length === 0) {
+  const card = document.getElementById('mapGlance');
+  const T = glanceTotals();
+  if (T.visited === 0) {
     bar.innerHTML = '';
-    const card = document.getElementById('mapGlance');
+    glanceDrawn = { fullHtml: null, compactHtml: null };
     if (card) card.style.display = 'none';
     return;
   }
-
-  // Считаем ровно так же, как блок статистики ниже: города включают остановки
-  // маршрутов, иначе под одним словом «городов» стояли бы два разных числа.
-  // Страны — общее определение (записи-страны плюс дом, src/lib/countries.js).
-  const countries = visitedCountries();
-  const cities = distinctCityKeys(getAllCityVisits(visited));
-  const pct = Math.round((countries.size / COUNTRY_LIST.length) * 100);
-
-  const nums = [];
-  if (countries.size) nums.push(`<span class="glance-num">${countries.size}<small>${countWord(countries.size, 'country')}</small></span>`);
-  if (cities.size) nums.push(`<span class="glance-num">${cities.size}<small>${countWord(cities.size, 'city')}</small></span>`);
-  if (countries.size) nums.push(`<span class="glance-num" title="доля стран и территорий из справочника">${pct}%<small>стран мира</small></span>`);
-
-  const note = glanceTimeLine();
-  bar.innerHTML = `<div class="glance-nums">${nums.join('<span class="glance-sep">·</span>')}</div>` + (note ? `<div class="glance-note">${note}</div>` : '');
+  const view = mapViewNow();
+  const parts = mapViewParts(view, T, COUNTRY_LIST.length);
+  const fullHtml =
+    `<div class="glance-nums">${parts
+      .map(
+        p =>
+          `<span class="glance-num"${p.title ? ` title="${escapeAttr(p.title)}"` : ''}>${escapeHtml(p.n)}<small>${escapeHtml(p.word)}</small>${p.of ? `<small class="glance-of">${escapeHtml(p.of)}</small>` : ''}</span>`
+      )
+      .join(glanceSep('·'))}</div>` + (T.noteHtml ? `<div class="glance-note">${T.noteHtml}</div>` : '');
+  // каждое число со словом — неразрывно; стрелка — внутри последней части, чтобы
+  // не уезжать одной на вторую строку
+  const chevHtml = ' <span class="mg-chev" aria-hidden="true">▸</span>';
+  const compactHtml = parts
+    .map(
+      (p, i) =>
+        `<span class="mg-part"><b>${escapeHtml(p.n)}</b>${escapeHtml(p.word)}${p.of ? ` <span class="mg-of">${escapeHtml(p.of)}</span>` : ''}${i === parts.length - 1 ? chevHtml : ''}</span>`
+    )
+    .join(glanceSep(' · '));
+  // перерисовка — только если числа изменились: при ▶ большинство подшагов их не меняет
+  if (fullHtml === glanceDrawn.fullHtml && compactHtml === glanceDrawn.compactHtml) return;
+  glanceDrawn = { fullHtml, compactHtml };
+  bar.innerHTML = fullHtml;
   // то же — карточкой на карте (в боковой панели полоса больше не показывается)
-  const card = document.getElementById('mapGlance');
   if (card) {
     card.style.display = '';
-    document.getElementById('mapGlanceFull').innerHTML = '<span class="mg-chev" aria-hidden="true">▾</span>' + bar.innerHTML;
-    const parts = [];
-    if (countries.size) parts.push(`<b>${countries.size}</b>${countWord(countries.size, 'country')}`);
-    if (cities.size) parts.push(`<b>${cities.size}</b>${countWord(cities.size, 'city')}`);
-    if (countries.size) parts.push(`<b>${pct}%</b>стран мира`);
-    // каждое число со словом — неразрывно, стрелка держится за последнее слово
-    document.getElementById('mapGlanceCompact').innerHTML =
-      parts.map(p => `<span class="mg-part">${p}</span>`).join(' · ') + ' <span class="mg-chev" aria-hidden="true">▸</span>';
+    document.getElementById('mapGlanceFull').innerHTML = '<span class="mg-chev" aria-hidden="true">▾</span>' + fullHtml;
+    document.getElementById('mapGlanceCompact').innerHTML = compactHtml;
   }
 }
 
 function updateStats() {
-  // Считаем как сводка под шапкой: уникальные страны и города (с остановками
-  // маршрутов), без планов. Раньше здесь было число записей — «Стран 63»
-  // рядом с «37 стран» в сводке.
+  // Счётчики шапки — всегда весь архив, без ленты и фильтров (подпись «Всего»,
+  // v3.24): сводка на карте рядом показывает то, что видно сейчас. Считаем как
+  // сводка без фильтров: уникальные страны и города (с остановками маршрутов),
+  // без планов. Раньше здесь было число записей — «Стран 63» рядом с «37 стран».
   const visited = allEntries.filter(e => e.status !== 'wishlist');
   const countries = visitedCountries().size;
   const cities = distinctCityKeys(getAllCityVisits(visited)).size;

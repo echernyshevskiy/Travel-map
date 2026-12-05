@@ -17,7 +17,7 @@ function tripsViewMetaChanged() {
 function tripsList() {
   const key = tripsViewKey();
   if (tripsView.key !== key) {
-    tripsView.list = buildTripList(allEntries, tripMeta, visited => visitedCountriesIn(visited).size);
+    tripsView.list = buildTripList(allEntries, tripMeta, visited => placeCountryKeys(visited).size); // страны мест поездки — как на её странице (v3.24)
     tripsView.key = key;
   }
   return tripsView.list;
