@@ -37,7 +37,7 @@ function updateFilteredStats(precomputedVisible) {
   };
 
   // Страны — общее определение (src/lib/countries.js). Без фильтров — то же число,
-  // что в шапке; с фильтрами дом засчитывается, только если среди отобранного есть
+  // что в сводке на карте; с фильтрами дом засчитывается, только если среди отобранного есть
   // место в домашней стране (иначе фильтр «Грузия» дал бы две страны).
   const countryKeys = anyFilterActive() ? visitedCountriesIn(visited) : visitedCountries();
   const cityVisits = getAllCityVisits(visited);
@@ -79,7 +79,8 @@ function updateFilteredStats(precomputedVisible) {
   document.getElementById('statCyclingF').textContent = cycling;
   document.getElementById('statRoadtripF').textContent = roadtrip;
   document.getElementById('statElevationF').textContent = `${Math.round(totalElevation).toLocaleString('ru-RU')} м`;
-  // ведущее число блока «Маршруты» (v3.21) — как «Всего км» в шапке, но с учётом фильтров
+  // ведущее число блока «Маршруты» (v3.21): километры по земле, с учётом фильтров;
+  // перелёты — отдельно. С v3.28 это единственное место с общими километрами
   const routeKm = document.getElementById('statRouteKmF');
   if (routeKm) routeKm.textContent = Math.round(routes.reduce((s, r) => s + (r.distanceKm || 0), 0)).toLocaleString('ru-RU');
   document.getElementById('statLongestF').textContent = longest ? `${longest.name} · ${formatKm(longest.distanceKm)}` : '—';
@@ -228,7 +229,7 @@ function renderNewCountriesChart() {
   const full = [];
   for (let y = years[0]; y <= years[years.length - 1]; y++) full.push(y);
   const max = maxOf(full.map(y => counts[y] || 0));
-  // дом в счёте стран с самого начала (v3.16): «всего к концу года» — как в шапке
+  // дом в счёте стран с самого начала (v3.16): «всего к концу года» — как в сводке
   const all = visitedCountries();
   let running = all.has(HOME_COUNTRY_KEY) && firstYear[HOME_COUNTRY_KEY] === undefined ? 1 : 0;
   container.innerHTML = full

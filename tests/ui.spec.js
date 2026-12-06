@@ -2,14 +2,13 @@
 const { test, expect } = require('@playwright/test');
 const { openApp } = require('./helpers');
 
-test('цифры в шапке совпадают со сводкой (уникальные места, без планов)', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone', 'на телефоне шапки с цифрами нет');
+test('«Статистика» совпадает со сводкой (уникальные места, без планов)', async ({ page }) => {
   await openApp(page);
   // 3 страны: Грузия, Армения и дом (v3.16; Япония в планах не считается, Франция
   // и США — только города); города: Тбилиси, Казань, Сочи, два разных Парижа,
-  // Москва, Тверь, Петербург = 8
-  await expect(page.locator('#statCountries')).toHaveText('3');
-  await expect(page.locator('#statCities')).toHaveText('8');
+  // Москва, Тверь, Петербург = 8. Счётчиков в шапке с v3.28 нет — только сводка и «Статистика»
+  await expect(page.locator('#statCountriesF')).toHaveText('3');
+  await expect(page.locator('#statCitiesF')).toHaveText('8');
   await expect(page.locator('#mapGlanceFull')).toContainText('8');
 });
 

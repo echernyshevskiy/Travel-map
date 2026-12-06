@@ -289,10 +289,9 @@ header h1 span {
   text-transform: none;
   letter-spacing: 0;
 }
-/* Пустая карта на компьютере (v3.11): нулям в шапке и кнопкам, которым нечего
-   показать, не место рядом с первым шагом. Остаются «Итоги» и «Импорт». На
-   телефоне эти кнопки живут во вкладке «Ещё», а не в шапке, — их это не трогает. */
-body.map-empty header .stats,
+/* Пустая карта на компьютере (v3.11): кнопкам, которым нечего показать, не место
+   рядом с первым шагом. Остаются «Итоги» и «Импорт». На телефоне эти кнопки
+   живут во вкладке «Ещё», а не в шапке, — их это не трогает. */
 body.map-empty header #openTableBtn,
 body.map-empty header #openGalleryBtn,
 body.map-empty header #openQuizBtn,
@@ -347,25 +346,6 @@ body.mnav[data-mclosing='filters']:not(.mtab-open) #sidebar > .filter-apply {
 }
 body.mnav .filter-apply .save-btn {
   margin-top: 0;
-}
-.stats {
-  display: flex;
-  gap: 18px;
-  font-family: var(--font-figures);
-  font-size: var(--fs-2);
-  color: var(--text-dim);
-}
-.stats b {
-  color: var(--text);
-  font-weight: 700;
-}
-/* «Всего:» — счётчики шапки не следуют за лентой и фильтрами, в отличие от сводки на карте */
-.stats .stats-scope {
-  margin-right: -8px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-size: var(--fs-1);
-  align-self: center;
 }
 .layout {
   flex: 1;
@@ -1019,6 +999,74 @@ textarea {
   stroke-width: 3;
   stroke-linecap: butt;
   stroke-dasharray: 8 5;
+}
+/* Строка «Перелёт» — переключатель «показывать перелёты на карте» (v3.28). Выглядит
+   строкой легенды; что её можно нажать, говорит самолёт ржавым пером справа.
+   Выключено — образец бледнеет и перечёркнут, у самолёта косая черта, подпись
+   зачёркнута. Высота — 24 px мышью, 44 px пальцем. */
+.lg-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  /* поле 2 px под подсветку — за счёт отрицательного отступа: образец и подпись
+     стоят ровно под соседними строками */
+  width: calc(100% + 4px);
+  min-height: 24px;
+  margin: -2px -2px;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* наведение — только мышью: на телефоне подсветка «залипала» после касания */
+@media (hover: hover) {
+  .lg-toggle:hover {
+    background: var(--panel-raised);
+  }
+}
+.lg-toggle:active {
+  transform: translateY(1px);
+}
+.lg-plane {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--amber-ink);
+}
+.lg-off-strike {
+  display: none;
+  fill: none;
+  stroke: var(--amber-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.lg-toggle[aria-pressed='false'] .lg-off-strike {
+  display: inline;
+}
+.lg-toggle[aria-pressed='false'] .lg-flight {
+  opacity: 0.35;
+}
+.lg-toggle[aria-pressed='false'] .lg-plane path:not(.lg-off-strike) {
+  opacity: 0.45;
+}
+.lg-toggle[aria-pressed='false'] > span {
+  text-decoration: line-through;
+  text-decoration-color: var(--amber-ink);
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .lg-toggle {
+    min-height: 44px;
+    margin: -6px -2px;
+  }
+  .lg-plane {
+    width: 18px;
+    height: 18px;
+  }
 }
 .lg-plan {
   fill: none;
@@ -6242,9 +6290,6 @@ body.tl-foldable.tl-folded .tl-open-btn {
   #mapWrap {
     flex: 1;
   }
-  .stats {
-    display: none;
-  }
   .timeline-bar {
     left: 8px;
     right: 8px;
@@ -6389,9 +6434,6 @@ body.tl-foldable.tl-folded .tl-open-btn {
   }
   :where(body:not(.mnav)) .section {
     padding: 9px 12px;
-  }
-  :where(body:not(.mnav)) .stats {
-    display: none;
   }
   :where(body:not(.mnav)) #scrollTopBtn {
     position: absolute;
@@ -6972,9 +7014,6 @@ body.mnav #moreActionsSlot .header-actions {
   row-gap: 0;
   width: 100%;
   overflow: visible;
-}
-body.mnav #moreActionsSlot .stats {
-  display: none;
 }
 body.mnav #moreActionsSlot .header-menu-wrap {
   display: contents;
@@ -8293,9 +8332,8 @@ body.stabs.stab-list #sidebar::after {
   }
 }
 
-/* Планшет и маленький ноутбук: панель 340 px остаётся, а правая часть шапки
-     складывается в строки — сверху счётчики, под ними кнопки разделов,
-     прижатые вправо и при нехватке места переносящиеся. */
+/* Планшет и маленький ноутбук: панель 340 px остаётся, а кнопки разделов в
+     правой части шапки прижаты вправо и при нехватке места переносятся. */
 @media (min-width: 769px) and (max-width: 1279px) {
   header {
     gap: 20px;
@@ -8309,10 +8347,6 @@ body.stabs.stab-list #sidebar::after {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-  }
-  .header-actions > .stats {
-    flex-basis: 100%;
-    justify-content: flex-end;
   }
   .header-btn {
     padding-left: 11px;

@@ -355,6 +355,14 @@ map.getPane('routePane').style.zIndex = 420;
 const routeRenderer = L.canvas({ pane: 'routePane', tolerance: 8, padding: 0.3 });
 // Остановки маршрутов — точками на карте (если у города нет своей отметки)
 const routeStopsLayer = L.layerGroup().addTo(map);
+// Перелёты — своей группой (v3.28): переключатель «Перелёт» в легенде убирает её
+// с карты и возвращает целиком, ничего не перестраивая. Точки концов перелётов
+// (аэропорты) — в ней же. Выбор запоминается; по умолчанию перелёты видны.
+const FLIGHTS_SHOWN_KEY = 'travel-map-flights-shown';
+let flightsShown = prefGet(FLIGHTS_SHOWN_KEY) !== '0';
+const flightsLayer = L.layerGroup();
+const flightStopsLayer = L.layerGroup().addTo(flightsLayer);
+if (flightsShown) flightsLayer.addTo(map);
 let currentType = 'city'; // новая запись по умолчанию — город (чаще всего добавляют его)
 
 let placingCity = false;

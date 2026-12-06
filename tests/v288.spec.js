@@ -81,7 +81,6 @@ test.describe('журнал перелётов', () => {
     await page.click('#stab-stats');
     const r = await page.evaluate(() => {
       updateFilteredStats();
-      updateStats();
       return {
         rows: !document.getElementById('flightStatsRows').hidden,
         flights: document.getElementById('statFlightsF').textContent,
@@ -90,7 +89,7 @@ test.describe('журнал перелётов', () => {
         longestFlight: document.getElementById('statLongestFlightF').textContent,
         top: document.getElementById('statTopFlightF').textContent,
         longest: document.getElementById('statLongestF').textContent,
-        glanceKm: document.getElementById('statKm').textContent
+        groundKm: document.getElementById('statRouteKmF').textContent.replace(/s/g, '')
       };
     });
     expect(r.rows).toBe(true);
@@ -99,9 +98,10 @@ test.describe('журнал перелётов', () => {
     expect(r.airports).toBe('3');
     expect(r.longestFlight).toContain('SVO — NRT');
     expect(r.top).toBe('SVO ↔ TBS · 2 раз');
-    // самый длинный маршрут и километры на карте — без перелётов
+    // самый длинный маршрут и километры по маршрутам — без перелётов
+    // (счётчиков в шапке с v3.28 нет — километры только в «Статистике»)
     expect(r.longest).toContain(longestGround);
-    expect(Number(r.glanceKm)).toBe(Math.round(groundKm));
+    expect(Number(r.groundKm)).toBe(Math.round(groundKm));
     await expectNoErrors(errors);
   });
 

@@ -77,7 +77,7 @@ test('фильтры: раскрыт только год, выбранное —
 test('пустая карта на компьютере: без нулей и пустых кнопок, подсказка ведёт к форме', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'шапка с кнопками — на компьютере');
   const { errors } = await openApp(page, { entries: [], races: [] });
-  for (const sel of ['header .stats', '#openTableBtn', '#openGalleryBtn', '#openQuizBtn', '#openDiagnosticsBtn']) await expect(page.locator(sel)).toBeHidden();
+  for (const sel of ['#openTableBtn', '#openGalleryBtn', '#openQuizBtn', '#openDiagnosticsBtn']) await expect(page.locator(sel)).toBeHidden();
   for (const sel of ['#openSummaryMenu', '#openPhotoImportBtn']) await expect(page.locator(sel)).toBeVisible();
   // форма добавления уже открыта слева — вместо второй кнопки строка со стрелкой
   await expect(page.locator('#mapWelcome')).toBeVisible();
@@ -93,6 +93,6 @@ test('пустая карта на компьютере: без нулей и п
 test('с отметками шапка компьютера — как раньше', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'шапка с кнопками — на компьютере');
   const { errors } = await openApp(page);
-  for (const sel of ['header .stats', '#openTableBtn', '#openGalleryBtn', '#openQuizBtn', '#openDiagnosticsBtn']) await expect(page.locator(sel)).toBeVisible();
+  for (const sel of ['#openTableBtn', '#openGalleryBtn', '#openQuizBtn', '#openDiagnosticsBtn']) await expect(page.locator(sel)).toBeVisible();
   await expectNoErrors(errors);
 });

@@ -261,3 +261,49 @@ function renderFlightStats(visited) {
     : '—';
   document.getElementById('statTopFlightF').textContent = s.top ? `${s.top.pair} · ${s.top.n} раз` : '—';
 }
+
+// ---------- показывать перелёты на карте (v3.28) ----------
+// Дуги перелётов иным загромождают карту. Строка «Перелёт» в легенде — переключатель.
+// Это только вид: сводка, список, фильтры, «Статистика», паспорт и числа поездок
+// считают перелёты как раньше; мини-карта «Истории» рисует перелёты поездки всегда.
+// Группа перелётов убирается и возвращается целиком: другие слои не перестраиваются,
+// архив заново не перебирается. Пока перелёты скрыты, лента лет и ▶ их не трогают —
+// их линий нет на карте — и не ставят точек их концов.
+function setFlightsShown(on) {
+  on = !!on;
+  if (on === flightsShown) return;
+  flightsShown = on;
+  prefSet(FLIGHTS_SHOWN_KEY, on ? '1' : '0');
+  if (on) {
+    map.addLayer(flightsLayer);
+    // пока группа была скрыта, лента лет её не перекрашивала — приводим к нынешнему положению
+    const shown = [];
+    flightsLayer.eachLayer(l => {
+      const e = l.__entry;
+      if (!e) return; // группа точек концов
+      const included = timelineIncludes(e);
+      setTimelineStyle(e, l, included);
+      if (included) shown.push(e);
+    });
+    try {
+      if (shown.length) routeStopsAdd(shown);
+    } catch (err) {
+      logError('остановки маршрутов', err);
+    }
+  } else map.removeLayer(flightsLayer);
+  syncFlightsToggle();
+  // на шаре — то же (он рисует из своих данных, перестраивать их не нужно)
+  if (globe.active) globeRedraw();
+}
+function syncFlightsToggle() {
+  const b = document.getElementById('legendFlightsToggle');
+  if (!b) return;
+  b.setAttribute('aria-pressed', String(flightsShown));
+  b.title = flightsShown ? 'Скрыть перелёты с карты' : 'Показать перелёты на карте';
+}
+(function setupFlightsToggle() {
+  const b = document.getElementById('legendFlightsToggle');
+  if (!b) return;
+  syncFlightsToggle();
+  b.addEventListener('click', () => setFlightsShown(!flightsShown));
+})();

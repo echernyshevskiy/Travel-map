@@ -276,6 +276,7 @@ function globeBuildData() {
         entry: e,
         color: e.color || DEFAULT_COLOR.route,
         dashed: !!e.isEstimated || isFlight(e),
+        flight: isFlight(e), // скрывается переключателем «Перелёт» в легенде (v3.28)
         coarse: fine.coarse,
         fine,
         prep: globePrep(fine)
@@ -480,6 +481,7 @@ function globeDraw() {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   d.routes.forEach(r => {
+    if (r.flight && !flightsShown) return;
     if (!globeSees(r.prep, center, view)) return;
     ctx.beginPath();
     draw(r.prep, moving ? r.coarse : r.fine);
@@ -1059,7 +1061,7 @@ function globeHit(x, y) {
   // маршрут — расстояние до отрезков прорежённой линии на видимой стороне
   bestD = 10;
   d.routes.forEach(rt =>
-    rt.coarse.coordinates.forEach(seg => {
+    (rt.flight && !flightsShown ? [] : rt.coarse.coordinates).forEach(seg => {
       let prev = null;
       seg.forEach(c => {
         const vis = globeAngle(c, center) < Math.PI / 2;

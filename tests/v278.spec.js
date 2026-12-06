@@ -104,10 +104,17 @@ test.describe('B9: точечное обновление после правки
   test('замер: сохранение правки на большом архиве (CPU ×4) — быстрее 150 мс', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'замер — на одной раскладке');
     await openApp(page, { entries: data.entries, races: data.races, tripMeta: data.tripMeta });
+    // запуск закончен целиком: статистика после правки считается сразу, а не откладывается,
+    // как в первые секунды, — каждый замер проходит один и тот же, полный путь
+    await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    // Медиана девяти сохранений с паузами (v3.28; было пять). На занятой машине
+    // соседние замеры гуляют от 80 до 190 мс, и медиана пяти иногда переходила 150
+    // без причины в коде — и на main тоже. Медиана девяти не замечает пары выбросов,
+    // а настоящее замедление сдвигает все сохранения — и её вместе с ними. Бюджет прежний.
     const times = [];
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 9; k++) {
       times.push(
         await page.evaluate(k => {
           allEntries[10 + k].notes = 'замер ' + k;
@@ -118,9 +125,11 @@ test.describe('B9: точечное обновление после правки
       );
       await page.waitForTimeout(300);
     }
-    times.sort((a, b) => a - b);
-    const median = times[2];
-    test.info().annotations.push({ type: 'замер', description: `правка заметки: ${Math.round(median)} мс (бюджет 150; до v2.78 — 170–280)` });
-    expect(median).toBeLessThan(150);
+    const median = times.slice().sort((a, b) => a - b)[4];
+    test.info().annotations.push({
+      type: 'замер',
+      description: `правка заметки: медиана ${Math.round(median)} мс из 9 (${times.map(Math.round).join(', ')}; бюджет 150; до v2.78 — 170–280)`
+    });
+    expect(median, `медиана ${Math.round(median)} мс (${times.map(Math.round).join(', ')})`).toBeLessThan(150);
   });
 });

@@ -73,8 +73,12 @@ test('статистика: четыре блока, в каждом одно в
   ]) {
     await expect(page.locator('#mnavStatsSection .stat-note', { hasText: re })).toBeVisible();
   }
-  // километры маршрутов без фильтров — как «Всего км» в шапке (перелёт не в счёт)
-  const km = await page.evaluate(() => [document.getElementById('statRouteKmF').textContent.replace(/\s/g, ''), document.getElementById('statKm').textContent]);
+  // километры маршрутов без фильтров — все наземные маршруты, перелёт не в счёт
+  // (так же считал «Всего км» в шапке до v3.28)
+  const km = await page.evaluate(() => [
+    document.getElementById('statRouteKmF').textContent.replace(/\s/g, ''),
+    String(Math.round(allEntries.filter(e => e.type === 'route' && e.status !== 'wishlist' && !isFlight(e)).reduce((s, r) => s + (r.distanceKm || 0), 0)))
+  ]);
   expect(km[0]).toBe(km[1]);
   await expect(page.locator('#statFlightsF')).toHaveText('1');
   await expect(page.locator('body')).not.toContainText('Накопительно');
