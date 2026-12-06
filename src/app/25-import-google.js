@@ -739,11 +739,17 @@ document.getElementById('editWaypointSearch').addEventListener('keydown', e => {
   searchEditWaypoint(q, true);
 });
 
-// выпадающее меню «Итоги»
-(function setupSummaryMenu() {
-  const btn = document.getElementById('openSummaryMenu');
-  const menu = document.getElementById('summaryMenu');
-  if (!btn || !menu) return;
+// выпадающие меню шапки: «Итоги», «Фото и игры», «Данные» (v3.32 — три вместо одного;
+// на телефоне их пункты стоят прямо в «Ещё», и меню не открываются)
+const headerMenus = [];
+function closeHeaderMenus(except) {
+  headerMenus.forEach(m => {
+    if (m !== except) m.close();
+  });
+}
+document.querySelectorAll('.header-menu-btn').forEach(btn => {
+  const menu = document.getElementById(btn.getAttribute('aria-controls'));
+  if (!menu) return;
   let backdrop = null;
   const removeBackdrop = () => {
     if (backdrop) {
@@ -752,11 +758,13 @@ document.getElementById('editWaypointSearch').addEventListener('keydown', e => {
     }
   };
   const close = () => {
+    if (menu.style.display === 'none') return;
     menu.style.display = 'none';
     btn.setAttribute('aria-expanded', 'false');
     removeBackdrop();
   };
   const open = () => {
+    closeHeaderMenus(entry);
     menu.style.display = 'block';
     btn.setAttribute('aria-expanded', 'true');
     // на телефоне меню показывается снизу экрана — затемнение делает понятным,
@@ -769,17 +777,20 @@ document.getElementById('editWaypointSearch').addEventListener('keydown', e => {
       document.body.appendChild(backdrop);
     }
   };
+  const entry = { close };
+  headerMenus.push(entry);
   btn.addEventListener('click', e => {
     e.stopPropagation();
     if (menu.style.display === 'none') open();
     else close();
   });
-  // пункт выбран или клик мимо — закрываем
+  // пункт выбран — закрываем
   menu.addEventListener('click', close);
-  document.addEventListener('click', e => {
-    if (!menu.contains(e.target) && e.target !== btn) close();
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') close();
-  });
-})();
+});
+// клик мимо или Escape — закрываем все
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('.header-menu')) closeHeaderMenus(null);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeHeaderMenus(null);
+});

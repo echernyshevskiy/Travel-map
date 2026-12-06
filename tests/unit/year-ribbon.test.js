@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ribbonYears, yearStepAt, yearSteps, ribbonCaption } from '../../src/lib/year-ribbon.js';
+import { ribbonYears, yearStepAt, yearSteps, ribbonCaption, yearChartTicks } from '../../src/lib/year-ribbon.js';
 
 const e = (year, extra = {}) => ({ type: 'city', name: 'x', year, status: 'visited', ...extra });
 
@@ -67,5 +67,29 @@ describe('ribbonCaption — подпись над ползунком', () => {
     expect(ribbonCaption({ year: 2015, mode: 'single', countries: 3 })).toBe('Только 2015 · 3 страны');
     expect(ribbonCaption({ year: 2015, mode: 'single', countries: 1 })).toBe('Только 2015 · 1 страна');
     expect(ribbonCaption({ year: 2015, mode: 'cumulative', countries: 0 })).toBe('К 2015 году · 0 стран');
+  });
+});
+
+describe('подписи лет под графиками (v3.32)', () => {
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  it('до 16 лет подписан каждый год', () => {
+    expect(yearChartTicks(range(2010, 2025)).every(Boolean)).toBe(true);
+    expect(yearChartTicks([2019])).toEqual([true]);
+    expect(yearChartTicks([])).toEqual([]);
+  });
+  it('больше — кратные пяти и края ряда, если рядом нет подписи', () => {
+    const ys = range(2001, 2026);
+    const t = yearChartTicks(ys);
+    expect(ys.filter((y, i) => t[i])).toEqual([2001, 2005, 2010, 2015, 2020, 2025]);
+  });
+  it('край рядом с кратным пяти не подписан — подписи не слипаются', () => {
+    const ys = range(1999, 2021);
+    const t = yearChartTicks(ys);
+    expect(ys.filter((y, i) => t[i])).toEqual([2000, 2005, 2010, 2015, 2020]);
+  });
+  it('годы с пропусками (график «По годам») — тоже по значению года', () => {
+    const ys = [1990, 1993, 1995, 1996, 1998, 2001, 2002, 2003, 2004, 2006, 2008, 2010, 2011, 2013, 2015, 2017, 2019, 2021];
+    const t = yearChartTicks(ys);
+    expect(ys.filter((y, i) => t[i])).toEqual([1990, 1995, 2010, 2015, 2021]);
   });
 });

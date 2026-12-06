@@ -75,8 +75,6 @@ const pluralContinents = n => {
   return h >= 11 && h <= 14 ? 'континентов' : t === 1 ? 'континент' : t >= 2 && t <= 4 ? 'континента' : 'континентов';
 };
 document.getElementById('openTravelerBtn').addEventListener('click', () => {
-  const menu = document.getElementById('summaryMenu');
-  if (menu) menu.style.display = 'none';
   renderTraveler();
   document.getElementById('travelerModal').style.display = 'flex';
 });

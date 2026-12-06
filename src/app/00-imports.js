@@ -110,7 +110,7 @@ import { stampKeys, newStamps, stampWording } from '../lib/stamp.js';
 import { visitedCountryKeys, placeCountryKeys, countryAskFor, countryAccusative, countryKeyByName } from '../lib/countries.js';
 import { createMapViewTally, mapViewParts } from '../lib/map-view.js';
 import { quizGapNote } from '../lib/count-notes.js';
-import { ribbonYears, yearStepAt, yearSteps, ribbonCaption } from '../lib/year-ribbon.js';
+import { ribbonYears, yearStepAt, yearSteps, ribbonCaption, yearChartTicks, YEAR_TICKS_ALL } from '../lib/year-ribbon.js';
 import { storyReadingLine, nearestCard } from '../lib/story-focus.js';
 import { buildTripList, tripMetaLine, filterTrips, placesWord, TRIP_SEARCH_FROM } from '../lib/trips.js';
 import { OFM_ORIGIN, vectorStyleUrl, russifyStyle, vectorTileKey, planDownload, tilesOf } from '../lib/vector-map.js';

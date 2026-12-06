@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.31
+  Версия: v3.32
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -109,35 +109,48 @@ window.addEventListener('unhandledrejection', function(e){
   <div class="header-actions">
     <!-- Счётчиков «Всего: стран, городов…» в шапке больше нет (v3.28): сводка на карте показывает
          то, что видно, вместе с итогом («25 стран из 46»); маршруты и километры — в «Статистике» -->
-    <!-- Подзаголовки видны только во вкладке «Ещё» на телефоне; порядок кнопок там задаёт CSS.
+    <!-- Подзаголовки видны только во вкладке «Ещё» на телефоне; порядок там задаёт CSS.
          Три группы по смыслу — «Итоги», «Фото и игры», «Данные», в самом низу свёрнутые «Настройки». -->
     <p class="section-title more-group-title" id="moreGroupSummary" role="heading" aria-level="3">Итоги</p>
     <p class="section-title more-group-title" id="moreGroupMedia" role="heading" aria-level="3">Фото и игры</p>
     <p class="section-title more-group-title" id="moreGroupData" role="heading" aria-level="3">Данные</p>
     <button type="button" class="more-data-toggle" id="moreDataToggle" aria-expanded="false">Настройки<span class="more-data-dot" id="moreDataDot" hidden><span class="sr-only">— есть что проверить</span></span></button>
-    <!-- «Статистика» в «Ещё» на телефоне (v3.27): тот же вид, что «Список» → «Статистика»; на компьютере — вкладка панели -->
-    <button id="openStatsBtn" class="header-btn" type="button">Статистика</button>
-    <button id="openTableBtn" class="header-btn">Таблица отметок</button>
-    <div class="header-menu-wrap">
-      <button id="openSummaryMenu" class="header-btn" aria-haspopup="true" aria-expanded="false">Итоги ▾</button>
+    <!-- Одни и те же три группы на компьютере и телефоне (v3.32): на компьютере — три выпадающих
+         меню шапки, на телефоне — те же пункты строками под подзаголовками в «Ещё». Порядок пунктов
+         в разметке — порядок в обоих местах. -->
+    <div class="header-menu-wrap" id="summaryMenuWrap">
+      <button type="button" id="openSummaryMenu" class="header-btn header-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="summaryMenu">Итоги ▾</button>
       <div class="header-menu" id="summaryMenu" style="display:none;">
-        <button id="openPassportBtn" class="header-menu-item">Паспорт</button>
-        <button id="openRecapBtn" class="header-menu-item">Год в путешествиях</button>
-        <button id="openCalendarBtn" class="header-menu-item">Календарь</button>
-        <button id="openMilestonesBtn" class="header-menu-item">Вехи</button>
-        <button id="openTravelerBtn" class="header-menu-item">Тип путешественника</button>
-        <button id="openDiaryBtn" class="header-menu-item">Дневник</button>
-        <button id="openCollectionsBtn" class="header-menu-item">Коллекции</button>
-        <button id="exportSnapshotBtn" class="header-menu-item">Картинка для сторис</button>
-        <button id="openCompareBtn" class="header-menu-item">Год к году</button>
-        <button id="openChangelogBtn" class="header-menu-item">Журнал изменений</button>
+        <!-- «Статистика» — только в «Ещё» на телефоне (v3.27): тот же вид, что «Список» → «Статистика»; на компьютере — вкладка панели -->
+        <button type="button" id="openStatsBtn" class="header-menu-item">Статистика</button>
+        <button type="button" id="openPassportBtn" class="header-menu-item">Паспорт</button>
+        <button type="button" id="openRecapBtn" class="header-menu-item">Год в путешествиях</button>
+        <button type="button" id="openCompareBtn" class="header-menu-item">Год к году</button>
+        <button type="button" id="openCalendarBtn" class="header-menu-item">Календарь</button>
+        <button type="button" id="openMilestonesBtn" class="header-menu-item">Вехи</button>
+        <button type="button" id="openCollectionsBtn" class="header-menu-item">Коллекции</button>
+        <button type="button" id="openTravelerBtn" class="header-menu-item">Тип путешественника</button>
       </div>
     </div>
-    <button id="openRunningBtn" class="header-btn" style="display:none;">Бег</button>
-    <button id="openGalleryBtn" class="header-btn">Фотогалерея</button>
-    <button id="openQuizBtn" class="header-btn">Квиз</button>
-    <button id="openDiagnosticsBtn" class="header-btn">Проверка данных</button>
-    <button id="openPhotoImportBtn" class="header-btn">Импорт</button>
+    <div class="header-menu-wrap" id="mediaMenuWrap">
+      <button type="button" id="openMediaMenu" class="header-btn header-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="mediaMenu">Фото и игры ▾</button>
+      <div class="header-menu" id="mediaMenu" style="display:none;">
+        <button type="button" id="openGalleryBtn" class="header-menu-item">Фотогалерея</button>
+        <button type="button" id="openDiaryBtn" class="header-menu-item">Дневник</button>
+        <button type="button" id="exportSnapshotBtn" class="header-menu-item">Картинка для сторис</button>
+        <button type="button" id="openQuizBtn" class="header-menu-item">Квиз</button>
+        <button type="button" id="openRunningBtn" class="header-menu-item" style="display:none;">Бег</button>
+      </div>
+    </div>
+    <div class="header-menu-wrap" id="dataMenuWrap">
+      <button type="button" id="openDataMenu" class="header-btn header-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="dataMenu">Данные ▾</button>
+      <div class="header-menu" id="dataMenu" style="display:none;">
+        <button type="button" id="openPhotoImportBtn" class="header-menu-item">Импорт</button>
+        <button type="button" id="openTableBtn" class="header-menu-item">Таблица отметок</button>
+        <button type="button" id="openDiagnosticsBtn" class="header-menu-item">Проверка данных</button>
+        <button type="button" id="openChangelogBtn" class="header-menu-item">Журнал изменений</button>
+      </div>
+    </div>
     <!-- тема (v3.31): была кнопкой 🌙 на карте — теперь в «Ещё» (на компьютере это шапка — значок без подписи).
          Подпись называет, куда переключит, как «Глобус» ↔ «Карта»; значок и подпись ставит applyTheme -->
     <p class="section-title more-group-title" id="moreGroupLook" role="heading" aria-level="3">Оформление</p>
@@ -174,15 +187,17 @@ window.addEventListener('unhandledrejection', function(e){
 
     <div class="section" id="addEntrySection" data-mtab="add">
       <h2 class="sr-only">Добавить отметку</h2>
-      <label>Тип</label>
-      <div class="type-toggle" id="typeToggle">
+      <!-- переключатели — группы кнопок, названные своей подписью (v3.32): раньше подпись
+           «Статус» доставалась первому полю ниже — диктор читал «Статус, Страна» -->
+      <label id="typeLabel">Тип</label>
+      <div class="type-toggle" id="typeToggle" role="group" aria-labelledby="typeLabel">
         <button type="button" class="type-btn" aria-pressed="false" data-type="country">Страна</button>
         <button type="button" class="type-btn active" aria-pressed="true" data-type="city">Город</button>
         <button type="button" class="type-btn" aria-pressed="false" data-type="route">Маршрут</button>
       </div>
 
       <label id="statusLabel">Статус</label>
-      <div class="type-toggle" id="statusToggle">
+      <div class="type-toggle" id="statusToggle" role="group" aria-labelledby="statusLabel">
         <button type="button" class="type-btn active" aria-pressed="true" data-status="visited">Посещено</button>
         <button type="button" class="type-btn" aria-pressed="false" data-status="wishlist">Хочу посетить</button>
       </div>
@@ -275,8 +290,8 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
 
         <div id="routeSourceBlock">
-        <label>Источник маршрута</label>
-        <div class="type-toggle">
+        <label id="routeSourceLabel">Источник маршрута</label>
+        <div class="type-toggle" role="group" aria-labelledby="routeSourceLabel">
           <button type="button" class="type-btn active" aria-pressed="true" data-source="gpx">GPX-файл</button>
           <button type="button" class="type-btn" aria-pressed="false" data-source="cities">По городам</button>
         </div>
@@ -1043,7 +1058,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.31</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.32</span></p>
     </div>
   </div>
 </div>

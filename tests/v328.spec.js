@@ -94,7 +94,7 @@ test.describe('шапка без счётчиков «Всего»', () => {
         };
       });
       expect(r.scroll).toBeLessThanOrEqual(0);
-      expect(r.n).toBeGreaterThanOrEqual(5);
+      expect(r.n).toBe(4); // v3.32: «Итоги ▾», «Фото и игры ▾», «Данные ▾» и тема
       expect(r.inside).toBe(true);
       // на широком экране — одна строка кнопок; на узком — не больше двух (раньше сверху стояли счётчики)
       expect(r.rows).toBeLessThanOrEqual(w >= 1280 ? 1 : 2);

@@ -680,6 +680,15 @@ function drawDiagnosticsBadge(n, fresh) {
       'beforeend',
       `<span class="diag-badge is-quiet" title="Замечаний: ${n.toLocaleString('ru-RU')}, новых нет">${badgeCount(n) /* html-ok: badgeCount — цифры и «+» */}<span class="sr-only"> — новых нет</span></span>`
     );
+  // «Проверка данных» на компьютере — в меню «Данные ▾» (v3.32): то же число на кнопке
+  // меню, чтобы его было видно, не открывая меню (на телефоне меню нет — пункт на виду)
+  const menuBtn = document.getElementById('openDataMenu');
+  if (menuBtn) {
+    const old = menuBtn.querySelector('.diag-badge');
+    if (old) old.remove();
+    const b = btn.querySelector('.diag-badge');
+    if (b) menuBtn.appendChild(b.cloneNode(true));
+  }
   updateMoreDataDot();
 }
 

@@ -169,10 +169,12 @@ test('фокус возвращается после окон, шторки, к�
       await pressOn(page, close);
       expect((await focusInfo(page)).id, open).toBe('openSummaryMenu');
     }
+    // v3.32: квиз — в меню «Фото и игры ▾»; меню прячется — фокус на его кнопку
+    await pressOn(page, '#openMediaMenu');
     await pressOn(page, '#openQuizBtn');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
-    expect((await focusInfo(page)).id).toBe('openQuizBtn');
+    expect((await focusInfo(page)).id).toBe('openMediaMenu');
   } else {
     // шторка: крестик — фокус на нижнюю вкладку, которая её открыла
     await pressOn(page, '[data-mtab-btn="filters"]');

@@ -64,3 +64,22 @@ export function ribbonCaption({ year, mode, countries }) {
   if (!Number.isFinite(countries)) return head;
   return `${head} · ${countries} ${countWord(countries, 'country')}`;
 }
+
+// Подписи под столбиками графиков «По годам» и «Новых стран в год» (v3.32). При
+// многих годах подписи всех лет не помещаются в шторку телефона (375–412 px):
+// столбики становятся уже подписи «19» — и раньше график раздвигал шторку вбок.
+// До YEAR_TICKS_ALL лет подписан каждый год; больше — годы, кратные пяти, и края
+// ряда, если ближайшая подпись не ближе трёх столбиков (иначе «19» и «20» слипаются).
+export const YEAR_TICKS_ALL = 16;
+export function yearChartTicks(years) {
+  const n = (years || []).length;
+  if (n <= YEAR_TICKS_ALL) return years.map(() => true);
+  const on = years.map(y => Number(y) % 5 === 0);
+  const near = (i, dir) => {
+    for (let k = 1; k <= 2; k++) if (on[i + dir * k]) return true;
+    return false;
+  };
+  if (!on[0] && !near(0, 1)) on[0] = true;
+  if (!on[n - 1] && !near(n - 1, -1)) on[n - 1] = true;
+  return on;
+}

@@ -102,6 +102,7 @@ function setupAirportField(side) {
   };
   const pick = a => {
     flightPick[side] = a;
+    clearFormErrors();
     input.value = '';
     box.style.display = 'none';
     renderFlightPicked();

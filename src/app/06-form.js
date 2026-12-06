@@ -71,10 +71,62 @@ function formCommunityValue() {
   if (v === COMMUNITY_NEW) return communityValueFor(document.getElementById('fieldCommunityNew').value, communityOpts()) || undefined;
   return v || undefined;
 }
+// ---------- ошибка формы — у самого поля (v3.32) ----------
+// Раньше ошибка («Выберите город…») была только всплывающим сообщением вверху на
+// 2,6 с: глаза — на кнопке «Сохранить», а поле, которое надо поправить, не отмечено.
+// Теперь: сообщение строкой под полем, рамка поля сургучом, курсор — в поле;
+// для диктора — aria-invalid и aria-describedby. Исчезает, как только поле
+// поправили (начали печатать, выбрали место из подсказок или на карте, сменили тип).
+// Пока ошибок нет, clearFormErrors ничего не ищет в разметке.
+let formErrorsShown = false;
+function showFieldError(field, msg) {
+  clearFormErrors();
+  if (!field) return toast(msg);
+  const id = field.id + 'Error';
+  const note = document.createElement('div');
+  note.className = 'field-error';
+  note.id = id;
+  note.textContent = msg;
+  (field.closest('.search-wrap') || field).after(note);
+  field.classList.add('is-invalid');
+  field.setAttribute('aria-invalid', 'true');
+  const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+  field.dataset.errDescribedby = ids.join(' ');
+  field.setAttribute('aria-describedby', ids.concat(id).join(' '));
+  formErrorsShown = true;
+  field.addEventListener('input', clearFormErrors, { once: true });
+  // поле с курсором поднимается к верху шторки, когда открывается клавиатура
+  // (mnavFieldToTop); без клавиатуры — поле и строка под ним прокручиваются в
+  // видимую часть, выше закреплённых «Сохранить» и «Отмена» (scroll-padding)
+  if (field.tabIndex >= 0 && !field.disabled) {
+    try {
+      field.focus({ preventScroll: true });
+    } catch (e) {
+      /* поле уже убрано из разметки — сообщение всё равно видно */
+    }
+  }
+  note.scrollIntoView({ block: 'nearest' });
+  field.scrollIntoView({ block: 'nearest' });
+}
+function clearFormErrors() {
+  if (!formErrorsShown) return;
+  formErrorsShown = false;
+  document.querySelectorAll('#addEntrySection .field-error').forEach(n => n.remove());
+  document.querySelectorAll('#addEntrySection .is-invalid').forEach(el => {
+    el.classList.remove('is-invalid');
+    el.removeAttribute('aria-invalid');
+    const rest = el.dataset.errDescribedby;
+    if (rest) el.setAttribute('aria-describedby', rest);
+    else el.removeAttribute('aria-describedby');
+    delete el.dataset.errDescribedby;
+    el.removeEventListener('input', clearFormErrors);
+  });
+}
 // Переключение формы под тип записи. Вынесено из обработчика клика: при правке
 // записи вкладку надо переключать программно — раньше форма оставалась на
 // «Стране», и поля города/маршрута (активность, точки, страна города) были скрыты.
 function applyTypeUI(type) {
+  clearFormErrors();
   document.querySelectorAll('.type-btn[data-type]').forEach(b => setChipActive(b, b.dataset.type === type));
   currentType = type;
   document.getElementById('countryFields').style.display = currentType === 'country' ? 'block' : 'none';
@@ -88,9 +140,11 @@ function applyTypeUI(type) {
   const statusToggle = document.getElementById('statusToggle');
   const statusLabel = document.getElementById('statusLabel');
   const isRoute = currentType === 'route';
-  statusToggle.style.opacity = isRoute ? '0.4' : '1';
-  statusToggle.style.pointerEvents = isRoute ? 'none' : 'auto';
-  statusLabel.style.opacity = isRoute ? '0.4' : '1';
+  // у маршрута статуса нет (он всегда «посещено»): кнопки по-настоящему недоступны —
+  // не нажимаются, Tab их пропускает, диктор говорит «недоступно» (v3.32); вид — стилями
+  statusToggle.querySelectorAll('.type-btn').forEach(b => (b.disabled = isRoute));
+  statusToggle.classList.toggle('is-disabled', isRoute);
+  statusLabel.classList.toggle('is-disabled', isRoute);
   if (!editingId) setFieldColor(DEFAULT_COLOR[currentType]);
   else renderColorSwatches();
   renderCityCountryAsk();
@@ -570,6 +624,7 @@ function renderRouteCitySuggestions() {
 }
 
 function addRouteWaypoint(m) {
+  clearFormErrors();
   routeWaypoints.push({
     name: m.name,
     lat: m.lat,
