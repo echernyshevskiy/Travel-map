@@ -139,6 +139,7 @@ test('«Ещё»: у каждого пункта значок в оттиске,
     // значки не озвучиваются: имя кнопки — по-прежнему её подпись
     await expect(page.locator('#openPassportBtn')).toHaveAccessibleName('Паспорт');
   } else {
+    await page.click('#openDataMenu'); // v3.32: пункты — в меню шапки
     await expect(page.locator('#openTableBtn')).toBeVisible();
     // кроме темы (v3.31): на компьютере она — квадратная кнопка со значком луны или солнца
     await expect(page.locator('header .more-ico:visible')).toHaveCount(1);

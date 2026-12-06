@@ -78,6 +78,7 @@ test.describe('A1: «Назад» и фокус в окнах', () => {
   test('фокус внутри окна, Tab по кругу, после Esc — на открывшей кнопке', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'клавиатура — на компьютере');
     const { errors } = await openApp(page);
+    await page.click('#openDataMenu'); // v3.32: «Проверка данных» — в меню «Данные ▾»
     await page.click('#openDiagnosticsBtn');
     await settle(page);
     const inside = () => page.evaluate(() => document.getElementById('diagnosticsModal').contains(document.activeElement));
@@ -88,7 +89,8 @@ test.describe('A1: «Назад» и фокус в окнах', () => {
     }
     await page.keyboard.press('Escape');
     await expect.poll(() => shown(page, 'diagnosticsModal')).toBe(false);
-    await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('openDiagnosticsBtn');
+    // пункт спрятался вместе с меню — фокус на кнопке меню
+    await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('openDataMenu');
     await expectNoErrors(errors);
   });
 

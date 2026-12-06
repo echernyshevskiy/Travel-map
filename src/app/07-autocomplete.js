@@ -1,5 +1,6 @@
 // ---------- selection tag helper ----------
 function setSelectedTag(containerId, label, onClear) {
+  clearFormErrors(); // место выбрано — ошибка «выберите…» больше не нужна
   const container = document.getElementById(containerId);
   container.innerHTML = '';
   const tag = document.createElement('div');

@@ -95,7 +95,7 @@ function entryRowHtml(entry) {
   const photoN = entry.photos && entry.photos.length;
   const acts = [
     !READ_ONLY && heart !== null
-      ? `<button title="${heart ? 'Убрать из любимых' : 'В любимые'}" aria-label="${heart ? 'Убрать из любимых' : 'В любимые'} ${nm}" data-act="fav" style="color:${heart ? 'var(--heart)' : 'var(--text-dim)'};">${heart ? '❤' : '♡'}</button>`
+      ? `<button title="${heart ? 'Убрать из любимых' : 'В любимые'}" aria-label="${heart ? 'Убрать из любимых' : 'В любимые'} ${nm}" data-act="fav" style="color:${heart ? 'var(--heart-ink)' : 'var(--text-dim)'};">${heart ? '❤' : '♡'}</button>`
       : '',
     !READ_ONLY && entry.status === 'wishlist'
       ? `<button style="color:var(--amber);" title="Отметить как посещённое" aria-label="Отметить ${nm} как посещённое" data-act="visit">✓</button>`

@@ -136,12 +136,15 @@ function renderYearChart(visited) {
     return;
   }
   const max = maxOf(years.map(y => counts[y]));
+  // много лет — подписаны не все (yearChartTicks), график не шире шторки (v3.32)
+  const ticks = yearChartTicks(years);
+  container.classList.toggle('is-dense', years.length > YEAR_TICKS_ALL);
   container.innerHTML = years
-    .map(y => {
+    .map((y, i) => {
       const h = Math.max(2, Math.round((counts[y] / max) * 52));
       return `<div class="year-bar-wrap" title="${y}: ${counts[y]}">
       <div class="year-bar" style="height:${h}px;"></div>
-      <div class="year-bar-label">${String(y).slice(2)}</div>
+      <div class="year-bar-label">${ticks[i] ? String(y).slice(2) : ''}</div>
     </div>`;
     })
     .join('');
@@ -232,8 +235,10 @@ function renderNewCountriesChart() {
   // дом в счёте стран с самого начала (v3.16): «всего к концу года» — как в сводке
   const all = visitedCountries();
   let running = all.has(HOME_COUNTRY_KEY) && firstYear[HOME_COUNTRY_KEY] === undefined ? 1 : 0;
+  const ticks = yearChartTicks(full);
+  container.classList.toggle('is-dense', full.length > YEAR_TICKS_ALL);
   container.innerHTML = full
-    .map(y => {
+    .map((y, i) => {
       const n = counts[y] || 0;
       running += n;
       const h = n === 0 ? 0 : Math.max(4, Math.round((n / max) * 44));
@@ -242,7 +247,7 @@ function renderNewCountriesChart() {
       return `<div class="year-bar-wrap" title="${title /* html-ok: подсказка из чисел */}">
       <div class="pace-value-label">${n /* html-ok: число */ || ''}</div>
       <div class="year-bar" style="height:${h}px;${n === 0 ? 'background:repeating-linear-gradient(45deg,var(--line),var(--line) 2px,transparent 2px 4px);min-height:3px;' : 'background:var(--amber);'}"></div>
-      <div class="year-bar-label">${String(y).slice(2)}</div>
+      <div class="year-bar-label">${ticks[i] ? String(y).slice(2) : ''}</div>
     </div>`;
     })
     .join('');

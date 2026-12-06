@@ -15,7 +15,8 @@ function a11yLinkLabels(root) {
     let sib = lb.nextElementSibling,
       ctl = null;
     for (let i = 0; i < 2 && sib && !ctl; i++, sib = sib.nextElementSibling) {
-      if (sib.tagName === 'LABEL') break;
+      // следующая подпись или группа кнопок со своим названием — подписи здесь нечего связывать
+      if (sib.tagName === 'LABEL' || sib.getAttribute('role') === 'group') break;
       ctl = a11yControlOf(sib);
     }
     if (!ctl) return;

@@ -79,7 +79,11 @@ test('пустая карта на компьютере: без нулей и п
   test.skip(info.project.name !== 'desktop', 'шапка с кнопками — на компьютере');
   const { errors } = await openApp(page, { entries: [], races: [] });
   for (const sel of ['#openTableBtn', '#openGalleryBtn', '#openQuizBtn', '#openDiagnosticsBtn']) await expect(page.locator(sel)).toBeHidden();
-  for (const sel of ['#openSummaryMenu', '#openPhotoImportBtn']) await expect(page.locator(sel)).toBeVisible();
+  // v3.32: «Импорт» — пункт меню «Данные ▾»
+  for (const sel of ['#openSummaryMenu', '#openDataMenu']) await expect(page.locator(sel)).toBeVisible();
+  await page.click('#openDataMenu');
+  await expect(page.locator('#openPhotoImportBtn')).toBeVisible();
+  await page.keyboard.press('Escape');
   // форма добавления уже открыта слева — вместо второй кнопки строка со стрелкой
   await expect(page.locator('#mapWelcome')).toBeVisible();
   await expect(page.locator('#mapWelcomeHint')).toBeVisible();
@@ -94,6 +98,10 @@ test('пустая карта на компьютере: без нулей и п
 test('с отметками шапка компьютера — как раньше', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'шапка с кнопками — на компьютере');
   const { errors } = await openApp(page);
-  for (const sel of ['#openTableBtn', '#openGalleryBtn', '#openQuizBtn', '#openDiagnosticsBtn']) await expect(page.locator(sel)).toBeVisible();
+  // v3.32: пункты — в меню «Фото и игры ▾» и «Данные ▾»
+  await page.click('#openMediaMenu');
+  for (const sel of ['#openGalleryBtn', '#openQuizBtn']) await expect(page.locator(sel)).toBeVisible();
+  await page.click('#openDataMenu');
+  for (const sel of ['#openTableBtn', '#openDiagnosticsBtn']) await expect(page.locator(sel)).toBeVisible();
   await expectNoErrors(errors);
 });

@@ -13,7 +13,10 @@ document.getElementById('gpxInput').addEventListener('change', e => {
     processed++;
     if (result) pendingGpxList.push(result);
     else failed.push(result);
-    if (processed === files.length) updateFileDropSummary(failed.length);
+    if (processed === files.length) {
+      if (pendingGpxList.length) clearFormErrors();
+      updateFileDropSummary(failed.length);
+    }
   }
 
   files.forEach(file => {
@@ -374,7 +377,8 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     if (activity === 'flight') {
       const r = buildFlightEntry({ name, year, month, photos, instagramUrl, mapLinkUrl, docLinkUrl, notes, purpose, company, community, season, color, trip });
       if (r.error) {
-        toast(r.error);
+        // поле, которое осталось пустым, или «Куда», если аэропорты совпали
+        showFieldError(document.getElementById(flightPick.from ? 'flightToSearch' : 'flightFromSearch'), r.error);
         return;
       }
       r.entry.tripOrder = nextTripOrder(trip);
@@ -391,7 +395,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
 
     if (routeSource === 'cities') {
       if (routeWaypoints.length < 2) {
-        toast('Добавьте минимум 2 города для маршрута');
+        showFieldError(document.getElementById('routeCitySearch'), 'Добавьте минимум 2 города для маршрута');
         return;
       }
 
@@ -459,7 +463,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     }
 
     if (pendingGpxList.length === 0) {
-      toast('Загрузите один или несколько GPX-файлов');
+      showFieldError(document.getElementById('fileDrop'), 'Загрузите один или несколько GPX-файлов');
       return;
     }
     const multi = pendingGpxList.length > 1;
@@ -514,7 +518,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     return;
   } else if (currentType === 'city') {
     if (!pendingLatLng) {
-      toast('Выберите город из подсказок или укажите точку на карте');
+      showFieldError(document.getElementById('citySearch'), 'Выберите город из подсказок или укажите точку на карте');
       return;
     }
     const finalName = name || pendingCityName || 'Без названия';
@@ -553,7 +557,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
   } else {
     // country
     if (!pendingCountryKey) {
-      toast('Выберите страну из подсказок или на карте');
+      showFieldError(document.getElementById('countrySearch'), 'Выберите страну из подсказок или на карте');
       return;
     }
     const ruName = COUNTRY_RU[pendingCountryKey] || pendingCountryKey;
@@ -619,6 +623,7 @@ let editDirty = false;
 // правки невидимой, и следующая «Добавить» открывала старую запись с кнопкой
 // «Сохранить изменения» — её легко было перезаписать (v3.14).
 function leaveEditMode() {
+  clearFormErrors();
   if (!editingId) return;
   editOpener = null; // ушли в другое место сами — фокус уже там
   const dirty = editDirty;

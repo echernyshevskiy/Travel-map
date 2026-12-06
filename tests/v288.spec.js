@@ -144,7 +144,9 @@ test.describe('журнал перелётов', () => {
     await openRouteForm(page, info);
     const before = await page.evaluate(() => allEntries.length);
     await page.click('#saveBtn');
-    await expect(page.locator('.toast').last()).toContainText('Выберите аэропорты');
+    // v3.32: ошибка — строкой под полем «Откуда», а не всплывающим сообщением
+    await expect(page.locator('#flightFromSearchError')).toContainText('Выберите аэропорты');
+    await expect(page.locator('#flightFromSearch')).toBeFocused();
     expect(await page.evaluate(() => allEntries.length)).toBe(before);
     expect(await page.evaluate(() => ACTIVITIES.some(a => a.key === 'flight'))).toBe(true);
     await expectNoErrors(errors);
