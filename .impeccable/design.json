@@ -166,25 +166,25 @@
         "tonalRamp": ["#040d0e", "#152b2c", "#224d4f", "#317175", "#5b9598", "#90b6b9", "#c0d6d7", "#e3f2f3"]
       },
       "cluster-fill": {
-        "role": "secondary",
+        "role": "neutral",
         "displayName": "Группа точек: заливка",
         "cssVar": "--cluster-fill",
-        "canonical": "oklch(41.7% 0.038 146.2)",
-        "tonalRamp": ["#090c09", "#222922", "#3c493c", "#586c59", "#7c8f7d", "#a5b2a5", "#ccd3cc", "#ebf0eb"]
+        "canonical": "oklch(90.4% 0.033 91.7)",
+        "tonalRamp": ["#0c0b07", "#29261f", "#4a4536", "#6d6651", "#908975", "#b3aea0", "#d4d1c9", "#f0eee8"]
       },
       "cluster-ink": {
         "role": "neutral",
         "displayName": "Группа точек: цифры",
         "cssVar": "--cluster-ink",
-        "canonical": "oklch(94.3% 0.027 90.9)",
-        "tonalRamp": ["#0c0b08", "#282620", "#494539", "#6c6654", "#8f8978", "#b2aea2", "#d3d1ca", "#f0eee9"]
+        "canonical": "oklch(34.2% 0.030 148.5)",
+        "tonalRamp": ["#090c09", "#222823", "#3d483f", "#5b6b5d", "#7e8e80", "#a6b1a8", "#cdd3cd", "#ebf0ec"]
       },
       "cluster-ring": {
-        "role": "neutral",
+        "role": "secondary",
         "displayName": "Группа точек: обводка",
         "cssVar": "--cluster-ring",
-        "canonical": "oklch(33.4% 0.031 150.1)",
-        "tonalRamp": ["#090c09", "#222823", "#3d493f", "#5a6b5d", "#7d8e80", "#a6b2a8", "#ccd3cd", "#ebf0ec"]
+        "canonical": "oklch(41.7% 0.038 146.2)",
+        "tonalRamp": ["#090c09", "#222922", "#3c493c", "#586c59", "#7c8f7d", "#a5b2a5", "#ccd3cc", "#ebf0eb"]
       },
       "heart": {
         "role": "tertiary",
@@ -260,9 +260,9 @@
       "pin-ochre": "#dcb260",
       "pin-plum": "#c98aa6",
       "pin-teal": "#74b4b6",
-      "cluster-fill": "#7a9686",
-      "cluster-ink": "#14150f",
-      "cluster-ring": "#e8e0c8",
+      "cluster-fill": "#1c1d15",
+      "cluster-ink": "#e8e0c8",
+      "cluster-ring": "#9dbba5",
       "tile-sea": "#283233"
     },
     "typographyMeta": {
@@ -457,9 +457,9 @@
       "name": "Кнопки на карте",
       "kind": "button",
       "refersTo": "map-toggle",
-      "description": "Полупрозрачные ярлыки поверх карты, от 40 px; включённый режим — глубокий мох.",
-      "html": "<div class=\"ds-map-row\"><button class=\"ds-map-btn\" aria-label=\"Тёмная тема\">🌙</button><button class=\"ds-map-btn\">🌍 Глобус</button><button class=\"ds-map-btn is-on\" aria-pressed=\"true\">Контуры</button></div>",
-      "css": ".ds-map-row{display:flex;gap:8px;padding:12px;background:var(--map-sea, #cfe0dc)} .ds-map-btn{min-width:40px;min-height:40px;background:var(--overlay, rgba(231,223,199,.95));border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px);padding:7px 12px;border-radius:4px;cursor:pointer} .ds-map-btn:hover{background:var(--panel-raised, #d2c6a0)} .ds-map-btn.is-on{background:var(--sage-dim, #2e3d30);border-color:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8)} .ds-map-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
+      "description": "Полупрозрачные ярлыки поверх карты, от 40 px (на телефоне 44): «Весь экран» значком и «Вид» с меню подложек и глобуса; значки линейные, без эмодзи; включённый режим («Дуги») — глубокий мох. Тема — в «Ещё».",
+      "html": "<div class=\"ds-map-row\"><button class=\"ds-map-btn\" aria-label=\"Весь экран\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5\"/></svg></button><button class=\"ds-map-btn\" aria-haspopup=\"menu\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5 21 8.5l-9 5-9-5z\"/><path d=\"M3 12.5l9 5 9-5M3 16.5l9 5 9-5\"/></svg> Вид</button><button class=\"ds-map-btn is-on\" aria-pressed=\"true\">Дуги</button></div>",
+      "css": ".ds-map-row{display:flex;gap:8px;padding:12px;background:var(--map-sea, #cfe0dc)} .ds-map-btn{display:inline-flex;align-items:center;gap:6px;min-width:40px;min-height:40px;background:var(--overlay, rgba(231,223,199,.95));border:1px solid var(--line, #c4b78f);color:var(--text, #2b3b2e);font-family:var(--font-text, 'Twemoji Country Flags', 'EB Garamond', serif);font-size:var(--fs-3, 14px);padding:7px 12px;border-radius:4px;cursor:pointer} .ds-map-btn:hover{background:var(--panel-raised, #d2c6a0)} .ds-map-btn.is-on{background:var(--sage-dim, #2e3d30);border-color:var(--sage-dim, #2e3d30);color:var(--on-accent, #f3ecd8)} .ds-map-btn:focus-visible{outline:2px solid var(--amber, #924e28);outline-offset:2px}"
     },
     {
       "name": "Поле ввода",
