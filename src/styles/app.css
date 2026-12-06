@@ -4948,25 +4948,48 @@ body.friend-welcome .tl-count {
   color: var(--text-dim);
   font-style: italic;
 }
+.diag-more[hidden] {
+  display: none;
+}
+/* «Отметить все (N)» — над строками раздела, рамкой ржавчины, как «Исправить все» */
+.diag-bulk {
+  margin: 0 0 10px;
+}
+.diag-bulk .cancel-edit {
+  min-height: 44px;
+  border-color: var(--amber-dim);
+  color: var(--amber-ink);
+}
+/* длинный раздел свёрнут после пяти строк (v3.30) — тихая ссылка «Показать ещё N» */
+.diag-show-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 2px 0 0;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  color: var(--amber-ink);
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-3);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.diag-show-more:hover {
+  color: var(--amber-dim);
+}
+.diag-show-more:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+.diag-row[hidden] {
+  display: none;
+}
 .diag-row:hover {
   background: var(--panel-raised);
   border-color: var(--line);
-}
-.diag-dismiss {
-  margin-left: 8px;
-  background: none;
-  border: 1px dashed var(--line);
-  color: var(--text-dim);
-  border-radius: 3px;
-  cursor: pointer;
-  font-family: var(--font-text);
-  font-size: var(--fs-1);
-  padding: 2px 8px;
-  white-space: nowrap;
-}
-.diag-dismiss:hover {
-  border-color: var(--sage);
-  color: var(--sage);
 }
 .diag-row .diag-row-meta {
   color: var(--text-dim);
@@ -6153,6 +6176,83 @@ body.map-full #mapWrap {
   background: var(--amber);
   color: var(--on-accent);
 }
+/* Год выбран в «Фильтрах» (v3.30): вместо подписи — ярлык «Фильтр: 2019 ✕» (снимает
+   год), а ползунок, ▶ и режим неактивны — цветом выцветших чернил, не прозрачностью.
+   Ярлык ниже кнопок ленты, чтобы не раздвигать её; поле касания добирается до 44 px
+   невидимой рамкой (::before). */
+.tl-filter {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 26px;
+  margin: 1px 0 0;
+  padding: 0 8px;
+  border: 1px solid var(--amber-dim);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: var(--fs-3);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tl-filter[hidden] {
+  display: none;
+}
+.tl-filter::before {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+.tl-filter-k {
+  font-family: var(--font-text);
+  font-weight: 400;
+  color: var(--text-dim);
+}
+.tl-filter-x {
+  font-family: var(--font-text);
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+.tl-filter:hover {
+  color: var(--amber-ink);
+}
+.tl-filter:hover .tl-filter-x {
+  color: var(--amber-ink);
+}
+.tl-filter:active {
+  transform: translateY(1px);
+}
+.tl-locked .tl-play {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text-dim);
+  cursor: default;
+}
+.tl-locked .tl-play:active,
+.tl-locked .tl-mode-btn:active {
+  transform: none;
+}
+.tl-locked #timelineSlider {
+  accent-color: var(--text-dim);
+  cursor: default;
+}
+.tl-locked .tl-mode {
+  border-style: dashed;
+}
+.tl-locked .tl-mode-btn,
+.tl-locked .tl-mode-btn[aria-pressed='true'] {
+  background: transparent;
+  color: var(--text-dim);
+  cursor: default;
+}
+.tl-filter:focus-visible,
 .tl-play:focus-visible,
 .tl-mode-btn:focus-visible,
 .tl-all:focus-visible,
@@ -8872,6 +8972,27 @@ body.quiz-map .map-filter-bar {
 }
 .filter-summary .filter-reset {
   min-height: 44px;
+}
+/* лента лет не на «Все годы» (v3.30): счётчик называет её — строка переносится, а не обрезается */
+.filter-summary .filter-count.has-tl {
+  white-space: normal;
+  line-height: 1.35;
+}
+/* «К 2023 году» не разрывается посередине */
+.filter-count .u-nowrap {
+  white-space: nowrap;
+}
+.filter-count-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 4px;
+  vertical-align: middle;
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 .filter-active {
   min-height: 44px;

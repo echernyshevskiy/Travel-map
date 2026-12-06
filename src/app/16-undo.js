@@ -142,6 +142,9 @@ async function undoLastAction() {
     const saved = await saveData();
     rebuildAll();
     renderTable();
+    // отменили исправление из открытой «Проверки данных» — находки возвращаются в окно (v3.30)
+    const diagModal = document.getElementById('diagnosticsModal');
+    if (diagModal && diagModal.style.display && diagModal.style.display !== 'none') renderDiagnostics();
     if (saved) toast(label ? `Отменено: ${label}` : 'Отменено');
     return;
   }

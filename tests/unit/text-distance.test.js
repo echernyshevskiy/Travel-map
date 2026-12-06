@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { levenshteinWithin } from '../../src/lib/text-distance.js';
+import { levenshteinWithin, numbersDiffer, numbersIn } from '../../src/lib/text-distance.js';
 
 // эталон — полная таблица
 function full(a, b) {
@@ -31,5 +31,27 @@ describe('levenshteinWithin', () => {
         expect(levenshteinWithin(a, b, k), `${a} / ${b} / k=${k}`).toBe(d <= k ? d : k + 1);
       }
     }
+  });
+});
+
+describe('numbersDiffer (v3.30)', () => {
+  it('разные числа — разные названия', () => {
+    expect(numbersDiffer('Поездка 2015', 'Поездка 2016')).toBe(true);
+    expect(numbersDiffer('Поход 1', 'Поход 2')).toBe(true);
+    expect(numbersDiffer('Поездка 2005-весна', 'Поездка 2006-весна')).toBe(true);
+    expect(numbersDiffer('Италия', 'Италия 2019')).toBe(true);
+    expect(numbersDiffer('Италия 2018', 'Итали 2019')).toBe(true);
+  });
+  it('те же числа или их нет — сравнивать дальше', () => {
+    expect(numbersDiffer('Грузия 2019', 'Грузя 2019')).toBe(false);
+    expect(numbersDiffer('Коломна', 'Коломбо')).toBe(false);
+    expect(numbersDiffer('Поход 01', 'Поход 1')).toBe(false);
+    expect(numbersDiffer('', '')).toBe(false);
+  });
+  it('numbersIn', () => {
+    expect(numbersIn('Алтай 2019, 2-я часть')).toEqual(['2019', '2']);
+    expect(numbersIn('Без чисел')).toEqual([]);
+    expect(numbersIn('007')).toEqual(['7']);
+    expect(numbersIn('0')).toEqual(['0']);
   });
 });

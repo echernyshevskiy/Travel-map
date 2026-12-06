@@ -432,12 +432,8 @@ function applyFilters() {
   const filtering = !!anyFilterActive();
   // место под кнопку занято всегда (v3.19): её появление больше не сдвигает сетку годов
   if (resetBtn) resetBtn.style.visibility = filtering ? '' : 'hidden';
-  const countEl = document.getElementById('filterCount');
-  if (countEl) {
-    const n = visible.length,
-      m = allEntries.length;
-    countEl.textContent = filtering ? `Показано ${n} ${recordsWord(n)} из ${m}` : m ? `Всего ${m} ${recordsWord(m)}` : '';
-  }
+  // счётчик «Показано … из …» — по тому, что на карте: фильтры и лента лет (v3.30);
+  // его обновляет перебор applyTimelineOpacity выше (updateFilterCount)
   updateMnavBadge();
   renderFilterBars(visible.length);
   T('прочее');

@@ -111,11 +111,12 @@ test('«Статистики» в шапке компьютера нет — т�
 });
 
 test('значок «Проверки данных»: первый подсчёт тихий, новое — ржавое, после просмотра снова тихое', async ({ page }) => {
-  // «Город 0»…«Город 5» рядом — похожие названия: замечания есть с самого начала
+  // «Город a»…«Город f» рядом — похожие названия: замечания есть с самого начала
+  // (буквы, а не цифры: разные числа с v3.30 — разные места, не опечатка)
   const similar = Array.from({ length: 6 }, (_, i) => ({
     id: 'v327_s' + i,
     type: 'city',
-    name: 'Город ' + i,
+    name: 'Город ' + 'abcdef'[i],
     year: 2020,
     month: 1,
     lat: 46 + i * 0.05,
@@ -132,7 +133,7 @@ test('значок «Проверки данных»: первый подсчё�
   await expect(badge).toHaveAttribute('title', /новых нет$/);
   // появилось новое похожее название — значок ржавый
   await page.evaluate(() => {
-    allEntries.push({ ...allEntries.find(e => e.id === 'v327_s0'), id: 'v327_new', name: 'Город 9', lat: 46.4, lng: 2.4 });
+    allEntries.push({ ...allEntries.find(e => e.id === 'v327_s0'), id: 'v327_new', name: 'Город z', lat: 46.4, lng: 2.4 });
     computeDiagnosticsBadgeNow();
   });
   await expect(badge).not.toHaveClass(/is-quiet/);
