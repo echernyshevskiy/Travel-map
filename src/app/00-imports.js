@@ -90,6 +90,7 @@ import {
   gtlFindFlights,
   flightJumps,
   mergeFound,
+  placeFlights,
   nearestAirport,
   parseFlightText,
   sameFlight,

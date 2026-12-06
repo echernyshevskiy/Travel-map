@@ -87,7 +87,14 @@ function renderFlt() {
         const rows = byYear[y].map(i => {
           const c = fltCands[i];
           const when = c.dateFrom ? formatDateRange(c.dateFrom) : c.month ? `${MONTHS[c.month - 1].short} ${c.year}` : String(c.year);
-          const meta = [when, `${Math.round(c.km).toLocaleString('ru-RU')} км`, c.flightNo, FLT_SRC[c.src] || '', c.dup ? 'уже в журнале' : '']
+          const meta = [
+            when,
+            `${Math.round(c.km).toLocaleString('ru-RU')} км`,
+            c.flightNo,
+            FLT_SRC[c.src] || '',
+            c.transit ? 'возможна пересадка — проверьте' : '',
+            c.dup ? 'уже в журнале' : ''
+          ]
             .filter(Boolean)
             .join(' · ');
           return `<div class="gtl-row flt-row${c.dup ? ' known' : ''}"><input type="checkbox" data-flt="${i}" ${c.checked ? 'checked' : ''} aria-label="Добавить перелёт">
@@ -167,18 +174,29 @@ async function applyFlt() {
 // история Google Maps: сегменты «полёт» + слишком быстрые переезды
 function fltFromTimeline(segments, points) {
   const found = mergeFound([...segments, ...flightJumps(points)]);
-  let noAirport = 0;
+  let noAirport = 0,
+    transits = 0;
   const list = [];
-  found.forEach(f => {
-    const a = nearestAirport(airportsList, f.from[0], f.from[1], 50),
-      b = nearestAirport(airportsList, f.to[0], f.to[1], 50);
+  // аэропорты — с поправкой на стоянки до и после, пересадки — по времени (flight-find.js)
+  placeFlights(found, points, airportsList).forEach(({ f, a, b, transit }) => {
     if (!a || !b) {
       noAirport++;
       return;
     }
-    list.push({ a, b, dateFrom: f.date, year: +f.date.slice(0, 4), month: +f.date.slice(5, 7), src: f.how === 'type' ? 'gtl' : 'speed' });
+    if (transit) transits++;
+    list.push({
+      a,
+      b,
+      dateFrom: f.date,
+      year: +f.date.slice(0, 4),
+      month: +f.date.slice(5, 7),
+      src: f.how === 'type' ? 'gtl' : 'speed',
+      transit,
+      // с пересадкой как один перелёт добавлять не стоит: впишите участки быстрым вводом
+      checked: transit ? false : undefined
+    });
   });
-  return { list, found: found.length, noAirport };
+  return { list, found: found.length, noAirport, transits };
 }
 async function fltReadTimelineFiles(files) {
   const segs = [],
@@ -212,7 +230,8 @@ async function fltShowTimeline(segs, pts) {
       ? `В истории перелётов: ${r.found}. Новых в списке: ${added - dups}` +
           (dups ? `, уже в журнале: ${dups}` : '') +
           (r.noAirport ? `, без аэропорта рядом (дальше 50 км): ${r.noAirport}` : '') +
-          '.'
+          '.' +
+          (r.transits ? ` Похоже на перелёт с пересадкой: ${r.transits} — не отмечены; впишите участки быстрым вводом («2019-01-05 SVO ADD CPT»).` : '')
       : 'Перелётов в истории не нашлось: Google отмечает их не всегда. Попробуйте подсказки по поездкам или быстрый ввод.'
   );
 }
