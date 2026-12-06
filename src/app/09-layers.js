@@ -219,7 +219,7 @@ function migrateEntry(entry) {
 // Счётчик визитов по странам: пересобирается при изменении данных, а не
 // перебирается заново на каждую страну при отрисовке слоёв
 // ---------- сколько стран (v3.16) ----------
-// Одно определение для шапки, сводки, «Статистики», паспорта, квиза, вех и типа
+// Одно определение для сводки, «Статистики», паспорта, квиза, вех и типа
 // путешественника — src/lib/countries.js: записи-страны плюс дом. Набор по всем
 // данным считается один раз на версию данных (её поднимает rebuildAll), а не на
 // каждую перерисовку; правка, не дошедшая до rebuildAll, тоже не останется в
@@ -306,6 +306,13 @@ function layerSignature(entry) {
   return base.join('\u0001');
 }
 
+// убрать слой записи отовсюду, где он может лежать (кластер, группа перелётов, карта)
+function dropEntryLayer(layer) {
+  if (layer instanceof L.Marker) cityCluster.removeLayer(layer);
+  else if (layer.__flight) flightsLayer.removeLayer(layer);
+  else map.removeLayer(layer);
+}
+
 function syncLayers() {
   const currentIds = new Set(allEntries.map(e => e.id));
   let changed = false;
@@ -313,9 +320,7 @@ function syncLayers() {
   // drop layers for entries that no longer exist
   Object.keys(layers).forEach(id => {
     if (!currentIds.has(id)) {
-      const orphan = layers[id];
-      if (orphan instanceof L.Marker) cityCluster.removeLayer(orphan);
-      else map.removeLayer(orphan);
+      dropEntryLayer(layers[id]);
       delete layers[id];
       changed = true;
     }
@@ -329,8 +334,7 @@ function syncLayers() {
     // маркер в NaN ронял кластеры; запись остаётся в списке и «Проверке данных»
     if (entry.type === 'city' && (entry.lat == null || entry.lng == null)) {
       if (layer) {
-        if (layer instanceof L.Marker) cityCluster.removeLayer(layer);
-        else map.removeLayer(layer);
+        dropEntryLayer(layer);
         delete layers[entry.id];
       }
       return;
@@ -342,19 +346,21 @@ function syncLayers() {
     // и вовсе бросил бы ошибку. Поэтому проверяем пригодность слоя и, если он
     // не подходит, выбрасываем его и создаём заново.
     if (layer) {
+      // маршрут, ставший перелётом (или наоборот), меняет группу — слой создаём заново
       const fits =
         entry.type === 'route'
-          ? typeof layer.setLatLngs === 'function'
+          ? typeof layer.setLatLngs === 'function' && !!layer.__flight === isFlight(entry)
           : entry.type === 'city'
             ? typeof layer.setLatLng === 'function'
             : typeof layer.eachLayer === 'function';
       if (!fits) {
-        if (layer instanceof L.Marker) cityCluster.removeLayer(layer);
-        else map.removeLayer(layer);
+        dropEntryLayer(layer);
         delete layers[entry.id];
         layer = null;
       }
     }
+    // перелёту — его запись: переключатель в легенде приводит линию к ленте лет без перебора архива
+    if (layer && layer.__flight) layer.__entry = entry;
 
     const sig = layerSignature(entry);
     if (layer && layer.__sig === sig) return; // на карте ничего не меняется
@@ -364,6 +370,10 @@ function syncLayers() {
       if (entry.type === 'route') {
         layer = L.polyline(entryDrawCoords(entry), { ...routeLineStyle(entry), pane: 'routePane', renderer: routeRenderer });
         layer.__geomKey = entryGeomKey(entry);
+        if (isFlight(entry)) {
+          layer.__flight = true;
+          layer.__entry = entry;
+        }
       } else if (entry.type === 'city') {
         // title — подсказка при наведении; имя для диктора («Казань, 2022») — в значке (v3.18)
         layer = L.marker([entry.lat, entry.lng], {
@@ -539,7 +549,6 @@ function rebuildAll() {
   T('фильтры и лента лет');
   applyFilters();
   T('применение фильтров');
-  updateStats();
   renderNewCountriesChart();
   renderGlance();
   renderWelcome();

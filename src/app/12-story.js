@@ -378,15 +378,20 @@ function passesFilter(entry) {
   return true;
 }
 
+// Где живёт слой записи: города — в кластере, перелёты — в группе перелётов
+// (её прячет переключатель в легенде, v3.28), остальное — прямо на карте.
+// «Прошёл фильтры» для перелёта — лежит в группе, даже если сама группа скрыта.
 function isEntryOnMap(entry, layer) {
-  return entry.type === 'city' ? cityCluster.hasLayer(layer) : map.hasLayer(layer);
+  return entry.type === 'city' ? cityCluster.hasLayer(layer) : layer.__flight ? flightsLayer.hasLayer(layer) : map.hasLayer(layer);
 }
 function addEntryLayer(entry, layer) {
   if (entry.type === 'city') cityCluster.addLayer(layer);
+  else if (layer.__flight) flightsLayer.addLayer(layer);
   else layer.addTo(map);
 }
 function removeEntryLayer(entry, layer) {
   if (entry.type === 'city') cityCluster.removeLayer(layer);
+  else if (layer.__flight) flightsLayer.removeLayer(layer);
   else map.removeLayer(layer);
 }
 

@@ -30,9 +30,8 @@ const countIn = text => {
 
 // Грузия и Армения — записи-страны, Япония — в планах, Франция и США — только города,
 // дом (Россия) — без своей записи: стран 3
-test('стран везде одинаково: шапка, сводка, статистика, паспорт, квиз, вехи, тип путешественника', async ({ page }, info) => {
+test('стран везде одинаково: сводка, статистика, паспорт, квиз, вехи, тип путешественника', async ({ page }, info) => {
   const { errors } = await openApp(page);
-  if (!isPhone(info)) await expect(page.locator('#statCountries')).toHaveText('3');
   expect(countIn(await page.locator('#mapGlanceFull').textContent())).toBe(3);
   expect(countIn(await page.locator('#mapGlanceCompact').textContent())).toBe(3);
   await expect(page.locator('#statCountriesF')).toHaveText('3');

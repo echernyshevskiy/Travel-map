@@ -12,7 +12,7 @@ function welcomeDone() {
 }
 
 function renderWelcome() {
-  // пока отметок нет, шапка компьютера прячет нули и пустые разделы (стили map-empty)
+  // пока отметок нет, шапка компьютера прячет пустые разделы (стили map-empty)
   document.body.classList.toggle('map-empty', !READ_ONLY && allEntries.length === 0);
   const box = document.getElementById('mapWelcome');
   if (!box || READ_ONLY) return; // у друзей своя плашка (setupFriendWelcome)

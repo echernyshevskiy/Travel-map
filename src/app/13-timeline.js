@@ -273,10 +273,13 @@ function routeStopCoords(e) {
 
 // Что уже нарисовано: при ▶ остановки добавляются только у новых маршрутов,
 // а появившийся город убирает остановку со своим именем — без перестройки всех.
+// Концы перелётов — в группе перелётов (v3.28): уходят с карты вместе с дугами.
+// Пока перелёты скрыты, их линий нет на карте — и точек концов не ставим.
 const routeStopsState = { own: new Set(), seen: new Set(), byName: new Map() };
 const cityStopKey = e => (e.name || '').trim().toLowerCase();
 function routeStopsReset(own) {
   routeStopsLayer.clearLayers();
+  flightStopsLayer.clearLayers();
   routeStopsState.own = own;
   routeStopsState.seen = new Set();
   routeStopsState.byName = new Map();
@@ -288,6 +291,8 @@ function routeStopsAdd(routes) {
     const layer = layers[e.id];
     if (!layer || !map.hasLayer(layer)) return;
     const shownAt = routeStopCoords(e);
+    const target = layer.__flight ? flightStopsLayer : routeStopsLayer;
+    const kind = layer.__flight ? 'f|' : '';
     e.waypointCoords.forEach((orig, i) => {
       const name = (e.waypointNames[i] || '').trim();
       const c = shownAt[i];
@@ -295,7 +300,8 @@ function routeStopsAdd(routes) {
       // если у города есть своя отметка — точку остановки не дублируем
       const key = name.toLowerCase();
       if (own.has(key)) return;
-      const pk = key + '|' + orig[0].toFixed(2) + ',' + orig[1].toFixed(2);
+      // у перелётов — свой счёт дублей: точка, общая с маршрутом, не пропадёт вместе с дугами
+      const pk = kind + key + '|' + orig[0].toFixed(2) + ',' + orig[1].toFixed(2);
       if (seen.has(pk)) return;
       seen.add(pk);
       const marker = L.circleMarker(c, {
@@ -319,7 +325,7 @@ function routeStopsAdd(routes) {
           ev.target.closeTooltip();
           layer.openPopup(c);
         })
-        .addTo(routeStopsLayer);
+        .addTo(target);
       if (!byName.has(key)) byName.set(key, []);
       byName.get(key).push(marker);
     });
@@ -333,7 +339,10 @@ function routeStopsCitiesShown(cities) {
     own.add(key);
     const markers = byName.get(key);
     if (!markers) return;
-    markers.forEach(m => routeStopsLayer.removeLayer(m));
+    markers.forEach(m => {
+      routeStopsLayer.removeLayer(m);
+      flightStopsLayer.removeLayer(m);
+    });
     byName.delete(key);
   });
 }

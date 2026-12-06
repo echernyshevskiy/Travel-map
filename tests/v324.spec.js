@@ -9,7 +9,6 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, expectNoErrors } = require('./helpers');
 
-const isPhone = info => info.project.name === 'phone';
 const base = { photos: [], purpose: 'tourism', status: 'visited', color: '#3F5240' };
 const city = (id, name, year, countryKey, lat, lng, extra = {}) => ({ ...base, id, type: 'city', name, year, countryKey, lat, lng, ...extra });
 const country = (id, key, year, extra = {}) => ({ ...base, id, type: 'country', name: key, countryKey: key, year, color: '#A6592E', ...extra });
@@ -53,15 +52,11 @@ const countriesIn = text => {
   return m ? Number(m[1]) : null;
 };
 
-test('сводка следует за лентой лет: «2 страны из 3», на «Все годы» — общие числа', async ({ page }, info) => {
+test('сводка следует за лентой лет: «2 страны из 3», на «Все годы» — общие числа', async ({ page }) => {
   const { errors } = await openApp(page, { entries: ENTRIES });
   // видно всё — как раньше, без «из» и с долей стран мира
   expect(await glance(page)).toMatch(/^3страны·5городов·1%странмира/);
   expect(await glance(page)).not.toContain('из');
-  if (!isPhone(info)) {
-    await expect(page.locator('header .stats')).toContainText('Всего:');
-    await expect(page.locator('#statCountries')).toHaveText('3');
-  }
 
   // «К 2020 году»: Франция и дом, четыре города
   await setSlider(page, 0);
@@ -70,8 +65,6 @@ test('сводка следует за лентой лет: «2 страны и�
   await expect(page.locator('#timelineYearLabel')).toHaveText(/^К 2020 году/);
   expect(await page.locator('#timelineYearLabel .tl-count').isVisible()).toBe(false);
   expect(await sliderText(page)).toBe('К 2020 году · 2 страны');
-  // шапка — всё равно весь архив
-  if (!isPhone(info)) await expect(page.locator('#statCountries')).toHaveText('3');
 
   // «Только 2021»: Япония; дома в 2021 не было — дом не засчитан
   await page.locator('.tl-mode-btn[data-mode="single"]').click();

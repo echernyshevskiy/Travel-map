@@ -1,7 +1,7 @@
 // ---------- сводка на карте ----------
 // Показывает то, что на карте сейчас (v3.24): лента лет (год и режим) и фильтры.
 // Рядом тихо — общее число: «22 страны из 46». Без фильтров и на «Все годы» —
-// общие числа, как в шапке и паспорте. Раньше сводка всегда считала всё и
+// общие числа, как в «Статистике» и паспорте. Раньше сводка всегда считала всё и
 // стояла рядом с лентой «К 2015 году · 22 страны» с числом 46.
 // Вторая строка привязана ко времени: именно отношение ко «сейчас» делает
 // такую сводку живой, а не ещё одним набором чисел.
@@ -103,20 +103,4 @@ function renderGlance() {
     document.getElementById('mapGlanceFull').innerHTML = '<span class="mg-chev" aria-hidden="true">▾</span>' + fullHtml;
     document.getElementById('mapGlanceCompact').innerHTML = compactHtml;
   }
-}
-
-function updateStats() {
-  // Счётчики шапки — всегда весь архив, без ленты и фильтров (подпись «Всего»,
-  // v3.24): сводка на карте рядом показывает то, что видно сейчас. Считаем как
-  // сводка без фильтров: уникальные страны и города (с остановками маршрутов),
-  // без планов. Раньше здесь было число записей — «Стран 63» рядом с «37 стран».
-  const visited = allEntries.filter(e => e.status !== 'wishlist');
-  const countries = visitedCountries().size;
-  const cities = distinctCityKeys(getAllCityVisits(visited)).size;
-  const routes = visited.filter(e => e.type === 'route' && !isFlight(e));
-  const km = routes.reduce((s, r) => s + (r.distanceKm || 0), 0);
-  document.getElementById('statCountries').textContent = countries;
-  document.getElementById('statCities').textContent = cities;
-  document.getElementById('statRoutes').textContent = routes.length;
-  document.getElementById('statKm').textContent = km.toFixed(0);
 }

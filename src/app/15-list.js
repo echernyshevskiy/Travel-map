@@ -384,6 +384,12 @@ function focusEntry(entry) {
     return;
   }
   mnavShow('map'); // на телефоне из списка — сразу к карте
+  // перелёт просят показать, а перелёты скрыты в легенде — возвращаем их (v3.28):
+  // иначе карточка открылась бы над пустым местом
+  if (layer.__flight && !flightsShown) {
+    setFlightsShown(true);
+    toast('Перелёты снова видны на карте');
+  }
   if (entry.type === 'country' && entry.countryKey) {
     // у стран свой попап (поездки, действия), а не привязанный к слою —
     // layer.openPopup() для них ничего не показывал

@@ -36,22 +36,70 @@ const budget = (name, ms, max) => {
   test.info().annotations.push({ type: 'замер', description: `${name}: ${Math.round(ms)} мс (бюджет ${max})` });
   expect(ms, `${name}: ${Math.round(ms)} мс при бюджете ${max} мс`).toBeLessThan(max);
 };
+// Замеры запуска — по медиане нескольких холодных запусков (v3.28). Один запуск
+// на занятой машине (или сервере GitHub) иногда выходил за бюджет без всякой
+// причины в коде, и тест краснел то тут, то там. Медиана не замечает одного
+// выброса, но настоящее замедление сдвигает все запуски — и медиану вместе с
+// ними, так что бюджеты прежние и ловят то же. Все замеры — в пометках теста.
+const BOOT_RUNS = 3;
+const median = xs => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+const budgetMedian = (name, samples, max) => {
+  const m = median(samples);
+  test.info().annotations.push({
+    type: 'замер',
+    description: `${name}: медиана ${Math.round(m)} мс из ${samples.length} (${samples.map(Math.round).join(', ')}; бюджет ${max})`
+  });
+  expect(m, `${name}: медиана ${Math.round(m)} мс (${samples.map(Math.round).join(', ')}) при бюджете ${max} мс`).toBeLessThan(max);
+};
+// Один холодный запуск в своей вкладке: до карты, работа до первой отрисовки, самая длинная задача
+async function bootSample(page) {
+  const r = await openLarge(page);
+  // запуск меряется вместе с перехватом всех запросов тестом — поэтому бюджет щедрый
+  const total = await page.evaluate(() => performance.now());
+  await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  const boot = await page.evaluate(() => window.__tmPerf);
+  const longest = await page.evaluate(() => Math.max(0, ...window.__longTasks));
+  return { ...r, total, boot, work: boot.init['loadData'] + boot.init['после rebuildAll'], longest };
+}
 
 test('запуск и отклик на большом архиве (CPU ×4)', async ({ page }) => {
-  const { errors } = await openLarge(page);
-  // запуск меряется вместе с перехватом всех запросов тестом — поэтому бюджет щедрый
-  budget('запуск до карты', await page.evaluate(() => performance.now()), 16000);
+  test.slow(); // три холодных запуска большого архива при замедленном процессоре
+  // первые запуски — в отдельных вкладках (закрываются сразу после замера), последний —
+  // в этой: на ней дальше меряется отклик
+  const samples = [];
+  for (let i = 1; i < BOOT_RUNS; i++) {
+    const tab = await page.context().newPage();
+    const s = await bootSample(tab);
+    await expectNoErrors(s.errors);
+    samples.push(s);
+    await tab.close();
+  }
+  const last = await bootSample(page);
+  samples.push(last);
+  const { errors } = last;
+  budgetMedian(
+    'запуск до карты',
+    samples.map(s => s.total),
+    16000
+  );
   // Запуск по этапам (v2.77): до первой отрисовки — только данные и точки на
   // карте; статистика с учётом фильтров и значок проверки данных досчитываются
   // после (раньше всё шло одной задачей 0,8–1,2 с, теперь ~0,4–0,6 с).
-  await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
-  const boot = await page.evaluate(() => window.__tmPerf);
-  expect(boot.filters['статистика'], 'статистика при запуске должна откладываться').toBeLessThan(5);
+  // Это не замер, а проверка, что статистика отложена, — в каждом запуске.
+  samples.forEach(s => expect(s.boot.filters['статистика'], 'статистика при запуске должна откладываться').toBeLessThan(5));
   // предел 1200: на медленных серверах GitHub замер доходил до 1011–1049 мс при обычных 500–900 —
   // с пределом 1000 тест иногда краснел без причины; настоящее замедление (вдвое) всё равно поймается
-  budget('работа запуска до первой отрисовки', boot.init['loadData'] + boot.init['после rebuildAll'], 1200);
+  budgetMedian(
+    'работа запуска до первой отрисовки',
+    samples.map(s => s.work),
+    1200
+  );
   // самая длинная задача целиком (вместе с разбором страницы) — для сведения, бюджет с запасом
-  budget('самая длинная задача при запуске', await page.evaluate(() => Math.max(0, ...window.__longTasks)), 2000);
+  budgetMedian(
+    'самая длинная задача при запуске',
+    samples.map(s => s.longest),
+    2000
+  );
   const m = await page.evaluate(async () => {
     const t = f => {
       const a = performance.now();
