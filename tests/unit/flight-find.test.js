@@ -12,7 +12,9 @@ import {
   overlapTrip,
   tripOrderFor,
   tripHops,
-  localDateOf
+  localDateOf,
+  placeFlights,
+  likelyTransit
 } from '../../src/lib/flight-find.js';
 import { gtlExtract } from '../../src/lib/timeline-parse.js';
 
@@ -306,4 +308,47 @@ it('gtlExtract не меняется: сегменты-перелёты дают
     ]
   };
   expect(gtlExtract(obj)).toHaveLength(2);
+});
+
+describe('placeFlights — аэропорты с поправкой на стоянки; пересадки', () => {
+  // синтетика: два близких аэропорта (как Тиват и Дубровник), Москва, Кейптаун
+  const ap = [
+    { code: 'TIV', lat: 42.4, lng: 18.72, rank: 1 },
+    { code: 'DBV', lat: 42.56, lng: 18.27, rank: 1 },
+    { code: 'BEG', lat: 44.82, lng: 20.31, rank: 0 },
+    { code: 'SVO', lat: 55.97, lng: 37.41, rank: 0 },
+    { code: 'VKO', lat: 55.6, lng: 37.27, rank: 0 },
+    { code: 'CPT', lat: -33.97, lng: 18.6, rank: 0 }
+  ];
+  const H = 3600000,
+    T = Date.UTC(2025, 5, 12, 8);
+  const stay = (lat, lng, t, end) => ({ lat, lng, t, end, visit: true });
+  it('первая точка в воздухе между Тиватом и Дубровником — по отелю в Которе выбирается Тиват', () => {
+    const f = { from: [42.5, 18.45], to: [44.82, 20.31], t0: T, t1: T + 1.2 * H, km: 280, how: 'type' };
+    const pts = [stay(42.42, 18.77, T - 20 * H, T - 2 * H), stay(44.81, 20.46, T + 2 * H, T + 30 * H)];
+    const [r] = placeFlights([f], pts, ap);
+    expect(r.a.code).toBe('TIV');
+    expect(r.b.code).toBe('BEG');
+    // без стоянок — ближайший к точке, как раньше
+    expect(placeFlights([f], [], ap)[0].a.code).toBe('DBV');
+  });
+  it('точка у самого аэропорта главнее стоянки: дома в Москве, а вылет из SVO', () => {
+    const f = { from: [55.96, 37.42], to: [42.4, 18.72], t0: T, t1: T + 3.5 * H, km: 2000, how: 'type' };
+    const pts = [stay(55.62, 37.3, T - 6 * H, T - 3 * H)];
+    expect(placeFlights([f], pts, ap)[0].a.code).toBe('SVO');
+  });
+  it('стоянка давно (больше полусуток) или далеко — не учитывается', () => {
+    const f = { from: [42.5, 18.45], to: [44.82, 20.31], t0: T, t1: T + H, km: 280, how: 'type' };
+    expect(placeFlights([f], [stay(42.42, 18.77, T - 40 * H, T - 20 * H)], ap)[0].a.code).toBe('DBV');
+    expect(placeFlights([f], [stay(48.85, 2.35, T - 5 * H, T - 2 * H)], ap)[0].a.code).toBe('DBV');
+  });
+  it('пересадка: Москва — Кейптаун за 20 часов при прямом ~13 ч', () => {
+    expect(likelyTransit({ km: 10100, t0: T, t1: T + 20 * H, how: 'type' })).toBe(true);
+    expect(likelyTransit({ km: 10100, t0: T, t1: T + 13.5 * H, how: 'type' })).toBe(false);
+    // скачок между стоянками: дорога в аэропорт и ожидание — допуск больше
+    expect(likelyTransit({ km: 2000, t0: T, t1: T + 8 * H, how: 'speed' })).toBe(false);
+    expect(likelyTransit({ km: 2000, t0: T, t1: T + 12 * H, how: 'speed' })).toBe(true);
+    // короткие перелёты не проверяются
+    expect(likelyTransit({ km: 600, t0: T, t1: T + 10 * H, how: 'type' })).toBe(false);
+  });
 });

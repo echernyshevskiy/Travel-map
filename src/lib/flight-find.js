@@ -400,3 +400,63 @@ export function tripHops(entries, home, minKm = 600) {
   });
   return out;
 }
+
+// ---------- аэропорты найденного перелёта и пересадки ----------
+// Первая точка «полёта» часто записана уже в воздухе, в стороне от аэропорта:
+// вылет из Тивата становился «Дубровником». Поэтому аэропорт ищется так:
+//   1) точка сегмента у самого аэропорта (до 15 км) — это он и есть (рулёжка,
+//      посадка; в городе с несколькими аэропортами так и различаются SVO и VKO);
+//   2) иначе — по последней стоянке перед вылетом (первой после посадки), если
+//      она была за полсуток до вылета и недалеко (до 150 км) от точки сегмента:
+//      отель в Которе → Тиват;
+//   3) иначе — ближайший к точке сегмента, как раньше (до 50 км).
+const AT_AIRPORT_KM = 15;
+const STAY_MAX_H = 12;
+const STAY_MAX_KM = 150;
+function airportNear(airports, ll, maxKm) {
+  return ll ? nearestAirport(airports, ll[0], ll[1], maxKm) : null;
+}
+function pickAirport(airports, segLL, stayLL) {
+  const exact = airportNear(airports, segLL, AT_AIRPORT_KM);
+  if (exact) return exact;
+  if (stayLL && haversine(segLL, stayLL) <= STAY_MAX_KM) {
+    const byStay = airportNear(airports, stayLL, 50);
+    if (byStay) return byStay;
+  }
+  return airportNear(airports, segLL, 50);
+}
+// Прямой рейс на km летит примерно km / 800 ч плюс взлёт и посадка; если от
+// начала до конца найденного «перелёта» прошло намного больше — скорее всего,
+// между ними была пересадка, которую телефон не записал (выключен, авиарежим)
+export function likelyTransit(f) {
+  if (!f || !(f.km >= 1500) || !(f.t1 > f.t0)) return false;
+  const h = (f.t1 - f.t0) / 3600000;
+  const direct = f.km / 800 + 1;
+  // у скачка между стоянками сверху ещё дорога в аэропорт и ожидание
+  return h > direct + (f.how === 'speed' ? 6 : 3);
+}
+// found — перелёты (gtlFindFlights + flightJumps, после mergeFound); points —
+// точки истории (gtlExtract). Возвращает [{ f, a, b, transit }]; a или b — null,
+// если аэропорта рядом нет
+export function placeFlights(found, points, airports) {
+  const stays = (points || []).filter(p => p && p.visit && isFinite(p.lat)).sort((x, y) => x.t - y.t);
+  const H = 3600000;
+  const before = t => {
+    let best = null;
+    for (const p of stays) {
+      if (p.t > t + H) break;
+      if ((p.end || p.t) >= t - STAY_MAX_H * H) best = p;
+    }
+    return best ? [best.lat, best.lng] : null;
+  };
+  const after = t => {
+    for (const p of stays) if (p.t >= t - H && p.t <= t + STAY_MAX_H * H) return [p.lat, p.lng];
+    return null;
+  };
+  return (found || []).map(f => ({
+    f,
+    a: pickAirport(airports, f.from, before(f.t0)),
+    b: pickAirport(airports, f.to, after(f.t1)),
+    transit: likelyTransit(f)
+  }));
+}
