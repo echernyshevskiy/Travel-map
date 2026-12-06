@@ -329,7 +329,7 @@ function updateFilterCount() {
   let html;
   if (y !== undefined) {
     const head = ribbonCaption({ year: y, mode: timelineMode });
-    html = `Показано ${+n} из ${+m} — лента лет: ${escapeHtml(head)} <button type="button" class="link-btn filter-count-all" data-tl-all>Все годы</button>`;
+    html = `Показано ${+n} из ${+m} — лента лет: <span class="u-nowrap">${escapeHtml(head)}</span> <button type="button" class="link-btn filter-count-all" data-tl-all>Все годы</button>`;
   } else if (anyFilterActive()) html = `Показано ${+n} ${escapeHtml(recordsWord(n))} из ${+m}`;
   else html = m ? `Всего ${+m} ${escapeHtml(recordsWord(m))}` : '';
   if (html === filterCountKey) return;

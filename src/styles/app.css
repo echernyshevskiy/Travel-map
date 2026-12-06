@@ -8978,6 +8978,10 @@ body.quiz-map .map-filter-bar {
   white-space: normal;
   line-height: 1.35;
 }
+/* «К 2023 году» не разрывается посередине */
+.filter-count .u-nowrap {
+  white-space: nowrap;
+}
 .filter-count-all {
   display: inline-flex;
   align-items: center;
