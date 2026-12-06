@@ -245,7 +245,7 @@ function showSearchPin(c) {
   const own = allEntries.filter(e => e.type === 'city' && e.name.trim().toLowerCase() === c.name.trim().toLowerCase());
   const visitedYears = [...new Set(own.filter(e => e.status !== 'wishlist').map(e => e.year))].sort();
   const html = `<div class="cpop">
-    <div class="cpop-flag">${c.countryKey ? countryFlag(c.countryKey) || '' : '📍'}</div>
+    <div class="cpop-flag">${c.countryKey ? countryFlag(c.countryKey) || '' : uiIcon('pin')}</div>
     <b class="cpop-name">${escapeHtml(c.name)}</b>
     <div class="cpop-status">${escapeHtml([c.region, ru, c.capital ? 'столица' : '', c.pop ? popText(c.pop) + ' жителей' : ''].filter(Boolean).join(' · '))}</div>
     ${visitedYears.length ? `<div class="cpop-status">${READ_ONLY ? 'Автор был здесь' : 'Вы были здесь'}: ${visitedYears.join(', ')}</div>` : own.length ? `<div class="cpop-status">В планах</div>` : ''}

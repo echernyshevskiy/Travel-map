@@ -36,7 +36,7 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
     await page.click('[data-mtab-btn="more"]');
     await page.click('#moreDataToggle');
     const slot = page.locator('#moreActionsSlot');
-    // 6 кнопок шапки + 11 пунктов «Итогов» (выпадающая кнопка «Итоги ▾» скрыта); v3.27: + «Статистика»
+    // 6 кнопок шапки + 11 пунктов «Итогов» (выпадающая кнопка «Итоги ▾» скрыта); v3.27: + «Статистика»; v3.31: + тема
     const ids = await slot.locator('button.header-btn:visible, button.header-menu-item:visible').evaluateAll(bs => bs.map(b => b.id));
     expect(ids.sort()).toEqual([
       'exportSnapshotBtn',
@@ -55,7 +55,8 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
       'openRunningBtn',
       'openStatsBtn',
       'openTableBtn',
-      'openTravelerBtn'
+      'openTravelerBtn',
+      'themeToggleBtn'
     ]);
     // каждая кнопка открывает окно
     for (const id of ids) {
@@ -65,6 +66,14 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
         const dl = page.waitForEvent('download');
         await page.locator('#' + id).click();
         expect((await dl).suggestedFilename()).toMatch(/\.png$/);
+        continue;
+      }
+      if (id === 'themeToggleBtn') {
+        // тема (v3.31) не окно: переключает оформление и обратно
+        await page.locator('#' + id).click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        await page.locator('#' + id).click();
+        await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
         continue;
       }
       if (id === 'openStatsBtn') {

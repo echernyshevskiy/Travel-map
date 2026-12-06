@@ -201,4 +201,15 @@ function readBaked(html) {
   return m ? JSON.parse(m[1]) : null;
 }
 
-module.exports = { readBaked, openApp, sampleEntries, sampleRaces, encodePolyline, json, expectNoErrors, ROOT, APP, WAYPOINTS };
+// Вид карты (v3.31): подложки и глобус — пункты меню «Вид» на карте
+async function pickView(page, view) {
+  await page.click('#viewMenuBtn');
+  await page.click(`#viewMenu [data-view="${view}"]`);
+}
+// Тема (v3.31) — в «Ещё»: на компьютере это шапка, на телефоне — вкладка «Ещё».
+// Тестам, которые проверяют саму смену темы, а не дорогу к кнопке, хватит нажатия.
+async function toggleTheme(page) {
+  await page.evaluate(() => document.getElementById('themeToggleBtn').click());
+}
+
+module.exports = { pickView, toggleTheme, readBaked, openApp, sampleEntries, sampleRaces, encodePolyline, json, expectNoErrors, ROOT, APP, WAYPOINTS };

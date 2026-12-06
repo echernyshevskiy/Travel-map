@@ -9,14 +9,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
 // ---------- dark/light theme ----------
 const THEME_STORAGE_KEY = 'travel-map-theme';
+// Кнопка темы (v3.31) — в «Ещё» (на компьютере — значок в шапке), а не на карте.
+// Подпись называет, куда переключит («Тёмная тема» / «Светлая тема»), как
+// «Глобус» ↔ «Карта»; значок — линейная луна или солнце вместо цветных 🌙 ☀️.
 function applyTheme(theme) {
-  if (theme === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.getElementById('themeToggleBtn').textContent = '☀️';
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-    document.getElementById('themeToggleBtn').textContent = '🌙';
-  }
+  const dark = theme === 'dark';
+  if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  const btn = document.getElementById('themeToggleBtn');
+  const label = dark ? 'Светлая тема' : 'Тёмная тема';
+  btn.innerHTML = uiIcon(dark ? 'sun' : 'moon', 'more-ico') + `<span class="theme-label">${label}</span>`;
+  btn.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
 }
 // Пока тему не выбирали вручную, она следует системной (и меняется вместе с ней).
 // После нажатия на кнопку выбор запоминается и система больше не влияет.

@@ -1,7 +1,7 @@
 // v2.79: подложка «Подробная» — векторная карта OpenFreeMap с русскими
 // подписями (D1); скачивание района для работы без сети
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, pickView } = require('./helpers');
 const { openFreeMapMock, requests, VERSION } = require('./fixtures/openfreemap');
 
 // обычная подложка и рельеф тоже «работают» — иначе после сбоя их плиток
@@ -21,23 +21,23 @@ const toVector = async page => {
 };
 
 test.describe('D1: подложка «Подробная»', () => {
-  test('кнопка подложки по кругу: обычная → подробная → рельеф → контуры', async ({ page }) => {
+  test('меню «Вид»: обычная, подробная, рельеф, контуры (v3.31 — вместо кнопки по кругу)', async ({ page }) => {
     const { errors } = await openApp(page, { mocks });
     await page.evaluate(() => setBasemap('street'));
     const seen = [];
-    for (let k = 0; k < 4; k++) {
-      await page.click('#topoToggleBtn');
+    for (const v of ['vector', 'topo', 'plain', 'street']) {
+      await pickView(page, v);
       seen.push(await page.evaluate(() => basemapMode));
     }
     expect(seen).toEqual(['vector', 'topo', 'plain', 'street']);
-    await expect(page.locator('#topoToggleBtn')).toHaveText('🗺 Обычная');
+    await expect(page.locator('#viewMenuBtn')).toHaveAttribute('aria-label', 'Вид карты: Обычная');
     await expectNoErrors(errors);
   });
 
   test('карта рисуется, подписи — по-русски, указаны источники, выбор запоминается', async ({ page }) => {
     const { errors } = await openApp(page, { mocks });
     await toVector(page);
-    await expect(page.locator('#topoToggleBtn')).toHaveText('🧭 Подробная');
+    await expect(page.locator('#viewMenuBtn')).toHaveAttribute('aria-label', 'Вид карты: Подробная');
     await expect(page.locator('.leaflet-gl-layer canvas, canvas.maplibregl-canvas').first()).toBeVisible();
     const tf = await page.evaluate(
       () =>

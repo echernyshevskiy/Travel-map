@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.30
+  Версия: v3.31
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -138,6 +138,10 @@ window.addEventListener('unhandledrejection', function(e){
     <button id="openQuizBtn" class="header-btn">Квиз</button>
     <button id="openDiagnosticsBtn" class="header-btn">Проверка данных</button>
     <button id="openPhotoImportBtn" class="header-btn">Импорт</button>
+    <!-- тема (v3.31): была кнопкой 🌙 на карте — теперь в «Ещё» (на компьютере это шапка — значок без подписи).
+         Подпись называет, куда переключит, как «Глобус» ↔ «Карта»; значок и подпись ставит applyTheme -->
+    <p class="section-title more-group-title" id="moreGroupLook" role="heading" aria-level="3">Оформление</p>
+    <button type="button" id="themeToggleBtn" class="header-btn theme-btn"><span class="theme-label">Тёмная тема</span></button>
   </div>
 </header>
 
@@ -414,7 +418,7 @@ window.addEventListener('unhandledrejection', function(e){
       <textarea id="fieldNotes" placeholder="необязательно"></textarea>
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;">
         <input type="checkbox" id="fieldHidden" style="width:16px;height:16px;accent-color:var(--amber);margin:0;">
-        <span style="margin:0;font-size:var(--fs-3);color:var(--text);">🔒 Не показывать друзьям</span>
+        <span data-ico="lock" style="margin:0;font-size:var(--fs-3);color:var(--text);"> Не показывать друзьям</span>
       </label>
       <div class="hint" style="margin-top:2px;">Запись не попадёт в версию для друзей. Заметки туда не попадают никогда.</div>
       </div>
@@ -551,7 +555,7 @@ window.addEventListener('unhandledrejection', function(e){
 
     <div class="section u-flex0" id="homeSection" data-mtab="more">
       <p class="section-title">Дом</p>
-      <div class="home-current"><span aria-hidden="true">🏠</span> <b id="homeCurrent"></b></div>
+      <div class="home-current"><span data-ico="home"></span> <b id="homeCurrent"></b></div>
       <div class="hint">Точка отсчёта: «самая дальняя точка», разница во времени и розетки в карточке страны, визиты домой не считаются поездками. Хранится на этом устройстве.</div>
       <button class="cancel-edit" id="homeChangeBtn" type="button">Изменить дом</button>
       <div id="homeEditor" class="home-editor" hidden>
@@ -567,7 +571,7 @@ window.addEventListener('unhandledrejection', function(e){
 
     <div class="section u-flex0" id="offlineMapSection" data-mtab="more">
       <p class="section-title">Карта без сети</p>
-      <div class="hint" id="offlineMapHint">Подробную карту (кнопка подложки → «🧭 Подробная») можно скачать для района заранее — тогда она откроется и без интернета. За раз — до 3000 плиток и 50 МБ: город с окрестностями во всех подробностях или регион покрупнее.</div>
+      <div class="hint" id="offlineMapHint">Подробную карту (кнопка «Вид» на карте → «Подробная») можно скачать для района заранее — тогда она откроется и без интернета. За раз — до 3000 плиток и 50 МБ: город с окрестностями во всех подробностях или регион покрупнее.</div>
       <div class="offline-map-status" id="offlineMapStatus" aria-live="polite"></div>
       <button class="cancel-edit" id="offlineMapDownloadBtn" type="button">Скачать видимый район</button>
       <button class="cancel-edit" id="offlineMapClearBtn" type="button" hidden>Удалить скачанное</button>
@@ -674,13 +678,26 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" class="compass-rose" id="resetViewBtn" title="Общий вид карты" aria-label="Общий вид карты"><span>N</span></button>
     <div class="quiz-map-panel" id="quizMapPanel" style="display:none;" aria-live="polite"></div>
     <div class="service-status" id="serviceStatus" style="display:none;"></div>
+    <!-- Кнопки карты (v3.31): было до шести (тема, весь экран, дуги, глобус, годы, подложка) — на
+         телефоне 375×560 они шли в два ряда и закрывали точки. Тема ушла в «Ещё», подложка и глобус —
+         в меню «Вид»; «Весь экран» в установленном приложении — пункт того же меню. Значки — линейные
+         (data-ico, 00c-icons.js), подпись — у кнопки -->
     <div class="map-controls">
-      <button id="themeToggleBtn" class="topo-toggle-btn map-full-btn" title="Переключить тёмную/светлую тему" aria-label="Переключить тёмную/светлую тему">🌙</button>
-      <button id="mapFullBtn" class="topo-toggle-btn map-full-btn" title="Развернуть карту на весь экран" aria-label="Развернуть карту на весь экран">⤢</button>
-      <button id="globeArcsBtn" class="topo-toggle-btn globe-only" title="Дуги из дома к посещённым странам" aria-pressed="true">✈ Дуги</button>
-      <button id="globeToggleBtn" class="topo-toggle-btn" title="Показать Землю шаром" aria-pressed="false">🌍 Глобус</button>
-      <button id="timelineOpenBtn" class="topo-toggle-btn tl-open-btn" title="Показать ленту лет" aria-expanded="false" aria-controls="timelineBar">Годы</button>
-      <button id="topoToggleBtn" class="topo-toggle-btn" title="Обычная карта OpenStreetMap — нажмите, чтобы переключить" aria-label="Обычная карта OpenStreetMap — нажмите, чтобы переключить">🗺 Обычная</button>
+      <button type="button" id="timelineOpenBtn" class="topo-toggle-btn tl-open-btn" title="Показать ленту лет" aria-expanded="false" aria-controls="timelineBar">Годы</button>
+      <button type="button" id="globeArcsBtn" class="topo-toggle-btn globe-only map-ico-btn" data-ico="plane" title="Дуги из дома к посещённым странам" aria-pressed="true">Дуги</button>
+      <button type="button" id="mapFullBtn" class="topo-toggle-btn map-full-btn" title="Развернуть карту на весь экран" aria-label="Развернуть карту на весь экран"></button>
+      <div class="view-menu-wrap">
+        <button type="button" id="viewMenuBtn" class="topo-toggle-btn map-ico-btn" data-ico="layers" aria-haspopup="menu" aria-expanded="false" aria-controls="viewMenu" title="Вид карты: Обычная" aria-label="Вид карты: Обычная">Вид</button>
+        <div class="view-menu" id="viewMenu" role="menu" aria-label="Вид карты" hidden>
+          <p class="view-menu-title" aria-hidden="true">Вид карты</p>
+          <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-view="street" data-ico="map">Обычная</button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-view="vector" data-ico="compass">Подробная</button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-view="topo" data-ico="mountain">Рельеф</button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-view="plain" data-ico="outline"><span class="view-menu-label">Контуры <span class="view-menu-note">без интернета</span></span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-view="globe" data-ico="globe">Глобус</button>
+          <button type="button" role="menuitemcheckbox" aria-checked="false" tabindex="-1" class="view-menu-full" id="viewMenuFull" data-ico="expand">Весь экран</button>
+        </div>
+      </div>
     </div>
     <div class="collection-chip" id="collectionChip" style="display:none;"></div>
     <div class="map-glance" id="mapGlance" role="button" tabindex="0" aria-expanded="true" title="Свернуть сводку" style="display:none;">
@@ -750,7 +767,7 @@ window.addEventListener('unhandledrejection', function(e){
     <!-- лента лет «Как росла карта» (v3.17): без касания — «Все годы», ▶ показывает рост по календарю -->
     <div class="timeline-bar" id="timelineBar" role="group" aria-labelledby="timelineTitle" style="display:none;">
       <div class="tl-head">
-        <button type="button" id="timelinePlayBtn" class="tl-play" title="Показать, как росла карта, — год за годом" aria-label="Показать, как росла карта">▶</button>
+        <button type="button" id="timelinePlayBtn" class="tl-play" title="Показать, как росла карта, — год за годом" aria-label="Показать, как росла карта" data-ico="play"></button>
         <div class="tl-text">
           <div class="tl-title" id="timelineTitle">Как росла карта</div>
           <div class="tl-state" id="timelineYearLabel">Все годы</div>
@@ -824,7 +841,7 @@ window.addEventListener('unhandledrejection', function(e){
       <input type="text" id="bulkTripValue" list="tripDatalist" placeholder="Название поездки" style="width:150px;">
       <button id="bulkApplyTrip" class="cancel-edit u-mt0">Поездка</button>
       <button id="bulkApplyVisited" class="cancel-edit" style="margin-top:0;color:var(--amber-ink);border-color:var(--amber-dim);">✓ Отметить посещёнными</button>
-      <button id="bulkToggleHidden" class="cancel-edit u-mt0">🔒 Скрыть от друзей / показать</button>
+      <button id="bulkToggleHidden" class="cancel-edit u-mt0" data-ico="lock"> Скрыть от друзей / показать</button>
       <button id="bulkDelete" class="cancel-edit" style="margin-top:0;color:var(--danger-ink);border-color:var(--danger);">Удалить выбранные</button>
       <button id="bulkClear" class="cancel-edit u-mt0">Снять выделение</button>
     </div>
@@ -1026,7 +1043,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.30</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.31</span></p>
     </div>
   </div>
 </div>

@@ -161,12 +161,13 @@ function buildPlainBaseLayer() {
   return plainBaseLayer;
 }
 
-// подписи кнопки подложки: что включено сейчас
+// названия подложек: пункты меню «Вид» и подпись его кнопки (v3.31 — без эмодзи;
+// раньше кнопка подложки перебирала их по кругу и звалась включённой)
 const BASEMAP_LABELS = {
-  street: ['🗺 Обычная', 'Обычная карта OpenStreetMap — нажмите, чтобы переключить'],
-  vector: ['🧭 Подробная', 'Подробная карта с русскими подписями (OpenFreeMap) — нажмите, чтобы переключить'],
-  topo: ['🏔 Рельеф', 'Рельефная карта — нажмите, чтобы переключить'],
-  plain: ['📄 Контуры', 'Карта без подложки — работает без интернета. Нажмите, чтобы переключить']
+  street: 'Обычная',
+  vector: 'Подробная',
+  topo: 'Рельеф',
+  plain: 'Контуры'
 };
 // opts.auto — переключило само приложение (подложка не отвечает): выбор
 // человека в настройках не трогаем, при следующем запуске он вернётся
@@ -210,13 +211,7 @@ function setBasemap(mode, opts) {
     document.getElementById('map').classList.remove('plain-base');
     (mode === 'topo' ? topoLayer : streetLayer).addTo(map);
   }
-  const btn = document.getElementById('topoToggleBtn');
-  if (btn) {
-    btn.classList.toggle('active', mode !== 'street');
-    btn.textContent = BASEMAP_LABELS[mode][0];
-    btn.title = BASEMAP_LABELS[mode][1];
-    btn.setAttribute('aria-label', BASEMAP_LABELS[mode][1]);
-  }
+  updateViewMenu(); // меню «Вид» (46a-view-menu.js): отметка у выбранной подложки
   renderOfflineMapSection();
   if (!auto) prefSet('travel-map-basemap', mode);
   try {
@@ -247,7 +242,7 @@ let tileFallbackDone = false;
       // временно, без сохранения: сбой сети не должен навсегда менять выбор подложки
       // (в том числе «Подробную», которая сюда попадает через запасную обычную)
       setBasemap('plain', { auto: true });
-      toast('Подложка карты недоступна — включены контуры стран. Переключить обратно можно кнопкой на карте');
+      toast('Подложка карты недоступна — включены контуры стран. Переключить обратно можно в меню «Вид» на карте');
     }
   });
 });
@@ -263,26 +258,25 @@ setTimeout(() => {
 }, 150);
 window.addEventListener('resize', () => map.invalidateSize());
 
-document.getElementById('topoToggleBtn').addEventListener('click', () => {
-  // по кругу: обычная → подробная → рельеф → контуры без подложки
-  // (подробная — только на сайте: из файла с диска её библиотеку не загрузить)
-  const order = SERVED_OVER_HTTP ? ['street', 'vector', 'topo', 'plain'] : ['street', 'topo', 'plain'];
-  const next = order[(order.indexOf(basemapMode) + 1) % order.length];
+// выбор подложки человеком — пункт меню «Вид» (46a-view-menu.js); «Подробная» —
+// только на сайте: из файла с диска её библиотеку не загрузить
+function chooseBasemap(mode) {
   tileErrorCount = 0;
   tileFallbackDone = false;
-  setBasemap(next);
-});
+  setBasemap(mode);
+}
 
 // разворачивание карты на весь экран
 function setMapFullscreen(on) {
   document.body.classList.toggle('map-full', on);
   const btn = document.getElementById('mapFullBtn');
   if (btn) {
-    btn.textContent = on ? '⤡' : '⤢';
+    btn.innerHTML = uiIcon(on ? 'shrink' : 'expand');
     const label = on ? 'Свернуть карту обратно' : 'Развернуть карту на весь экран';
     btn.title = label;
     btn.setAttribute('aria-label', label);
   }
+  updateViewMenu(); // в установленном приложении «Весь экран» — пункт меню «Вид»
   // Leaflet кэширует размеры контейнера: без пересчёта карта останется
   // прежнего размера и с серыми пустотами по краям
   setTimeout(() => {
@@ -293,6 +287,7 @@ function setMapFullscreen(on) {
     }
   }, 60);
 }
+document.getElementById('mapFullBtn').innerHTML = uiIcon('expand');
 document.getElementById('mapFullBtn').addEventListener('click', () => {
   setMapFullscreen(!document.body.classList.contains('map-full'));
 });

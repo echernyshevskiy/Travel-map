@@ -140,7 +140,9 @@ test('«Ещё»: у каждого пункта значок в оттиске,
     await expect(page.locator('#openPassportBtn')).toHaveAccessibleName('Паспорт');
   } else {
     await expect(page.locator('#openTableBtn')).toBeVisible();
-    await expect(page.locator('header .more-ico:visible')).toHaveCount(0);
+    // кроме темы (v3.31): на компьютере она — квадратная кнопка со значком луны или солнца
+    await expect(page.locator('header .more-ico:visible')).toHaveCount(1);
+    await expect(page.locator('header #themeToggleBtn .more-ico')).toBeVisible();
   }
   await expectNoErrors(errors);
 });

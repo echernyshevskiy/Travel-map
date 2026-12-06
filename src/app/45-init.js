@@ -485,7 +485,7 @@ function mapIsCramped() {
       if (savedBase === 'vector' && vectorDownSince()) {
         // «Подробная» недавно не отвечала — не ждём её снова при каждом запуске
         setBasemap('street', { auto: true });
-        setTimeout(() => toast('Подробная карта недавно не отвечала — пока включена обычная. Вернуть можно кнопкой подложки'), 900);
+        setTimeout(() => toast('Подробная карта недавно не отвечала — пока включена обычная. Вернуть можно в меню «Вид» на карте'), 900);
       } else if (savedBase && savedBase !== 'street') setBasemap(savedBase);
     } catch (err) {
       logError('запуск: подложка', err);

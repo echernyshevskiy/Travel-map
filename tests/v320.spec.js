@@ -11,7 +11,7 @@
 // 7. Скругления — только из шкалы DESIGN.md (кроме паспорта и Leaflet).
 // 8. Телефон: при открытой клавиатуре (860 → 520) лента лет сворачивается в «Годы».
 const { test, expect } = require('@playwright/test');
-const { openApp, sampleEntries, expectNoErrors } = require('./helpers');
+const { openApp, sampleEntries, expectNoErrors, toggleTheme } = require('./helpers');
 
 const isPhone = info => info.project.name === 'phone';
 
@@ -290,7 +290,7 @@ test('тёмная тема: подложка-растр — тёмная, а н
     return ['#map', '#storyMap'].map(s => h.lum(h.parse(getComputedStyle(document.querySelector(s)).backgroundColor)));
   }, COLOR_HELPERS);
   for (const l of bgs) expect(l).toBeLessThan(0.05);
-  await page.click('#themeToggleBtn');
+  await toggleTheme(page);
   const light = await tileLuminance(page, '#map .leaflet-tile-pane');
   expect(light.land).toBeGreaterThan(0.6);
   await expectNoErrors(errors);

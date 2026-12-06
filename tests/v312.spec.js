@@ -2,7 +2,7 @@
 // холодного серого; заливки и контуры стран, как и точки городов, в тёмной теме
 // высветляются; при смене темы слои перекрашиваются; глобус берёт те же цвета.
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, toggleTheme } = require('./helpers');
 
 // цвета SVG-контуров на карте: страна, мечта, дом, посещённый регион России
 const mapInks = page =>
@@ -62,7 +62,7 @@ test('тёмная тема: страны высветлены, дом свет�
 test('смена темы перекрашивает страны, дом и регионы, не трогая видимость', async ({ page }) => {
   const { errors } = await openApp(page, { theme: 'light' });
   const opacityBefore = await page.evaluate(() => layers.c_ge.getLayers()[0]._path.getAttribute('fill-opacity'));
-  await page.click('#themeToggleBtn');
+  await toggleTheme(page);
   expect(await mapInks(page)).toMatchObject({
     countryFill: '#d9944f',
     wishStroke: '#d9944f',
@@ -73,7 +73,7 @@ test('смена темы перекрашивает страны, дом и р�
   // мечта остаётся без заливки, у посещённой — прежняя насыщенность
   expect(await page.evaluate(() => layers.c_jp.getLayers()[0]._path.getAttribute('fill-opacity'))).toBe('0');
   expect(await page.evaluate(() => layers.c_ge.getLayers()[0]._path.getAttribute('fill-opacity'))).toBe(opacityBefore);
-  await page.click('#themeToggleBtn');
+  await toggleTheme(page);
   expect(await mapInks(page)).toMatchObject({ countryFill: '#a6592e', homeStroke: '#2a6a9e', regionFill: '#2a6a9e' });
   await expectNoErrors(errors);
 });

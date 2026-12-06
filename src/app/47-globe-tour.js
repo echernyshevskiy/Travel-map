@@ -329,7 +329,9 @@ function globeTourUi() {
     const b = (globeTour.bar = document.createElement('div'));
     b.className = 'globe-tour';
     b.innerHTML =
-      '<button type="button" class="gtour-play" data-gtour="play" aria-label="Пауза">⏸</button>' +
+      '<button type="button" class="gtour-play" data-gtour="play" aria-label="Пауза" data-state="pause">' +
+      uiIcon('pause') +
+      '</button>' +
       '<div class="gtour-text"><b class="gtour-title"></b><span class="gtour-sub"></span><i class="gtour-bar"><i></i></i></div>' +
       '<button type="button" class="gtour-x" data-gtour="stop" aria-label="Закончить облёт">✕</button>';
     globe.wrap.appendChild(b);
@@ -356,8 +358,13 @@ function globeTourUiUpdate() {
   b.querySelector('.gtour-sub').textContent = [T.period, cur ? globeShortName(cur.name) : null, Math.round(d * 6371) + ' км'].filter(Boolean).join(' · ');
   b.querySelector('.gtour-bar > i').style.width = (T.t * 100).toFixed(1) + '%';
   const play = b.querySelector('.gtour-play');
-  play.textContent = T.paused ? (T.t >= 1 ? '↻' : '▶') : '⏸';
-  play.setAttribute('aria-label', T.paused ? (T.t >= 1 ? 'Повторить' : 'Продолжить') : 'Пауза');
+  // знак — линейный значок (v3.31, вместо ⏸ ▶ ↻); меняется только при смене состояния, не каждый кадр
+  const state = T.paused ? (T.t >= 1 ? 'replay' : 'play') : 'pause';
+  if (play.dataset.state !== state) {
+    play.dataset.state = state;
+    play.innerHTML = uiIcon(state);
+    play.setAttribute('aria-label', state === 'replay' ? 'Повторить' : state === 'play' ? 'Продолжить' : 'Пауза');
+  }
 }
 
 // кнопка «Облёт» в карточке маршрута (и на шаре, и на плоской карте) и на странице поездки

@@ -161,7 +161,7 @@ for (const theme of ['light', 'dark']) {
       '.tl-mode-btn[aria-pressed="true"]',
       '.tl-mode-btn[aria-pressed="false"]',
       '#mapFullBtn',
-      '#topoToggleBtn',
+      '#viewMenuBtn',
       '.legend-toggle',
       '.leaflet-control-zoom-in',
       '#mapGlance',

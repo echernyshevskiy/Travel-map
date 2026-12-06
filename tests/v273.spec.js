@@ -2,7 +2,7 @@
 // не меньше 40/44 px (A2); вид карты запоминается, тема по системной,
 // легенда на телефоне свёрнута (A3)
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, toggleTheme } = require('./helpers');
 
 const shown = (page, id) =>
   page.evaluate(id => {
@@ -211,7 +211,7 @@ test.describe('A3: вид карты, тема, легенда', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     // ручной выбор запоминается и больше не зависит от системы
-    await page.click('#themeToggleBtn');
+    await toggleTheme(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
     await page.emulateMedia({ colorScheme: 'light' });
     await page.emulateMedia({ colorScheme: 'dark' });
