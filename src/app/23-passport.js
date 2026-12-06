@@ -50,19 +50,34 @@ let diagCleanTitles = [];
 // мог зависнуть. Индексы строк при этом не сдвигаются: кнопки по-прежнему
 // указывают в полный список, «Исправить все» работает по всем находкам.
 const DIAG_ROW_LIMIT = 50;
-function buildDiagSection(title, hint, items, emptyText, rowHtml) {
+// Длинный раздел свёрнут после DIAG_FOLD строк (v3.30): дальше — «Показать ещё N».
+// Раздел, который развернули, остаётся развёрнутым, пока окно перерисовывается
+// после исправлений (до перезагрузки страницы).
+const DIAG_FOLD = 5;
+const diagUnfolded = new Set();
+// lead — кнопка для всего раздела разом (v3.30): над строками, а не под свёрнутым списком
+function buildDiagSection(title, hint, items, emptyText, rowHtml, lead) {
   if (!items.length) {
     diagCleanTitles.push({ title, emptyText });
     return '';
   }
   const n = items.length;
   const shown = n > DIAG_ROW_LIMIT ? items.slice(0, DIAG_ROW_LIMIT) : items;
+  const folded = shown.length > DIAG_FOLD + 1 && !diagUnfolded.has(title);
+  // строки за пятой — в разметке, но скрыты: номера кнопок указывают в полный список
+  const rows = shown.map(rowHtml).map((h, i) => (folded && i >= DIAG_FOLD ? h.replace(/^\s*<div\b/, '<div hidden') : h));
   const more =
-    n > shown.length ? `<p class="diag-more">Показаны первые ${shown.length} из ${n.toLocaleString('ru-RU')}. Разберите их — список обновится.</p>` : '';
+    n > shown.length
+      ? `<p class="diag-more"${folded ? ' hidden' : ''}>Показаны первые ${shown.length} из ${n.toLocaleString('ru-RU')}. Разберите их — список обновится.</p>`
+      : '';
+  const rest = shown.length - DIAG_FOLD;
+  const unfold = folded
+    ? `<button type="button" class="diag-show-more" data-diag-unfold="${escapeAttr(title)}">Показать ещё ${rest.toLocaleString('ru-RU')}</button>`
+    : '';
   return `<div class="diag-section">
     <p class="diag-section-title">${title} <span class="diag-count-badge">${n.toLocaleString('ru-RU')}</span></p>
     ${hint ? `<div class="diag-section-hint">${hint}</div>` : ''}
-    <div class="diag-list">${shown.map(rowHtml).join('')}</div>${more}
+    ${lead || ''}<div class="diag-list">${rows.join('')}</div>${unfold}${more}
   </div>`;
 }
 function diagCleanSummary(anyFindings) {
@@ -188,13 +203,15 @@ function computeDiagnostics() {
     // Сравнение попарное, то есть квадратичное, а сам расчёт расстояния ещё и
     // не бесплатный. Отсекаем заведомо непохожие по длине: если длины
     // различаются больше чем на 2, расстояние точно больше 2 — считать нечего.
-    const prepared = names.map(n => ({ n, low: n.toLowerCase(), len: n.length }));
+    // Числа — отдельно (v3.30): «Поездка 2015» и «Поездка 2016» — разные поездки,
+    // а не опечатка; разные наборы чисел — пару не предлагаем (src/lib/text-distance.js)
+    const prepared = names.map(n => ({ n, low: n.toLowerCase(), len: n.length, nums: numbersIn(n).join(' ') }));
     for (let i = 0; i < prepared.length; i++) {
       for (let j = i + 1; j < prepared.length; j++) {
         const a = prepared[i],
           b = prepared[j];
         if (Math.abs(a.len - b.len) > 2) continue;
-        if (a.low === b.low) continue;
+        if (a.low === b.low || a.nums !== b.nums) continue;
         const maxLen = Math.max(a.len, b.len);
         // допустимое расстояние для этой пары: не больше 2 и не больше 30% длины.
         // если получается 0, совпадение невозможно и считать нечего
@@ -767,16 +784,16 @@ function renderDiagnostics() {
     similarPairs,
     'Явных похожих написаний не найдено.',
     ([a, b]) => `<div class="diag-row u-cur-default">${escapeHtml(a)} ↔ ${escapeHtml(b)}
-      ${READ_ONLY ? '' : `<button class="diag-dismiss" data-dismiss-a="${escapeAttr(a)}" data-dismiss-b="${escapeAttr(b)}">это разные места</button>`}
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-dismiss-a="${escapeAttr(a)}" data-dismiss-b="${escapeAttr(b)}" title="Это разные места — больше не показывать">Это разные места</button></div>`}
     </div>`
   );
   html += buildDiagSection(
     'Похожие названия поездок',
-    'Возможные опечатки — одна и та же поездка под разными написаниями тега считается как две разные в списке поездок.',
+    'Возможные опечатки — одна и та же поездка под разными написаниями тега считается как две разные в списке поездок. Названия с разными числами («Поход 2015» и «Поход 2016») сюда не попадают.',
     similarTripPairs,
     'Явных похожих написаний тегов поездок не найдено.',
     ([a, b]) => `<div class="diag-row u-cur-default">${escapeHtml(a)} ↔ ${escapeHtml(b)}
-      ${READ_ONLY ? '' : `<button class="diag-dismiss" data-dismiss-a="${escapeAttr(a)}" data-dismiss-b="${escapeAttr(b)}">это разные поездки</button>`}
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-dismiss-a="${escapeAttr(a)}" data-dismiss-b="${escapeAttr(b)}" title="Это разные поездки — больше не показывать">Это разные поездки</button></div>`}
     </div>`
   );
   html += buildDiagSection(
@@ -859,7 +876,11 @@ function renderDiagnostics() {
       <div class="diag-merge">
         <button data-addcountry-idx="${i}">Отметить страну за ${m.year}</button>
       </div>
-    </div>`
+    </div>`,
+    // все разом (v3.30): раньше 143 кнопки нажимались по одной
+    missingCountryYears.length > 1 && !READ_ONLY
+      ? `<div class="diag-bulk"><button type="button" class="cancel-edit u-mt0" id="addAllCountriesBtn">Отметить все (${missingCountryYears.length.toLocaleString('ru-RU')})</button></div>`
+      : ''
   );
   html += buildDiagSection(
     'У точек маршрута не определена страна',
@@ -928,6 +949,21 @@ function renderDiagnostics() {
 
   container.innerHTML = html;
   wireErrorLogSection(container);
+  container.querySelectorAll('[data-diag-unfold]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sec = btn.closest('.diag-section');
+      diagUnfolded.add(btn.dataset.diagUnfold);
+      const first = sec.querySelector(':scope > .diag-list > [hidden]');
+      sec.querySelectorAll(':scope > .diag-list > [hidden], :scope > .diag-more[hidden]').forEach(el => (el.hidden = false));
+      btn.remove();
+      // фокус — на первую открывшуюся строку (её кнопку), а не в никуда
+      const target = first && (first.querySelector('button, input, [data-diag-id]') || first);
+      if (target) {
+        if (!target.matches('button, input')) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    });
+  });
   container.querySelectorAll('[data-diag-id]').forEach(row => {
     row.addEventListener('click', () => {
       const entry = allEntries.find(e => e.id === row.dataset.diagId);
@@ -1149,40 +1185,59 @@ function renderDiagnostics() {
     });
   }
 
+  // запись «Страна» за год по найденному пропуску; контекст берём у записи, которая
+  // и выявила пропуск: обычно это та же поездка, с той же целью и компанией
+  const addMissingCountry = m => {
+    const src = m.source || {};
+    const entry = {
+      id: genId(),
+      type: 'country',
+      name: COUNTRY_RU[m.countryKey] || m.countryKey,
+      year: m.year,
+      month: src.month,
+      photos: [],
+      notes: '',
+      purpose: src.purpose || 'tourism',
+      company: src.company,
+      community: src.community,
+      season: src.season,
+      color: DEFAULT_COLOR.country,
+      status: 'visited',
+      trip: src.trip,
+      // по одной в архив: следующая в той же поездке встаёт после предыдущей
+      tripOrder: src.trip ? nextTripOrder(src.trip) : undefined,
+      countryKey: m.countryKey
+    };
+    allEntries.push(entry);
+    return entry;
+  };
   container.querySelectorAll('[data-addcountry-idx]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const m = missingCountryYears[parseInt(btn.dataset.addcountryIdx, 10)];
       if (!m) return;
-      // контекст берём у записи, которая и выявила пропуск: обычно это та же
-      // поездка, с той же целью и компанией
-      const src = m.source || {};
-      const ruName = COUNTRY_RU[m.countryKey] || m.countryKey;
-      allEntries.push({
-        id: genId(),
-        type: 'country',
-        name: ruName,
-        year: m.year,
-        month: src.month,
-        photos: [],
-        notes: '',
-        purpose: src.purpose || 'tourism',
-        company: src.company,
-        community: src.community,
-        season: src.season,
-        color: DEFAULT_COLOR.country,
-        status: 'visited',
-        trip: src.trip,
-        tripOrder: src.trip ? nextTripOrder(src.trip) : undefined,
-        countryKey: m.countryKey
-      });
-      recordBulkAction('отметку страны', null, [], [allEntries[allEntries.length - 1].id]);
+      const entry = addMissingCountry(m);
+      recordBulkAction('отметку страны', null, [], [entry.id]);
       btn.disabled = true;
       const saved = await saveData();
       rebuildAll();
       renderDiagnostics();
-      if (saved) showUndoToast(`Отмечена страна: ${ruName}, ${m.year}`);
+      if (saved) showUndoToast(`Отмечена страна: ${entry.name}, ${m.year}`);
     });
   });
+  // «Отметить все» (v3.30): пачкой — одна запись в хранилище, одна перестройка карты
+  // (слои — по разнице: создаются только новые) и одна отмена на всю пачку
+  const addAllCountriesBtn = container.querySelector('#addAllCountriesBtn');
+  if (addAllCountriesBtn)
+    addAllCountriesBtn.addEventListener('click', async () => {
+      if (!missingCountryYears.length) return;
+      addAllCountriesBtn.disabled = true;
+      const ids = missingCountryYears.map(m => addMissingCountry(m).id);
+      recordBulkAction(`отметку стран (${ids.length})`, null, [], ids);
+      const saved = await saveData();
+      rebuildAll();
+      renderDiagnostics();
+      if (saved) showUndoToast(`Отмечено стран за годы: ${ids.length.toLocaleString('ru-RU')}`);
+    });
 
   // привязать перелёты к поездкам: место в поездке — по дате (tripOrderFor)
   const attachFlights = async list => {

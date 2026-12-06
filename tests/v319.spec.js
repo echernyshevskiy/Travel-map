@@ -290,8 +290,11 @@ test('ловушка нуля: ярлыки выбранного с ✕, пла�
   await expect(plate).toBeVisible();
   await expect(plate).toContainText('Ничего не показано');
   await expect(plate).toContainText('2019');
-  // ✕ у года снимает только год — поездка остаётся, записи снова видны
-  await page.locator('#mapFilterBar .mf-chip', { hasText: '2019' }).click();
+  // ✕ у года снимает только год — поездка остаётся, записи снова видны. Год на карте
+  // называет лента лет (v3.30: «Фильтр: 2019 ✕»); свёрнута — ярлык над ней, как раньше
+  const onRibbon = page.locator('#timelineFilterBtn');
+  if (await onRibbon.isVisible()) await onRibbon.click();
+  else await page.locator('#mapFilterBar .mf-chip', { hasText: '2019' }).click();
   await expect(plate).toBeHidden();
   await expect(page.locator('#mapFilterBar .mf-trip')).toContainText(TRIP);
   // снова ноль — «Сбросить» снимает всё
@@ -332,6 +335,7 @@ test('новые кнопки: не меньше 44 px, с названием и
   await page.evaluate(t => {
     activeTrips.add(t);
     activeYears.add(2019);
+    activeMonths.add(1); // ярлык над лентой — у месяца: год с v3.30 называет сама лента
     buildFilterChips();
     applyFilters();
   }, TRIP);

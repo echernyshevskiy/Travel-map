@@ -41,3 +41,16 @@ export function levenshteinWithin(a, b, k) {
   }
   return prev[n] <= k ? prev[n] : k + 1;
 }
+
+// Числа в названии (v3.30): «Поездка 2015» и «Поездка 2016», «Поход 1» и «Поход 2»
+// — разные поездки, хотя отличаются одной буквой. Проверка похожих названий
+// находила такие пары сотнями, и значок «99+» не гас. Если наборы чисел в двух
+// названиях разные — названия не считаются опечаткой друг друга. Ведущие нули не
+// важны: «Поход 01» и «Поход 1» — одно число.
+export function numbersIn(s) {
+  const m = String(s || '').match(/\d+/g);
+  return m ? m.map(d => d.replace(/^0+(?=\d)/, '')) : [];
+}
+export function numbersDiffer(a, b) {
+  return numbersIn(a).join(' ') !== numbersIn(b).join(' ');
+}

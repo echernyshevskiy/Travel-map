@@ -104,15 +104,88 @@ function updateTimelineLabel(stale) {
   const all = document.getElementById('timelineAllBtn');
   if (all && all.hidden !== (y === undefined)) all.hidden = y === undefined;
   const open = document.getElementById('timelineOpenBtn');
-  // на кнопке — один год (не шире «Годы»: кнопки карты на телефоне не переносятся)
-  const openText = y === undefined ? 'Годы' : String(y);
-  if (open && open.textContent !== openText) {
+  // на кнопке — один год (не шире «Годы»: кнопки карты на телефоне не переносятся);
+  // год из «Фильтров» (v3.30) — тоже: один — числом, несколько — «Годы», подробно в подписи
+  const fy = timelineFilterLocked() ? [...activeYears] : null;
+  const fyText = fy ? timelineFilterYearsText() : '';
+  const openText = fy ? (fy.length === 1 ? String(fy[0]) : 'Годы') : y === undefined ? 'Годы' : String(y);
+  const openKey = openText + '|' + fyText;
+  if (open && open.__key !== openKey) {
+    open.__key = openKey;
     open.textContent = openText;
-    open.title = y === undefined ? 'Показать ленту лет' : `На карте — ${head}. Показать ленту лет`;
-    if (y === undefined) open.removeAttribute('aria-label');
-    else open.setAttribute('aria-label', `${y}: лента лет, на карте — ${head}. Показать ленту`);
+    if (fy) {
+      open.title = `Фильтр года: ${fyText}. Показать ленту лет`;
+      open.setAttribute('aria-label', `Фильтр года: ${fyText}. Показать ленту лет`);
+    } else {
+      open.title = y === undefined ? 'Показать ленту лет' : `На карте — ${head}. Показать ленту лет`;
+      if (y === undefined) open.removeAttribute('aria-label');
+      else open.setAttribute('aria-label', `${y}: лента лет, на карте — ${head}. Показать ленту`);
+    }
   }
 }
+
+// ---------- год выбран в «Фильтрах»: лента не спорит с ним (v3.30) ----------
+// Раньше чип «2019» показывал на карте 2019, а лента рядом писала «Все годы»; можно
+// было ещё и перемотать её — и фильтр с лентой резали карту вдвоём. Теперь, пока
+// год выбран в «Фильтрах», лента стоит на «Все годы» и неактивна (ползунок, ▶ и
+// режим выключены), а вместо подписи — ярлык «Фильтр: 2019 ✕»: ✕ снимает год.
+// Источник правды один — фильтр; лента лишь честно его называет.
+function timelineFilterLocked() {
+  return activeYears.size > 0;
+}
+// Подпись ярлыка: один-два года — перечнем, больше — «2015, 2016 +2»
+function timelineFilterYearsText() {
+  const ys = [...activeYears].sort((a, b) => a - b);
+  return ys.slice(0, 2).join(', ') + (ys.length > 2 ? ' +' + (ys.length - 2) : '');
+}
+// Год в фильтре включили — ленту на «Все годы» (и ▶ останавливаем), иначе бы
+// фильтр и лента резали карту вдвоём. Вызывается перед каждым полным пересчётом.
+function timelineYieldToFilter() {
+  if (!timelineFilterLocked() || !timelineYears.length) return;
+  if (timelinePlaying) stopTimelinePlay({ apply: false });
+  timelineCut = Infinity;
+  if (timelineIndex !== timelineYears.length) {
+    timelineIndex = timelineYears.length;
+    document.getElementById('timelineSlider').value = timelineIndex;
+  }
+}
+// Вид ленты: неактивна при годе в фильтре. Трогаем DOM, только если что-то поменялось.
+let timelineLockKey = '';
+function updateTimelineLock() {
+  const locked = timelineFilterLocked();
+  const text = locked ? timelineFilterYearsText() : '';
+  const key = locked ? 'y' + text : '';
+  if (key === timelineLockKey) return;
+  timelineLockKey = key;
+  const bar = document.getElementById('timelineBar');
+  bar.classList.toggle('tl-locked', locked);
+  const why = locked ? `Год выбран в «Фильтрах» — снимите его ✕, чтобы листать ленту` : '';
+  ['timelineSlider', 'timelinePlayBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    el.disabled = locked;
+  });
+  bar.querySelectorAll('.tl-mode-btn').forEach(b => (b.disabled = locked));
+  const controls = bar.querySelector('.tl-controls');
+  if (locked) controls.title = why;
+  else controls.removeAttribute('title');
+  const btn = document.getElementById('timelineFilterBtn');
+  const label = document.getElementById('timelineYearLabel');
+  label.hidden = locked;
+  btn.hidden = !locked;
+  if (locked) {
+    btn.innerHTML = `<span class="tl-filter-k">Фильтр:</span> ${escapeHtml(text)}<span class="tl-filter-x" aria-hidden="true">✕</span>`;
+    btn.setAttribute('aria-label', `Фильтр года: ${text}. Снять фильтр`);
+    btn.title = 'Снять фильтр года';
+  }
+}
+document.getElementById('timelineFilterBtn').addEventListener('click', e => {
+  const hadFocus = document.activeElement === e.currentTarget;
+  activeYears.clear();
+  buildYearChips();
+  applyFilters();
+  // ярлык спрятался — фокус на ползунок, он снова доступен
+  if (hadFocus) document.getElementById('timelineSlider').focus();
+});
 
 function updateTimelineModeButtons() {
   document.querySelectorAll('#timelineBar .tl-mode-btn').forEach(b => {
@@ -159,6 +232,8 @@ function runMapRedrawHooks() {
 // Пересчитывается заново из фильтров и ленты — не зависит от того, что было
 // видно раньше, поэтому верно и при перемотке назад.
 function applyTimelineOpacity(opts = {}) {
+  timelineYieldToFilter();
+  updateTimelineLock();
   const add = [],
     remove = [];
   mapViewTally.clear();
@@ -200,6 +275,7 @@ function applyTimelineOpacity(opts = {}) {
   mapShown.list = shownList;
   mapShown.filteredN = filteredN;
   listMapStale = true;
+  updateFilterCount();
   // applyFilters рисует список сам, сразу после этого перебора
   if (opts.list !== false) listFollowMap();
 }
@@ -239,6 +315,32 @@ function listTimelineLineHtml(n) {
   const head = ribbonCaption({ year: y, mode: timelineMode });
   return `<div class="list-tl" id="listTimeline"><span class="list-tl-text">${escapeHtml(head)} · ${+n} из ${+mapShown.filteredN}</span> <button type="button" class="list-tl-all" data-tl-all>Все годы</button></div>`;
 }
+// Счётчик в «Фильтрах» (v3.30): говорит, что видно сейчас. Раньше он считал только
+// фильтры — лента стояла на «К 2016», а там было «Всего 337». Теперь, пока лента
+// не на «Все годы», он называет её и даёт вернуть все годы. Число — из того же
+// набора, что карта и список (mapShown), без своего перебора архива.
+let filterCountKey = '';
+function updateFilterCount() {
+  const el = document.getElementById('filterCount');
+  if (!el) return;
+  const n = mapShown.list.length,
+    m = allEntries.length;
+  const y = timelineCurrentYear();
+  let html;
+  if (y !== undefined) {
+    const head = ribbonCaption({ year: y, mode: timelineMode });
+    html = `Показано ${+n} из ${+m} — лента лет: ${escapeHtml(head)} <button type="button" class="link-btn filter-count-all" data-tl-all>Все годы</button>`;
+  } else if (anyFilterActive()) html = `Показано ${+n} ${escapeHtml(recordsWord(n))} из ${+m}`;
+  else html = m ? `Всего ${+m} ${escapeHtml(recordsWord(m))}` : '';
+  if (html === filterCountKey) return;
+  filterCountKey = html;
+  el.innerHTML = html;
+  el.classList.toggle('has-tl', y !== undefined);
+}
+document.getElementById('filterCount').addEventListener('click', e => {
+  if (e.target.closest('[data-tl-all]')) timelineShowAll();
+});
+
 // «Все годы»: лента на всё, ничего не скрыто — с ленты на карте и из строки над списком
 function timelineShowAll() {
   if (timelinePlaying) stopTimelinePlay({ apply: false });
@@ -416,7 +518,7 @@ function syncTimelineSlider() {
 }
 
 function startTimelinePlay() {
-  if (!timelineYears.length) return;
+  if (!timelineYears.length || timelineFilterLocked()) return;
   // с «Все годы» и с последнего года — с самого начала; с выбранного года — с него
   if (timelineIndex >= timelineYears.length - 1) timelineIndex = 0;
   const byYear = new Map();
@@ -440,6 +542,7 @@ function timelinePlayYear() {
   if (!P) return;
   syncTimelineSlider();
   listFollowMap();
+  updateFilterCount(); // во время ▶ — раз в год, не на каждом подшаге
   if (P.reduced) {
     // год уже на карте целиком (startTimelinePlay / timelineNextYear)
     P.timer = setTimeout(timelineNextYear, TL_YEAR_MS);
@@ -606,9 +709,12 @@ function timelinePlaceOverlays() {
   wrap.classList.add('tl-measured');
 }
 function setTimelineFolded(folded) {
+  const was = document.body.classList.contains('tl-folded');
   document.body.classList.toggle('tl-folded', folded);
   document.getElementById('timelineOpenBtn').setAttribute('aria-expanded', String(!folded));
   timelinePlaceOverlays();
+  // ярлык года из «Фильтров» живёт на ленте, а у свёрнутой — в строке над ней (v3.30)
+  if (was !== folded && timelineFilterLocked() && !booting) renderFilterBars(filterBarsVisibleN);
 }
 // Свернуть можно, когда карте тесно (телефон, маленькая карта рядом с панелью);
 // на просторной карте лента видна всегда

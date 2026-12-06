@@ -105,7 +105,7 @@ import { travelerProfile } from '../lib/traveler.js';
 import { parseSeaShapes, seaNear, seaUnits, seaBasin } from '../lib/seas.js';
 import { plugCompat, emergencyLines, timeDiffInfo, formatDiff } from '../lib/country-travel.js';
 import { createErrorLog, formatErrorLog } from '../lib/errlog.js';
-import { levenshteinWithin } from '../lib/text-distance.js';
+import { levenshteinWithin, numbersIn } from '../lib/text-distance.js';
 import { stampKeys, newStamps, stampWording } from '../lib/stamp.js';
 import { visitedCountryKeys, placeCountryKeys, countryAskFor, countryAccusative, countryKeyByName } from '../lib/countries.js';
 import { createMapViewTally, mapViewParts } from '../lib/map-view.js';

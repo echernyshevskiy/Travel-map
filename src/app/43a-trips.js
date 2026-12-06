@@ -123,7 +123,7 @@ const LAYER_OFF_LABEL = { country: 'без стран', city: 'без город
 function activeFilterItems() {
   const items = [];
   const optLabel = (opts, k) => (opts.find(o => o.key === k) || {}).ru || String(k);
-  [...activeYears].sort((a, b) => a - b).forEach(y => items.push({ label: String(y), drop: () => activeYears.delete(y) }));
+  [...activeYears].sort((a, b) => a - b).forEach(y => items.push({ label: String(y), year: true, drop: () => activeYears.delete(y) }));
   [
     [activeMonths, MONTHS],
     [activePurposes, PURPOSES],
@@ -184,6 +184,7 @@ function filterChipHtml(label, i, extraClass) {
   return `<button type="button" class="mf-chip${extraClass || ''}" data-mf="${i}" aria-label="Снять фильтр: ${escapeAttr(label)}"><span>${escapeHtml(label)}</span><span class="mf-chip-x" aria-hidden="true">✕</span></button>`;
 }
 // visibleCount — сколько записей прошло фильтры (уже посчитано в applyFilters)
+let filterBarsVisibleN = 0;
 function renderFilterBars(visibleCount) {
   filterBarItems = activeFilterItems();
   const trip = activeTrips.size === 1 ? [...activeTrips][0] : null;
@@ -203,8 +204,16 @@ function renderFilterBars(visibleCount) {
   const bar = document.getElementById('mapFilterBar');
   const wrap = document.getElementById('mapWrap');
   if (!bar || !wrap) return;
-  const nothing = filterBarItems.length === 0 && !trip;
-  const zero = !nothing && visibleCount === 0 && allEntries.length > 0;
+  // Год на карте называет сама лента лет — «Фильтр: 2019 ✕» (v3.30); второй такой
+  // же ярлык над ней не нужен. Ленты не видно (нет посещённых лет, свёрнута в «Годы»)
+  // — год остаётся здесь. Свернули или развернули ленту — строка перерисовывается.
+  filterBarsVisibleN = visibleCount;
+  const tlBar = document.getElementById('timelineBar');
+  const tlFolded = document.body.classList.contains('tl-foldable') && document.body.classList.contains('tl-folded');
+  const yearOnRibbon = !!tlBar && tlBar.style.display !== 'none' && !tlFolded;
+  const mapChips = filterBarItems.map((it, i) => (yearOnRibbon && it.year ? '' : filterChipHtml(it.label, i))).join('');
+  const zero = (filterBarItems.length > 0 || !!trip) && visibleCount === 0 && allEntries.length > 0;
+  const nothing = !zero && !mapChips && !trip;
   if (nothing) {
     if (!bar.hidden) {
       bar.hidden = true;
@@ -218,7 +227,7 @@ function renderFilterBars(visibleCount) {
     zero
       ? `<div class="mf-empty" role="status"><p><b>Ничего не показано:</b> ${escapeHtml(why)} — таких записей нет.</p><button type="button" class="mf-reset" data-mf-reset>Сбросить</button></div>`
       : ''
-  }<div class="mf-row">${tripHtml /* html-ok: собрано выше с экранированием */}${chips /* html-ok: filterChipHtml экранирует */}</div>`;
+  }${tripHtml || mapChips ? `<div class="mf-row">${tripHtml /* html-ok: собрано выше с экранированием */}${mapChips /* html-ok: filterChipHtml экранирует */}</div>` : ''}`;
   bar.hidden = false;
   wrap.classList.add('mf-on');
   wrap.style.setProperty('--mf-h', bar.offsetHeight + 6 + 'px');

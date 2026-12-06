@@ -29,13 +29,14 @@ function entries(similar = 0) {
     },
     { ...base, id: 'v309_fr', type: 'country', name: 'Франция', year: 2025, countryKey: 'France', color: '#A6592E' }
   ];
-  // «Город 1», «Город 2»… — каждая пара похожа: находок — квадрат от числа городов
+  // «Город a», «Город b»… — каждая пара похожа: находок — квадрат от числа городов.
+  // Буквы, а не цифры: «Город 1» и «Город 2» с v3.30 — разные города, не опечатка
   for (let i = 0; i < similar; i++)
     out.push({
       ...base,
       id: 'v309_s' + i,
       type: 'city',
-      name: 'Город ' + i,
+      name: 'Город ' + 'abcdefghijklmnopqrstuvwxyzабвгдежзийклмнопрстуфхцчшщъыьэюяёé'[i],
       year: 2020,
       month: 1,
       lat: 46 + i * 0.05,
