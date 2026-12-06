@@ -487,7 +487,7 @@ function globeDraw() {
     draw(r.prep, moving ? r.coarse : r.fine);
     ctx.setLineDash(r.dashed ? [6 * k, 4 * k] : []);
     ctx.strokeStyle = C.ink(r.color);
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = ROUTE_OPACITY; // как на плоской карте (v3.31): тоньше и тише точек
     ctx.lineWidth = 1.6 * k;
     ctx.stroke();
     ctx.globalAlpha = 1;
@@ -1307,20 +1307,11 @@ function globeExit(opts) {
 function globeHandoff() {
   globeExit({ zoom: GLOBE_HANDOFF_ZOOM });
 }
+// Глобус включают и выключают в меню «Вид» (v3.31): пункт «Глобус» среди подложек,
+// выбор любой подложки возвращает плоскую карту. Отметку в меню ставит updateViewMenu.
 function globeUpdateButton() {
-  const b = document.getElementById('globeToggleBtn');
-  if (!b) return;
-  // без заливки: надпись называет, куда перейти («Карта»), а залитое на карте
-  // значит «включено» — как у «Дуг» (v3.03)
-  b.textContent = globe.active ? '🗺 Карта' : '🌍 Глобус';
-  b.title = globe.active ? 'Вернуться к плоской карте' : 'Показать Землю шаром';
-  b.setAttribute('aria-pressed', globe.active ? 'true' : 'false');
+  updateViewMenu();
 }
-
-document.getElementById('globeToggleBtn').addEventListener('click', () => {
-  if (globe.active) globeExit();
-  else globeEnter();
-});
 // данные, фильтры и ползунок лет поменялись — перерисовать шар
 mapRedrawHooks.push(() => {
   if (globe.active) {

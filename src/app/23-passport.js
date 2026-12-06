@@ -20,14 +20,14 @@ function renderCalendar() {
   const traveled = new Set(visited.filter(e => e.month).map(e => `${e.year}-${e.month}`));
 
   document.getElementById('calendarCount').textContent =
-    `${minYear}–${maxYear} · ✈️ отмечен месяц, в котором есть хотя бы одна посещённая точка с указанным месяцем`;
+    `${minYear}–${maxYear} · самолётом отмечен месяц, в котором есть хотя бы одна посещённая точка с указанным месяцем`;
 
   let html = `<thead><tr><th>Год</th>${MONTHS.map(m => `<th>${m.short}</th>`).join('')}</tr></thead><tbody>`;
   for (let year = minYear; year <= maxYear; year++) {
     html += `<tr><td>${year}</td>`;
     MONTHS.forEach(m => {
       const hit = traveled.has(`${year}-${m.key}`);
-      html += `<td class="${hit ? 'traveled' : ''}">${hit ? '✈️' : ''}</td>`;
+      html += `<td class="${hit ? 'traveled' : ''}">${hit ? uiIcon('plane') : ''}</td>`;
     });
     html += `</tr>`;
   }

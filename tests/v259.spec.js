@@ -1,10 +1,10 @@
 // v2.59: режим «Глобус» — шар на холсте, вращение, приближение с передачей
 // плоской карте, нажатия с переходом к карточке, фильтры и ползунок лет.
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, pickView } = require('./helpers');
 
 const enter = async page => {
-  await page.click('#globeToggleBtn');
+  await pickView(page, 'globe');
   await expect(page.locator('#globeCanvas')).toBeVisible();
   await page.waitForTimeout(150);
 };
@@ -27,18 +27,19 @@ const screenAt = (page, ll) =>
 
 test('кнопка включает шар и возвращает карту; режим запоминается', async ({ page }) => {
   const { errors } = await openApp(page);
-  await expect(page.locator('#globeToggleBtn')).toHaveText('🌍 Глобус');
+  await expect(page.locator('#viewMenuBtn')).toHaveAttribute('aria-label', 'Вид карты: Контуры');
   await enter(page);
   await expect(page.locator('body')).toHaveClass(/globe-mode/);
-  await expect(page.locator('#globeToggleBtn')).toHaveText('🗺 Карта');
+  // v3.31: глобус — пункт меню «Вид»; кнопка «Вид» остаётся на шаре, масштаб Leaflet — нет
+  await expect(page.locator('#viewMenuBtn')).toHaveAttribute('aria-label', 'Вид карты: Глобус');
+  await expect(page.locator('#viewMenu [data-view="globe"]')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('.leaflet-control-zoom')).toBeHidden();
-  await expect(page.locator('#topoToggleBtn')).toBeHidden();
   // после перезапуска приложение открывается на шаре
   await page.reload();
   await page.waitForFunction(() => window.__travelMap && globe.active === true);
   await page.waitForTimeout(800); // стартовые перемещения карты не должны выбивать из шара
   expect(await page.evaluate(() => globe.active)).toBe(true);
-  await page.click('#globeToggleBtn');
+  await pickView(page, 'plain'); // любая подложка в меню — назад на плоскую карту
   await expect(page.locator('#globeCanvas')).toBeHidden();
   await expect(page.locator('.leaflet-control-zoom')).toBeVisible();
   await expectNoErrors(errors);
@@ -372,7 +373,7 @@ test('вблизи — остановки маршрутов и подписи �
 test('включение с приближенной карты: шар «отлетает» от того же места', async ({ page }) => {
   const { errors } = await openApp(page);
   await page.evaluate(() => map.setView([41.7, 44.8], 7, { animate: false }));
-  await page.click('#globeToggleBtn');
+  await pickView(page, 'globe');
   const s0 = await page.evaluate(() => globe.proj.scale() / globeFitScale());
   expect(s0).toBeGreaterThan(2);
   await expect.poll(() => page.evaluate(() => globe.proj.scale() / globeFitScale()), { timeout: 3000 }).toBeLessThan(1.3);

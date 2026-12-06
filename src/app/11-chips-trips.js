@@ -296,7 +296,7 @@ function renderTripCard(tripName) {
       <h3>${escapeHtml(tripName)}</h3>
       <div class="trip-years">${yearsLabel}</div>
       <button id="openTripPageBtn" class="cancel-edit" style="margin-top:8px;border-color:var(--amber-dim);color:var(--amber);">Страница поездки</button>
-      <button id="openStoryBtn" class="cancel-edit u-mt6">📖 История (слайды)</button>
+      <button id="openStoryBtn" class="cancel-edit u-mt6">${uiIcon('book')} История (слайды)</button>
       ${
         !READ_ONLY && availablePhotos.length > 1
           ? `

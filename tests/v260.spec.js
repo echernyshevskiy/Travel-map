@@ -1,10 +1,10 @@
 // v2.60: облёт поездки, дуги из дома, регионы России, двойное касание,
 // подсказка при наведении и клавиатура на глобусе; чистка названий остановок
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, pickView } = require('./helpers');
 
 const enter = async page => {
-  await page.click('#globeToggleBtn');
+  await pickView(page, 'globe');
   await expect(page.locator('#globeCanvas')).toBeVisible();
   await page.waitForTimeout(150);
 };
@@ -29,7 +29,7 @@ test('облёт: из карточки маршрута — шар летит �
   });
   await expect.poll(() => page.evaluate(() => globeTour.t), { timeout: 8000 }).toBe(1);
   await expect(page.locator('.globe-tour')).toContainText('Санкт-Петербург');
-  await expect(page.locator('.globe-tour .gtour-play')).toHaveText('↻');
+  await expect(page.locator('.globe-tour .gtour-play')).toHaveAttribute('aria-label', 'Повторить');
   // повтор и пауза кнопкой, жестом на шаре — тоже пауза
   await page.click('.globe-tour .gtour-play');
   expect(await page.evaluate(() => globeTour.paused)).toBe(false);

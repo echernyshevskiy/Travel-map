@@ -195,7 +195,7 @@ function updateTimelineModeButtons() {
 
 function timelineTargetStyle(entry, included) {
   if (entry.type === 'route') {
-    return { opacity: included ? 0.85 : 0 };
+    return { opacity: included ? ROUTE_OPACITY : 0 };
   }
   if (entry.type === 'country') {
     const isWishlist = entry.status === 'wishlist';
@@ -508,7 +508,7 @@ function timelineReducedMotion() {
 }
 function setTimelinePlayButton(playing) {
   const b = document.getElementById('timelinePlayBtn');
-  b.textContent = playing ? '⏸' : '▶';
+  b.innerHTML = uiIcon(playing ? 'pause' : 'play'); // линейные знаки вместо ⏸ ▶ (v3.31)
   b.setAttribute('aria-label', playing ? 'Остановить' : 'Показать, как росла карта');
   b.title = playing ? 'Остановить' : 'Показать, как росла карта, — год за годом';
 }

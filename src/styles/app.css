@@ -89,11 +89,12 @@
   --map-ink: #2b3b2e; /* подписи на мини-картах */
   --map-scale-line: #6e6547;
   --medal-gold: #c9a227;
-  /* значок группы отметок: светлая тема — тёмный мох со сливками, тёмная — светлый мох
-     с тёмными цифрами (v3.20: тёмные кружки на тёмной подложке не читались) */
-  --cluster-fill: #3f5240;
-  --cluster-ink: #f3ecd8;
-  --cluster-ring: #2b3b2e;
+  /* Значок группы отметок (v3.31): бумажный кружок с моховой обводкой и моховыми
+     цифрами. Раньше — сплошной мох, как точки и маршруты: в Европе всё сливалось в
+     один моховый клубок. Тёмная тема — тёмная бумага, светлый мох, сливочные цифры. */
+  --cluster-fill: #e7dfc7;
+  --cluster-ink: #2e3d30;
+  --cluster-ring: #3f5240;
   --cluster-halo-rgb: 231 223 199;
   /* Подложки-растры (OSM, рельеф) красятся фильтром, а не другими плитками:
      новых внешних адресов не нужно, а фильтр на панели плиток — одна операция
@@ -173,9 +174,9 @@
   --map-sea: #18201e;
   --plain-land-fill: #2a2b20;
   --plain-land-stroke: #4a4936;
-  --cluster-fill: #7a9686;
-  --cluster-ink: #14150f;
-  --cluster-ring: #e8e0c8;
+  --cluster-fill: #1c1d15;
+  --cluster-ink: #e8e0c8;
+  --cluster-ring: #9dbba5;
   --cluster-halo-rgb: 20 21 15;
   /* «ночной атлас» (v3.20): светлую плитку выворачиваем в тёмную (invert + поворот
      тона, чтобы вода осталась синеватой), затем тонируем сепией в тёплую оливу.
@@ -282,6 +283,38 @@ header h1 span {
 .more-group-title,
 .more-data-toggle {
   display: none;
+}
+/* Тема (v3.31) — в «Ещё». На компьютере «Ещё» — это шапка: там кнопка-значок
+   (луна или солнце) без подписи, подпись — для диктора и в подсказке. На
+   телефоне — строка «Тёмная тема» со значком в оттиске, как остальные пункты. */
+.theme-btn {
+  /* скрытая подпись (position: absolute) держится внутри кнопки: иначе при запуске
+     на телефоне, пока шапка ещё компьютерная, она выходила за край экрана, браузер
+     уменьшал страницу, и приложение принимало это за открытую клавиатуру */
+  position: relative;
+}
+:where(body:not(.mnav)) .theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 40px;
+  padding-left: 9px;
+  padding-right: 9px;
+}
+:where(body:not(.mnav)) .theme-btn .more-ico {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+:where(body:not(.mnav)) .theme-btn .theme-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 /* выбранное в свёрнутой группе фильтра — в её заголовке, обычными буквами */
 .filter-picked {
@@ -970,7 +1003,7 @@ textarea {
 .lg-cluster {
   fill: var(--cluster-fill);
   stroke: var(--cluster-ring);
-  stroke-width: 1.2;
+  stroke-width: 1.6;
 }
 .lg-cluster-n {
   fill: var(--cluster-ink);
@@ -988,15 +1021,18 @@ textarea {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* маршрут (v3.31) — тоньше и прозрачнее точки, как ROUTE_STYLE в 09-layers.js */
 .lg-route {
-  stroke-width: 3;
+  stroke-width: 2.2;
+  stroke-opacity: 0.8;
 }
 .lg-flight {
   stroke-width: 2.6;
   stroke-dasharray: 0.1 6; /* как FLIGHT_DASH в 09-layers.js */
 }
 .lg-straight {
-  stroke-width: 3;
+  stroke-width: 2.2;
+  stroke-opacity: 0.8;
   stroke-linecap: butt;
   stroke-dasharray: 8 5;
 }
@@ -6028,6 +6064,140 @@ body.map-full #mapWrap {
   color: var(--on-accent);
   border-color: var(--sage-dim);
 }
+/* Линейные значки интерфейса (v3.31, 00c-icons.js): перо 1,6, цвет текста.
+   Размер — от шрифта, чтобы значок стоял в строке как буква. */
+.ui-ico {
+  display: inline-block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+/* кнопка карты со значком и словом («Вид», «Дуги») и кнопка-значок («Весь экран») */
+.map-ico-btn,
+.map-full-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.map-ico-btn .ui-ico,
+.map-full-btn .ui-ico {
+  width: 18px;
+  height: 18px;
+}
+/* Меню «Вид» (v3.31): подложки и глобус в одном списке вместо двух кнопок на карте.
+   Вклеенный лист под кнопкой, как меню шапки; выбранный вид — значок в оттиске,
+   залитом ржавчиной (правило двух карандашей: ржавый — текущий выбор). */
+.view-menu-wrap {
+  position: relative;
+}
+.view-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-header-menu);
+  min-width: 212px;
+  padding: 6px 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgb(var(--ink-rgb) / 0.22);
+}
+.view-menu[hidden] {
+  display: none;
+}
+.view-menu-title {
+  margin: 2px 14px 4px;
+  font-family: var(--font-text);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.view-menu [role^='menuitem'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 14px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  text-align: left;
+  cursor: pointer;
+}
+.view-menu [role^='menuitem'] .ui-ico {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--amber-ink);
+}
+.view-menu [role^='menuitem']:hover {
+  background: var(--panel-raised);
+  color: var(--amber-ink);
+}
+.view-menu [role^='menuitem']:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+.view-menu [aria-checked='true'] {
+  font-weight: 600;
+}
+.view-menu [aria-checked='true'] .ui-ico {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-accent);
+}
+.view-menu [role^='menuitem']:active .ui-ico {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgb(var(--shade-rgb) / 0.28);
+}
+/* пояснение — второй строкой под названием, а не рваным хвостом справа */
+.view-menu-note {
+  display: block;
+  color: var(--text-dim);
+  font-size: var(--fs-1);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+}
+/* глобус — отдельно от подложек: другой вид, а не ещё одна бумага */
+.view-menu [data-view='globe'] {
+  margin-top: 5px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+/* «Весь экран» в меню — только в установленном приложении (body.installed-app,
+   46a-view-menu.js); на сайте — своя кнопка на карте */
+.view-menu-full {
+  display: none !important;
+}
+body.installed-app .map-controls .map-full-btn {
+  display: none;
+}
+body.installed-app .view-menu .view-menu-full {
+  display: flex !important;
+}
+@media (max-width: 768px) {
+  .view-menu [role^='menuitem'] {
+    min-height: 44px;
+    font-size: var(--fs-4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-menu [role^='menuitem']:active .ui-ico {
+    transform: none;
+  }
+}
 /* Лента лет «Как росла карта» (v3.17). Компьютер — одна строка: ▶, что это и
    что видно, ползунок, режим. Не хватает ширины — ползунок с режимом уходят на
    вторую строку (на телефоне — всегда). Сводка и легенда стоят над лентой:
@@ -6069,6 +6239,12 @@ body.map-full #mapWrap {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.tl-play .ui-ico,
+.globe-tour .gtour-play .ui-ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: 0;
 }
 .tl-play:hover {
   background: var(--amber-dim);
@@ -7161,6 +7337,11 @@ body.mnav #moreActionsSlot .more-ico {
   background: var(--bg);
   color: var(--amber-ink);
 }
+/* значок темы рисуется кодом (uiIcon) — размер как у нарисованных в 44-mobile-nav.js */
+body.mnav #moreActionsSlot .theme-btn .more-ico {
+  width: 20px;
+  height: 20px;
+}
 body.mnav #moreActionsSlot .header-btn:active .more-ico,
 body.mnav #moreActionsSlot .header-menu-item:active .more-ico {
   background: var(--amber);
@@ -7242,6 +7423,12 @@ body.mnav #moreActionsSlot #openDiagnosticsBtn {
 }
 body.mnav #moreActionsSlot #openChangelogBtn {
   order: 34;
+}
+body.mnav #moreActionsSlot #moreGroupLook {
+  order: 36;
+}
+body.mnav #moreActionsSlot #themeToggleBtn {
+  order: 37;
 }
 body.mnav #moreActionsSlot #moreDataToggle {
   order: 40;
@@ -7399,8 +7586,7 @@ body.globe-mode .globe-wrap {
   cursor: grabbing;
 }
 body.globe-mode .leaflet-control-container,
-body.globe-mode .compass-rose,
-body.globe-mode #topoToggleBtn {
+body.globe-mode .compass-rose {
   display: none !important;
 }
 body.globe-mode .legend,
@@ -8238,9 +8424,44 @@ body.stabs.stab-list #sidebar::after {
 }
 
 /* значок дома на карте — эмодзи, а не текст */
+/* метка дома на карте (v3.31): домик синими чернилами дома, обводка — цвет бумаги,
+   чтобы читался и на заливке домашней страны, и на маршрутах */
 .home-marker {
-  font-size: 18px; /* fs-ok: значок */
-  line-height: 18px;
+  display: block;
+  overflow: visible;
+  fill: var(--map-home);
+  stroke: var(--panel);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  filter: drop-shadow(0 1px 1px rgb(var(--shade-rgb) / 0.35));
+}
+.home-marker .home-marker-door {
+  fill: none;
+  stroke: var(--panel);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.home-current .ui-ico,
+.home-popup-title .ui-ico {
+  color: var(--map-home);
+}
+/* место из справочника без страны (поиск, «Дом») — булавкой линейным пером, а не 📍 */
+.cpop-flag .ui-ico {
+  width: 22px;
+  height: 22px;
+  color: var(--text-dim);
+}
+.ws-item > .ui-ico {
+  color: var(--text-dim);
+}
+/* календарь: месяц с поездкой — самолётик ржавыми чернилами вместо ✈️ */
+.calendar-table td.traveled .ui-ico {
+  color: var(--amber-ink);
+}
+.gal-album-icon .ui-ico {
+  width: 32px;
+  height: 32px;
 }
 
 /* Мелкие служебные классы вместо одинаковых встроенных style="…" (B5).
@@ -8299,11 +8520,18 @@ body.stabs.stab-list #sidebar::after {
   color: inherit;
 }
 
-/* значок группы отметок на карте; в тёмной теме — светлый мох (v3.20) */
+/* Мелкий масштаб (v3.31, updateRouteQuiet в 09-layers.js): маршруты тише на всю
+   панель сразу — одно правило, без перекраски линий. 0,85 × 0,8 у линии: мох на
+   бумаге остаётся не ниже 3 : 1. */
+#map .leaflet-route-pane.routes-quiet {
+  opacity: 0.85;
+}
+/* значок группы отметок на карте (v3.31): бумажный кружок с моховой обводкой */
 .cluster-icon {
   border-radius: 50%;
   background: var(--cluster-fill);
-  border: 1.5px solid var(--cluster-ring);
+  border: 2px solid var(--cluster-ring);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;

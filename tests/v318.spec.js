@@ -396,13 +396,13 @@ test('порядок Tab: кнопки карты и лента лет — ра�
       marker: idx('.leaflet-marker-icon'),
       zoom: idx('.leaflet-control-zoom-in'),
       reset: idx('#resetViewBtn'),
-      theme: idx('#themeToggleBtn'),
+      view: idx('#viewMenuBtn'), // v3.31: тема ушла в «Ещё», на карте — «Вид»
       slider: idx('#timelineSlider')
     };
   });
   expect(order.marker).toBeGreaterThan(0);
-  for (const k of ['zoom', 'reset', 'theme', 'slider']) expect(order[k], k).toBeGreaterThanOrEqual(0);
-  for (const k of ['zoom', 'reset', 'theme', 'slider']) expect(order[k], `${k} раньше точек`).toBeLessThan(order.marker);
+  for (const k of ['zoom', 'reset', 'view', 'slider']) expect(order[k], k).toBeGreaterThanOrEqual(0);
+  for (const k of ['zoom', 'reset', 'view', 'slider']) expect(order[k], `${k} раньше точек`).toBeLessThan(order.marker);
   // и на деле: первые нажатия Tab на телефоне попадают в кнопки, а не в точки
   if (isPhone(info)) {
     const firstTabs = [];

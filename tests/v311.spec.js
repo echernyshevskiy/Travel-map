@@ -8,7 +8,7 @@ test('«Ещё»: три группы по смыслу, настройки св
   test.skip(info.project.name !== 'phone', 'вкладка «Ещё» есть только на телефоне');
   const { errors } = await openApp(page);
   await page.click('[data-mtab-btn="more"]');
-  await expect(page.locator('#moreActionsSlot .more-group-title:visible')).toHaveText(['Итоги', 'Фото и игры', 'Данные']);
+  await expect(page.locator('#moreActionsSlot .more-group-title:visible')).toHaveText(['Итоги', 'Фото и игры', 'Данные', 'Оформление']); // v3.31: + тема
   await page.waitForFunction(() => document.getAnimations().length === 0);
   const tops = await page.evaluate(() =>
     Object.fromEntries([...document.querySelectorAll('#moreActionsSlot [id]')].map(el => [el.id, el.getBoundingClientRect().top]))
@@ -21,7 +21,8 @@ test('«Ещё»: три группы по смыслу, настройки св
   };
   between(['openStatsBtn', 'openPassportBtn', 'openRecapBtn', 'openCalendarBtn', 'openMilestonesBtn', 'openTravelerBtn'], 'moreGroupSummary', 'moreGroupMedia');
   between(['openGalleryBtn', 'openDiaryBtn', 'exportSnapshotBtn', 'openQuizBtn'], 'moreGroupMedia', 'moreGroupData');
-  between(['openPhotoImportBtn', 'openTableBtn', 'openDiagnosticsBtn', 'openChangelogBtn'], 'moreGroupData', 'moreDataToggle');
+  between(['openPhotoImportBtn', 'openTableBtn', 'openDiagnosticsBtn', 'openChangelogBtn'], 'moreGroupData', 'moreGroupLook');
+  between(['themeToggleBtn'], 'moreGroupLook', 'moreDataToggle');
   // все пункты одного веса: ни один не залит
   const fills = await page
     .locator('#moreActionsSlot .header-btn:visible, #moreActionsSlot .header-menu-item:visible')

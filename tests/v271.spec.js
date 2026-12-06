@@ -3,7 +3,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { openApp, expectNoErrors, ROOT, APP } = require('./helpers');
+const { openApp, expectNoErrors, ROOT, APP, pickView } = require('./helpers');
 
 // кадр с отметкой времени раньше нажатия — так бывает на живом браузере
 // (отметка кадра — его начало); раньше это давало рывок в обратную сторону
@@ -16,7 +16,7 @@ const earlyFrames = page =>
 test('глобус: «−» у предела приближения отдаляет, а не выкидывает на плоскую карту', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'клавиатура — на ПК');
   const { errors } = await openApp(page);
-  await page.click('#globeToggleBtn');
+  await pickView(page, 'globe');
   await expect(page.locator('#globeCanvas')).toBeVisible();
   await page.evaluate(() => {
     globe.proj.rotate([-43, -42, 0]);
@@ -46,7 +46,7 @@ test('глобус: «−» у предела приближения отдал�
 test('глобус: перелёт и инерция не дёргаются назад на раннем кадре', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
   const { errors } = await openApp(page);
-  await page.click('#globeToggleBtn');
+  await pickView(page, 'globe');
   await expect(page.locator('#globeCanvas')).toBeVisible();
   await earlyFrames(page);
   const r = await page.evaluate(async () => {

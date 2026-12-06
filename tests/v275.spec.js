@@ -1,6 +1,6 @@
 // v2.75: журнал ошибок вместо пустых перехватов (B1)
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, toggleTheme } = require('./helpers');
 
 const openDiagnostics = page => page.evaluate(() => document.getElementById('openDiagnosticsBtn').click());
 const errSection = page => page.locator('#diagnosticsModal #errorLogSection');
@@ -53,7 +53,7 @@ test.describe('B1: журнал ошибок', () => {
       };
     });
     const before = await page.evaluate(() => document.documentElement.dataset.theme || '');
-    await page.click('#themeToggleBtn');
+    await toggleTheme(page);
     // тема переключилась, хотя и не запомнилась
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme || '')).not.toBe(before);
     await openDiagnostics(page);
@@ -70,7 +70,7 @@ test.describe('B1: журнал ошибок', () => {
         return orig.call(this, k, v);
       };
     });
-    await page.click('#themeToggleBtn');
+    await toggleTheme(page);
     await openDiagnostics(page);
     await expect(errSection(page)).toHaveCount(0);
     await expectNoErrors(errors);

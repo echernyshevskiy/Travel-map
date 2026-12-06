@@ -209,11 +209,11 @@ function renderGallery() {
     const cap = `${flag ? flag + ' ' : ''}${escapeHtml(e.name)}`;
     const sub = `${escapeHtml(whenLabel(e))}`;
     const albumLinks = it.albums.length
-      ? `<a class="gal-album-link" href="${escapeAttr(safeUrl(it.albums[0]))}" target="_blank" rel="noopener">🗂 альбом${it.albums.length > 1 ? ` (${it.albums.length})` : ''} · ${escapeHtml(galleryHostLabel(it.albums[0]))}</a>`
+      ? `<a class="gal-album-link" href="${escapeAttr(safeUrl(it.albums[0]))}" target="_blank" rel="noopener">${listIcon('album')} альбом${it.albums.length > 1 ? ` (${it.albums.length})` : ''} · ${escapeHtml(galleryHostLabel(it.albums[0]))}</a>`
       : '';
     const visual = it.cover
       ? `<img class="gal-thumb" src="${escapeAttr(safeUrl(it.cover))}" alt="" loading="lazy" data-photo>`
-      : `<div class="gal-album"><div class="gal-album-icon">🗂</div><div class="gal-album-label">только альбом<br>${escapeHtml(galleryHostLabel(it.albums[0]))}</div></div>`;
+      : `<div class="gal-album"><div class="gal-album-icon">${uiIcon('album')}</div><div class="gal-album-label">только альбом<br>${escapeHtml(galleryHostLabel(it.albums[0]))}</div></div>`;
     html += `<div class="gal-item">
       <div ${it.cover ? `data-gal-id="${escapeAttr(e.id)}" style="cursor:pointer;"` : ''}>${visual}</div>
       <div class="gal-cap"${it.cover ? ` data-gal-id="${escapeAttr(e.id)}" style="cursor:pointer;"` : ''}>${cap}<em>${sub}</em></div>

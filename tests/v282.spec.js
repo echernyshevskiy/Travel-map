@@ -3,7 +3,7 @@
 // потом пробует снова (просмотренное и скачанное при ошибке сервиса — из
 // хранилища: tests/offline-sw.spec.js)
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, pickView } = require('./helpers');
 const { openFreeMapMock } = require('./fixtures/openfreemap');
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
@@ -81,7 +81,7 @@ test.describe('«Подробная» без OpenFreeMap', () => {
     });
     const { errors } = await openApp(page, { mocks });
     await page.evaluate(() => setBasemap('street'));
-    await page.click('#topoToggleBtn'); // обычная → подробная
+    await pickView(page, 'vector'); // обычная → подробная (меню «Вид», v3.31)
     await vectorReady(page);
     await expect.poll(async () => (await pref(page)).down).toBeNull();
     await expectNoErrors(errors);

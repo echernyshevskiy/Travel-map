@@ -146,7 +146,7 @@ function buildActivityBreakdownHtml(byActivity) {
       ['активных дней', h.activeDays],
       ['в среднем за день', formatKm(h.avgKmPerDay)]
     ].filter(Boolean);
-    blocks.push({ icon: '🥾', title: 'Хайкинг', rows });
+    blocks.push({ icon: 'boot', title: 'Хайкинг', rows });
   }
   if (byActivity.running) {
     const r = byActivity.running;
@@ -156,19 +156,19 @@ function buildActivityBreakdownHtml(byActivity) {
       r.totalDurationMin > 0 ? ['время', formatDuration(r.totalDurationMin)] : null,
       pace ? ['средний темп', pace] : null
     ].filter(Boolean);
-    blocks.push({ icon: '🏃', title: 'Бег', rows });
+    blocks.push({ icon: 'runner', title: 'Бег', rows });
   }
   if (byActivity.roadtrip) {
     const rt = byActivity.roadtrip;
     const rows = [['пройдено', formatKm(rt.totalKm)], rt.citiesCount > 0 ? ['городов посещено', rt.citiesCount] : null].filter(Boolean);
-    blocks.push({ icon: '🚗', title: 'Автотрип', rows });
+    blocks.push({ icon: 'car', title: 'Автотрип', rows });
   }
   if (blocks.length === 0) return '';
   return blocks
     .map(
       b => `
     <div class="activity-breakdown">
-      <div class="activity-breakdown-title">${b.icon} ${b.title}</div>
+      <div class="activity-breakdown-title">${uiIcon(b.icon)} ${b.title}</div>
       ${b.rows.map(([label, val]) => `<div class="trip-stat"><span>${label /* html-ok: подписи — наши строки, значения — числа и время */}</span><b>${val /* html-ok: подписи — наши строки, значения — числа и время */}</b></div>`).join('')}
     </div>
   `

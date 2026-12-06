@@ -16,17 +16,19 @@ function renderHomeRegion() {
     openCountryPopup(HOME_COUNTRY_KEY, ev.latlng);
   });
 
+  // Метка дома (v3.31): домик синими чернилами дома с бумажной обводкой вместо
+  // цветного эмодзи 🏠 — заметный и по форме не похожий на круглые точки городов
   const homeIcon = new LabeledDivIcon({
     label: 'Дом: ' + HOME_LOCATION.name,
     className: '',
-    html: `<div class="home-marker" aria-hidden="true">🏠</div>`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 9]
+    html: `<svg class="home-marker" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 11.2 12 3.6l9 7.6-1.6 1.6-1.2-1V20.5H5.8v-8.7l-1.2 1z"/><path class="home-marker-door" d="M10 20.5v-5h4v5"/></svg>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 13]
   });
   L.marker([HOME_LOCATION.lat, HOME_LOCATION.lng], { icon: homeIcon, zIndexOffset: -1000 })
     .addTo(map)
     .bindPopup(
-      `<div style="font-family:var(--font-text);"><b>🏠 ${escapeHtml(HOME_LOCATION.name)}</b><br><span class="u-dim">Точка отсчёта для «самой дальней точки» в статистике.</span></div>`
+      `<div style="font-family:var(--font-text);"><b class="home-popup-title">${uiIcon('home')} ${escapeHtml(HOME_LOCATION.name)}</b><br><span class="u-dim">Точка отсчёта для «самой дальней точки» в статистике.</span></div>`
     )
     .on('click', L.DomEvent.stopPropagation);
 }
@@ -78,7 +80,7 @@ function saveHomeSetting(home) {
     box.innerHTML = found
       .map(
         (c, i) =>
-          `<div class="suggest-item ws-item" role="option" tabindex="-1" data-home-i="${i}">${countryFlag(c.countryKey) || '📍'} ${escapeHtml(c.name)}<span class="ws-sub">${escapeHtml([c.region, COUNTRY_RU[c.countryKey]].filter(Boolean).join(', '))}</span></div>`
+          `<div class="suggest-item ws-item" role="option" tabindex="-1" data-home-i="${i}">${countryFlag(c.countryKey) || uiIcon('pin')} ${escapeHtml(c.name)}<span class="ws-sub">${escapeHtml([c.region, COUNTRY_RU[c.countryKey]].filter(Boolean).join(', '))}</span></div>`
       )
       .join('');
     box.style.display = 'block';

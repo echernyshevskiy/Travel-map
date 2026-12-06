@@ -234,9 +234,15 @@ function renderTable() {
                 .map((u, i) => `<a href="${escapeAttr(safeUrl(u))}" target="_blank" rel="noopener">Фото${entry.photos.length > 1 ? ' ' + (i + 1) : ''}</a>`)
                 .join(' · ')
             : null,
-          entry.instagramUrl ? `<a href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener">📷 Instagram</a>` : null,
-          entry.mapLinkUrl ? `<a href="${escapeAttr(safeUrl(entry.mapLinkUrl))}" target="_blank" rel="noopener">🗺️ Карта</a>` : null,
-          entry.docLinkUrl ? `<a href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener">📄 Документ</a>` : null
+          entry.instagramUrl
+            ? `<a href="${escapeAttr(safeUrl(entry.instagramUrl))}" target="_blank" rel="noopener" class="link-with-ico">${listIcon('insta')}Instagram</a>`
+            : null,
+          entry.mapLinkUrl
+            ? `<a href="${escapeAttr(safeUrl(entry.mapLinkUrl))}" target="_blank" rel="noopener" class="link-with-ico">${listIcon('map')}Карта</a>`
+            : null,
+          entry.docLinkUrl
+            ? `<a href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener" class="link-with-ico">${listIcon('doc')}Документ</a>`
+            : null
         ]
           .filter(Boolean)
           .join(' · ') || '—'

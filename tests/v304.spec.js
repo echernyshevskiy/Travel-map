@@ -7,7 +7,7 @@
 // - В форме добавления нет второго заголовка «Добавить отметку»; «Город»
 //   отделён от кнопок статуса тем же шагом, что «Статус» от кнопок типа.
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, toggleTheme } = require('./helpers');
 
 const routeInks = page =>
   page.evaluate(() => ({
@@ -23,7 +23,7 @@ test('маршруты: светлые линии и остановки в тё�
   expect(ink.stops[0][0].toLowerCase()).toBe('#3f5240');
   expect(ink.stops[0][1].toLowerCase()).toBe('#2b3b2e');
 
-  await page.click('#themeToggleBtn');
+  await toggleTheme(page);
   ink = await routeInks(page);
   expect(ink.line.toLowerCase()).toBe('#9dbba5'); // --pin-moss тёмной темы
   expect(ink.stops[0][0].toLowerCase()).toBe('#9dbba5');
@@ -31,7 +31,7 @@ test('маршруты: светлые линии и остановки в тё�
   // в данных цвет прежний
   expect(await page.evaluate(() => allEntries.find(e => e.id === 'rt_city').color)).toBe('#3F5240');
 
-  await page.click('#themeToggleBtn');
+  await toggleTheme(page);
   ink = await routeInks(page);
   expect(ink.line.toLowerCase()).toBe('#3f5240');
   expectNoErrors(errors);

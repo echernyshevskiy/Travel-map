@@ -177,11 +177,19 @@ function sanitizeRace(r) {
 // сплошная. Перелёт раньше был коротким штрихом '2,7' и путался с «хочу посетить»
 // (штрих без заливки): теперь у них разный рисунок — точки и штрихи (v3.20).
 // Тот же рисунок — в легенде (.lg-flight) и на мини-карте «Истории».
+//
+// Перо маршрута (v3.31): тоньше и прозрачнее точки — 2,2 px и 0,8 вместо 3 px и 0,85.
+// Точки, маршруты и кружки с числами были одним мхом одной толщины, и в Европе всё
+// сливалось в клубок; теперь точка — плотная, с обводкой, маршрут — тонкий штрих
+// того же цвета, кружок с числом — бумажный (--cluster-*). Прозрачность меньше 0,8
+// не берём: на мелком масштабе панель маршрутов приглушается ещё (routes-quiet),
+// а мох на бумаге должен остаться не ниже 3 : 1 (проверяет tests/v331.spec.js).
 const FLIGHT_DASH = '0.1,6';
 const STRAIGHT_DASH = '8,5';
+const ROUTE_OPACITY = 0.8;
 function routeLineStyle(entry) {
-  if (isFlight(entry)) return { color: pinCanvas(entry.color), weight: 2.6, opacity: 0.85, dashArray: FLIGHT_DASH, lineCap: 'round' };
-  return { color: pinCanvas(entry.color), weight: 3, opacity: 0.85, dashArray: entry.isEstimated ? STRAIGHT_DASH : null, lineCap: 'round' };
+  if (isFlight(entry)) return { color: pinCanvas(entry.color), weight: 2.6, opacity: ROUTE_OPACITY, dashArray: FLIGHT_DASH, lineCap: 'round' };
+  return { color: pinCanvas(entry.color), weight: 2.2, opacity: ROUTE_OPACITY, dashArray: entry.isEstimated ? STRAIGHT_DASH : null, lineCap: 'round' };
 }
 
 function migrateEntry(entry) {
@@ -280,6 +288,21 @@ function updateCountryFillBand() {
 }
 map.on('zoomend', updateCountryFillBand);
 map.whenReady(updateCountryFillBand);
+// На мелком масштабе (мир, Европа целиком) маршруты приглушены ещё (v3.31): там
+// они сплетаются гуще всего. Это одно правило стилей на всю панель маршрутов
+// (класс routes-quiet у самой панели маршрутов), а не перекраска сотен линий.
+// Класс ставится только при переходе через ступень масштаба и только на панель:
+// стили остальной карты при этом не пересчитываются.
+const ROUTE_QUIET_MAX_ZOOM = 4;
+let routeQuietOn = null;
+function updateRouteQuiet() {
+  const on = map.getZoom() <= ROUTE_QUIET_MAX_ZOOM;
+  if (on === routeQuietOn) return;
+  routeQuietOn = on;
+  map.getPane('routePane').classList.toggle('routes-quiet', on);
+}
+map.on('zoomend', updateRouteQuiet);
+map.whenReady(updateRouteQuiet);
 
 // Сравниваем дёшево: длина и концы. Полное сравнение тысяч точек на каждом
 // обновлении стоило бы дороже, чем сама перерисовка, а подмена трека при

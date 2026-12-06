@@ -310,9 +310,9 @@ function renderTripPage() {
       ${flags ? `<div class="tp-flags">${flags}</div>` : ''}
       <div class="tp-actions">
         <button type="button" class="tp-act-btn" data-tp-show>Показать на карте</button>
-        <button type="button" class="tp-act-btn" data-tp-story>📖 История</button>
+        <button type="button" class="tp-act-btn" data-tp-story>${uiIcon('book')} История</button>
       </div>
-      ${stops.length ? `<button type="button" class="cancel-edit tp-tour-btn" data-tour-trip="${escapeAttr(tripName)}">🌍 Облёт на глобусе</button>` : ''}
+      ${stops.length ? `<button type="button" class="cancel-edit tp-tour-btn" data-tour-trip="${escapeAttr(tripName)}">${uiIcon('globe')} Облёт на глобусе</button>` : ''}
     </div>
     ${meta.narrative ? `<div class="tp-intro">${escapeHtml(meta.narrative)}</div>` : ''}
     ${tripStatsHtml(stats)}

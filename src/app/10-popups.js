@@ -163,7 +163,7 @@ function buildPopup(entry) {
   if (entry.docLinkUrl)
     html += `<a class="ig-badge" href="${escapeAttr(safeUrl(entry.docLinkUrl))}" target="_blank" rel="noopener">${listIcon('doc') /* html-ok: свой значок */}Документ →</a>`;
   if (entry.type === 'route') {
-    html += `<button type="button" class="popup-tour-btn" data-tour-entry="${escapeAttr(entry.id)}">🌍 Облёт на глобусе${entry.trip ? ' · вся поездка' : ''}</button>`;
+    html += `<button type="button" class="popup-tour-btn" data-tour-entry="${escapeAttr(entry.id)}">${uiIcon('globe')} Облёт на глобусе${entry.trip ? ' · вся поездка' : ''}</button>`;
   }
   // Действия (v3.15): главное — «Править», рядом — «В списке»; удаление —
   // тихая ссылка сургучными чернилами (оно и так отменяемо). Раньше единственной

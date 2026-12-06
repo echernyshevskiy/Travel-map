@@ -143,7 +143,7 @@ test.describe('переключатель перелётов в легенде',
     const on = await mapState(page);
     expect(on).toMatchObject({ group: true, f1: true, f2: true, ground: true });
     expect(on.flightStops).toBeGreaterThan(0);
-    expect(await page.evaluate(() => [layers.f1.options.opacity, layers.f2.options.opacity])).toEqual([0.85, 0.85]);
+    expect(await page.evaluate(() => [layers.f1.options.opacity, layers.f2.options.opacity])).toEqual([0.8, 0.8]);
     await expect(page.locator('#legendFlightsToggle .lg-sw .lg-off-strike')).toBeHidden();
     await expectNoErrors(errors);
   });
@@ -215,14 +215,14 @@ test.describe('переключатель перелётов в легенде',
         e2 = allEntries.find(e => e.id === 'f2');
       return {
         on: map.hasLayer(layers.f1) && map.hasLayer(layers.f2),
-        ok: [e1, e2].every(e => layers[e.id].options.opacity === (timelineIncludes(e) ? 0.85 : 0))
+        ok: [e1, e2].every(e => layers[e.id].options.opacity === (timelineIncludes(e) ? 0.8 : 0))
       };
     });
     expect(r).toEqual({ on: true, ok: true });
     // ▶ дальше — перелёты появляются как раньше; в конце — «Все годы», оба видны
     await page.evaluate(() => stopTimelinePlay());
     await page.evaluate(() => timelineShowAll());
-    expect(await page.evaluate(() => [layers.f1.options.opacity, layers.f2.options.opacity])).toEqual([0.85, 0.85]);
+    expect(await page.evaluate(() => [layers.f1.options.opacity, layers.f2.options.opacity])).toEqual([0.8, 0.8]);
     await expectNoErrors(errors);
   });
 

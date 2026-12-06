@@ -1,6 +1,6 @@
 // Поиск по всей карте, справочник городов без сети, флаги, кнопки карты
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, expectNoErrors, toggleTheme } = require('./helpers');
 
 async function openSearch(page, info) {
   if (info.project.name === 'phone') await page.locator('[data-mtab-btn="list"]').click();
@@ -60,10 +60,11 @@ test('шрифт флагов подключается, когда систем�
   await expect.poll(() => page.evaluate(() => document.fonts.check('16px "Twemoji Country Flags"', '🇬🇪'))).toBe(true);
 });
 
-test('кнопка темы — на карте, подпись карты не наезжает на таймлайн', async ({ page }) => {
+test('тема переключается, подпись карты не наезжает на таймлайн', async ({ page }) => {
   await openApp(page);
-  await expect(page.locator('.map-controls #themeToggleBtn')).toBeVisible();
-  await page.locator('#themeToggleBtn').click();
+  // v3.31: кнопка темы — в «Ещё» (на компьютере — в шапке), не на карте
+  await expect(page.locator('.map-controls #themeToggleBtn')).toHaveCount(0);
+  await toggleTheme(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.evaluate(() => {
     tileFallbackDone = true;

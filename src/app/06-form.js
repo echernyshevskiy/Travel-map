@@ -332,7 +332,7 @@ function offerOnlineSearch(box, key) {
   const el = document.createElement('div');
   el.className = 'suggest-item suggest-online';
   el.dataset.onlineSearch = key;
-  el.textContent = '🌐 Искать в сети — сёла, посёлки, другие написания';
+  el.innerHTML = uiIcon('globe') + ' Искать в сети — сёла, посёлки, другие написания';
   el.addEventListener('click', e => {
     e.stopPropagation();
     el.textContent = 'Ищу в сети…';

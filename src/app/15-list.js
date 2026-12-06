@@ -51,19 +51,10 @@ let listNowYear = new Date().getFullYear();
 
 // Значки ссылок в строке (v3.25): линейные, тем же пером, что пункты «Ещё», ржавыми
 // чернилами — вместо цветных эмодзи 🖼 📷 🗺️ 📄 🔒, которые светились третьим
-// ярким акцентом. Рисуются в коде, никаких внешних картинок. С v3.27 те же значки
-// стоят в ссылках карточек «Истории» и карточки места (.ig-badge).
-const LIST_ICONS = {
-  photo: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.3"/>',
-  insta: '<rect x="3.5" y="7" width="17" height="13" rx="1.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/><circle cx="12" cy="13.5" r="3.3"/>',
-  map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
-  doc: '<path d="M6 3h8.5L18 6.5V21H6z"/><path d="M14.5 3v3.5H18M9 11.5h6M9 15h6"/>',
-  lock: '<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
-  // альбом (v3.27) — стопка карточек; в карточке места вместо 🗂
-  album: '<rect x="3" y="8" width="15" height="12" rx="1.5"/><path d="M6 8V5h15v12h-3M3 17l4-4 3 3 3-3 5 5"/>'
-};
+// ярким акцентом. С v3.27 те же значки стоят в ссылках карточек «Истории» и карточки
+// места (.ig-badge); с v3.31 рисунки — в общем наборе значков (00c-icons.js).
 function listIcon(name) {
-  return `<svg class="row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LIST_ICONS[name] /* html-ok: свои значки из кода */}</svg>`;
+  return uiIcon(name, 'row-ico');
 }
 
 // Строка под названием (v3.25): каждый кусок («дек 2012», «Туризм», название
