@@ -223,6 +223,20 @@ document.getElementById('formMoreToggle').addEventListener('click', () => {
   if (hint)
     hint.textContent = `${COUNTRY_RU[HOME_COUNTRY_KEY] || HOME_COUNTRY_KEY} — ваш дом: как посещённая страна не отмечается, на карте она синяя. В ней отмечайте города и маршруты.`;
 }
+// При правке тип записи не меняется (геометрия у страны, города и маршрута разная): остальные
+// типы по-настоящему недоступны — не нажимаются, Tab их пропускает, диктор говорит «недоступно»
+// (v3.35); раньше они только бледнели, а нажатие отвечало подсказкой.
+function setTypeLocked(on) {
+  document.getElementById('typeToggle').classList.toggle('type-locked', on);
+  document.querySelectorAll('.type-btn[data-type]').forEach(b => {
+    const off = on && !b.classList.contains('active');
+    b.disabled = off;
+    if (off) b.title = 'Тип при правке не меняется';
+    else b.removeAttribute('title');
+  });
+  const hint = document.getElementById('typeLockedHint');
+  if (hint) hint.hidden = !on;
+}
 document.querySelectorAll('.type-btn[data-type]').forEach(btn => {
   btn.addEventListener('click', () => {
     // тип существующей записи не меняется — геометрия у страны, города и маршрута разная

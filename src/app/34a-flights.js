@@ -300,7 +300,7 @@ function syncFlightsToggle() {
   const b = document.getElementById('legendFlightsToggle');
   if (!b) return;
   b.setAttribute('aria-pressed', String(flightsShown));
-  b.title = flightsShown ? 'Скрыть перелёты с карты' : 'Показать перелёты на карте';
+  b.title = b.disabled ? 'Перелётов пока нет' : flightsShown ? 'Скрыть перелёты с карты' : 'Показать перелёты на карте';
 }
 (function setupFlightsToggle() {
   const b = document.getElementById('legendFlightsToggle');

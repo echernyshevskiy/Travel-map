@@ -97,6 +97,18 @@ function editTabsSync() {
 function mnavOn() {
   return document.body.classList.contains('mnav');
 }
+// «Статистика» на телефоне живёт в «Списке» (переключатель «Записи / Статистика»), но шторка
+// с ней называется «Статистика», а не «Список» (v3.35). Если её открыли из «Ещё», подсвечена
+// нижняя вкладка «Ещё», откуда пришли, — отдельной вкладки «Статистика» внизу нет.
+let mnavStatsFromMore = false;
+function mnavStatsSync() {
+  if (!mnavOn() || mnavTab === 'map') return;
+  const stats = mnavTab === 'list' && document.body.classList.contains('list-stats');
+  const title = document.getElementById('mnavSheetTitle');
+  if (title && mnavTab !== 'add') title.textContent = stats ? 'Статистика' : MNAV_TITLES[mnavTab] || '';
+  const lit = stats && mnavStatsFromMore ? 'more' : mnavTab;
+  document.querySelectorAll('[data-mtab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mtabBtn === lit)));
+}
 function setListView(view) {
   document.body.classList.toggle('list-stats', view === 'stats');
   document.querySelectorAll('#listSwitch [data-lsw]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lsw === view)));
@@ -105,14 +117,22 @@ function setListView(view) {
   if (!mnavOn())
     sideTabFromMtab('list'); // на компьютере «Записи» и «Статистика» — отдельные вкладки
   else if (view === 'entries' && mnavTab === 'list') listFollowMap();
+  mnavStatsSync();
 }
-document.querySelectorAll('#listSwitch [data-lsw]').forEach(b => b.addEventListener('click', () => setListView(b.dataset.lsw)));
+document.querySelectorAll('#listSwitch [data-lsw]').forEach(b =>
+  b.addEventListener('click', () => {
+    mnavStatsFromMore = false; // переключили сами внутри «Списка» — подсвечен «Список»
+    setListView(b.dataset.lsw);
+  })
+);
 // «Статистика» в «Ещё» (v3.27, решение владельца): на телефоне она живёт в «Списке»
 // (переключатель «Записи / Статистика»), а этот пункт открывает тот же вид — его
 // там не искали. На компьютере пункта нет: «Статистика» — своя вкладка панели.
 document.getElementById('openStatsBtn').addEventListener('click', () => {
   mnavShow('list');
   setListView('stats');
+  mnavStatsFromMore = mnavOn();
+  mnavStatsSync();
 });
 function mnavShow(tab) {
   if (!mnavOn()) {
@@ -120,6 +140,7 @@ function mnavShow(tab) {
     return;
   } // на компьютере — та же вкладка боковой панели (44a-side-tabs.js)
   if (READ_ONLY && tab === 'add') tab = 'map';
+  mnavStatsFromMore = false;
   // правка живёт только во вкладке «Добавить»: ушли из неё — правка отменена (08-save.js)
   if (tab !== 'add') leaveEditMode();
   const wasOpen = mnavTab !== 'map';
@@ -136,6 +157,7 @@ function mnavShow(tab) {
   // заголовок уезжающей шторки остаётся прежним (v3.27)
   if (title && tab !== 'map') title.textContent = MNAV_TITLES[tab] || '';
   editTabsSync();
+  mnavStatsSync();
   if (changed && tab !== 'map') document.getElementById('sidebar').scrollTop = 0;
   // «Назад» на Android закрывает панель, а не уходит со страницы.
   // Шаг истории общий с окнами (32a-dialogs.js): снимаем его тем же способом,

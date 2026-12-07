@@ -220,18 +220,17 @@ test('поиск при открытой клавиатуре (412 × 520): св
   await page.locator('#globalSearch').pressSequentially('ка', { delay: 30 });
   const sug = page.locator('#worldSuggest');
   await expect(sug).toBeVisible();
-  await expect(sug.locator('.ws-own').first()).toBeVisible();
-  // своих — от трёх до пяти, справочник — одной строкой
-  const own = await sug.locator('.ws-own').count();
-  expect(own).toBeGreaterThanOrEqual(3);
-  expect(own).toBeLessThanOrEqual(5);
+  // список записей под полем уже показывает совпадения — своих строк в подсказке нет (v3.35),
+  // остаются число и справочник одной строкой
+  await expect(sug.locator('.ws-own')).toHaveCount(0);
+  await expect(sug.locator('.ws-head').first()).toContainText('Ваши записи');
   await expect(sug.locator('.ws-world')).toHaveText(/Найти новое место/);
   await expect(sug).not.toContainText('Страны');
-  // поле, свои записи и «Найти новое место…» видны над клавиатурой; нижние
-  // вкладки, пока она открыта, спрятаны (v3.23) — граница по краю окна
+  // поле и «Найти новое место…» видны над клавиатурой; нижние вкладки, пока она
+  // открыта, спрятаны (v3.23) — граница по краю окна
   await expect(page.locator('#mnavBar')).toBeHidden();
   const barTop = 520;
-  for (const loc of [page.locator('#globalSearch'), sug.locator('.ws-own').first(), sug.locator('.ws-own').nth(2), sug.locator('.ws-world')]) {
+  for (const loc of [page.locator('#globalSearch'), sug.locator('.ws-world')]) {
     const b = await box(loc);
     expect(b.y).toBeGreaterThanOrEqual(0);
     expect(b.bottom).toBeLessThanOrEqual(Math.round(barTop) + 1);
@@ -240,11 +239,10 @@ test('поиск при открытой клавиатуре (412 × 520): св
   await sug.locator('.ws-world').click();
   await expect(sug).toContainText('Города');
   await expect(page.locator('#globalSearch')).toBeFocused();
-  // своя запись — переход к ней на карте
+  // Enter — переход к первой своей записи на карте
   await page.locator('#globalSearch').fill('');
   await page.locator('#globalSearch').pressSequentially('кемь', { delay: 30 });
-  await expect(sug.locator('.ws-own')).toHaveCount(1);
-  await sug.locator('.ws-own').click();
+  await page.keyboard.press('Enter');
   await expect(page.locator('body')).not.toHaveClass(/mtab-open/);
   await expect(page.locator('.leaflet-popup')).toContainText('Кемь');
   await expectNoErrors(errors);

@@ -6,6 +6,12 @@ function companyLabel(key) {
   const p = COMPANIES.find(p => p.key === key);
   return p ? p.ru : null;
 }
+// В карточке места и в строке списка компания читается как часть фразы (v3.35): одинокое
+// «Друзья» ничего не говорило — «с друзьями», «один». В таблице и выгрузке подписи прежние.
+const COMPANY_PHRASE = { alone: 'один', couple: 'с парой', friends: 'с друзьями', parents: 'с родителями' };
+function companyPhrase(key) {
+  return COMPANY_PHRASE[key] || companyLabel(key);
+}
 // сообщество — название из данных (своё) или прежнее название старого ключа;
 // это пользовательский текст: в разметку — только через escapeHtml
 function communityLabel(key) {
@@ -108,7 +114,7 @@ function buildPopup(entry) {
     html += `<br><button type="button" class="epop-trip" data-popup-act="trip" data-trip="${escapeAttr(entry.trip)}" title="Открыть поездку">${escapeHtml(entry.trip)}</button>`;
   const extras = [
     seasonLabel(entry.season),
-    companyLabel(entry.company),
+    companyPhrase(entry.company),
     communityHtml(entry.community),
     entry.type === 'route' ? activityLabel(entry.activity) : null
   ].filter(Boolean);

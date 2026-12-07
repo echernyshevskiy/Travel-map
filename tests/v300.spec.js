@@ -25,17 +25,17 @@ test('фильтры: только варианты из данных, пуст�
   const months = new Set(entries.map(e => e.month).filter(Boolean));
   await expect(page.locator('#monthChips .chip')).toHaveCount(months.size + 1);
   await expect(page.locator('#monthChips .chip', { hasText: 'Январь' })).toHaveCount(0);
-  await expect(page.locator('#filterCount')).toHaveText(`Всего ${entries.length} отметок`);
+  await expect(page.locator('#filterCount')).toHaveText(new RegExp(`^Всего ${entries.length} отметок( \\(.+\\))?$`));
   await expect(page.locator('#resetFiltersBtn')).toBeHidden();
 
   // v3.11: группы, кроме года, свёрнуты — раскрываем месяц
   await page.locator('#sidebar .section-title', { hasText: 'Фильтр по месяцу' }).click();
   await page.locator('#monthChips .chip', { hasText: 'Май' }).click();
   const may = entries.filter(e => e.month === 5).length;
-  await expect(page.locator('#filterCount')).toHaveText(new RegExp(`^Показано ${may} \\S+ из ${entries.length}$`));
+  await expect(page.locator('#filterCount')).toHaveText(new RegExp(`^Показано ${may} \\S+ из ${entries.length}( \\(.+\\))?$`));
   await page.locator('#resetFiltersBtn').click();
   await expect(page.locator('#resetFiltersBtn')).toBeHidden();
-  await expect(page.locator('#filterCount')).toHaveText(`Всего ${entries.length} отметок`);
+  await expect(page.locator('#filterCount')).toHaveText(new RegExp(`^Всего ${entries.length} отметок( \\(.+\\))?$`));
   await expectNoErrors(errors);
 });
 

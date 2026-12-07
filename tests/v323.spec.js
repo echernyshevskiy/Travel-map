@@ -193,7 +193,7 @@ test('клавиатура в поиске «Списка»: вкладки сп
   await expect(page.locator('#worldSuggest')).toBeVisible();
   const box = await rect(page, '#worldSuggest');
   expect(box.bottom).toBeLessThanOrEqual(520);
-  await expect(page.locator('#worldSuggest .ws-own').first()).toBeVisible();
+  await expect(page.locator('#worldSuggest .ws-world')).toBeVisible(); // список на виду — своих строк нет (v3.35)
   // шторка закрылась — вкладки на месте
   await page.locator('#mnavCloseBtn').click();
   await expect(page.locator('#mnavBar')).toBeVisible();

@@ -150,7 +150,13 @@ function buildTripMiniMap(holder, entry, tripCities) {
     if (!many || i === 0 || i === labels.length - 1 || i % 2 === 0)
       mk.bindTooltip(escapeHtml(name), { permanent: true, direction: right ? 'left' : 'right', offset: [right ? -5 : 5, 0], className: 'tp-map-label' });
   });
-  L.control.scale({ metric: true, imperial: false, position: 'bottomleft', maxWidth: 80 }).addTo(m);
+  // шкала Leaflet подписывает «km» и «m» по-английски — ставим «км» и «м» (v3.35)
+  const scaleCtl = L.control.scale({ metric: true, imperial: false, position: 'bottomleft', maxWidth: 80 });
+  const scaleUpdate = scaleCtl._updateScale;
+  scaleCtl._updateScale = function (scale, text, ratio) {
+    scaleUpdate.call(this, scale, String(text).replace(/ km$/, ' км').replace(/ m$/, ' м'), ratio);
+  };
+  scaleCtl.addTo(m);
   holder.classList.add('has-map');
   // нажатие — показать маршрут на большой карте
   holder.addEventListener('click', () => {

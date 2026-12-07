@@ -173,7 +173,7 @@ document.getElementById('importInput').addEventListener('change', e => {
       const parsed = JSON.parse(ev.target.result);
       const imported = Array.isArray(parsed) ? parsed : parsed.entries;
       if (!Array.isArray(imported)) {
-        toast('Это не резервная копия карты — нужен файл из «Скачать данные (JSON)»');
+        toast('Это не резервная копия карты — нужен файл из «Скачать копию данных»');
         return;
       }
       // Проверка типа пропускала мусор вроде lat: 999999 — такая запись ломает

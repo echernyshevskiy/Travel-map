@@ -330,7 +330,7 @@ function computeRecap(year) {
   const topCity = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
 
   // лучший темп бега за год
-  const runs = routes.filter(r => r.activity === 'running' && r.durationMin && r.distanceKm);
+  const runs = routes.filter(r => r.activity === 'running' && r.durationMin && r.distanceKm && !isOddRunPace(r));
   const bestRun = runs.slice().sort((a, b) => a.durationMin / a.distanceKm - b.durationMin / b.distanceKm)[0];
 
   // моря года и впервые увиденные

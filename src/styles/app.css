@@ -768,6 +768,16 @@ label.is-disabled {
   color: var(--on-accent);
   border-style: solid;
 }
+button.file-drop {
+  display: block;
+  width: 100%;
+  background: transparent;
+  font-family: var(--font-text);
+}
+.file-drop:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
 .file-drop {
   margin-top: 10px;
   border: 1px dashed var(--line);
@@ -1197,6 +1207,22 @@ label.is-disabled {
     height: 18px;
   }
 }
+/* Строки о том, чего нет в данных (v3.35): образец бледнее, подпись — приглушённая, но
+   непрозрачная (контраст не ниже 4,5 : 1). Переключатель без перелётов не нажимается. */
+.legend-keys li.lg-absent .lg-sw,
+.legend-keys li.lg-absent .lg-plane {
+  opacity: 0.4;
+}
+.legend-keys li.lg-absent > span,
+.legend-keys li.lg-absent .lg-toggle > span {
+  color: var(--text-dim);
+}
+.lg-toggle:disabled {
+  cursor: default;
+}
+.lg-toggle:disabled > span {
+  text-decoration: none;
+}
 .lg-plan {
   fill: none;
   stroke: var(--pin-rust);
@@ -1238,6 +1264,12 @@ label.is-disabled {
 @media (hover: hover) {
   .legend-sources:hover {
     color: var(--text);
+  }
+}
+/* цель нажатия на телефоне — 44 px (v3.35) */
+@media (max-width: 768px), (pointer: coarse) {
+  .legend-sources {
+    min-height: 44px;
   }
 }
 .color-row {
@@ -3334,7 +3366,7 @@ details.sea-all > summary {
   font-family: var(--font-figures);
   font-style: normal;
   font-size: var(--fs-1);
-  opacity: 0.7;
+  color: var(--text-dim); /* непрозрачные чернила: с opacity 0,7 контраст падал до 3,1 (v3.35) */
 }
 .gal-grid {
   display: grid;
@@ -5177,7 +5209,7 @@ body.friend-welcome .tl-count {
   font-family: var(--font-figures);
   font-style: normal;
   font-size: var(--fs-1);
-  opacity: 0.7;
+  color: var(--text-dim); /* непрозрачные чернила: с opacity 0,7 контраст падал до 3,1 (v3.35) */
 }
 .sync-status {
   padding: 8px 10px;
@@ -6638,8 +6670,46 @@ body.installed-app .view-menu .view-menu-full {
   flex: 1 1 340px;
   min-width: 0;
 }
-#timelineSlider {
+/* ползунок и шкала годов под ним (v3.35) */
+.tl-slider-box {
   flex: 1 1 140px;
+  min-width: 0;
+}
+.tl-scale {
+  position: relative;
+  height: 14px;
+  margin: -4px 0 0;
+  font-family: var(--font-figures);
+  font-size: var(--fs-1);
+  line-height: 14px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+/* засечки — по числу годов; ползунок ходит между краями на толщину бегунка (16 px) уже */
+.tl-ticks {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: -3px;
+  height: 5px;
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / calc(100% / var(--tl-n, 1)) 100% repeat-x;
+  border-right: 1px solid var(--line);
+}
+.tl-edge {
+  position: absolute;
+  top: 3px;
+  white-space: nowrap;
+}
+.tl-edge-first {
+  left: 0;
+}
+.tl-edge-last {
+  left: calc(8px + var(--tl-p, 1) * (100% - 16px));
+  transform: translateX(-50%);
+}
+#timelineSlider {
+  display: block;
+  width: 100%;
   min-width: 0;
   height: 40px;
   margin: 0;
@@ -7719,6 +7789,24 @@ body.mnav #moreActionsSlot .header-menu-item:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: -2px;
 }
+/* Четыре главных пункта (v3.35): «Статистика», «Паспорт», «Год в путешествиях» и «Фотогалерея»
+   крупнее остальных — их ищут чаще всего; группы и порядок прежние */
+body.mnav #moreActionsSlot #openStatsBtn,
+body.mnav #moreActionsSlot #openPassportBtn,
+body.mnav #moreActionsSlot #openRecapBtn,
+body.mnav #moreActionsSlot #openGalleryBtn {
+  min-height: 64px;
+  font-size: var(--fs-5);
+  font-weight: 600;
+}
+body.mnav #moreActionsSlot #openStatsBtn .more-ico,
+body.mnav #moreActionsSlot #openPassportBtn .more-ico,
+body.mnav #moreActionsSlot #openRecapBtn .more-ico,
+body.mnav #moreActionsSlot #openGalleryBtn .more-ico {
+  width: 24px;
+  height: 24px;
+  padding: 8px;
+}
 body.mnav #moreActionsSlot .more-group-title {
   display: block;
   grid-column: 1 / -1;
@@ -7798,6 +7886,26 @@ body.mnav #moreActionsSlot #themeToggleBtn {
 }
 body.mnav #moreActionsSlot #moreDataToggle {
   order: 40;
+}
+/* «Настройки» на телефоне (v3.35): поля, кнопки и раскрывающиеся подсказки — цель нажатия 44 px */
+body.mnav #syncRepoInput,
+body.mnav #syncTokenInput,
+body.mnav #syncTokenExpInput,
+body.mnav #syncConnectBtn,
+body.mnav #syncConnected .cancel-edit,
+body.mnav #backupSection .cancel-edit,
+body.mnav #backupSection .save-btn,
+body.mnav #homeChangeBtn,
+body.mnav #homeResetBtn,
+body.mnav #friendsAuthorInput {
+  min-height: 44px;
+}
+body.mnav #syncSection .sync-help summary,
+body.mnav #backupSection .sync-help summary,
+body.mnav .sea-all summary {
+  padding-block: 13px; /* значок раскрытия остаётся: summary не делаем flex */
+  box-sizing: border-box;
+  min-height: 44px;
 }
 /* выпадающие «Итоги», «Фото и игры», «Данные» внутри панели не нужны: их пункты
    стоят прямо в сетке под теми же подзаголовками (v3.32) */
