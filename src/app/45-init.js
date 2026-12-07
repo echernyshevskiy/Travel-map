@@ -15,6 +15,16 @@ function applyReadOnlyUI() {
   // журнал правок ведётся в браузере автора — у друзей он всегда пустой
   const changelogBtn = document.getElementById('openChangelogBtn');
   if (changelogBtn) changelogBtn.style.display = 'none';
+  // у зрителя в «Данных» остаётся один пункт — «Таблица отметок» (v3.36): переносим его
+  // в «Итоги», а группу и меню «Данные» убираем
+  document.body.classList.add('friends-view');
+  const tableBtn = document.getElementById('openTableBtn');
+  const summaryMenu = document.getElementById('summaryMenu');
+  if (tableBtn && summaryMenu) summaryMenu.appendChild(tableBtn);
+  ['dataMenuWrap', 'moreGroupData'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
   const diaryBtn = document.getElementById('openDiaryBtn');
   if (diaryBtn && !BAKED_ENTRIES.some(e => e.notes && !e.hidden)) diaryBtn.style.display = 'none';
   const bulkBar = document.getElementById('bulkBar');
@@ -467,6 +477,11 @@ function mapIsCramped() {
     applyTripFromUrl();
   } catch (err) {
     logError('запуск: поездка из ссылки', err);
+  }
+  try {
+    openTripPageFromUrl();
+  } catch (err) {
+    logError('запуск: страница поездки из ссылки', err);
   }
   try {
     renderBackupReminder();

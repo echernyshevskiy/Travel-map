@@ -111,7 +111,7 @@
   --tile-filter: sepia(0.35) saturate(0.75) brightness(1.03) contrast(0.95);
   /* вода OpenStreetMap (#aad3df) после фильтра выше — фон под плитками «Обычной» (v3.27) */
   --tile-sea: #d2ded6;
-  --tile-filter-mini: sepia(0.22) saturate(0.85) brightness(1.02);
+  --tile-filter-mini: sepia(0.55) saturate(0.55) brightness(1.03) contrast(0.92); /* v3.36: топография приглушена в сепию */
   --vector-filter: sepia(0.35) saturate(0.75) brightness(1.03) contrast(0.95);
   --heart: #d9704f; /* «любимый» в списке */
   --cream: #f3ecd8;
@@ -7315,8 +7315,15 @@ body.tl-foldable.tl-folded .tl-open-btn {
   color: var(--text);
   font-family: var(--font-figures);
 }
-.quiz-start {
-  margin-top: 14px;
+/* «Начать» прилипает к низу окна (v3.36): набор, формат и режим длинные — кнопка уходила за край */
+.quiz-start-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 10px -20px -20px;
+  padding: 10px 20px 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
 }
 .quiz-progress {
   display: flex;
@@ -7883,6 +7890,57 @@ body.mnav #moreActionsSlot #moreGroupLook {
 }
 body.mnav #moreActionsSlot #themeToggleBtn {
   order: 37;
+}
+body.mnav #moreActionsSlot #openTipsBtn {
+  order: 38;
+}
+/* версия для друзей (v3.36): «Таблица отметок» стоит в «Итогах» — группа «Данные» из одного пункта убрана */
+body.mnav.friends-view #moreActionsSlot #openTableBtn {
+  order: 18;
+}
+/* «Подсказки» (v3.36): карточки с номером, как главы атласа */
+.tips-panel {
+  width: min(560px, 100%);
+}
+.tips-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 6px;
+  display: grid;
+  gap: 10px;
+}
+.tip-card {
+  position: relative;
+  padding: 10px 12px 10px 46px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.tip-card h3 {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--fs-5);
+  color: var(--text);
+}
+.tip-card p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.tip-num {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--amber-ink);
+  border-radius: 50%;
+  color: var(--amber-ink);
+  font-family: var(--font-figures);
+  font-size: var(--fs-2);
+  line-height: 21px;
+  text-align: center;
 }
 body.mnav #moreActionsSlot #moreDataToggle {
   order: 40;
@@ -8732,6 +8790,11 @@ body.mnav #addEntrySection {
     color: var(--on-accent);
   }
 }
+.epop-trip-main {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
 .epop-wide {
   display: block;
   width: 100%;
@@ -8834,6 +8897,10 @@ body.stabs #mnavSearchSection {
 }
 #sideTabs::-webkit-scrollbar {
   display: none;
+}
+/* у друзей вкладок четыре (v3.36): 2 × 2 вместо «3 + 1» с одиноким хвостом */
+body.friends-view #sideTabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 #sideTabs [data-stab] {
   min-width: 0;
@@ -9748,6 +9815,12 @@ body.quiz-map .map-filter-bar {
    нижние вкладки спрятаны, шторка опускается до низа окна — верх её на месте,
    а полям достаётся на 58 px больше. Карта под шторкой размер не меняет. */
 body.mnav.mnav-typing #mnavBar {
+  display: none;
+}
+/* Форма «Добавить» при открытой клавиатуре (v3.36): шапка шторки — ручка, название, ✕ —
+   занимала около 90 px из 520; пока курсор в поле, её нет. Закрыть шторку можно и
+   после того, как клавиатура убрана. */
+body.mnav.mnav-typing.mtab-add #mnavSheetHead {
   display: none;
 }
 body.mnav.mnav-typing #sidebar {

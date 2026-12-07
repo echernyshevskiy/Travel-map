@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { countryFill, fillBand, FILL_STEPS } from '../../src/lib/map-fill.js';
+import { countryFill, fillBand, FILL_STEPS, FILL_STEPS_DARK } from '../../src/lib/map-fill.js';
 
 describe('заливка страны по визитам и масштабу (v3.20)', () => {
   it('на общем виде — прежняя шкала по числу визитов', () => {
@@ -22,5 +22,16 @@ describe('заливка страны по визитам и масштабу (v
   });
   it('страна с одним визитом заметна и вблизи', () => {
     expect(countryFill(1, 2)).toBeGreaterThanOrEqual(0.12);
+  });
+  it('тёмная тема (v3.36): диапазон уже и тише светлого, порядок прежний, один визит заметен', () => {
+    for (const band of [0, 1, 2]) {
+      const dark = [1, 2, 3, 4, 5].map(v => countryFill(v, band, true));
+      const light = [1, 2, 3, 4, 5].map(v => countryFill(v, band, false));
+      for (let i = 1; i < dark.length; i++) expect(dark[i]).toBeGreaterThan(dark[i - 1]);
+      dark.forEach((d, i) => expect(d).toBeLessThanOrEqual(light[i]));
+      expect(dark[4] - dark[0]).toBeLessThan(light[4] - light[0]);
+    }
+    expect(Math.max(...FILL_STEPS_DARK)).toBeLessThanOrEqual(0.45);
+    expect(countryFill(1, 2, true)).toBeGreaterThanOrEqual(0.09);
   });
 });

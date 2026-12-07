@@ -284,9 +284,9 @@ test.describe('группы «Итогов» и «Ещё» (F11)', () => {
     test.skip(isPhone(info), 'шапка компьютера');
     const { errors } = await openApp(page);
     const menus = { Итоги: 'openSummaryMenu', 'Фото и игры': 'openMediaMenu', Данные: 'openDataMenu' };
-    // в шапке — только три меню и тема
+    // в шапке — три меню, тема и «Подсказки» (v3.36)
     const visible = await page.locator('header .header-actions > :visible').evaluateAll(els => els.map(e => e.id));
-    expect(visible).toEqual(['summaryMenuWrap', 'mediaMenuWrap', 'dataMenuWrap', 'themeToggleBtn']);
+    expect(visible).toEqual(['summaryMenuWrap', 'mediaMenuWrap', 'dataMenuWrap', 'themeToggleBtn', 'openTipsBtn']);
     for (const [name, btnId] of Object.entries(menus)) {
       const btn = page.locator('#' + btnId);
       await expect(btn).toHaveText(new RegExp('^' + name + ' ▾'));

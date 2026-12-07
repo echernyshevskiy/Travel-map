@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.35
+  Версия: v3.36
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -181,6 +181,8 @@ window.addEventListener('unhandledrejection', function(e){
          Подпись называет, куда переключит, как «Глобус» ↔ «Карта»; значок и подпись ставит applyTheme -->
     <p class="section-title more-group-title" id="moreGroupLook" role="heading" aria-level="3">Оформление</p>
     <button type="button" id="themeToggleBtn" class="header-btn theme-btn"><span class="theme-label">Тёмная тема</span></button>
+    <!-- «Подсказки» (v3.36): у друзей — «Как смотреть эту карту»; на компьютере, как тема, значок без подписи -->
+    <button type="button" id="openTipsBtn" class="header-btn theme-btn tips-btn" title="Подсказки"><span class="theme-label">Подсказки</span></button>
   </div>
 </header>
 
@@ -1112,7 +1114,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.35</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.36</span></p>
     </div>
   </div>
 </div>
@@ -1184,6 +1186,15 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
+<div class="modal-overlay" id="tipsModal" style="display:none;">
+  <div class="modal-panel tips-panel">
+    <div class="modal-header">
+      <h2>Подсказки</h2>
+      <button id="closeTipsModal" title="Закрыть" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="table-wrap"><div class="u-pad-modal-top" id="tipsBody"></div></div>
+  </div>
+</div>
 <div class="modal-overlay" id="travelerModal" style="display:none;">
   <div class="modal-panel">
     <div class="modal-header">

@@ -36,7 +36,7 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
     await page.click('[data-mtab-btn="more"]');
     await page.click('#moreDataToggle');
     const slot = page.locator('#moreActionsSlot');
-    // 6 кнопок шапки + 11 пунктов «Итогов» (выпадающая кнопка «Итоги ▾» скрыта); v3.27: + «Статистика»; v3.31: + тема
+    // 6 кнопок шапки + 11 пунктов «Итогов» (выпадающая кнопка «Итоги ▾» скрыта); v3.27: + «Статистика»; v3.31: + тема; v3.36: + «Подсказки»
     const ids = await slot.locator('button.header-btn:visible, button.header-menu-item:visible').evaluateAll(bs => bs.map(b => b.id));
     expect(ids.sort()).toEqual([
       'exportSnapshotBtn',
@@ -55,6 +55,7 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
       'openRunningBtn',
       'openStatsBtn',
       'openTableBtn',
+      'openTipsBtn',
       'openTravelerBtn',
       'themeToggleBtn'
     ]);

@@ -56,11 +56,12 @@ function openTripsFromWelcome() {
   else sideTabShow('trips', { focus: true });
 }
 
-function setupFriendWelcome(box) {
-  if (prefGet(FRIEND_WELCOME_KEY) === 'done') {
-    box.remove();
-    return;
-  }
+// Плашка строится один раз — при запуске, если её ещё не закрывали, а иначе только
+// когда зритель сам просит её вернуть (пункт «Как смотреть эту карту», v3.36).
+let friendWelcomeBuilt = false;
+function buildFriendWelcome(box) {
+  if (friendWelcomeBuilt) return;
+  friendWelcomeBuilt = true;
   box.classList.add('map-welcome-friend');
   // от плашки основной версии остаются крестик и знак компаса
   [...box.children].forEach(el => {
@@ -88,8 +89,6 @@ function setupFriendWelcome(box) {
   acts.append(passport, trips);
   const note = el('p', 'map-welcome-note', 'Только просмотр — менять здесь ничего нельзя.');
   box.append(title, text, acts, note);
-  // плашка лежит на месте сводки — пока она видна, сводку прячем (стили)
-  document.body.classList.add('friend-welcome');
   const dismiss = () => {
     prefSet(FRIEND_WELCOME_KEY, 'done');
     box.hidden = true;
@@ -104,7 +103,28 @@ function setupFriendWelcome(box) {
     dismiss();
     openTripsFromWelcome();
   });
+}
+function showFriendWelcome(box) {
+  buildFriendWelcome(box);
+  // плашка лежит на месте сводки — пока она видна, сводку прячем (стили)
+  document.body.classList.add('friend-welcome');
   box.hidden = false;
+}
+function setupFriendWelcome(box) {
+  if (prefGet(FRIEND_WELCOME_KEY) === 'done') {
+    box.hidden = true;
+    return;
+  }
+  showFriendWelcome(box);
+}
+// «Как смотреть эту карту» в «Ещё» (v3.36): то же приветствие по просьбе зрителя
+function reopenFriendWelcome() {
+  const box = document.getElementById('mapWelcome');
+  if (!box || !READ_ONLY) return;
+  if (mnavOn()) mnavShow('map');
+  showFriendWelcome(box);
+  const close = box.querySelector('.map-welcome-close');
+  if (close) close.focus({ preventScroll: true });
 }
 
 (function setupWelcome() {

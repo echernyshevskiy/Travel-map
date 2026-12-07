@@ -7,6 +7,9 @@
 
 // 1, 2, 3, 4, 5 и больше визитов — на общем виде
 export const FILL_STEPS = [0.28, 0.4, 0.52, 0.62, 0.72];
+// В тёмной теме (v3.36) диапазон уже: на тёмной подложке янтарь и при 0,72 — сплошная
+// оранжевая плита (FF11). Порядок «реже → чаще» тот же, разница между ступенями мягче.
+export const FILL_STEPS_DARK = [0.2, 0.27, 0.33, 0.38, 0.42];
 // множитель для ступени масштаба: общий вид, средний, крупный
 export const FILL_BAND_SCALE = [1, 0.7, 0.45];
 
@@ -18,8 +21,8 @@ export function fillBand(zoom) {
 }
 
 // непрозрачность заливки страны с числом визитов visits на ступени band
-export function countryFill(visits, band = 0) {
+export function countryFill(visits, band = 0, dark = false) {
   const n = Math.max(1, Math.min(FILL_STEPS.length, Math.floor(Number(visits)) || 1));
   const k = FILL_BAND_SCALE[band] === undefined ? 1 : FILL_BAND_SCALE[band];
-  return Math.round(FILL_STEPS[n - 1] * k * 100) / 100;
+  return Math.round((dark ? FILL_STEPS_DARK : FILL_STEPS)[n - 1] * k * 100) / 100;
 }

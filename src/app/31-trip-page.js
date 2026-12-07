@@ -5,11 +5,57 @@
 // поездки есть порядок городов, страны и цифры.
 let tripPageName = null;
 
+// Адрес страницы поездки (v3.36): #trip=<название> — тот же вид ссылки, что у фильтра
+// по поездке (11-chips-trips.js). Шаг истории окна несёт этот адрес и пометку
+// { tripPage }, поэтому «Назад» возвращает прежний адрес, а «Вперёд» — страницу.
+const tripPageHash = name => '#trip=' + encodeURIComponent(name);
 function openTripPage(tripName) {
   tripPageName = tripName;
   renderTripPage();
-  document.getElementById('tripPageModal').style.display = 'flex';
+  const modal = document.getElementById('tripPageModal');
+  if (dialogShown(modal)) {
+    // страница уже открыта (другая поездка по ссылке) — тот же шаг, новый адрес
+    try {
+      history.replaceState(Object.assign({}, history.state, { tripPage: tripName }), '', tripPageHash(tripName));
+    } catch (e) {
+      /* адрес не обновился — не страшно */
+    }
+  } else histStepExtra = { url: tripPageHash(tripName), state: { tripPage: tripName } };
+  modal.style.display = 'flex';
 }
+// Ссылка на поездку при запуске (после applyTripFromUrl, которая ставит фильтр): открыть
+// её страницу. Обновление страницы (F5) страницу не открывает — иначе активный фильтр
+// по поездке «выскакивал» бы окном при каждой перезагрузке. Неизвестное название —
+// тихо остаёмся на карте, а лишнее из адреса убираем.
+function openTripPageFromUrl() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#trip=')) return;
+  let name = '';
+  try {
+    name = decodeURIComponent(hash.slice(6));
+  } catch (e) {
+    /* битый адрес — как неизвестное название */
+  }
+  if (!name || !allEntries.some(e => e.trip === name)) {
+    history.replaceState(history.state, '', window.location.pathname + window.location.search);
+    return;
+  }
+  const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  if (nav && nav.type === 'reload') return;
+  openTripPage(name);
+}
+// «Вперёд» в браузере вернулся на запись со страницей поездки, а окно закрыто —
+// открываем его снова. Слушатель стоит раньше учёта шагов (32a-dialogs.js) и гасит
+// событие для него: шаг у записи уже есть. «Назад» закрывает окно учёт шагов сам.
+window.addEventListener('popstate', e => {
+  const name = e.state && e.state.tripPage;
+  if (!name || histSteps.inFlight) return;
+  const modal = document.getElementById('tripPageModal');
+  if (!modal || dialogShown(modal) || !allEntries.some(x => x.trip === name)) return;
+  e.stopImmediatePropagation();
+  histSteps.adopt = true;
+  openTripPage(name);
+});
 
 // ---------- мини-карты маршрутов на странице поездки ----------
 // Раньше маршрут рисовался схемой поверх грубого контура страны — «кракозябра».
@@ -71,23 +117,41 @@ function buildTripMiniMap(holder, entry, tripCities) {
   tripMiniMaps.push(m);
   const bounds = L.latLngBounds(flat.map(c => [c[0], c[1]]));
   const color = entry.color || DEFAULT_COLOR.route;
-  // подложка
-  const usePlain = () => {
-    holder.classList.add('plain');
-    const base = L.geoJSON(COUNTRIES_GEOJSON, { style: { color: '#B8A98A', weight: 0.8, fillColor: '#EFE7D2', fillOpacity: 1 }, interactive: false }).addTo(m);
-    base.bringToBack();
+  // подложка. Контуры суши (v3.36) лежат в своём слое под плитками: пока плитки грузятся,
+  // трек стоит на суше, а не на голой бирюзе (как мини-карта «Истории», v3.25); готовые
+  // плитки закрывают контуры сами. Рисуем только страны рядом с кадром — карт на странице много.
+  const landView = bounds.pad(0.5);
+  let landDrawn = false;
+  const addLand = () => {
+    if (landDrawn) return;
+    landDrawn = true;
+    m.createPane('tpLand').style.zIndex = 150;
+    const base = L.geoJSON(COUNTRIES_GEOJSON, {
+      pane: 'tpLand',
+      filter: f => {
+        const k = f.properties && f.properties.name;
+        const b = k && borderBBox('c:' + k);
+        return !b || b.intersects(landView);
+      },
+      style: { color: '#B8A98A', weight: 0.8, fillColor: '#EFE7D2', fillOpacity: 1 },
+      interactive: false
+    }).addTo(m);
     // подробные границы стран в кадре
     const tier = 'f';
     base.eachLayer(l => {
       const k = l.feature && l.feature.properties && l.feature.properties.name;
-      const b = k && borderBBox('c:' + k);
-      if (!b || !b.intersects(bounds.pad(0.5))) return;
+      if (!k) return;
       borderDetailAsync(tier, 'c:' + k).then(ll => {
         if (ll && m._loaded) l.setLatLngs(ll);
       });
     });
   };
+  const usePlain = () => {
+    holder.classList.add('plain');
+    addLand();
+  };
   if (tripMiniOnline()) {
+    addLand();
     let ok = 0,
       bad = 0,
       switched = false;

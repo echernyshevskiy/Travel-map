@@ -152,7 +152,7 @@ test('поездка в карточке города — кнопка, откр
   const { errors } = await openApp(page, { build: 'friends' });
   await page.evaluate(() => focusEntry(allEntries.find(e => e.id === 'ci_tb')));
   const trip = page.locator('.leaflet-popup [data-popup-act="trip"]');
-  await expect(trip).toHaveText('Кавказ 2023');
+  await expect(trip).toHaveText('Поездка: Кавказ 2023'); // v3.36: у друзей — главная кнопка карточки
   expect((await trip.boundingBox()).height).toBeGreaterThanOrEqual(44);
   // у друзей в карточке нет правки и удаления
   await expect(page.locator('.leaflet-popup [data-popup-act="edit"], .leaflet-popup [data-popup-act="delete"]')).toHaveCount(0);
@@ -216,7 +216,7 @@ test('версия для друзей: плашка первого захода
   await expect(page.locator('#mapGlance')).toBeVisible();
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
-  await expect(page.locator('#mapWelcome')).toHaveCount(0);
+  await expect(page.locator('#mapWelcome')).toBeHidden(); // v3.36: плашка остаётся в разметке — «Как смотреть эту карту» её возвращает
   await expectNoErrors(errors);
 });
 
@@ -228,7 +228,7 @@ test('версия для друзей: кнопки плашки ведут в 
   // и больше не появляется
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
-  await expect(page.locator('#mapWelcome')).toHaveCount(0);
+  await expect(page.locator('#mapWelcome')).toBeHidden();
   // «Поездки» — у нового зрителя: чистое хранилище
   await page.evaluate(() => localStorage.removeItem('travel-map-friend-welcome'));
   await page.reload();

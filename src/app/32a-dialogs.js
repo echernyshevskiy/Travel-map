@@ -27,7 +27,10 @@ function topDialog() {
 // Учёт своих шагов истории. Переход назад в браузере асинхронный, поэтому
 // новые шаги не добавляются, пока наш переход не завершился (иначе при быстрых
 // открытиях-закрытиях счёт сбивался и «Назад» уводил со страницы).
-const histSteps = { depth: 0, pendingBack: 0, deferredPush: 0, inFlight: false, timer: null, flushQueued: false };
+const histSteps = { depth: 0, pendingBack: 0, deferredPush: 0, deferredExtra: [], adopt: false, inFlight: false, timer: null, flushQueued: false };
+// Окно может дать своему шагу истории адрес и пометку (v3.36): страница поездки —
+// «#trip=…» и { tripPage }. Задаётся перед показом окна, берётся при его открытии.
+let histStepExtra = null; // { url, state }
 function historyFlush() {
   histSteps.flushQueued = false;
   if (histSteps.inFlight) return; // продолжим, когда придёт popstate
@@ -35,10 +38,12 @@ function historyFlush() {
   const cancel = Math.min(histSteps.pendingBack, histSteps.deferredPush);
   histSteps.pendingBack -= cancel;
   histSteps.deferredPush -= cancel;
+  histSteps.deferredExtra.splice(0, cancel);
   while (histSteps.deferredPush > 0) {
     histSteps.deferredPush--;
+    const ex = histSteps.deferredExtra.shift();
     try {
-      history.pushState({ travelMapStep: true }, '');
+      history.pushState(Object.assign({ travelMapStep: true }, ex && ex.state), '', ex && ex.url ? ex.url : undefined);
       histSteps.depth++;
     } catch (e) {
       logError('шаг истории для окна', e);
@@ -73,24 +78,34 @@ function historyQueueFlush() {
 function historyBackSilently() {
   if (histSteps.deferredPush > 0) {
     histSteps.deferredPush--;
+    histSteps.deferredExtra.pop();
     return;
   }
   histSteps.pendingBack++;
   historyQueueFlush();
 }
 // добавить шаг истории (окно или панель открылись)
-function historyPushStep() {
+function historyPushStep(extra) {
   if (histSteps.pendingBack > 0) {
     histSteps.pendingBack--;
+    // гасим ожидающий «назад»: запись остаётся прежней, но адрес и пометку ставим ей
+    if (extra) {
+      try {
+        history.replaceState(Object.assign({}, history.state, extra.state), '', extra.url);
+      } catch (e) {
+        /* адрес не обновился — страница всё равно открыта */
+      }
+    }
     return true;
-  } // гасим ожидающий «назад»
+  }
   if (histSteps.inFlight || histSteps.flushQueued) {
     histSteps.deferredPush++;
+    histSteps.deferredExtra.push(extra || null);
     historyQueueFlush();
     return true;
   }
   try {
-    history.pushState({ travelMapStep: true }, '');
+    history.pushState(Object.assign({ travelMapStep: true }, extra && extra.state), '', extra && extra.url ? extra.url : undefined);
     histSteps.depth++;
     return true;
   } catch (e) {
@@ -153,7 +168,14 @@ function dialogOnChange(el) {
   if (shown) {
     const a = document.activeElement;
     info.opener = a && a !== document.body && !el.contains(a) ? a : null;
-    info.pushed = historyPushStep();
+    const extra = el.id === 'tripPageModal' ? histStepExtra : null;
+    if (el.id === 'tripPageModal') histStepExtra = null;
+    if (extra && histSteps.adopt) {
+      // «вперёд» в браузере вернул запись страницы поездки: шаг уже есть, новый не нужен
+      histSteps.adopt = false;
+      histSteps.depth++;
+      info.pushed = true;
+    } else info.pushed = historyPushStep(extra);
     dialogFocusInitial(el);
   } else {
     if (info.pushed) {

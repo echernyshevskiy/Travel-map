@@ -266,8 +266,10 @@ function countryFillOpacity(countryKey) {
 // редко — перекрашиваем только страны и только при переходе через ступень,
 // а не на каждом кадре приближения.
 let countryFillBand = 0;
+// в тёмной теме заливка тише (v3.36); тему ставит applyTheme (42-pwa-theme.js)
+let countryFillDark = false;
 function countryFillOnMap(countryKey) {
-  return countryFill(countryVisitCounts.get(countryKey) || 0, countryFillBand);
+  return countryFill(countryVisitCounts.get(countryKey) || 0, countryFillBand, countryFillDark);
 }
 function repaintCountryFills() {
   allEntries.forEach(entry => {
@@ -279,6 +281,11 @@ function repaintCountryFills() {
     if (layer.eachLayer) layer.eachLayer(p => (hidden = hidden || (p.options && p.options.opacity === 0)));
     if (!hidden) layer.setStyle({ fillOpacity: countryFillOnMap(entry.countryKey) });
   });
+}
+function setCountryFillDark(dark) {
+  if (dark === countryFillDark) return;
+  countryFillDark = dark;
+  repaintCountryFills();
 }
 function updateCountryFillBand() {
   const band = fillBand(map.getZoom());

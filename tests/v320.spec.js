@@ -357,13 +357,14 @@ test('на крупном масштабе заливка стран тише, �
     });
   await page.evaluate(() => map.setView([46.5, 2.5], 3, { animate: false }));
   await page.waitForTimeout(150);
-  expect(await fill()).toBeCloseTo(0.72, 2);
+  // тёмная тема (v3.36): шкала уже и тише светлой — самая насыщенная 0,42 вместо 0,72
+  expect(await fill()).toBeCloseTo(0.42, 2);
   await page.evaluate(() => map.setView([46.5, 2.5], 7, { animate: false }));
   await page.waitForTimeout(150);
   expect(await fill()).toBeLessThanOrEqual(0.35);
   await page.evaluate(() => map.setView([46.5, 2.5], 3, { animate: false }));
   await page.waitForTimeout(150);
-  expect(await fill()).toBeCloseTo(0.72, 2);
+  expect(await fill()).toBeCloseTo(0.42, 2);
   await expectNoErrors(errors);
 });
 

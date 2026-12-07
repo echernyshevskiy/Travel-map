@@ -325,11 +325,14 @@ function renderQuizSetup() {
       ${rec ? (st.format === 'round' ? `Рекорд: <b>${+rec.best} из ${+rec.total}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}` : `Рекорд серии: <b>${+rec.best}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}`) : 'Рекорда в этой комбинации пока нет'}
       ${stat && stat.answered ? `<br>Всего ответов в режиме: <b>${+stat.answered}</b>, верно <b>${Math.round((stat.correct / stat.answered) * 100)}%</b>` : ''}
     </div>
-    <button class="save-btn quiz-start" id="quizStartBtn"${pool.length ? '' : ' disabled'}>Начать</button>`;
+    <div class="quiz-start-bar"><button class="save-btn quiz-start" id="quizStartBtn"${pool.length ? '' : ' disabled'}>Начать</button></div>`;
   body.querySelectorAll('[data-qmode]').forEach(b =>
     b.addEventListener('click', () => {
       const s2 = quizStore();
+      // набор помнится для каждого режима отдельно (v3.36): вернулись в «Флаги» — снова «Европа»
+      s2.setBy = Object.assign({}, s2.setBy, { [s2.mode]: s2.set });
       s2.mode = b.dataset.qmode;
+      if (s2.setBy[s2.mode]) s2.set = s2.setBy[s2.mode];
       quizSave(s2);
       renderQuizSetup();
     })
@@ -346,6 +349,7 @@ function renderQuizSetup() {
     b.addEventListener('click', () => {
       const s2 = quizStore();
       s2.set = b.dataset.qset;
+      s2.setBy = Object.assign({}, s2.setBy, { [s2.mode]: s2.set });
       quizSave(s2);
       renderQuizSetup();
     })
@@ -488,7 +492,7 @@ function quizFinish() {
         : ''
     }
     <div class="quiz-actions">
-      <button class="save-btn" id="quizAgainBtn">Ещё раз</button>
+      <button class="save-btn" id="quizAgainBtn">${q.format === 'round' ? 'Ещё раунд' : 'Ещё раз'}</button>
       <button class="cancel-edit" id="quizSetupBtn">Другой режим</button>
     </div>`;
   document.getElementById('quizModal').style.display = 'flex';
