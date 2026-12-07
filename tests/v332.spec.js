@@ -229,18 +229,18 @@ test.describe('графики «По годам» (F7)', () => {
         const s = sb.getBoundingClientRect();
         return {
           sheet: { left: s.left, right: s.right, scroll: sb.scrollWidth, client: sb.clientWidth },
-          charts: ['yearChart', 'newCountriesChart'].map(id => {
+          charts: ['yearChart', 'seasonChart'].map(id => {
             const c = document.getElementById(id);
             const r = c.getBoundingClientRect();
-            const bars = [...c.querySelectorAll('.year-bar-wrap')].map(b => b.getBoundingClientRect());
+            const bars = [...c.querySelectorAll('.year-bar-wrap, .season-col')].map(b => b.getBoundingClientRect());
             return { id, left: r.left, right: r.right, scroll: c.scrollWidth, client: c.clientWidth, n: bars.length, last: bars[bars.length - 1].right };
           }),
-          labels: [...document.querySelectorAll('#newCountriesChart .year-bar-label')].map(l => l.textContent)
+          labels: [...document.querySelectorAll('#yearChart .year-bar-label')].map(l => l.textContent)
         };
       });
       expect(m.sheet.scroll).toBeLessThanOrEqual(m.sheet.client);
       for (const c of m.charts) {
-        expect(c.n, c.id).toBeGreaterThanOrEqual(20);
+        expect(c.n, c.id).toBeGreaterThanOrEqual(c.id === 'seasonChart' ? 12 : 20);
         expect(c.right, c.id).toBeLessThanOrEqual(m.sheet.right);
         expect(c.last, c.id).toBeLessThanOrEqual(c.right + 0.5);
         expect(c.scroll, c.id).toBeLessThanOrEqual(c.client);

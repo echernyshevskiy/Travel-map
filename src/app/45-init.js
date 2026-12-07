@@ -59,6 +59,8 @@ function applyReadOnlyUI() {
   if (planText) planText.textContent = 'В планах автора — штрих без заливки';
   const homeText = document.getElementById('legendHomeText');
   if (homeText) homeText.textContent = 'Дом автора — синяя заливка';
+  const seasonNote = document.getElementById('seasonTitleNote');
+  if (seasonNote) seasonNote.textContent = '— в скольких годах автор ездил в этом месяце';
   if (!/только просмотр/i.test(document.title)) document.title += ' · только просмотр';
 }
 
@@ -88,13 +90,16 @@ const COLLAPSE_KEY = 'travel-map-collapsed';
       }
       title.insertAdjacentElement('afterend', body);
       title.classList.add('collapsible');
-      // ключ — сам заголовок, без приписки выбранного в фильтре («· Май»)
-      const key = [...title.childNodes]
-        .filter(n => !(n.classList && n.classList.contains('filter-picked')))
-        .map(n => n.textContent)
-        .join('')
-        .trim()
-        .slice(0, 40);
+      // ключ — сам заголовок, без приписки выбранного в фильтре («· Май»); у заголовка,
+      // который меняется на ходу («Страны / Города по годам», v3.34), — постоянный data-key
+      const key =
+        title.dataset.key ||
+        [...title.childNodes]
+          .filter(n => !(n.classList && n.classList.contains('filter-picked')))
+          .map(n => n.textContent)
+          .join('')
+          .trim()
+          .slice(0, 40);
       // Фильтры (v3.11): пока человек сам не раскрыл группу, открыт только год —
       // остальные свёрнуты, выбранное в них видно в заголовке. «Показывать» —
       // слои карты, а не фильтр, и остаётся открытым.
@@ -133,8 +138,7 @@ const COLLAPSE_KEY = 'travel-map-collapsed';
 // «вкладкой» в ней; у края ленты — затухание со стрелкой, пока есть что листать.
 const STATS_NAV = [
   ['Статистика', 'Сводка'],
-  ['По годам', 'По годам'],
-  ['Новых стран', 'Новые страны'],
+  ['По годам', 'По годам'], // «Страны / Города по годам» (v3.34) — по data-key заголовка
   ['Сезонность', 'Сезоны'],
   ['По частям света', 'Части света'],
   ['Топ-5 стран', 'Страны'],
@@ -146,7 +150,10 @@ const STATS_NAV = [
   const sec = document.getElementById('mnavStatsSection');
   if (!sec) return;
   const titles = [...sec.querySelectorAll(':scope > .section-title')];
-  const items = STATS_NAV.map(([start, label]) => ({ label, title: titles.find(t => t.textContent.trim().startsWith(start)) })).filter(x => x.title);
+  const items = STATS_NAV.map(([start, label]) => ({
+    label,
+    title: titles.find(t => t.dataset.key === start || t.textContent.trim().startsWith(start))
+  })).filter(x => x.title);
   if (items.length < 3) return;
   const nav = document.createElement('nav');
   nav.className = 'stats-nav';

@@ -42,7 +42,7 @@ test('стран везде одинаково: сводка, статистик
   const inner = await page.evaluate(() => ({
     quiz: quizVisitedKeys().size,
     milestones: computeMilestones().countries,
-    hint: document.getElementById('newCountriesHint').textContent
+    hint: document.getElementById('yearChartHint').textContent
   }));
   expect(inner.quiz).toBe(3);
   expect(inner.milestones).toBe(3);

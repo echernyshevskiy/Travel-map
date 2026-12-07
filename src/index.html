@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.33
+  Версия: v3.34
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -680,15 +680,22 @@ window.addEventListener('unhandledrejection', function(e){
         </section>
       </div>
 
-      <p class="section-title u-mt16">По годам</p>
-      <div class="year-chart" id="yearChart"></div>
+      <!-- «Страны по годам» / «Города по годам» (v3.34): разные страны (города) за год,
+           тёмная часть столбика — впервые за всю историю. Заголовок меняет переключатель;
+           data-key — постоянное имя раздела для сворачивания и навигации -->
+      <p class="section-title u-mt16" id="placesYearTitle" data-key="По годам">Страны по годам</p>
+      <div class="places-year-head">
+        <div class="seg-toggle" id="placesYearMode" role="group" aria-label="Что считать по годам">
+          <button type="button" data-places="countries" aria-pressed="true">Страны</button><button type="button" data-places="cities" aria-pressed="false">Города</button>
+        </div>
+        <p class="chart-key" aria-hidden="true"><span><i class="chart-key-sw is-new"></i>новые</span><span><i class="chart-key-sw is-repeat"></i>повторные</span></p>
+      </div>
+      <p class="hint places-year-note" id="placesYearNote" hidden></p>
+      <div class="year-chart places-chart" id="yearChart" role="list"></div>
+      <div class="hint" id="yearChartHint"></div>
 
-      <p class="section-title u-mt16">Новых стран в год <span class="u-dim-plain">(по всем данным, фильтры не влияют)</span></p>
-      <div class="year-chart" id="newCountriesChart"></div>
-      <div class="hint" id="newCountriesHint"></div>
-
-      <p class="section-title u-mt16">Сезонность <span class="u-dim-plain">(за все годы вместе)</span></p>
-      <div class="season-chart" id="seasonChart"></div>
+      <p class="section-title u-mt16" id="seasonTitle" data-key="Сезонность (за все годы вместе)"><span>Сезонность <span class="u-dim-plain" id="seasonTitleNote">— в скольких годах вы ездили в этом месяце</span></span></p>
+      <div class="season-chart" id="seasonChart" role="list"></div>
 
       <p class="section-title u-mt16">По частям света</p>
       <div class="continent-list" id="continentStats"></div>
@@ -1093,7 +1100,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.33</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.34</span></p>
     </div>
   </div>
 </div>
