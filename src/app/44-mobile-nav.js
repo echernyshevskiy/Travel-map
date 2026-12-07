@@ -64,7 +64,20 @@ function mnavFieldToTop(el) {
   if (Math.abs(d) > 6) sheet.scrollTop += d;
 }
 let mnavTypingField = null;
+// Нажатие на кнопку формы («Сохранить») уводит курсор из поля — раньше вкладки
+// возвращались в этот же миг, форма съезжала на 58 px, и палец попадал мимо кнопки
+// (v3.36). Пока палец или мышь на кнопке шторки, раскладку «с клавиатурой» держим;
+// отпустили — обновляем.
+let mnavTypingHold = false;
+let mnavTypingHoldTimer = null;
+function mnavTypingRelease() {
+  if (!mnavTypingHold) return;
+  mnavTypingHold = false;
+  clearTimeout(mnavTypingHoldTimer);
+  mnavUpdateTyping();
+}
 function mnavUpdateTyping() {
+  if (mnavTypingHold) return;
   const el = mnavOn() && mnavTab !== 'map' ? mnavFocusedField() : null;
   const on = !!el && mnavKeyboardUp();
   const body = document.body;
@@ -273,7 +286,8 @@ const MORE_ICONS = {
   openPhotoImportBtn: '<path d="M12 3.5v10M8 9.5l4 4 4-4M4 14.5v4.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-4.5"/>',
   openTableBtn: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
   openDiagnosticsBtn: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5l1.8 1.8 3.2-3.6"/>',
-  openChangelogBtn: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4.5l3 2"/>'
+  openChangelogBtn: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4.5l3 2"/>',
+  openTipsBtn: '<path d="M9.5 17.5h5M10.5 20.5h3M12 3.5a5.7 5.7 0 0 0-3.4 10.3c.6.5.9 1.2.9 2.2h5c0-1 .3-1.7.9-2.2A5.7 5.7 0 0 0 12 3.5z"/>'
 };
 (function setupMoreIcons() {
   Object.entries(MORE_ICONS).forEach(([id, paths]) => {
@@ -379,6 +393,18 @@ function updateMnavBadge() {
     },
     { passive: true }
   );
+  // «Сохранить» и другие кнопки шторки при открытой клавиатуре — см. mnavTypingHold
+  document.getElementById('sidebar').addEventListener(
+    'pointerdown',
+    e => {
+      if (!document.body.classList.contains('mnav-typing') || !e.target.closest || !e.target.closest('button, a, [role="button"]')) return;
+      mnavTypingHold = true;
+      clearTimeout(mnavTypingHoldTimer);
+      mnavTypingHoldTimer = setTimeout(mnavTypingRelease, 700); // запасной выход: click так и не пришёл
+    },
+    true
+  );
+  ['click', 'pointercancel'].forEach(t => document.addEventListener(t, () => setTimeout(mnavTypingRelease, 0), true));
   window.addEventListener('resize', mnavApplyMode);
   // клавиатура открылась (окно стало ниже) — поле формы, в котором курсор, должно
   // остаться видным над закреплёнными кнопками (отступ — scroll-padding в app.css)

@@ -141,9 +141,10 @@ test('«Ещё»: у каждого пункта значок в оттиске,
   } else {
     await page.click('#openDataMenu'); // v3.32: пункты — в меню шапки
     await expect(page.locator('#openTableBtn')).toBeVisible();
-    // кроме темы (v3.31): на компьютере она — квадратная кнопка со значком луны или солнца
-    await expect(page.locator('header .more-ico:visible')).toHaveCount(1);
+    // кроме темы (v3.31) и «Подсказок» (v3.36): на компьютере это квадратные кнопки со значком
+    await expect(page.locator('header .more-ico:visible')).toHaveCount(2);
     await expect(page.locator('header #themeToggleBtn .more-ico')).toBeVisible();
+    await expect(page.locator('header #openTipsBtn .more-ico')).toBeVisible();
   }
   await expectNoErrors(errors);
 });

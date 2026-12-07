@@ -144,19 +144,21 @@ test('клавиатура в «Добавить»: вкладки спрята�
   await expectSuggestAboveFooter(page);
   // поле — у верха шторки, под её шапкой
   const field = await rect(page, '#citySearch');
-  const head = await rect(page, '#mnavSheetHead');
-  expect(field.top).toBeGreaterThanOrEqual(head.bottom);
-  expect(field.top).toBeLessThan(head.bottom + 60);
+  // шапки шторки при клавиатуре нет (v3.36) — поле у верха самой шторки
+  await expect(page.locator('#mnavSheetHead')).toBeHidden();
+  const sheet = await rect(page, '#sidebar');
+  expect(field.top).toBeGreaterThanOrEqual(sheet.top);
+  expect(field.top).toBeLessThan(sheet.top + 60);
   // поле ниже по форме тоже поднимается к верху
   await page.keyboard.press('Escape'); // закрыть подсказки
   await expect(page.locator('#citySuggest')).toBeHidden();
   await page.locator('#fieldYear').click();
   await page.waitForTimeout(100);
   const year = await rect(page, '#fieldYear');
-  expect(year.top).toBeLessThan((await rect(page, '#mnavSheetHead')).bottom + 60);
+  expect(year.top).toBeLessThan(sheet.top + 130); // дальше форма не прокручивается — как раньше (шапка 60 + 60 px)
   await expect(page.locator('#mnavBar')).toBeHidden();
   // курсор ушёл из поля — вкладки вернулись
-  await page.locator('#mnavSheetTitle').click();
+  await page.evaluate(() => document.activeElement.blur()); // шапки с названием при клавиатуре нет (v3.36)
   await expect(page.locator('#mnavBar')).toBeVisible();
   await expectNoErrors(errors);
 });

@@ -72,8 +72,12 @@ test('смена темы перекрашивает страны, дом и р�
   });
   // мечта остаётся без заливки, у посещённой — прежняя насыщенность
   expect(await page.evaluate(() => layers.c_jp.getLayers()[0]._path.getAttribute('fill-opacity'))).toBe('0');
-  expect(await page.evaluate(() => layers.c_ge.getLayers()[0]._path.getAttribute('fill-opacity'))).toBe(opacityBefore);
+  // v3.36: в тёмной теме заливка тише (0,28 → 0,20), порядок «реже → чаще» тот же
+  const dark = await page.evaluate(() => layers.c_ge.getLayers()[0]._path.getAttribute('fill-opacity'));
+  expect(+dark).toBeGreaterThan(0);
+  expect(+dark).toBeLessThan(+opacityBefore);
   await toggleTheme(page);
+  expect(await page.evaluate(() => layers.c_ge.getLayers()[0]._path.getAttribute('fill-opacity'))).toBe(opacityBefore);
   expect(await mapInks(page)).toMatchObject({ countryFill: '#a6592e', homeStroke: '#2a6a9e', regionFill: '#2a6a9e' });
   await expectNoErrors(errors);
 });

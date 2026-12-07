@@ -110,15 +110,19 @@ function buildPopup(entry) {
   if (entry.type === 'country') html += buildCountryInfoHtml(entry.countryKey) + buildCountryTravelHtml(entry.countryKey);
   // Поездка — кнопка, как в карточке страны: раньше название выглядело ссылкой,
   // но не нажималось (v3.15)
-  if (entry.trip)
+  // У друзей поездка — главная кнопка карточки (v3.36, ниже), здесь её нет
+  if (entry.trip && !READ_ONLY)
     html += `<br><button type="button" class="epop-trip" data-popup-act="trip" data-trip="${escapeAttr(entry.trip)}" title="Открыть поездку">${escapeHtml(entry.trip)}</button>`;
+  // У друзей метки с подписями (v3.36): «лето · с друзьями» без пояснений ничего не говорило
+  const tag = (label, value) => (value ? (READ_ONLY ? `${label}: ${value}` : value) : null);
+  const low = v => (v ? v.charAt(0).toLowerCase() + v.slice(1) : v);
   const extras = [
-    seasonLabel(entry.season),
-    companyPhrase(entry.company),
-    communityHtml(entry.community),
-    entry.type === 'route' ? activityLabel(entry.activity) : null
+    tag('Сезон', low(seasonLabel(entry.season))),
+    tag('Компания', companyPhrase(entry.company)),
+    tag('Сообщество', communityHtml(entry.community)),
+    entry.type === 'route' ? tag('Вид', low(activityLabel(entry.activity))) : null
   ].filter(Boolean);
-  if (extras.length) html += `<br><span class="u-dim">${extras.join(' · ')}</span>`;
+  if (extras.length) html += `<br><span class="u-dim">${extras.join(' · ') /* html-ok: подписи свои, сообщество экранировано */}</span>`;
   if (isFlight(entry)) {
     const codes = (entry.airports || []).map(escapeHtml).join(' → ');
     html += `<br>✈ ${codes ? codes + ' · ' : ''}${Math.round(entry.distanceKm).toLocaleString('ru-RU')} км${entry.flightNo ? ` · рейс ${escapeHtml(entry.flightNo)}` : ''}`;
@@ -177,6 +181,8 @@ function buildPopup(entry) {
   const id = escapeAttr(entry.id);
   html += `<div class="epop-actions">`;
   if (!READ_ONLY) html += `<button type="button" class="epop-btn epop-primary" data-popup-act="edit" data-id="${id}">Править</button>`;
+  else if (entry.trip)
+    html += `<button type="button" class="epop-btn epop-primary epop-trip-main" data-popup-act="trip" data-trip="${escapeAttr(entry.trip)}" title="Открыть поездку">Поездка: ${escapeHtml(entry.trip)}</button>`;
   html += `<button type="button" class="epop-btn popup-inlist-btn" data-popup-act="inlist" data-id="${id}">≡ В списке</button>`;
   html += `</div>`;
   if (!READ_ONLY && entry.status === 'wishlist') {

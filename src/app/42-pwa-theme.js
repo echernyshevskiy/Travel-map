@@ -16,6 +16,7 @@ function applyTheme(theme) {
   const dark = theme === 'dark';
   if (dark) document.documentElement.setAttribute('data-theme', 'dark');
   else document.documentElement.removeAttribute('data-theme');
+  if (typeof setCountryFillDark === 'function') setCountryFillDark(dark);
   const btn = document.getElementById('themeToggleBtn');
   const label = dark ? 'Светлая тема' : 'Тёмная тема';
   btn.innerHTML = uiIcon(dark ? 'sun' : 'moon', 'more-ico') + `<span class="theme-label">${label}</span>`;
