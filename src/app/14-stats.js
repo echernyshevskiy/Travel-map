@@ -85,7 +85,7 @@ function updateFilteredStats(precomputedVisible) {
   if (routeKm) routeKm.textContent = Math.round(routes.reduce((s, r) => s + (r.distanceKm || 0), 0)).toLocaleString('ru-RU');
   document.getElementById('statLongestF').textContent = longest ? `${longest.name} · ${formatKm(longest.distanceKm)}` : '—';
   renderFlightStats(visited);
-  document.getElementById('statHomeF').textContent = HOME_LOCATION.name;
+  document.getElementById('statHomeF').textContent = homeShownName();
   document.getElementById('statFarthestF').textContent = farthest
     ? `${farthest.countryKey ? countryFlag(farthest.countryKey) + ' ' : ''}${farthest.name} · ${Math.round(farthestDist).toLocaleString('ru-RU')} км`
     : '—';

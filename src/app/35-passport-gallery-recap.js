@@ -11,7 +11,8 @@ function buildBioSpreadHtml(allStamps) {
   // стран — общее определение (вместе с домом), печатей у дома нет (v3.16)
   const nCountries = visitedCountries().size;
   const pct = Math.round((nCountries / COUNTRY_LIST.length) * 100);
-  const homeCity = HOME_LOCATION.name.split(',')[0].trim();
+  // у друзей — только страна дома, без города (v3.33, FF3)
+  const homeCity = READ_ONLY ? COUNTRY_RU[HOME_COUNTRY_KEY] || '—' : HOME_LOCATION.name.split(',')[0].trim();
 
   // «46» рядом с «печатей: 45» на обложке — пояснение, откуда разница (v3.24)
   const homeNote = passportHomeNoStamp(allStamps) ? `${allStamps.length} ${pluralRu(allStamps.length, ['печать', 'печати', 'печатей'])} + дом` : '';
@@ -116,6 +117,7 @@ function renderPassport() {
         <div class="pp-cover-line"></div>
         <div class="pp-cover-title">Паспорт</div>
         <div class="pp-cover-sub">путешественника</div>
+        ${FRIENDS_AUTHOR ? `<div class="pp-cover-holder">${escapeHtml(FRIENDS_AUTHOR)}</div>` : ''}
         <div class="pp-cover-line"></div>
       </div>
       <div class="pp-cover-bottom">

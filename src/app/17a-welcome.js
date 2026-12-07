@@ -45,7 +45,8 @@ function openAddFromEmpty() {
 // ---------- версия для друзей: первый экран (v3.15) ----------
 // Друг открывает чужую карту и не понимает, что это и куда нажимать. При первом
 // заходе — та же бумажная плашка, но для зрителя: что это, что нажать, и два
-// входа — «Паспорт» и «Поездки». Без имени владельца (решение владельца).
+// входа — «Паспорт» и «Поездки». Имя автора — только если владелец задал его в
+// «Настройках» (v3.33); иначе без имени.
 // Закрыли крестиком или воспользовались кнопкой — больше не появляется.
 const FRIEND_WELCOME_KEY = 'travel-map-friend-welcome';
 
@@ -73,7 +74,8 @@ function setupFriendWelcome(box) {
     if (text) n.textContent = text;
     return n;
   };
-  const title = el('h2', 'map-welcome-title', 'Карта путешествий');
+  // с именем автора (v3.33) — «Карта путешествий · Имя»
+  const title = el('h2', 'map-welcome-title', friendsMapTitle(FRIENDS_AUTHOR));
   title.id = 'mapWelcomeTitle';
   const text = el('p', 'map-welcome-text', 'Это карта путешествий — нажмите на страну или город, чтобы увидеть, когда там были и в какой поездке.');
   const acts = el('div', 'map-welcome-actions');

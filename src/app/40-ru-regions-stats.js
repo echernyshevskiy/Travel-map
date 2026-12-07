@@ -130,7 +130,8 @@ function updateRuRegions(visibleVisited) {
         pass = ruRegionsState.passed.size;
       list.insertAdjacentHTML(
         'beforeend',
-        `<div class="hint u-mt6">Всего: ${total} из ${RU_REGION_TOTAL}${pass ? ` · проездом ещё ${pass}` : ''} · визиты домой (${escapeHtml(HOME_CITY_NAME)}) не считаются</div>`
+        // у друзей город дома не называется (v3.33)
+        `<div class="hint u-mt6">Всего: ${total} из ${RU_REGION_TOTAL}${pass ? ` · проездом ещё ${pass}` : ''} · ${READ_ONLY ? 'визиты в домашний город не считаются' : `визиты домой (${escapeHtml(HOME_CITY_NAME)}) не считаются`}</div>`
       );
     } else {
       list.innerHTML = `<div class="hint">Пока нет отметок внутри России</div>`;

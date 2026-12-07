@@ -6,6 +6,22 @@ const os = require('os');
 const path = require('path');
 const { sampleEntries, sampleRaces, ROOT, APP, readBaked } = require('./helpers');
 
+// Собранная страница — по адресу …/friends/, как на сайте: шрифты она берёт на
+// уровень выше (../fonts/ — из app/fonts/). Раньше на любой адрес отдавалась сама
+// страница, и на Windows шрифт флагов (система их не рисует) приходил HTML-кой —
+// «A network error occurred.» (v3.33)
+async function serveFriends(page, out) {
+  await page.route('**/*', r => {
+    const url = r.request().url();
+    if (!url.startsWith('https://friends.test/')) return r.abort();
+    const rel = decodeURIComponent(url.slice('https://friends.test/'.length).split(/[?#]/)[0]);
+    if (rel === 'friends/' || rel === 'friends/index.html') return r.fulfill({ path: out, contentType: 'text/html' });
+    const file = path.join(APP, rel);
+    return fs.existsSync(file) && fs.statSync(file).isFile() ? r.fulfill({ path: file }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.goto('https://friends.test/friends/');
+}
+
 test('скрипт собирает версию для друзей без личного', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
   const entries = sampleEntries();
@@ -105,8 +121,7 @@ test('скрипт собирает версию для друзей без ли
   // и собранная страница открывается
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.route('**/*', r => (r.request().url().startsWith('https://friends.test/') ? r.fulfill({ path: out, contentType: 'text/html' }) : r.abort()));
-  await page.goto('https://friends.test/');
+  await serveFriends(page, out);
   await page.waitForFunction(() => typeof allEntries !== 'undefined' && allEntries.length > 0);
   expect(await page.evaluate(() => allEntries.length)).toBe(entries.length - 1);
   await expect(page.locator('#legendVersion')).toContainText('данные от 1 октября 2026');
@@ -131,8 +146,7 @@ test('все записи скрыты — публикуется пустая �
   // пустая страница открывается без ошибок
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.route('**/*', r => (r.request().url().startsWith('https://friends.test/') ? r.fulfill({ path: out, contentType: 'text/html' }) : r.abort()));
-  await page.goto('https://friends.test/');
+  await serveFriends(page, out);
   await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
   expect(await page.evaluate(() => allEntries.length)).toBe(0);
   expect(errors).toEqual([]);

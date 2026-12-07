@@ -195,6 +195,12 @@ window.addEventListener('popstate', () => {
 function mnavApplyMode() {
   const on = mnavWanted();
   const was = mnavOn();
+  // шторка встаёт на место без анимации (v3.33, стили mnav-snap): при запуске она
+  // уезжала вниз пустым листом из компьютерного положения панели
+  if (on && !was) {
+    document.body.classList.add('mnav-snap');
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('mnav-snap')));
+  }
   document.body.classList.toggle('mnav', on);
   const actions = document.querySelector('.header-actions');
   const slot = document.getElementById('moreActionsSlot');

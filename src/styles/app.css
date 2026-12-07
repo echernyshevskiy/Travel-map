@@ -469,15 +469,46 @@ body.mnav .filter-apply .save-btn {
   color: var(--text-dim);
   letter-spacing: 1px;
 }
-.boot-sub::after {
-  content: '';
-  display: inline-block;
-  width: 0;
-  animation: bootDots 1.2s steps(4, end) infinite;
+/* Первый экран (v3.33): пока шрифты заставки не пришли (не дольше 2,5 с — скрипт в
+   <head>), название и шаг скрыты, а не прыгают из системного шрифта в свой */
+.boot-fonts .boot-title,
+.boot-fonts .boot-sub {
+  visibility: hidden;
 }
-@keyframes bootDots {
+/* Полоска хода: пока скачивается страница — медленно ползёт сама (анимация
+   transform идёт и при занятом главном потоке), дальше её двигают шаги запуска
+   (bootStep, 00b-boot.js) — класс is-step и доля в --boot-p */
+.boot-bar {
+  width: 168px;
+  height: 2px;
+  margin: 14px auto 0;
+  background: var(--line);
+  overflow: hidden;
+}
+.boot-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left center;
+  transform: scaleX(0.06);
+  animation: bootCreep 14s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+.boot-bar.is-step > span {
+  animation: none;
+  transform: scaleX(var(--boot-p, 0.6));
+}
+@keyframes bootCreep {
   to {
-    width: 14px;
+    transform: scaleX(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #bootOverlay {
+    transition: none;
+  }
+  /* без движения: полоска стоит на начале и переставляется только шагами */
+  .boot-bar > span {
+    animation: none;
   }
 }
 .img-failed {
@@ -1513,6 +1544,46 @@ body.stabs.stab-add .map-welcome-add {
 }
 body.friend-welcome:not(.quiz-map) .map-glance {
   display: none !important;
+}
+/* имя автора в шапке версии для друзей (v3.33): «Карта путешествий · Имя».
+   «header h1 span» красит в ржавый — название и имя возвращают свои цвета */
+header h1 .ro-title {
+  color: inherit;
+}
+header h1 .ro-author {
+  color: var(--text);
+}
+header h1 .ro-author-sep {
+  color: var(--text-dim);
+}
+/* на телефоне имя не помещается в строку — строкой ниже, мельче, книжным шрифтом */
+body.mnav header h1.has-author {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'title badge' 'author author';
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+}
+body.mnav header h1.has-author .ro-title {
+  grid-area: title;
+}
+body.mnav header h1.has-author .ro-badge {
+  grid-area: badge;
+  justify-self: start;
+}
+body.mnav header h1.has-author .ro-author {
+  grid-area: author;
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.mnav header h1.has-author .ro-author-sep {
+  display: none;
 }
 /* значок «Только просмотр» в шапке версии для друзей */
 .ro-badge {
@@ -5399,6 +5470,16 @@ body.friend-welcome .tl-count {
   font-size: var(--fs-3);
   opacity: 0.78;
 }
+/* имя автора на обложке паспорта версии для друзей (v3.33) */
+.pp-cover-holder {
+  font-family: var(--font-text);
+  font-size: var(--fs-4);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .pp-cover-line {
   width: 56px;
   height: 1px;
@@ -7302,6 +7383,12 @@ body.mnav.mtab-open #sidebar {
   body.mnav #sidebar {
     transition: none;
   }
+}
+/* Включение телефонной раскладки (запуск, поворот экрана) — без движения (v3.33):
+   иначе панель из компьютерного положения пустой шторкой уезжала вниз как раз,
+   когда гаснет заставка. Класс снимает 44-mobile-nav.js через кадр */
+body.mnav.mnav-snap #sidebar {
+  transition: none;
 }
 body.mnav #sidebar > [data-mtab] {
   display: none;

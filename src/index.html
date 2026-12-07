@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.32
+  Версия: v3.33
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -93,14 +93,40 @@ window.addEventListener('unhandledrejection', function(e){
 })();
 </script>
 <!-- Шрифты лежат рядом с приложением (fonts/), а не на Google: без сети вид тот
-     же, и сторонний сервис не видит заходов. Правила @font-face подставляет сборка. -->
+     же, и сторонний сервис не видит заходов. Правила @font-face подставляет сборка,
+     она же ставит перед ними ссылки preload на шрифты заставки (v3.33). -->
 <style id="appFonts"></style>
+<script>
+// Первый экран (v3.33). Тема — до первой отрисовки: иначе у тёмной темы заставка
+// горела светлой, пока не запустится приложение. Шрифты заставки грузятся заранее
+// (preload); пока их нет, но не дольше 2,5 с, название и шаг на заставке скрыты
+// (класс boot-fonts) — вместо прыжка системного шрифта в свой. Полоска хода видна сразу.
+(function(){
+  var d = document.documentElement;
+  try{
+    var t = localStorage.getItem('travel-map-theme');
+    if(t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) d.setAttribute('data-theme', 'dark');
+  }catch(e){}
+  d.classList.add('boot-fonts');
+  var show = function(){ d.classList.remove('boot-fonts'); };
+  setTimeout(show, 2500);
+  try{
+    Promise.all([
+      document.fonts.load('italic 700 24px "Playfair Display"', 'Карта путешествий'),
+      document.fonts.load('400 12px "EB Garamond"', 'Загружаем приложение')
+    ]).then(show, show);
+  }catch(e){ show(); }
+})();
+</script>
 </head>
 <body>
+<!-- Заставка (v3.33): шаг запуска и полоска хода. Код приложения стоит в конце страницы
+     (сборка переносит его туда), поэтому заставка видна, пока файл ещё скачивается -->
 <div id="bootOverlay">
   <div class="boot-inner">
     <div class="boot-title">Карта путешествий</div>
-    <div class="boot-sub">Загружаем карту…</div>
+    <div class="boot-sub" id="bootStep">Загружаем приложение</div>
+    <div class="boot-bar" id="bootBar" role="progressbar" aria-labelledby="bootStep" aria-valuemin="0" aria-valuemax="100"><span></span></div>
   </div>
 </div>
 
@@ -584,6 +610,15 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
 
+    <!-- Имя автора для версии для друзей (v3.33): хранится в данных и уходит к друзьям
+         синхронизацией; в версии для друзей раздела нет (applyReadOnlyUI) -->
+    <div class="section u-flex0" id="friendsAuthorSection" data-mtab="more">
+      <p class="section-title">Версия для друзей</p>
+      <label for="friendsAuthorInput">Имя автора для версии для друзей</label>
+      <input type="text" id="friendsAuthorInput" autocomplete="off" enterkeyhint="done" aria-describedby="friendsAuthorHint">
+      <div class="hint" id="friendsAuthorHint">Необязательно. Друзья увидят его в шапке, на первом экране и в паспорте. Пусто — там просто «автор». Дойдёт до друзей со следующей синхронизацией с GitHub.</div>
+    </div>
+
     <div class="section u-flex0" id="offlineMapSection" data-mtab="more">
       <p class="section-title">Карта без сети</p>
       <div class="hint" id="offlineMapHint">Подробную карту (кнопка «Вид» на карте → «Подробная») можно скачать для района заранее — тогда она откроется и без интернета. За раз — до 3000 плиток и 50 МБ: город с окрестностями во всех подробностях или регион покрупнее.</div>
@@ -1058,7 +1093,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.32</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.33</span></p>
     </div>
   </div>
 </div>

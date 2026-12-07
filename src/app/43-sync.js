@@ -37,7 +37,8 @@ function snapshotSyncBase() {
   syncBase = {
     entries: new Map(allEntries.map(e => [e.id, itemJson(e)])),
     races: new Map(races.map(r => [r.id, itemJson(r)])),
-    tripMeta: new Map(Object.keys(tripMeta).map(k => [k, itemJson(tripMeta[k])]))
+    tripMeta: new Map(Object.keys(tripMeta).map(k => [k, itemJson(tripMeta[k])])),
+    author: JSON.stringify(friendsAuthor)
   };
 }
 // Вызывается при каждом сохранении: что изменилось с прошлого раза — получает
@@ -101,6 +102,8 @@ function stampSyncChanges() {
     'tripMeta',
     Object.keys(tripMeta).map(k => [k, tripMeta[k]])
   );
+  // имя автора для версии для друзей (v3.33): время правки ставит поле в «Настройках»
+  if (syncBase.author !== JSON.stringify(friendsAuthor)) changed++;
   snapshotSyncBase();
   return changed;
 }
@@ -225,6 +228,8 @@ function serializeSync(d) {
     ',\n' +
     '"tombstones":' +
     JSON.stringify(d.tombstones) +
+    // имя автора для версии для друзей (v3.33) — только если его задавали
+    (d.author && d.author.updatedAt ? ',\n"author":' + JSON.stringify(d.author) : '') +
     '\n}\n'
   );
 }
@@ -251,7 +256,7 @@ function syncDeviceLabel() {
 
 // ---- слияние ----
 function currentSyncData() {
-  return { entries: allEntries, races, tripMeta, tombstones: syncTombstones };
+  return { entries: allEntries, races, tripMeta, tombstones: syncTombstones, author: friendsAuthor };
 }
 // отпечаток для сравнения «по существу»: порядок записей и ключей не важен
 function syncFingerprint(d) {
@@ -262,6 +267,8 @@ function syncFingerprint(d) {
   ['entries', 'races', 'tripMeta'].forEach(kind =>
     Object.keys(d.tombstones[kind] || {}).forEach(id => parts.push('t:' + kind + ':' + id + ':' + d.tombstones[kind][id]))
   );
+  const a = normalizeAuthor(d.author);
+  if (a.updatedAt) parts.push('a:' + a.updatedAt + ':' + a.name);
   return parts.sort().join('\n');
 }
 function mergeSyncData(local, remoteRaw) {
@@ -294,7 +301,8 @@ function mergeSyncData(local, remoteRaw) {
     entries: e.pairs.map(p => p[1]),
     races: r.pairs.map(p => p[1]),
     tripMeta: Object.fromEntries(m.pairs),
-    tombstones: { entries: e.tomb, races: r.tomb, tripMeta: m.tomb }
+    tombstones: { entries: e.tomb, races: r.tomb, tripMeta: m.tomb },
+    author: mergeAuthor(local.author, remoteRaw.author)
   };
 }
 async function applyMergedLocally(merged) {
@@ -303,6 +311,8 @@ async function applyMergedLocally(merged) {
   races = merged.races.map(x => JSON.parse(JSON.stringify(x)));
   tripMeta = JSON.parse(JSON.stringify(merged.tripMeta));
   syncTombstones = normalizeTombstones(merged.tombstones);
+  friendsAuthor = normalizeAuthor(merged.author);
+  renderFriendsAuthorField();
   let added = 0,
     updated = 0,
     removed = 0;

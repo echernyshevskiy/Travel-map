@@ -150,7 +150,16 @@ test('значок «Проверки данных»: первый подсчё�
 test('у друзей нет выгрузок данных, «Карты без сети», «Настроек» и вкладки «Данные»', async ({ page }, info) => {
   const { errors } = await openApp(page, { build: 'friends' });
   for (const id of ['backupSection', 'offlineMapSection', 'moreDataToggle', 'backupHint']) await expect(page.locator('#' + id)).toHaveCount(0);
-  expect(await page.evaluate(() => document.body.innerHTML.includes('есть что проверить'))).toBe(false);
+  // разметка без <script>: код приложения с v3.33 стоит в <body>
+  expect(
+    await page.evaluate(() =>
+      (() => {
+        const b = document.body.cloneNode(true);
+        b.querySelectorAll('script').forEach(s => s.remove());
+        return b.innerHTML;
+      })().includes('есть что проверить')
+    )
+  ).toBe(false);
   for (const label of ['JSON', 'CSV', 'XLSX', 'GPX', 'KML'])
     await expect(page.locator('button:visible', { hasText: new RegExp('^\\s*' + label) })).toHaveCount(0);
   if (isPhone(info)) {

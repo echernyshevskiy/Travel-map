@@ -87,6 +87,14 @@ const BAKED_RACES = Array.isArray(BAKED.races) ? BAKED.races : [];
 // Когда данные для версии друзей последний раз сохранялись (из файла синхронизации);
 // в основной версии — null.
 const BAKED_SAVED_AT = typeof BAKED.savedAt === 'string' ? BAKED.savedAt : null;
+// Имя автора (v3.33): в версии для друзей — из сборки (пусто — подписи нейтральные:
+// «автор»), в основной версии — своё поле в «Настройках» (36-home.js). Хранится в
+// файле данных рядом с записями { name, updatedAt } и уходит в версию для друзей
+// тем же путём: синхронизацией с GitHub или файлом резервной копии.
+const FRIENDS_AUTHOR = READ_ONLY ? cleanAuthorName(BAKED.authorName) : '';
+let friendsAuthor = { name: '', updatedAt: 0 };
+// в файл данных — только если имя хоть раз задавали: старые файлы не меняются
+const authorForFile = () => (friendsAuthor.updatedAt ? friendsAuthor : undefined);
 let tripMeta = READ_ONLY ? BAKED_TRIP_META : {}; // { [tripName]: { narrative, coverPhoto } }
 // Официальные старты — отдельная сущность, намеренно не связанная с картой:
 // у многих забегов трека нет вовсе, а маршруты в приложении про путешествия,
@@ -148,6 +156,7 @@ async function loadData() {
         tripMeta = parsed.tripMeta || {};
         races = Array.isArray(parsed.races) ? parsed.races : [];
         syncTombstones = normalizeTombstones(parsed.tombstones);
+        friendsAuthor = normalizeAuthor(parsed.author);
         return;
       }
     } catch (err) {
@@ -165,6 +174,7 @@ async function loadData() {
       tripMeta = parsed.tripMeta || {};
       races = Array.isArray(parsed.races) ? parsed.races : [];
       syncTombstones = normalizeTombstones(parsed.tombstones);
+      friendsAuthor = normalizeAuthor(parsed.author);
     }
   } catch (e) {
     // Сохранённое не читается (испорчено, обрезано). Раньше приложение молча
@@ -453,7 +463,7 @@ async function saveData() {
     return false;
   }
   const syncChanged = stampSyncChanges();
-  const payload = JSON.stringify({ entries: allEntries, tripMeta, races, tombstones: syncTombstones });
+  const payload = JSON.stringify({ entries: allEntries, tripMeta, races, tombstones: syncTombstones, author: authorForFile() });
   // Та же причина, что и при загрузке: сбой хранилища окружения не должен
   // отменять запись в браузер. Пробуем первое, при неудаче идём во второе.
   if (hasClaudeStorage()) {
