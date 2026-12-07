@@ -35,7 +35,19 @@ function applyReadOnlyUI() {
   const dataTab = document.getElementById('stab-data');
   if (dataTab) dataTab.hidden = true;
   const h1 = document.querySelector('header h1');
-  if (h1) h1.insertAdjacentHTML('beforeend', ' <span class="ro-badge">Только просмотр</span>');
+  if (h1) {
+    // имя автора (v3.33): «Карта путешествий · Имя»; на телефоне имя — строкой под
+    // названием (стили .has-author), поэтому название собрано в свой блок
+    if (FRIENDS_AUTHOR) {
+      const title = document.createElement('span');
+      title.className = 'ro-title';
+      title.append(...h1.childNodes);
+      h1.append(title);
+      h1.classList.add('has-author');
+      h1.insertAdjacentHTML('beforeend', `<span class="ro-author"><span class="ro-author-sep"> · </span>${escapeHtml(FRIENDS_AUTHOR)}</span>`);
+    }
+    h1.insertAdjacentHTML('beforeend', ' <span class="ro-badge">Только просмотр</span>');
+  }
   const legendVersion = document.getElementById('legendVersion');
   if (legendVersion) {
     legendVersion.textContent += '-RO'; // техническая пометка сборки, не подпись
@@ -411,6 +423,9 @@ function mapIsCramped() {
 
 (async function init() {
   const T = perfStep('init');
+  // код разобран — дальше данные (шаги на заставке, v3.33)
+  await bootStep('Читаем данные', 0.7);
+  T('заставка');
   try {
     applyReadOnlyUI();
   } catch (err) {
@@ -424,12 +439,15 @@ function mapIsCramped() {
   try {
     await loadData();
     dropUnusableEntries(); // до журнала, синхронизации и первой отрисовки
+    renderFriendsAuthorField(); // имя для версии для друзей — из файла данных
   } catch (err) {
     logError('запуск: чтение данных', err);
     allEntries = [];
     tripMeta = {};
   }
   T('loadData');
+  await bootStep('Рисуем карту', 0.85);
+  T('заставка');
   // данные загружены — стартовый вид на телефоне можно навести на середину отметок
   // (если карту ещё никто не двигал и сохранённого вида нет)
   if (!savedMapView && atStartView()) applyStartView();
@@ -553,6 +571,7 @@ function mapIsCramped() {
   // иначе пользователь останется смотреть на неё вечно
   const boot = document.getElementById('bootOverlay');
   if (boot) {
+    bootStep('Готово', 1);
     boot.classList.add('hiding');
     setTimeout(() => {
       if (boot.parentNode) boot.parentNode.removeChild(boot);

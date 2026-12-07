@@ -223,7 +223,16 @@ for (const build of ['edit', 'friends']) {
     expect(await page.locator('.cluster-icon[aria-hidden="true"]').count()).toBeGreaterThan(0);
     await page.evaluate(() => layers.ci_pf.openPopup());
     await expect(page.locator('.leaflet-popup-close-button')).toHaveAttribute('aria-label', 'Закрыть карточку');
-    expect(await page.evaluate(() => document.body.innerHTML.includes('Close popup'))).toBe(false);
+    // разметка без <script>: код приложения с v3.33 стоит в <body>, а в Leaflet есть эти слова
+    expect(
+      await page.evaluate(() =>
+        (() => {
+          const b = document.body.cloneNode(true);
+          b.querySelectorAll('script').forEach(s => s.remove());
+          return b.innerHTML;
+        })().includes('Close popup')
+      )
+    ).toBe(false);
     if (build === 'edit') {
       await showTab(page, info, 'list');
       const row = page.locator('.entry-row[data-entry-id="ci_tb"]');

@@ -15,9 +15,13 @@
 // Отложенная публикация: записи и поездки последних N дней (по умолчанию 7)
 // пока не публикуются — друзья не видят, где вы сейчас (scripts/friends-delay.mjs).
 // N — `--delay-days N` или переменная окружения FRIENDS_DELAY_DAYS; 0 — выключено.
+// Имя автора (v3.33) — только если владелец сам вписал его в настройках
+// (author.name в файле данных); очищается и в журнал сборки не пишется.
+// Город дома в файл данных не попадает вовсе — это настройка устройства.
 // Скрипт не содержит секретов и выводит только итоговые числа.
 import { applyCsp } from './csp.mjs';
 import { delayedSets } from './friends-delay.mjs';
+import { cleanAuthorName } from '../src/lib/author.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -199,13 +203,17 @@ const races = (Array.isArray(data.races) ? data.races : [])
   .filter(r => r && typeof r === 'object' && !delayed.raceIds.has(r.id))
   .map(r => pick(r, PUBLIC_RACE, PRIVATE_RACE, 'старт'));
 const savedAt = typeof data.savedAt === 'string' ? data.savedAt : typeof data.exportedAt === 'string' ? data.exportedAt : null;
+// Имя автора (v3.33): необязательное, владелец сам задаёт его в «Настройках» —
+// оно лежит в файле данных рядом с записями. Пусто — версия для друзей без имени.
+// В журнал сборки не пишется: журналы публичного репозитория видит кто угодно.
+const authorName = cleanAuthorName(data.author && data.author.name);
 
 let html = fs.readFileSync(SRC, 'utf8');
 // данные — в JSON-тег, который собранная index.html оставляет пустым
 html = replaceOnce(
   html,
   /<script type="application\/json" id="baked-data">[^<]*<\/script>/,
-  `<script type="application/json" id="baked-data">${embed({ readOnly: true, entries, tripMeta, races, savedAt })}</script>`,
+  `<script type="application/json" id="baked-data">${embed({ readOnly: true, entries, tripMeta, races, savedAt, ...(authorName ? { authorName } : {}) })}</script>`,
   'baked-data'
 );
 // шрифт флагов лежит в fonts/ основной версии — версия для друзей на уровень ниже
@@ -215,6 +223,10 @@ html = replaceOnce(html, /var FLAG_FONT_URL = 'fonts\//, "var FLAG_FONT_URL = '.
   const n = (html.match(/url\(fonts\//g) || []).length;
   if (!n) throw new Error('build-friends: не найдены шрифты интерфейса (url(fonts/…))');
   html = html.replace(/url\(fonts\//g, 'url(../fonts/');
+  // и ссылки preload на шрифты заставки (v3.33) — иначе шрифт качался бы дважды
+  const p = (html.match(/<link rel="preload" href="fonts\//g) || []).length;
+  if (!p) fail('в index.html не найдены ссылки preload на шрифты (<link rel="preload" href="fonts/…">) — версия файла не та?');
+  html = html.replace(/<link rel="preload" href="fonts\//g, '<link rel="preload" href="../fonts/');
 }
 // заголовок вкладки и превью ссылки — по-русски и без имени владельца (v3.15)
 const FRIENDS_TITLE = 'Карта путешествий · только просмотр';

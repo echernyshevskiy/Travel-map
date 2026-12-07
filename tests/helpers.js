@@ -154,7 +154,9 @@ async function openApp(page, opts = {}) {
     if (url.startsWith(BASE)) {
       let rel = decodeURIComponent(url.slice(BASE.length).split(/[?#]/)[0]);
       if (rel === '' || rel.endsWith('/')) rel += 'index.html';
-      const file = path.join(APP, rel);
+      // friendsHtml — своя сборка версии для друзей (скрипт build-friends.mjs во
+      // временную папку): шрифты она берёт из app/fonts/ — на уровень выше, как на сайте
+      const file = opts.friendsHtml && rel === 'friends/index.html' ? opts.friendsHtml : path.join(APP, rel);
       if (fs.existsSync(file)) return route.fulfill({ path: file });
       return route.fulfill({ status: 404, body: '' });
     }

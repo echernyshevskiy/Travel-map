@@ -19,7 +19,7 @@ function renderHomeRegion() {
   // Метка дома (v3.31): домик синими чернилами дома с бумажной обводкой вместо
   // цветного эмодзи 🏠 — заметный и по форме не похожий на круглые точки городов
   const homeIcon = new LabeledDivIcon({
-    label: 'Дом: ' + HOME_LOCATION.name,
+    label: READ_ONLY ? friendsHomeLabel(FRIENDS_AUTHOR, COUNTRY_RU[HOME_COUNTRY_KEY]) : 'Дом: ' + HOME_LOCATION.name,
     className: '',
     html: `<svg class="home-marker" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 11.2 12 3.6l9 7.6-1.6 1.6-1.2-1V20.5H5.8v-8.7l-1.2 1z"/><path class="home-marker-door" d="M10 20.5v-5h4v5"/></svg>`,
     iconSize: [22, 22],
@@ -28,9 +28,15 @@ function renderHomeRegion() {
   L.marker([HOME_LOCATION.lat, HOME_LOCATION.lng], { icon: homeIcon, zIndexOffset: -1000 })
     .addTo(map)
     .bindPopup(
-      `<div style="font-family:var(--font-text);"><b class="home-popup-title">${uiIcon('home')} ${escapeHtml(HOME_LOCATION.name)}</b><br><span class="u-dim">Точка отсчёта для «самой дальней точки» в статистике.</span></div>`
+      `<div style="font-family:var(--font-text);"><b class="home-popup-title">${uiIcon('home')} ${escapeHtml(READ_ONLY ? friendsHomeLabel(FRIENDS_AUTHOR, COUNTRY_RU[HOME_COUNTRY_KEY]) : HOME_LOCATION.name)}</b><br><span class="u-dim">Точка отсчёта для «самой дальней точки» в статистике.</span></div>`
     )
     .on('click', L.DomEvent.stopPropagation);
+}
+
+// Как дом назван на экране. У друзей — только страна (v3.33, FF3): город дома
+// не показывается ни в подписях, ни в статистике, ни в паспорте.
+function homeShownName() {
+  return READ_ONLY ? COUNTRY_RU[HOME_COUNTRY_KEY] || 'дом автора' : HOME_LOCATION.name;
 }
 
 // ---------- настройка «Дом» (B6) ----------
@@ -46,7 +52,7 @@ function saveHomeSetting(home) {
 (function setupHomeSection() {
   const cur = document.getElementById('homeCurrent');
   const statHome = document.getElementById('statHomeF');
-  if (statHome) statHome.textContent = HOME_LOCATION.name;
+  if (statHome) statHome.textContent = homeShownName();
   const section = document.getElementById('homeSection');
   if (!cur || !section) return;
   // у друзей дом не настраивается: там всегда точка по умолчанию
@@ -102,4 +108,43 @@ function saveHomeSetting(home) {
     }
   });
   reset.addEventListener('click', () => saveHomeSetting(null));
+})();
+
+// ---------- имя автора для версии для друзей (v3.33) ----------
+// Необязательное. Лежит в файле данных ({ name, updatedAt }, 02-storage.js) и
+// уходит в версию для друзей тем же путём, что и записи, — синхронизацией с
+// GitHub (43-sync.js) или файлом резервной копии. Сохраняется по уходу из поля
+// и по Enter; у друзей раздела нет.
+function renderFriendsAuthorField() {
+  const input = document.getElementById('friendsAuthorInput');
+  if (input && document.activeElement !== input) input.value = friendsAuthor.name;
+}
+(function setupFriendsAuthor() {
+  const section = document.getElementById('friendsAuthorSection');
+  const input = document.getElementById('friendsAuthorInput');
+  if (!section || !input) return;
+  if (READ_ONLY) {
+    section.remove();
+    return;
+  }
+  input.maxLength = AUTHOR_NAME_MAX; // значение — после чтения данных (45-init.js)
+  const commit = async () => {
+    const name = cleanAuthorName(input.value);
+    input.value = name;
+    if (name === friendsAuthor.name) return;
+    const before = friendsAuthor;
+    friendsAuthor = { name, updatedAt: Date.now() };
+    if (await saveData()) toast(name ? 'Имя для версии для друзей сохранено' : 'Имя убрано — у друзей будет «автор»');
+    else {
+      friendsAuthor = before;
+      input.value = before.name;
+    }
+  };
+  input.addEventListener('change', commit);
+  input.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      input.blur();
+    }
+  });
 })();

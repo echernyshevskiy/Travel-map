@@ -48,3 +48,25 @@ function finishBoot() {
 function markReadyIfDone() {
   if (!booting && !idleQueue.length && !idleScheduled) document.documentElement.dataset.ready = '1';
 }
+
+// Ход запуска на заставке (v3.33): шаг словами и доля полоски (0…1). Запуск —
+// одна длинная задача, и шаги без передышки никто бы не увидел. Поэтому, если
+// запуск долгий (страница открыта дольше BOOT_SLOW_MS — медленная сеть, слабый
+// телефон), между шагами браузер рисует кадр; быстрый запуск не ждёт ни кадра.
+// Время кадра в замерах запуска — отдельным шагом «заставка» (45-init.js).
+const BOOT_SLOW_MS = 1500;
+function bootStep(text, share) {
+  const step = document.getElementById('bootStep'),
+    bar = document.getElementById('bootBar');
+  if (!step || !bar) return Promise.resolve();
+  step.textContent = text;
+  bar.classList.add('is-step');
+  bar.style.setProperty('--boot-p', String(share));
+  bar.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+  if (performance.now() < BOOT_SLOW_MS || document.hidden) return Promise.resolve();
+  // кадр нарисован — дальше; в фоне кадров нет, поэтому не дольше 120 мс
+  return new Promise(resolve => {
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+    setTimeout(resolve, 120);
+  });
+}

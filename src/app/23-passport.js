@@ -730,12 +730,10 @@ function renderDiagnostics() {
     (m, i) => `<div class="diag-row u-cur-default">
       <span class="u-cur-pointer" data-diag-id="${m.entry.id}">${escapeHtml(m.label)}</span>
       <div class="diag-row-meta">записано: ${escapeHtml(m.saved)} · по факту: ${escapeHtml(m.actual)}</div>
-      <div class="diag-merge">
-        <button data-fixcountry-idx="${i}">Исправить на «${escapeHtml(m.actual)}»</button>
-      </div>
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-fixcountry-idx="${i}">Исправить на «${escapeHtml(m.actual)}»</button></div>`}
     </div>`
   );
-  if (countryMismatches.length > 1) {
+  if (countryMismatches.length > 1 && !READ_ONLY) {
     // все находки этой секции обычно относятся к одной причине (сместившаяся
     // граница, неверно выбранный город), поэтому чинить их по одной утомительно
     html += `<div style="padding:0 20px 14px;margin-top:-8px;">
@@ -882,9 +880,7 @@ function renderDiagnostics() {
     (m, i) => `<div class="diag-row u-cur-default">
       ${countryFlag(m.countryKey) ? countryFlag(m.countryKey) + ' ' : ''}${escapeHtml(COUNTRY_RU[m.countryKey] || m.countryKey)} · ${m.year}
       <div class="diag-row-meta">${escapeHtml(m.places.join(', '))}${m.places.length >= 6 ? ' …' : ''}</div>
-      <div class="diag-merge">
-        <button data-addcountry-idx="${i}">Отметить страну за ${m.year}</button>
-      </div>
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-addcountry-idx="${i}">Отметить страну за ${m.year}</button></div>`}
     </div>`,
     // все разом (v3.30): раньше 143 кнопки нажимались по одной
     missingCountryYears.length > 1 && !READ_ONLY
@@ -946,10 +942,14 @@ function renderDiagnostics() {
     (s, i) => `<div class="diag-row u-cur-default">
       ${s.entries.map(e => escapeHtml(e.name)).join(' · ')}
       <div class="diag-row-meta">${monthLabel(s.month) || s.month} ${s.year} · записей: ${s.entries.length}</div>
-      <div class="diag-merge">
+      ${
+        READ_ONLY
+          ? ''
+          : `<div class="diag-merge">
         <input type="text" value="${escapeAttr(s.suggested)}" data-merge-name="${i}" aria-label="Название поездки">
         <button data-merge-idx="${i}">Объединить</button>
-      </div>
+      </div>`
+      }
     </div>`
   );
   const anyFindings = /class="diag-section"/.test(html);

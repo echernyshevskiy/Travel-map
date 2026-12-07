@@ -2,7 +2,7 @@
 // общая выгрузка резервной копии — используется и кнопкой экспорта,
 // и автоматически перед импортом с заменой
 function downloadBackup(suffix, isAuto) {
-  const data = JSON.stringify({ entries: allEntries, tripMeta, races, exportedAt: new Date().toISOString() }, null, 2);
+  const data = JSON.stringify({ entries: allEntries, tripMeta, races, author: authorForFile(), exportedAt: new Date().toISOString() }, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -226,6 +226,7 @@ document.getElementById('importInput').addEventListener('change', e => {
         allEntries = valid;
         if (importedMeta) tripMeta = JSON.parse(JSON.stringify(importedMeta));
         if (Array.isArray(parsed.races)) races = JSON.parse(JSON.stringify(parsed.races));
+        if (parsed.author) friendsAuthor = normalizeAuthor(parsed.author);
       } else {
         const existingIds = new Set(allEntries.map(x => x.id));
         allEntries = allEntries.concat(valid.filter(x => !existingIds.has(x.id)));
@@ -238,7 +239,10 @@ document.getElementById('importInput').addEventListener('change', e => {
           const haveRaces = new Set(races.map(r => r.id));
           races = races.concat(parsed.races.filter(r => r && r.id && !haveRaces.has(r.id)));
         }
+        // имя автора — только если своего ещё нет, как с описаниями поездок
+        if (!friendsAuthor.updatedAt && parsed.author) friendsAuthor = normalizeAuthor(parsed.author);
       }
+      renderFriendsAuthorField();
       const saved = await saveData();
       rebuildAll();
       if (saved) toast(replace ? 'Данные заменены' : 'Данные добавлены');

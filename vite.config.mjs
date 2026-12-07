@@ -67,10 +67,19 @@ const APP_FONTS = [
   ]
 ];
 const FONT_SUBSETS = ['cyrillic', 'latin-ext', 'latin'];
+// Шрифты заставки и первого экрана (v3.33): название — Playfair 700 курсив, текст —
+// Garamond 400; кириллица и латиница (в латинице пробел и знаки препинания).
+const BOOT_FONTS = [
+  'playfair-display-cyrillic-700-italic.woff2',
+  'playfair-display-latin-700-italic.woff2',
+  'eb-garamond-cyrillic-400-normal.woff2',
+  'eb-garamond-latin-400-normal.woff2'
+];
 // # $ % + / 0–9 @ A–Z a–z ° × −
 const FIGURES_RANGE = 'U+0023-0025,U+002B,U+002F-0039,U+0040-005A,U+0061-007A,U+00B0,U+00D7,U+2212';
 function appFontFaces() {
   const faces = [],
+    bootFaces = [],
     files = [];
   for (const [family, pkg, styles] of APP_FONTS) {
     const dir = path.join(ROOT, 'node_modules/@fontsource', pkg);
@@ -85,8 +94,8 @@ function appFontFaces() {
         const range = block && (block.match(/unicode-range:\s*([^;]+);/) || [])[1];
         if (!range || !fs.existsSync(src)) throw new Error('шрифт не найден: ' + name);
         const v = crypto.createHash('sha256').update(fs.readFileSync(src)).digest('hex').slice(0, 8);
-        files.push({ name, src });
-        faces.push(
+        files.push({ name, src, url: `fonts/${name}?v=${v}` });
+        (BOOT_FONTS.includes(name) ? bootFaces : faces).push(
           `@font-face{font-family:'${family}';font-style:${st};font-weight:${w};font-display:swap;src:url(fonts/${name}?v=${v}) format('woff2');unicode-range:${range.trim()};}`
         );
         // «Цифры» (--font-figures в app.css): тот же файл Courier Prime, но только
@@ -99,7 +108,7 @@ function appFontFaces() {
           );
       }
   }
-  return { css: faces.join(''), files };
+  return { bootCss: bootFaces.join(''), css: faces.join(''), files };
 }
 // Полный адрес сайта — для превью ссылки (og:image, og:url): мессенджеры
 // относительный адрес картинки не понимают. Берётся из package.json → homepage.
@@ -118,7 +127,22 @@ function appFonts() {
       handler: html => {
         const re = /<style id="appFonts">[\s\S]*?<\/style>/;
         if (!re.test(html)) throw new Error('app-fonts: в index.html нет <style id="appFonts">');
-        return html.replace(re, () => `<style id="appFonts">${appFontFaces().css}</style>`);
+        const { bootCss, css, files } = appFontFaces();
+        // шрифты заставки — заранее, вместе с началом страницы (v3.33): раньше они
+        // начинали качаться, только когда страница скачана целиком, и заставка
+        // секунды стояла системным шрифтом. Адрес — тот же, что в @font-face
+        const preload = BOOT_FONTS.map(name => {
+          const f = files.find(x => x.name === name);
+          if (!f) throw new Error('app-fonts: нет шрифта заставки ' + name);
+          return `<link rel="preload" href="${f.url}" as="font" type="font/woff2" crossorigin>`;
+        }).join('\n');
+        // Остальные начертания (полужирные, курсив, цифры) — в самом конце страницы:
+        // иначе разметка под заставкой просила их сразу, и они отнимали сеть у кода
+        // и данных. Отсюда они начнут качаться, когда скачана вся страница
+        const out = html.replace(re, () => `${preload}\n<style id="appFonts">${bootCss}</style>`);
+        const at = out.lastIndexOf('</body>');
+        if (at < 0) throw new Error('app-fonts: нет </body>');
+        return out.slice(0, at) + `<style id="appFontsRest">${css}</style>\n` + out.slice(at);
       }
     }
   };
@@ -242,7 +266,7 @@ function copyToApp() {
       const out = path.join(ROOT, 'dist/index.html');
       // сборка упала раньше — не заслоняем её ошибку своей
       if (!fs.existsSync(out)) return;
-      fs.writeFileSync(out, applyCsp(fs.readFileSync(out, 'utf8')));
+      fs.writeFileSync(out, applyCsp(moduleAfterBoot(fs.readFileSync(out, 'utf8'))));
       fs.copyFileSync(out, path.join(APP_OUT, 'index.html'));
       fs.mkdirSync(path.join(APP_OUT, 'fonts'), { recursive: true });
       fs.copyFileSync(FLAG_FONT_SRC, path.join(APP_OUT, 'fonts/flags.woff2'));
@@ -262,6 +286,29 @@ function copyToApp() {
       fs.copyFileSync(path.join(ROOT, 'node_modules/@maplibre/maplibre-gl-leaflet/LICENSE'), path.join(APP_OUT, 'vendor/leaflet-maplibre-gl-LICENSE'));
     }
   };
+}
+
+// Код приложения (~1,3 МБ) Vite кладёт в <head>, и пока он скачивался, браузер не
+// видел <body> — ни заставки, ни шрифтов (v3.33: на медленной сети белый экран
+// секунды). Переносим его сразу за заставку: заставка появляется, как только
+// пришло начало файла. В самом конце страницы замер на слабом телефоне был
+// хуже на ~0,5 с (код, видимо, начинал разбираться только после скачивания
+// всего файла). Модульный скрипт и так выполняется после
+// разбора всей страницы, поэтому порядок запуска прежний.
+export function moduleAfterBoot(html) {
+  const open = '<script type="module" crossorigin>';
+  const at = html.indexOf(open);
+  if (at < 0 || html.indexOf(open, at + 1) >= 0) throw new Error('сборка: ожидался ровно один модульный скрипт');
+  const end = html.indexOf('</script>', at) + '</script>'.length;
+  const head = html.indexOf('</head>');
+  if (end > head) throw new Error('сборка: модульный скрипт не в <head>');
+  const script = html.slice(at, end);
+  const out = html.slice(0, at).replace(/[ \t]*$/, '') + html.slice(end);
+  // заставка — первое в <body>, сразу за ней шапка
+  const boot = out.indexOf('<div id="bootOverlay">'),
+    header = out.indexOf('<header>');
+  if (boot < 0 || header < boot || out.indexOf('<header>', header + 1) >= 0) throw new Error('сборка: ожидались заставка и за ней одна <header>');
+  return out.slice(0, header) + script + '\n' + out.slice(header);
 }
 
 export default defineConfig({
