@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/index.html"
+        ],
+        "createdAt": "2026-12-01T11:02:21.633Z",
+        "reason": "Claude triage: #recapPreview is a hidden <img> whose src is set by JS when the year-recap picture is generated; not visible empty"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/index.html"
+        ],
+        "createdAt": "2026-12-02T18:21:02.929Z",
+        "reason": "Claude triage: static check of src/index.html runs without app.css (sizes come from --fs-* in styles); critique 2026-12-02 already listed it as a false positive"
+      }
+    ]
+  }
+}

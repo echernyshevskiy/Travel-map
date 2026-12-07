@@ -34,7 +34,10 @@ function tripTileHtml(t) {
   const lead = t.cover
     ? `<span class="trip-tile-lead">${stamp}<img class="trip-tile-cover" src="${escapeAttr(safeUrl(t.cover))}" alt="" loading="lazy" width="56" height="56"></span>`
     : stamp;
-  return `<li><button type="button" class="trip-tile" data-trip="${escapeAttr(t.name)}">${lead /* html-ok: собрано выше с экранированием */}<span class="trip-tile-text"><span class="trip-tile-name">${escapeHtml(t.name)}</span><span class="trip-tile-meta">${escapeHtml(tripMetaLine(t))}</span></span><span class="trip-tile-go" aria-hidden="true">›</span></button></li>`;
+  // год на оттиске не повторяется в строке (v3.35); диктору оттиск скрыт — год читается скрыто
+  const meta = tripMetaLine(t);
+  const yearSr = t.years && !meta.includes(t.years) ? `<span class="sr-only">${escapeHtml(t.years)}, </span>` : '';
+  return `<li><button type="button" class="trip-tile" data-trip="${escapeAttr(t.name)}">${lead /* html-ok: собрано выше с экранированием */}<span class="trip-tile-text"><span class="trip-tile-name">${escapeHtml(t.name)}</span><span class="trip-tile-meta">${yearSr /* html-ok: год экранирован выше */}${escapeHtml(meta)}</span></span><span class="trip-tile-go" aria-hidden="true">›</span></button></li>`;
 }
 
 function renderTripsView() {

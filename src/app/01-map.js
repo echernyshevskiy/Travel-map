@@ -461,7 +461,7 @@ const MONTHS = [
 ];
 const ACTIVITIES = [
   { key: 'running', ru: 'Бег' },
-  { key: 'hiking', ru: 'Хайкинг' },
+  { key: 'hiking', ru: 'Поход' },
   { key: 'cycling', ru: 'Вело' },
   { key: 'roadtrip', ru: 'Автотрип' },
   { key: 'flight', ru: 'Перелёт' }

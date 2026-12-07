@@ -77,10 +77,11 @@ export function buildTripList(entries, meta, countriesOf) {
   return list.sort((a, b) => b.last - a.last || a.name.localeCompare(b.name, 'ru'));
 }
 
-// Строка под названием: «2023 · 12 мест · 3 страны». Ноль стран не пишем.
+// Строка под названием: «12 мест · 3 страны» (год — на оттиске; у поездки на несколько лет — «2022–2023 · …»). Ноль стран не пишем.
 export function tripMetaLine(t) {
   const parts = [];
-  if (t.years) parts.push(t.years);
+  // год не повторяется (v3.35): он уже на оттиске слева, а у «Поход 2023» — ещё и в названии
+  if (t.years && t.years !== t.stampYear && !(t.name && t.name.includes(t.years))) parts.push(t.years);
   parts.push(`${t.places} ${placesWord(t.places)}`);
   if (t.countries > 0) parts.push(`${t.countries} ${countWord(t.countries, 'country')}`);
   if (t.planned) parts.push('в планах');

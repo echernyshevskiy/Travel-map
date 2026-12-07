@@ -183,7 +183,8 @@ test.describe('наведение (F6)', () => {
     test(`«Найти новое место…» под мышью — от 4,5 : 1, ${theme}`, async ({ page }, info) => {
       test.skip(isPhone(info), 'мышь — на компьютере');
       const { errors } = await openApp(page, { theme });
-      await page.fill('#globalSearch', 'Тби');
+      await page.click('#stab-stats'); // ввод открывает «Список», где своих строк нет (v3.35) — рисуем при скрытом
+      await page.evaluate(() => renderWorldSuggest('Тби'));
       const world = page.locator('#worldSuggest .ws-world');
       await world.hover();
       expect(await contrastOf(page, '#worldSuggest .ws-world')).toBeGreaterThanOrEqual(4.5);

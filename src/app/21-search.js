@@ -162,8 +162,12 @@ function renderWorldSuggest(q, online) {
   // заголовок ~30 px, ниже — «Все N» и «Найти новое место…»
   const own = ownSearchHits(q, Math.max(3, Math.min(WS_MINE_MAX, Math.floor((room - 30) / WS_ROW) - 2)));
   const mine = own.total;
+  // Список записей под полем уже отфильтрован этим запросом (v3.35): строки тех же записей в
+  // подсказке повторяли бы его. Пока список на виду, в подсказке — число и справочник мира.
+  const inList = listIsShown();
+  if (inList) own.top = [];
   const showWorld = worldOpen || mine === 0 || !!(online && online.length);
-  let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${mine}</div>`;
+  let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${+mine}${inList && mine ? ' — в списке ниже' : ''}</div>`;
   own.top.forEach(e => {
     worldResults.push({ kind: 'entry', id: e.id });
     // без флага — знак типа, как в ключе над списком (■ ● ◆), а не красная булавка (v3.27)
@@ -175,9 +179,9 @@ function renderWorldSuggest(q, online) {
     worldResults.push({ kind: 'world' });
     html += `<div class="suggest-item ws-item ws-world" data-ws="${worldResults.length - 1}" aria-expanded="false">Найти новое место…<span class="ws-sub">страны и города мира</span></div>`;
     // остальные свои — в списке под полем; эта строка последней, она нужна реже
-    if (mine > own.top.length) {
+    if (!inList && mine > own.top.length) {
       worldResults.push({ kind: 'list' });
-      html += `<div class="suggest-item ws-item ws-all" data-ws="${worldResults.length - 1}">Все ${mine} ${escapeHtml(recordsWord(mine))} — в списке</div>`;
+      html += `<div class="suggest-item ws-item ws-all" data-ws="${worldResults.length - 1}">Все ${+mine} ${escapeHtml(recordsWord(mine))} — в списке</div>`;
     }
     box.innerHTML = html;
     box.style.display = 'block';

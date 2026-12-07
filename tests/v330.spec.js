@@ -145,7 +145,7 @@ test('лента не на «Все годы» — счётчик «Фильтр
   await showFilters(page, info);
   const shown = await page.evaluate(y => allEntries.filter(e => e.year <= y).length, y);
   expect(shown).toBeLessThan(total);
-  await expect(count).toContainText(`Показано ${shown} из ${total} — лента лет: К ${y} году`);
+  await expect(count).toContainText(new RegExp(`Показано ${shown} из ${total} \\(.+\\) — лента лет: К ${y} году`));
   await expect(count).not.toContainText('Всего');
   await expect(count).toBeInViewport();
   // с фильтром — пересечение фильтра и ленты, то же число, что на карте
@@ -154,14 +154,14 @@ test('лента не на «Все годы» — счётчик «Фильтр
     applyFilters();
   });
   const both = await page.evaluate(() => mapShown.list.length);
-  await expect(count).toContainText(`Показано ${both} из ${total} — лента лет`);
+  await expect(count).toContainText(new RegExp(`Показано ${both} из ${total} \\(.+\\) — лента лет`));
   await page.evaluate(() => {
     activeLayerTypes.add('route');
     applyFilters();
   });
   // «Все годы» прямо в счётчике
   await count.locator('[data-tl-all]').click();
-  await expect(count).toHaveText(new RegExp(`^Всего ${total} \\S+$`));
+  await expect(count).toHaveText(new RegExp(`^Всего ${total} \\S+( \\(.+\\))?$`));
   expect(await page.evaluate(() => timelineCurrentYear())).toBeUndefined();
   await expectNoErrors(errors);
 });

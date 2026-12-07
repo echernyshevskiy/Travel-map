@@ -69,10 +69,17 @@ function metaFragmentsHtml(parts) {
     .join(' ');
 }
 
+// Название страны из импорта бывает английским («Georgia») — в списке и на штампах паспорта
+// показываем русское из справочника по ключу страны (v3.35). У городов и маршрутов название
+// своё и не трогается; сама запись не меняется.
+function entryDisplayName(entry) {
+  return (entry.type === 'country' && entry.countryKey && COUNTRY_RU[entry.countryKey]) || entry.name;
+}
+
 function entryRowHtml(entry) {
   const extras = [
     seasonLabel(entry.season),
-    companyLabel(entry.company),
+    companyPhrase(entry.company),
     communityHtml(entry.community),
     entry.type === 'route' ? activityLabel(entry.activity) : null
   ].filter(Boolean);
@@ -119,7 +126,7 @@ function entryRowHtml(entry) {
   return `<div class="entry-row" data-entry-id="${escapeAttr(entry.id)}" style="--acts:${acts.length};">
     <div class="dot ${entry.type}" style="background:${pinPaint(entry.color)};"></div>
     <div class="entry-main" role="button" tabindex="0">
-      <div class="entry-name" style="${entry.status === 'wishlist' ? 'font-style:italic;' : ''}">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${escapeHtml(entry.name)}</div>
+      <div class="entry-name" style="${entry.status === 'wishlist' ? 'font-style:italic;' : ''}">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${escapeHtml(entryDisplayName(entry))}</div>
       <div class="entry-meta mono">${meta /* html-ok: части экранированы выше, остальное — наши подписи */}</div>
     </div>
     <div class="entry-actions">${acts.join('') /* html-ok: части экранированы выше */}</div>
@@ -460,7 +467,7 @@ function startEdit(entry) {
   editOpener = editOpenerOf(entry.id);
   editingId = entry.id;
   applyTypeUI(entry.type);
-  document.getElementById('typeToggle').classList.add('type-locked');
+  setTypeLocked(true);
   // при правке трек не меняется — выбор источника (GPX / по городам) здесь лишний
   document.getElementById('routeSourceBlock').style.display = 'none';
   clearCitySelection(); // иначе может подмешаться то, что искали для другой, более ранней записи в этой же сессии

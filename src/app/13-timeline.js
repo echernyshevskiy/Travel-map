@@ -48,8 +48,21 @@ function updateTimelineRange() {
     timelineIndex = Math.max(0, i);
   }
   slider.value = timelineIndex;
+  updateTimelineScale();
   updateTimelineLabel();
   timelinePlaceOverlays();
+}
+// Шкала под ползунком: засечка на каждый год, подписаны первый и последний. Крайняя правая
+// позиция ползунка — «Все годы», поэтому последний год стоит на шаг левее края.
+function updateTimelineScale() {
+  const box = document.getElementById('timelineSliderBox');
+  const n = timelineYears.length;
+  if (!box || !n) return;
+  box.style.setProperty('--tl-n', String(n));
+  document.getElementById('tlEdgeFirst').textContent = String(timelineYears[0]);
+  const last = document.getElementById('tlEdgeLast');
+  last.textContent = n > 1 ? String(timelineYears[n - 1]) : '';
+  last.style.setProperty('--tl-p', String((n - 1) / n));
 }
 
 // ---------- что на карте сейчас: страны и города видимых записей (v3.24) ----------
@@ -326,12 +339,17 @@ function updateFilterCount() {
   const n = mapShown.list.length,
     m = allEntries.length;
   const y = timelineCurrentYear();
+  // обе единицы в одной строке (v3.35): «21 отметка» — записи, «29 городов» — места на карте
+  // (город может стоять в нескольких записях и в остановках маршрутов); рядом они читались
+  // как противоречие
+  const v = mapViewNow();
+  const units = m ? ` (${v.countries} ${countWord(v.countries, 'country')}, ${v.cities} ${countWord(v.cities, 'city')})` : '';
   let html;
   if (y !== undefined) {
     const head = ribbonCaption({ year: y, mode: timelineMode });
-    html = `Показано ${+n} из ${+m} — лента лет: <span class="u-nowrap">${escapeHtml(head)}</span> <button type="button" class="link-btn filter-count-all" data-tl-all>Все годы</button>`;
-  } else if (anyFilterActive()) html = `Показано ${+n} ${escapeHtml(recordsWord(n))} из ${+m}`;
-  else html = m ? `Всего ${+m} ${escapeHtml(recordsWord(m))}` : '';
+    html = `Показано ${+n} из ${+m}${escapeHtml(units)} — лента лет: <span class="u-nowrap">${escapeHtml(head)}</span> <button type="button" class="link-btn filter-count-all" data-tl-all>Все годы</button>`;
+  } else if (anyFilterActive()) html = `Показано ${+n} ${escapeHtml(recordsWord(n))} из ${+m}${escapeHtml(units)}`;
+  else html = m ? `Всего ${+m} ${escapeHtml(recordsWord(m))}${escapeHtml(units)}` : '';
   if (html === filterCountKey) return;
   filterCountKey = html;
   el.innerHTML = html;
@@ -747,7 +765,11 @@ function timelineInitFold() {
   window.addEventListener(
     'resize',
     debounce(() => {
+      const wasFoldable = document.body.classList.contains('tl-foldable');
       document.body.classList.toggle('tl-foldable', timelineFoldable());
+      // раскладка сменилась (поворот экрана): лента стала или перестала сворачиваться, а строка
+      // ярлыков над ней решает, показывать ли год, по этому же признаку — перерисовать (v3.35)
+      if (wasFoldable !== document.body.classList.contains('tl-foldable') && !booting) renderFilterBars(filterBarsVisibleN);
       // Карта стала низкой на ходу — на телефоне открылась клавиатура (412 × 860 →
       // 520): развёрнутая лента вместе со сводкой и легендой закрывала больше трети
       // карты. Пока человек сам ленту не сворачивал и не разворачивал, она следует

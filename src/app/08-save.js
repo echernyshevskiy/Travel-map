@@ -149,7 +149,7 @@ function buildActivityBreakdownHtml(byActivity) {
       ['активных дней', h.activeDays],
       ['в среднем за день', formatKm(h.avgKmPerDay)]
     ].filter(Boolean);
-    blocks.push({ icon: 'boot', title: 'Хайкинг', rows });
+    blocks.push({ icon: 'boot', title: 'Поход', rows });
   }
   if (byActivity.running) {
     const r = byActivity.running;
@@ -640,7 +640,7 @@ function exitEditMode() {
   editDirty = false;
   clearCitySelection();
   clearCountrySelection();
-  document.getElementById('typeToggle').classList.remove('type-locked');
+  setTypeLocked(false);
   document.getElementById('routeSourceBlock').style.display = '';
   document.getElementById('cancelEditBtn').style.display = 'none';
   document.getElementById('editDeleteBtn').hidden = true;

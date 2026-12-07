@@ -258,9 +258,12 @@ test('ссылки в «Истории» и карточке места — ли
 });
 
 test('поиск: маршрут без флага отмечен ◆, как в ключе списка, а не булавкой', async ({ page }, info) => {
+  // пока список на виду, подсказка его записи не повторяет (v3.35) — смотрим на компьютере из «Статистики»
+  test.skip(isPhone(info), 'на телефоне поиск стоит в «Списке»');
   const { errors } = await openApp(page);
-  if (isPhone(info)) await page.evaluate(() => mnavShow('list'));
-  await page.locator('#globalSearch').fill('Поход');
+  await page.click('#stab-stats');
+  // ввод в поле сам открывает «Список», где своих строк нет, — подсказку рисуем при скрытом списке
+  await page.evaluate(() => renderWorldSuggest('Поход'));
   const item = page.locator('.ws-own', { hasText: 'Поход в Подмосковье' });
   await expect(item).toBeVisible();
   await expect(item.locator('.ws-glyph')).toHaveText('◆');

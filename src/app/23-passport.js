@@ -195,6 +195,12 @@ function diagCityRef() {
   }
   return diagCityRefCache;
 }
+// Самый быстрый темп бега, который считается правдоподобным, — 2:00 на километр (мировой рекорд
+// на марафоне — около 2:50, на километре — около 2:12)
+const REAL_PACE_MIN = 2;
+function isOddRunPace(e) {
+  return e.type === 'route' && e.activity === 'running' && e.durationMin > 0 && e.distanceKm > 0 && e.durationMin / e.distanceKm < REAL_PACE_MIN;
+}
 function computeDiagnostics() {
   const noMonth = allEntries.filter(e => e.status !== 'wishlist' && e.year && !e.month);
 
@@ -405,6 +411,10 @@ function computeDiagnostics() {
   });
   const duplicateGroups = Object.values(dupeGroups).filter(group => group.length > 1);
 
+  // Бег быстрее 2:00 /км — не рекорд, а сбой в данных (трек с паузой, неверная дистанция или
+  // время): в «Год в путешествиях» такой темп не попадает, а здесь его видно (v3.35)
+  const oddPace = allEntries.filter(isOddRunPace);
+
   // Одно место дважды: две отметки городов ближе 15 км в один месяц, но с разными
   // названиями — «Сочи» вручную и «Адлер» из истории, «Петербург» и «Санкт-Петербург».
   // Одинаковые названия — это «Возможные дубли» выше; разные месяцы — разные визиты
@@ -566,6 +576,7 @@ function computeDiagnostics() {
     tripSuggestions,
     flightTrips,
     sameSpot,
+    oddPace,
     typeLabel
   };
 }
@@ -590,7 +601,8 @@ const DIAG_BADGE_CATS = [
   'missingCountryYears',
   'routesNoWpCountry',
   'flightTrips',
-  'sameSpot'
+  'sameSpot',
+  'oddPace'
 ];
 
 // Значок тревожит только новыми замечаниями (v3.21, src/lib/diag-seen.js): что
@@ -715,6 +727,7 @@ function renderDiagnostics() {
     tripSuggestions,
     flightTrips,
     sameSpot,
+    oddPace,
     typeLabel
   } = diag;
   // всё, что сейчас в окне, — просмотрено: значок на кнопке успокаивается (v3.21)
@@ -796,9 +809,9 @@ function renderDiagnostics() {
   );
   html += buildDiagSection(
     'Похожие названия поездок',
-    'Возможные опечатки — одна и та же поездка под разными написаниями тега считается как две разные в списке поездок. Названия с разными числами («Поход 2015» и «Поход 2016») сюда не попадают.',
+    'Возможные опечатки — одна и та же поездка, записанная чуть по-разному, считается в списке поездок за две. Названия с разными числами («Поход 2015» и «Поход 2016») сюда не попадают.',
     similarTripPairs,
-    'Явных похожих написаний тегов поездок не найдено.',
+    'Явных похожих названий поездок не найдено.',
     ([a, b]) => `<div class="diag-row u-cur-default">${escapeHtml(a)} ↔ ${escapeHtml(b)}
       ${READ_ONLY ? '' : `<div class="diag-merge"><button data-dismiss-a="${escapeAttr(a)}" data-dismiss-b="${escapeAttr(b)}" title="Это разные поездки — больше не показывать">Это разные поездки</button></div>`}
     </div>`
@@ -851,6 +864,14 @@ function renderDiagnostics() {
       }</div>
       ${READ_ONLY ? '' : `<div class="diag-merge"><button data-samespot="${i}" title="Это разные места — больше не показывать">Это разные места</button></div>`}
     </div>`
+  );
+  html += buildDiagSection(
+    'Слишком быстрый темп бега',
+    `Темп быстрее ${formatPace(REAL_PACE_MIN)} /км — у людей так не бегают: скорее всего, в треке ошибка во времени или в дистанции. В «Год в путешествиях» и «лучший темп» такие пробежки не попадают.`,
+    oddPace,
+    'Нереально быстрых пробежек нет.',
+    e =>
+      `<div class="diag-row" data-diag-id="${e.id}">${escapeHtml(e.name)}<div class="diag-row-meta">${e.year} · ${formatKm(e.distanceKm)} · ${formatPace(e.durationMin / e.distanceKm)} /км</div></div>`
   );
   html += buildDiagSection(
     'Города без определённой страны',

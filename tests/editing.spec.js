@@ -20,7 +20,8 @@ test('правка маршрута открывает поля маршрута
   await expect(page.locator('#fieldActivity')).toBeVisible();
   await expect(page.locator('[data-wp-edit="1"]')).toBeVisible();
   await expect(page.locator('#routeSourceBlock')).toBeHidden();
-  await page.locator('.type-btn[data-type="city"]').click();
+  // остальные типы недоступны по-настоящему (v3.35): не нажимаются
+  await expect(page.locator('.type-btn[data-type="city"]')).toBeDisabled();
   expect(await page.evaluate(() => currentType)).toBe('route');
   await page.locator('#cancelEditBtn').click();
   await expect(page.locator('#routeSourceBlock')).toBeVisible();

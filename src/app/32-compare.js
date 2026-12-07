@@ -249,7 +249,8 @@ function passportPages() {
   const countries = allEntries.filter(e => e.type === 'country' && e.status !== 'wishlist' && e.countryKey);
   const byKey = {};
   countries.forEach(e => {
-    if (!byKey[e.countryKey]) byKey[e.countryKey] = { name: e.name, years: [], count: 0, color: e.color, countryKey: e.countryKey, lastYear: -Infinity };
+    if (!byKey[e.countryKey])
+      byKey[e.countryKey] = { name: entryDisplayName(e), years: [], count: 0, color: e.color, countryKey: e.countryKey, lastYear: -Infinity };
     byKey[e.countryKey].years.push(e.year);
     byKey[e.countryKey].count++;
     if (e.year > byKey[e.countryKey].lastYear) byKey[e.countryKey].lastYear = e.year;

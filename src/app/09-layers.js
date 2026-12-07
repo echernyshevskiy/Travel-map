@@ -576,8 +576,37 @@ function rebuildAll() {
   renderWelcome();
   updateRunningButton();
   updateDiagnosticsBadge();
+  updateLegendPresence();
   T('сводка и значки');
   T.end();
+}
+// Легенда (v3.35): строки о том, чего в данных нет, бледнеют, а переключатель перелётов без
+// перелётов говорит об этом словами и не нажимается. Один проход по записям; тексты и
+// состояние переключателя меняются, только если изменились.
+let legendFlightsAbsent = null;
+function updateLegendPresence() {
+  const has = { heart: false, straight: false, plan: false, flight: false };
+  for (const e of allEntries) {
+    if (e.type === 'route') {
+      if (isFlight(e)) has.flight = true;
+      else if (e.isEstimated) has.straight = true;
+    } else if (e.favorite) has.heart = true;
+    if (e.status === 'wishlist') has.plan = true;
+  }
+  document.querySelectorAll('#legend [data-lg]').forEach(li => {
+    if (li.dataset.lg === 'flight') return;
+    li.classList.toggle('lg-absent', !has[li.dataset.lg]);
+  });
+  const absent = !has.flight;
+  if (absent === legendFlightsAbsent) return;
+  legendFlightsAbsent = absent;
+  const b = document.getElementById('legendFlightsToggle');
+  const t = document.getElementById('legendFlightsText');
+  if (!b || !t) return;
+  b.disabled = absent;
+  b.closest('li').classList.toggle('lg-absent', absent);
+  t.textContent = absent ? 'Перелётов пока нет' : 'Перелёт — точки по дуге';
+  if (typeof syncFlightsToggle === 'function') syncFlightsToggle();
 }
 // чипы всех групп фильтров — при перестройке и после снятия фильтра ярлыком (v3.19)
 function buildFilterChips() {
