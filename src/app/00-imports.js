@@ -111,6 +111,7 @@ import { visitedCountryKeys, placeCountryKeys, countryAskFor, countryAccusative,
 import { createMapViewTally, mapViewParts } from '../lib/map-view.js';
 import { quizGapNote } from '../lib/count-notes.js';
 import { ribbonYears, yearStepAt, yearSteps, ribbonCaption, yearChartTicks, YEAR_TICKS_ALL } from '../lib/year-ribbon.js';
+import { cityKeyer, firstYears, statsByYear, yearBars } from '../lib/year-places.js';
 import { storyReadingLine, nearestCard } from '../lib/story-focus.js';
 import { buildTripList, tripMetaLine, filterTrips, placesWord, TRIP_SEARCH_FROM } from '../lib/trips.js';
 import { OFM_ORIGIN, vectorStyleUrl, russifyStyle, vectorTileKey, planDownload, tilesOf } from '../lib/vector-map.js';

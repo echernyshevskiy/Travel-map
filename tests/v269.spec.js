@@ -37,7 +37,8 @@ test('статистика: строка разделов прокручивае
   });
   const nav = page.locator('.stats-nav');
   await expect(nav).toBeVisible();
-  await expect(nav.locator('[data-sn]')).toHaveCount(9);
+  // v3.34: «Новые страны» вошли в «Страны по годам» — разделов 8
+  await expect(nav.locator('[data-sn]')).toHaveCount(8);
   // строка не под шапкой листа и не под переключателем «Записи / Статистика»
   const overlap = await page.evaluate(() => {
     const n = document.querySelector('.stats-nav').getBoundingClientRect(),

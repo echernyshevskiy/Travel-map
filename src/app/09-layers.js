@@ -572,7 +572,6 @@ function rebuildAll() {
   T('фильтры и лента лет');
   applyFilters();
   T('применение фильтров');
-  renderNewCountriesChart();
   renderGlance();
   renderWelcome();
   updateRunningButton();

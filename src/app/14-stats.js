@@ -90,8 +90,10 @@ function updateFilteredStats(precomputedVisible) {
     ? `${farthest.countryKey ? countryFlag(farthest.countryKey) + ' ' : ''}${farthest.name} · ${Math.round(farthestDist).toLocaleString('ru-RU')} км`
     : '—';
 
-  renderYearChart(visited);
-  renderSeasonChart(visited);
+  // «Страны по годам» и «Сезонность» (v3.34) — один проход по записям и один по визитам
+  const byYear = statsByYear(visited, cityVisits, placeYearOpts());
+  renderYearChart(byYear);
+  renderSeasonChart(byYear);
   // беговые графики переехали в отдельное окно «Бег» и рисуются при его открытии
   renderContinentStats(countryKeys);
 
@@ -122,33 +124,128 @@ function updateFilteredStats(precomputedVisible) {
   updateHeat(visited);
 }
 
-function renderYearChart(visited) {
+// ---------- «Страны по годам» / «Города по годам» (v3.34) ----------
+// Раньше «По годам» считал записи: страна, каждый город, каждый маршрут и перелёт —
+// по единице, и подробно записанная поездка весила в разы больше короткой. Теперь
+// столбик — число РАЗНЫХ стран (городов) за год по тем же правилам, что сводка
+// (src/lib/year-places.js). Тёмная часть — впервые за всю историю (это заменило
+// отдельный график «Новых стран в год»), светлая — повторные. Столбики следуют за
+// фильтрами, «новая» — нет: «впервые» имеет смысл только относительно всей истории.
+const PLACES_MODE_KEY = 'travel-map-places-year';
+let placesYearMode = prefGet(PLACES_MODE_KEY) === 'cities' ? 'cities' : 'countries';
+let lastByYear = null;
+
+// Ключи городов и первый год каждой страны и города — по всем данным, один раз на
+// версию данных (её поднимает rebuildAll), как visitedCountries(). Только читать.
+let placeFirstCache = null;
+function placeFirstYears() {
+  const c = placeFirstCache;
+  if (c && c.v === dataVersion && c.list === allEntries && c.n === allEntries.length) return c;
+  const all = allEntries.filter(e => e.status !== 'wishlist');
+  const visits = getAllCityVisits(all);
+  const keyOf = cityKeyer(visits);
+  const first = firstYears(all, visits, { homeKey: HOME_COUNTRY_KEY, homeCity: HOME_CITY_NAME, keyOf });
+  placeFirstCache = { v: dataVersion, list: allEntries, n: allEntries.length, keyOf, first };
+  return placeFirstCache;
+}
+function placeYearOpts() {
+  return { homeKey: HOME_COUNTRY_KEY, homeCity: HOME_CITY_NAME, keyOf: placeFirstYears().keyOf };
+}
+
+// «2019 · 6 стран, из них 2 новые», «2019 · 3 города, новых нет», «2004 · 0 стран»
+function yearBarText(b, word) {
+  const head = `${b.year} · ${b.total} ${countWord(b.total, word)}`;
+  if (!b.total) return head;
+  if (!b.fresh) return `${head}, новых нет`;
+  return `${head}, из них ${b.fresh} ${countWord(b.fresh, word === 'city' ? 'newCity' : 'newCountry')}`;
+}
+
+function syncPlacesYearHead() {
+  const cities = placesYearMode === 'cities';
+  const title = document.getElementById('placesYearTitle');
+  if (title) title.textContent = cities ? 'Города по годам' : 'Страны по годам';
+  document.querySelectorAll('#placesYearMode [data-places]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.places === placesYearMode)));
+}
+
+// Графики пересчитываются при каждом фильтре и правке, а меняются редко: разметку
+// трогаем, только если она другая (разбор HTML дороже, чем собрать строку)
+function setChartHtml(el, html) {
+  if (el.__html === html) return;
+  el.innerHTML = html;
+  el.__html = html;
+}
+
+function renderYearChart(byYear) {
+  if (byYear) lastByYear = byYear;
   const container = document.getElementById('yearChart');
-  const counts = {};
-  visited.forEach(e => {
-    counts[e.year] = (counts[e.year] || 0) + 1;
-  });
-  const years = Object.keys(counts)
-    .map(Number)
-    .sort((a, b) => a - b);
-  if (years.length === 0) {
-    container.innerHTML = `<div class="hint">Пока нет данных</div>`;
+  if (!container || !lastByYear) return;
+  syncPlacesYearHead();
+  const cities = placesYearMode === 'cities';
+  const kind = cities ? 'cities' : 'countries';
+  const word = cities ? 'city' : 'country';
+  const first = placeFirstYears().first[kind];
+  const bars = yearBars(lastByYear.years, first, kind);
+  const filtered = !!anyFilterActive();
+  const note = document.getElementById('placesYearNote');
+  if (note) {
+    note.hidden = !filtered;
+    note.textContent = filtered ? 'С учётом фильтров. «Новые» — впервые за всю историю, фильтры на это не влияют.' : '';
+  }
+  const hint = document.getElementById('yearChartHint');
+  if (bars.length === 0) {
+    container.classList.remove('is-dense');
+    setChartHtml(container, `<div class="hint" role="listitem">${cities ? 'Пока нет городов с указанным годом' : 'Пока нет стран с указанным годом'}</div>`);
+    if (hint) hint.textContent = '';
     return;
   }
-  const max = maxOf(years.map(y => counts[y]));
-  // много лет — подписаны не все (yearChartTicks), график не шире шторки (v3.32)
-  const ticks = yearChartTicks(years);
-  container.classList.toggle('is-dense', years.length > YEAR_TICKS_ALL);
-  container.innerHTML = years
-    .map((y, i) => {
-      const h = Math.max(2, Math.round((counts[y] / max) * 52));
-      return `<div class="year-bar-wrap" title="${y}: ${counts[y]}">
-      <div class="year-bar" style="height:${h}px;"></div>
-      <div class="year-bar-label">${ticks[i] ? String(y).slice(2) : ''}</div>
+  const max = maxOf(bars.map(b => b.total));
+  // много лет — подписаны не все (yearChartTicks), график не шире шторки (v3.32);
+  // числа над столбиками при многих годах наползают друг на друга — тогда только в подсказке
+  const ticks = yearChartTicks(bars.map(b => b.year));
+  const dense = bars.length > YEAR_TICKS_ALL;
+  container.classList.toggle('is-dense', dense);
+  const html = bars
+    .map((b, i) => {
+      const text = escapeHtml(yearBarText(b, word));
+      const h = b.total === 0 ? 0 : Math.max(4, Math.round((b.total / max) * 48));
+      // повторные сверху, новые снизу — новые разных лет сравниваются от одной линии
+      const parts = b.total
+        ? `${b.total > b.fresh ? `<i class="year-bar-repeat" style="flex-grow:${b.total - b.fresh /* html-ok: число */}"></i>` : ''}${b.fresh ? `<i class="year-bar-new" style="flex-grow:${b.fresh /* html-ok: число */}"></i>` : ''}`
+        : '';
+      return `<div class="year-bar-wrap" role="listitem" title="${text}">
+      <span class="sr-only">${text}</span>
+      <div class="pace-value-label" aria-hidden="true">${dense ? '' : b.total /* html-ok: число */ || ''}</div>
+      <div class="year-bar${b.total ? '' : ' is-zero'}" style="height:${h /* html-ok: число */}px;" aria-hidden="true">${parts}</div>
+      <div class="year-bar-label" aria-hidden="true">${ticks[i] ? String(b.year).slice(2) : ''}</div>
     </div>`;
     })
     .join('');
+  setChartHtml(container, html);
+  if (hint) {
+    const best = bars.reduce((a, b) => (b.fresh > a.fresh ? b : a), bars[0]);
+    const bits = [];
+    // всего стран — то же число, что «Посещено стран» в сводке (без фильтров)
+    if (!cities && !filtered) bits.push(`Всего стран: ${visitedCountries().size}`);
+    // «больше всего новых» — только когда есть рекорд, а не по одной в каждом году
+    if (best.fresh > 1) bits.push(`больше всего новых ${cities ? 'городов' : 'стран'} — в ${best.year} (+${best.fresh})`);
+    const t = bits.join(' · ');
+    hint.textContent = t ? t[0].toUpperCase() + t.slice(1) : '';
+  }
 }
+
+// Переключатель «Страны · Города»: выбор запоминается на устройстве
+(function placesYearToggle() {
+  const box = document.getElementById('placesYearMode');
+  if (!box) return;
+  box.addEventListener('click', e => {
+    const btn = e.target.closest('[data-places]');
+    if (!btn || btn.dataset.places === placesYearMode) return;
+    placesYearMode = btn.dataset.places === 'cities' ? 'cities' : 'countries';
+    prefSet(PLACES_MODE_KEY, placesYearMode);
+    renderYearChart();
+  });
+  syncPlacesYearHead();
+})();
 
 // Стандартные дистанции с допуском: GPS почти всегда даёт чуть больше
 // официальной длины, плюс тренировочные забеги редко ровно 10,00 км
@@ -194,89 +291,37 @@ function renderBestPaces(visited) {
   container.innerHTML = html || `<div class="hint">Нет забегов, попадающих в стандартные дистанции (5 км, 10 км, полумарафон, марафон).</div>`;
 }
 
-// Сезонность: сколько отметок приходится на каждый месяц, сложенные за все
-// годы. Календарь показывает конкретные месяцы конкретных лет, а здесь видно
-// общую привычку — когда вы обычно уезжаете, а когда почти никогда.
-// Новых стран в год: для каждой страны берём самый ранний год визита и считаем,
-// сколько стран «открылось» в каждом году. Отличается от графика «По годам»,
-// который считает все отметки: повторные поездки сюда не попадают.
-//
-// Считаем по ВСЕМ записям, а не по отфильтрованным, и это осознанно: «впервые»
-// имеет смысл только относительно полной истории. При фильтре по одному году
-// каждая страна в нём выглядела бы новой, что попросту неверно. В заголовке
-// раздела это оговорено, чтобы расхождение с остальными графиками не удивляло.
-function renderNewCountriesChart() {
-  const container = document.getElementById('newCountriesChart');
-  const hint = document.getElementById('newCountriesHint');
-  if (!container) return;
-  const firstYear = {};
-  allEntries.forEach(e => {
-    if (e.type !== 'country' || e.status === 'wishlist' || !e.year || !e.countryKey) return;
-    if (firstYear[e.countryKey] === undefined || e.year < firstYear[e.countryKey]) firstYear[e.countryKey] = e.year;
-  });
-  const keys = Object.keys(firstYear);
-  if (keys.length === 0) {
-    container.innerHTML = `<div class="hint">Пока нет отмеченных стран с указанным годом</div>`;
-    if (hint) hint.textContent = '';
-    return;
-  }
-  const counts = {};
-  keys.forEach(k => {
-    counts[firstYear[k]] = (counts[firstYear[k]] || 0) + 1;
-  });
-  const years = Object.keys(counts)
-    .map(Number)
-    .sort((a, b) => a - b);
-  // непрерывный ряд лет: год без новых стран — тоже часть картины, пропуск в
-  // ряду создавал бы ложное впечатление, что открытия шли без паузы
-  const full = [];
-  for (let y = years[0]; y <= years[years.length - 1]; y++) full.push(y);
-  const max = maxOf(full.map(y => counts[y] || 0));
-  // дом в счёте стран с самого начала (v3.16): «всего к концу года» — как в сводке
-  const all = visitedCountries();
-  let running = all.has(HOME_COUNTRY_KEY) && firstYear[HOME_COUNTRY_KEY] === undefined ? 1 : 0;
-  const ticks = yearChartTicks(full);
-  container.classList.toggle('is-dense', full.length > YEAR_TICKS_ALL);
-  container.innerHTML = full
-    .map((y, i) => {
-      const n = counts[y] || 0;
-      running += n;
-      const h = n === 0 ? 0 : Math.max(4, Math.round((n / max) * 44));
-      const title =
-        n === 0 ? `${y}: новых стран нет, всего к концу года: ${running}` : `${y}: +${n} ${countWord(n, 'country')}, всего к концу года: ${running}`;
-      return `<div class="year-bar-wrap" title="${title /* html-ok: подсказка из чисел */}">
-      <div class="pace-value-label">${n /* html-ok: число */ || ''}</div>
-      <div class="year-bar" style="height:${h}px;${n === 0 ? 'background:repeating-linear-gradient(45deg,var(--line),var(--line) 2px,transparent 2px 4px);min-height:3px;' : 'background:var(--amber);'}"></div>
-      <div class="year-bar-label">${ticks[i] ? String(y).slice(2) : ''}</div>
-    </div>`;
-    })
-    .join('');
-  const best = full.reduce((a, y) => ((counts[y] || 0) > (counts[a] || 0) ? y : a), full[0]);
-  if (hint) hint.textContent = `Всего стран: ${all.size} · самый насыщенный год — ${best} (+${counts[best] || 0})`;
-}
-
-function renderSeasonChart(visited) {
+// Сезонность (v3.34): в скольких годах был выезд в этом месяце — хоть одна запись
+// «Посещено» с этим месяцем. Раньше столбик складывал все отметки месяца за все
+// годы, и одна подробно записанная поездка перевешивала десять коротких. Теперь
+// видно привычку: «Июль · 9 из 12 лет», где 12 — годы, где у записей указан месяц.
+function renderSeasonChart(byYear) {
   const container = document.getElementById('seasonChart');
   if (!container) return;
-  const counts = new Array(13).fill(0);
-  visited.forEach(e => {
-    if (e.month >= 1 && e.month <= 12) counts[e.month]++;
-  });
+  const counts = byYear.months.map(s => s.size);
+  const total = byYear.monthYears;
   const max = maxOf(counts.slice(1));
   if (max === 0) {
-    container.innerHTML = `<div class="hint" style="grid-column:1/-1;">Ни у одной записи не указан месяц — сезонность посчитать не из чего</div>`;
+    setChartHtml(
+      container,
+      `<div class="hint" role="listitem" style="grid-column:1/-1;">Ни у одной записи не указан месяц — сезонность посчитать не из чего</div>`
+    );
     return;
   }
-  container.innerHTML = MONTHS.map(m => {
+  const ofYears = `из ${total} ${countWord(total, 'ofYears')}`;
+  const html = MONTHS.map(m => {
     const n = counts[m.key];
     const h = n === 0 ? 0 : Math.max(4, Math.round((n / max) * 44));
     const cls = n === 0 ? 'zero' : n === max ? 'peak' : '';
-    return `<div class="season-col" title="${m.ru}: ${n}">
-      <div class="season-cnt">${n || ''}</div>
-      <div class="season-bar ${cls}" style="height:${h}px;"></div>
-      <div class="season-lbl">${m.short}</div>
+    const text = escapeHtml(`${m.ru} · ${n} ${ofYears}`);
+    return `<div class="season-col" role="listitem" title="${text}">
+      <span class="sr-only">${text}</span>
+      <div class="season-cnt" aria-hidden="true">${n /* html-ok: число */ || ''}</div>
+      <div class="season-bar ${cls}" style="height:${h /* html-ok: число */}px;" aria-hidden="true"></div>
+      <div class="season-lbl" aria-hidden="true">${m.short}</div>
     </div>`;
   }).join('');
+  setChartHtml(container, html);
 }
 
 // континенты — по тем же странам, что «Посещено стран» (вместе с домом)
