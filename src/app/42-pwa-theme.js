@@ -5,6 +5,29 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       /* sw.js not present — fine, app still works */
     });
   });
+  // Страница открывается из сохранённой копии, а свежая скачивается в фоне
+  // (sw.js). Скачалась и отличается от открытой — предлагаем перезагрузить;
+  // без нажатия ничего не меняется, работа не прерывается.
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'travel-map-update') showUpdateBar();
+  });
+}
+function showUpdateBar() {
+  if (document.getElementById('updateBar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'updateBar';
+  bar.className = 'update-bar';
+  bar.setAttribute('role', 'status');
+  const text = document.createElement('span');
+  text.className = 'update-bar-text';
+  text.textContent = READ_ONLY ? 'Доступна новая версия карты' : 'Доступна новая версия';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'update-bar-btn';
+  btn.textContent = 'Обновить';
+  btn.addEventListener('click', () => location.reload());
+  bar.append(text, btn);
+  document.body.appendChild(bar);
 }
 
 // ---------- dark/light theme ----------
