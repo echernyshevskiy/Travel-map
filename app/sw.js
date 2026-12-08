@@ -10,9 +10,7 @@
 // Имя хранилища своё у каждой версии: иначе при активации одна копия скрипта
 // стирала бы кеш другой, стоит их версиям разойтись. Подставляется при сборке.
 const APP_VARIANT = 'edit';
-// сколько ждать сеть при открытии страницы, прежде чем показать сохранённую копию
-const NAV_TIMEOUT_MS = 4000;
-const SHELL_CACHE_NAME = `travel-map-shell-${APP_VARIANT}-v4`;
+const SHELL_CACHE_NAME = `travel-map-shell-${APP_VARIANT}-v5`;
 const TILE_CACHE_NAME = `travel-map-tiles-${APP_VARIANT}-v1`;
 // подробные границы стран и регионов (папка borders/) — у каждой версии свой кэш
 const BORDER_CACHE_NAME = `travel-map-borders-${APP_VARIANT}-v1`;
@@ -113,6 +111,40 @@ async function vectorResponse(request) {
     if (hit) return hit;
     throw e;
   }
+}
+
+// Фоновое обновление страницы. Скачиваем в обход HTTP-кэша браузера (no-cache —
+// с проверкой по ETag), сравниваем с сохранённой: тот же ETag или то же тело —
+// ничего не делаем и никого не тревожим. Иначе кладём новую копию и сообщаем
+// открытым страницам. Одновременно идёт одно обновление.
+let shellRefresh = null;
+async function digest(response) {
+  const buf = await response.arrayBuffer();
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+}
+function refreshShell(url) {
+  if (!shellRefresh) {
+    shellRefresh = doRefreshShell(url).finally(() => {
+      shellRefresh = null;
+    });
+  }
+  return shellRefresh;
+}
+async function doRefreshShell(url) {
+  const cache = await caches.open(SHELL_CACHE_NAME);
+  const old = await cache.match(url);
+  const response = await fetch(url, { cache: 'no-cache', credentials: 'same-origin' });
+  if (!response || !response.ok) return;
+  const tag = response.headers.get('ETag');
+  if (old && tag && tag === old.headers.get('ETag')) return;
+  const copy = response.clone();
+  // arrayBuffer ждёт тело целиком: оборванная загрузка кидает ошибку раньше put
+  const fresh = await digest(response);
+  if (old && fresh === (await digest(old.clone()))) return;
+  await cache.put(url, copy);
+  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const c of clients) c.postMessage({ type: 'travel-map-update', variant: APP_VARIANT });
 }
 
 // заранее — то, что может понадобиться без сети впервые: иконки и модуль Excel
@@ -234,38 +266,34 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Сами страницы: сеть в приоритете, кэш — запасной вариант на случай офлайна.
-  // Раньше здесь был кэш в приоритете, и обновлённый файл на сервере не
-  // подхватывался — приходилось чистить данные сайта вручную. Теперь версий
-  // две (index.html и friends/index.html), обе обновляются, и устаревание было бы
-  // особенно неприятным.
-  // Сеть ждём не дольше NAV_TIMEOUT_MS: на плохой связи (сеть «есть», но не
-  // отвечает) открытие иначе зависало на десятки секунд, хотя сохранённая
-  // копия лежит рядом. Запрос при этом продолжается и обновляет копию к
-  // следующему запуску. Ошибка сервера (5xx) — тоже повод взять сохранённое.
+  // Сами страницы: «сначала копия, обновление в фоне». Есть сохранённая копия —
+  // отдаём её сразу, не дожидаясь сети: на медленной связи заголовки приходят
+  // быстро, а само тело страницы (2–3 МБ) тянется минуту, и прежняя схема
+  // «сеть с ожиданием 4 с» всё равно отдавала это долгое тело. Свежая страница
+  // скачивается в фоне, кладётся в кэш к следующему заходу, а открытая страница
+  // получает сообщение и предлагает «Обновить» (src/app/42-pwa-theme.js).
+  // Копии нет (первый заход) — ждём сеть. Оборвалась загрузка — старая копия
+  // остаётся: кэш перезаписывается только целым ответом.
   if (event.request.mode === 'navigate') {
     event.respondWith(
       (async () => {
-        const saved = () => caches.match(event.request).then(cached => cached || caches.match(self.registration.scope));
-        const network = fetch(event.request).then(response => {
+        const cache = await caches.open(SHELL_CACHE_NAME);
+        const own = await cache.match(event.request);
+        const cached = own || (await cache.match(self.registration.scope));
+        if (cached) {
+          // копию обновляем под тем же адресом, под которым взяли
+          event.waitUntil(refreshShell(own ? event.request.url : self.registration.scope).catch(() => {}));
+          return cached;
+        }
+        try {
+          const response = await fetch(event.request);
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(SHELL_CACHE_NAME).then(cache => cache.put(event.request, copy));
+            event.waitUntil(cache.put(event.request, copy).catch(() => {}));
           }
           return response;
-        });
-        event.waitUntil(network.catch(() => {}));
-        let timer;
-        const slow = new Promise(resolve => (timer = setTimeout(() => resolve(null), NAV_TIMEOUT_MS)));
-        try {
-          const response = await Promise.race([network, slow]);
-          clearTimeout(timer);
-          if (response && (response.ok || response.status < 500)) return response;
-          // сеть не успела или сервер ответил ошибкой — сохранённая копия, а если её нет — ждём сеть
-          return (await saved()) || response || (await network);
         } catch (e) {
-          clearTimeout(timer);
-          return (await saved()) || Response.error();
+          return Response.error();
         }
       })()
     );
