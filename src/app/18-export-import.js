@@ -40,7 +40,7 @@ function entriesToRows() {
     'Поездка': e.trip || '',
     'Порядок_в_поездке': e.trip && e.tripOrder != null ? e.tripOrder : '',
     'Статус': e.status === 'wishlist' ? 'План' : 'Посещено',
-    'Цель': purposeLabel(e.purpose),
+    'Цель': e.purpose ? purposeLabel(e.purpose) : '',
     'Компания': companyLabel(e.company) || '',
     'Сообщество': communityLabel(e.community) || '',
     'Сезон': seasonLabel(e.season) || '',
@@ -243,7 +243,9 @@ document.getElementById('importInput').addEventListener('change', e => {
         if (!friendsAuthor.updatedAt && parsed.author) friendsAuthor = normalizeAuthor(parsed.author);
       }
       renderFriendsAuthorField();
+      pendingBulkChanges = Math.max(0, (replace ? valid.length : fresh) - 1);
       const saved = await saveData();
+      pendingBulkChanges = 0; // сохранение не удалось — не копим на следующее
       rebuildAll();
       if (saved) toast(replace ? 'Данные заменены' : 'Данные добавлены');
     } catch (err) {
@@ -286,3 +288,14 @@ function askImportMode({ total, fresh, skipped, current }) {
     modal.style.display = 'flex';
   });
 }
+
+// строка-напоминание в меню «Данные» / в «Ещё»: нажатие — сразу скачать копию (v3.39)
+(function setupBackupNudge() {
+  const b = document.getElementById('backupNudgeBtn');
+  if (!b) return;
+  b.addEventListener('click', () => {
+    if (!hasAnyData()) return;
+    downloadBackup();
+    toast(`Файл скачан: ${allEntries.length} ${countWord(allEntries.length, 'entry')}`);
+  });
+})();

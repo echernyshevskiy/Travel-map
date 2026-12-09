@@ -180,7 +180,7 @@ test.describe('A5: короткая форма добавления', () => {
   });
 
   test('город за три действия: название, подсказка, «Сохранить»', async ({ page, context }, info) => {
-    const { errors } = await openApp(page, { entries: [] });
+    const { errors } = await openApp(page, { entries: [], home: true });
     await openForm(page, info);
     await context.setOffline(true); // подсказки из встроенного справочника
     await page.fill('#citySearch', 'Казан');
@@ -211,7 +211,7 @@ test.describe('A5: короткая форма добавления', () => {
 
   test('все прежние поля доступны и сохраняются: заполнить всё → сохранить → открыть → сравнить', async ({ page, context }, info) => {
     test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
-    const { errors } = await openApp(page, { entries: [] });
+    const { errors } = await openApp(page, { entries: [], home: true });
     await context.setOffline(true);
     await page.fill('#citySearch', 'Казан');
     await page.locator('#citySuggest .suggest-item').first().click();
@@ -280,7 +280,7 @@ test.describe('A5: короткая форма добавления', () => {
 
   test('правый щелчок по карте → «Добавить здесь» → форма с выбранным местом', async ({ page, context }, info) => {
     test.skip(info.project.name !== 'desktop', 'долгое нажатие на телефоне браузер превращает в то же событие');
-    const { errors } = await openApp(page, { entries: [] });
+    const { errors } = await openApp(page, { entries: [], home: true });
     await context.setOffline(true);
     await page.evaluate(() => map.setView([55.79, 49.12], 9, { animate: false }));
     await page.waitForTimeout(200);

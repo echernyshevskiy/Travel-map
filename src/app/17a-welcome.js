@@ -24,7 +24,9 @@ function renderWelcome() {
   document.body.classList.toggle('map-welcome-on', show);
   if (!show) return;
   const home = document.getElementById('mapWelcomeHome');
-  if (home) home.textContent = HOME_LOCATION.name;
+  if (home) home.textContent = HAS_HOME ? HOME_LOCATION.name : 'не указан';
+  const homeBtn = document.getElementById('mapWelcomeHomeBtn');
+  if (homeBtn) homeBtn.textContent = HAS_HOME ? 'изменить' : 'указать';
 }
 
 // Открыть форму добавления: на телефоне — вкладка «Добавить», на компьютере —
@@ -139,18 +141,21 @@ function reopenFriendWelcome() {
     const btn = document.getElementById('importBtn');
     if (btn) btn.click();
   });
-  document.getElementById('mapWelcomeHomeBtn').addEventListener('click', () => {
-    mnavShow('more');
-    setMoreDataOpen(true); // на телефоне «Дом» — в свёрнутых «Данных и настройках» (v3.00)
-    const section = document.getElementById('homeSection');
-    const change = document.getElementById('homeChangeBtn');
-    const editor = document.getElementById('homeEditor');
-    if (change && editor && editor.hidden) change.click();
-    if (section) setTimeout(() => section.scrollIntoView({ block: 'start' }), mnavOn() ? 280 : 0);
-  });
+  document.getElementById('mapWelcomeHomeBtn').addEventListener('click', openHomeSettings);
   document.getElementById('mapWelcomeClose').addEventListener('click', () => {
     prefSet(WELCOME_KEY, 'done');
     box.hidden = true;
     document.body.classList.remove('map-welcome-on');
   });
 })();
+
+// Открыть «Дом» в настройках с раскрытым выбором города (с плашки приветствия и из вопроса про дом)
+function openHomeSettings() {
+  mnavShow('more');
+  setMoreDataOpen(true); // на телефоне «Дом» — в свёрнутых «Данных и настройках» (v3.00)
+  const section = document.getElementById('homeSection');
+  const change = document.getElementById('homeChangeBtn');
+  const editor = document.getElementById('homeEditor');
+  if (change && editor && editor.hidden) change.click();
+  if (section) setTimeout(() => section.scrollIntoView({ block: 'start' }), mnavOn() ? 280 : 0);
+}

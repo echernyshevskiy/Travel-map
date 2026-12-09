@@ -1,4 +1,5 @@
 function renderHomeRegion() {
+  if (!HAS_HOME) return; // дома нет — нечего закрашивать и нет метки
   const geom = getCountryGeometry(HOME_COUNTRY_KEY);
   if (!geom) return;
   const layer = (homeRegionLayer = L.geoJSON(geom, {
@@ -36,7 +37,7 @@ function renderHomeRegion() {
 // Как дом назван на экране. У друзей — только страна (v3.33, FF3): город дома
 // не показывается ни в подписях, ни в статистике, ни в паспорте.
 function homeShownName() {
-  return READ_ONLY ? COUNTRY_RU[HOME_COUNTRY_KEY] || 'дом автора' : HOME_LOCATION.name;
+  return READ_ONLY ? COUNTRY_RU[HOME_COUNTRY_KEY] || 'дом автора' : HAS_HOME ? HOME_LOCATION.name : 'не указан';
 }
 
 // ---------- настройка «Дом» (B6) ----------
@@ -45,6 +46,7 @@ function homeShownName() {
 // выбора приложение перезапускается: дом влияет на статистику, карточки стран,
 // глобус, квиз и импорт — проще пересчитать всё с нуля, чем каждое по отдельности.
 function saveHomeSetting(home) {
+  prefSet(HOME_ASKED_KEY, '1'); // решение принято — больше не спрашиваем и Москву не подставляем
   if (home) prefSet(HOME_SETTING_KEY, JSON.stringify(home));
   else prefRemove(HOME_SETTING_KEY);
   location.reload();
@@ -60,14 +62,13 @@ function saveHomeSetting(home) {
     section.remove();
     return;
   }
-  cur.textContent = HOME_LOCATION.name;
+  cur.textContent = HAS_HOME ? HOME_LOCATION.name : 'Не указан';
   const btn = document.getElementById('homeChangeBtn'),
     editor = document.getElementById('homeEditor'),
     input = document.getElementById('homeSearch'),
     box = document.getElementById('homeSuggest'),
     reset = document.getElementById('homeResetBtn');
-  const isDefault = HOME_SETTING === HOME_DEFAULT;
-  reset.hidden = isDefault;
+  reset.hidden = !HAS_HOME; // убирать нечего, пока дома нет
   let found = [];
   btn.addEventListener('click', () => {
     editor.hidden = !editor.hidden;
@@ -77,7 +78,9 @@ function saveHomeSetting(home) {
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'homeEditor');
   input.addEventListener('input', () => {
-    found = localCitySearch(input.value, 8, [HOME_LOCATION.lat, HOME_LOCATION.lng]).filter(c => c.countryKey && COUNTRY_RU[c.countryKey]);
+    found = localCitySearch(input.value, 8, HAS_HOME ? [HOME_LOCATION.lat, HOME_LOCATION.lng] : undefined).filter(
+      c => c.countryKey && COUNTRY_RU[c.countryKey]
+    );
     if (!found.length) {
       box.style.display = 'none';
       box.innerHTML = '';
@@ -146,5 +149,29 @@ function renderFriendsAuthorField() {
       ev.preventDefault();
       input.blur();
     }
+  });
+})();
+
+// ---------- вопрос про дом (v3.39) ----------
+// У новой карты дома нет. После первой сохранённой записи один раз спокойно спрашиваем;
+// «Позже» — и в «Настройках» → «Дом» его можно указать когда угодно.
+function maybeAskHome() {
+  if (READ_ONLY || HAS_HOME || allEntries.length === 0 || prefGet(HOME_ASKED_KEY)) return;
+  const box = document.getElementById('homeAsk');
+  if (!box) return;
+  prefSet(HOME_ASKED_KEY, '1');
+  setTimeout(() => {
+    box.hidden = false;
+  }, 700);
+}
+(function setupHomeAsk() {
+  const box = document.getElementById('homeAsk');
+  if (!box) return;
+  document.getElementById('homeAskLater').addEventListener('click', () => {
+    box.hidden = true;
+  });
+  document.getElementById('homeAskYes').addEventListener('click', () => {
+    box.hidden = true;
+    openHomeSettings();
   });
 })();

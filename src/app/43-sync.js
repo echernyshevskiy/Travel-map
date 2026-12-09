@@ -108,6 +108,7 @@ function stampSyncChanges() {
   return changed;
 }
 function afterLocalSave(changed) {
+  maybeAskHome();
   const cfg = readSyncConfig();
   if (cfg && changed) {
     syncPatch({ pending: (cfg.pending || 0) + changed });

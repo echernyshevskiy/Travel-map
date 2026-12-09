@@ -716,6 +716,7 @@ function globeLabelPoint(key, geom) {
   return globeLabelAt.get(key).at;
 }
 function globeDrawArcs(ctx, d, center, s, cx, cy, k, C) {
+  if (!HAS_HOME) return; // дуги идут от дома
   const home = [HOME_LOCATION.lng, HOME_LOCATION.lat],
     P = globe.projFull;
   ctx.lineWidth = 1.3 * Math.min(k, 1.6);

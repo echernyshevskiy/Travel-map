@@ -240,7 +240,7 @@ function collectionVisitIndex() {
     }
   });
   // дом — тоже «посещённая» страна
-  if (!countries.has(HOME_COUNTRY_KEY)) countries.set(HOME_COUNTRY_KEY, null);
+  if (HAS_HOME && !countries.has(HOME_COUNTRY_KEY)) countries.set(HOME_COUNTRY_KEY, null);
   // треки нужны только для мест (чудеса света, ЮНЕСКО) — прореживаем
   const tracks = new Map();
   visited

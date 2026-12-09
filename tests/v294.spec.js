@@ -10,7 +10,7 @@ const visit = (from, to, ll) => ({ startTime: from, endTime: to, visit: { topCan
 const fileOf = obj => ({ name: 'Timeline.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj)) });
 
 test('окно импорта: длинный список поездок из истории прокручивается', async ({ page }) => {
-  const { errors } = await openApp(page, { entries: [] });
+  const { errors } = await openApp(page, { entries: [], home: true });
   await page.evaluate(() => document.getElementById('openPhotoImportBtn').click());
   await page.locator('[data-imp-tab="gtl"]').click();
   await page.setInputFiles('#gtlInput', path.join(__dirname, 'fixtures', 'timeline-android.json'));

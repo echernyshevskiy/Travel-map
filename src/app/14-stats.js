@@ -54,7 +54,7 @@ function updateFilteredStats(precomputedVisible) {
   let farthest = null,
     farthestDist = -1;
   cityVisits.forEach(c => {
-    if (c.lat == null || c.lng == null) return;
+    if (!HAS_HOME || c.lat == null || c.lng == null) return; // без дома нет точки отсчёта
     const d = haversine([HOME_LOCATION.lat, HOME_LOCATION.lng], [c.lat, c.lng]);
     if (d > farthestDist) {
       farthestDist = d;

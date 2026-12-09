@@ -155,7 +155,7 @@ test('клавиатура в «Добавить»: вкладки спрята�
   await page.locator('#fieldYear').click();
   await page.waitForTimeout(100);
   const year = await rect(page, '#fieldYear');
-  expect(year.top).toBeLessThan(sheet.top + 130); // дальше форма не прокручивается — как раньше (шапка 60 + 60 px)
+  expect(year.top).toBeLessThan(sheet.top + 160); // дальше форма не прокручивается; без строки-итога под «Подробнее» (v3.39) форма короче
   await expect(page.locator('#mnavBar')).toBeHidden();
   // курсор ушёл из поля — вкладки вернулись
   await page.evaluate(() => document.activeElement.blur()); // шапки с названием при клавиатуре нет (v3.36)
@@ -209,6 +209,11 @@ test('телефон: кнопки и поля формы, списка и по�
   const { errors } = await openApp(page);
   await page.locator('[data-mtab-btn="add"]').click();
   await page.waitForTimeout(300);
+  // строка-итог под «Подробнее» есть, только когда что-то выбрано (v3.39)
+  await page.evaluate(() => {
+    document.getElementById('fieldPurpose').value = 'sport';
+    document.getElementById('addEntrySection').dispatchEvent(new Event('change', { bubbles: true }));
+  });
   await page.locator('#citySearch').pressSequentially('Сан');
   await expect(page.locator('#citySuggest .suggest-item').first()).toBeVisible();
   const heights = sel =>

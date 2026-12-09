@@ -9965,3 +9965,67 @@ body.friend-welcome:not(.quiz-map) .legend,
 body.map-welcome-on:not(.quiz-map) .legend {
   display: none !important;
 }
+
+/* Напоминание о копии (v3.39): спокойная строка первой в «Данные» / «Ещё», без тревожного цвета */
+.backup-nudge[hidden] {
+  display: none !important;
+}
+.backup-nudge {
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+.header-menu-btn.has-nudge::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--amber-ink);
+  vertical-align: middle;
+}
+body.mnav #moreActionsSlot #backupNudgeBtn {
+  order: 5;
+  grid-column: 1 / -1;
+  border-bottom-color: var(--amber-dim);
+}
+
+/* Вопрос про дом (v3.39): спокойная карточка внизу карты, не окно */
+.home-ask {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: var(--z-map-chip); /* над лентой лет, но ниже шторки: открытая форма не перекрывается */
+  width: min(460px, calc(100% - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--amber-dim);
+  border-radius: 4px;
+  background: var(--panel-raised);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); /* style-ok: тень не цвет темы */
+}
+.home-ask[hidden] {
+  display: none;
+}
+.home-ask-text {
+  flex: 1 1 220px;
+}
+.home-ask-actions {
+  display: flex;
+  gap: 8px;
+}
+.home-ask-actions button {
+  width: auto;
+  margin: 0;
+}
+body.mnav .home-ask {
+  bottom: calc(var(--mnav-h, 64px) + 12px + env(safe-area-inset-bottom, 0px));
+}

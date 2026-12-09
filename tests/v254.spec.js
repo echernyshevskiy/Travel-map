@@ -43,7 +43,7 @@ for (const [file, label] of [
 ]) {
   test(`импорт Google Maps (${label}): поездки, страны, добавление`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop' && label !== 'Android', 'раскладку проверяем на одном формате');
-    const { errors } = await openApp(page, { entries: [] });
+    const { errors } = await openApp(page, { entries: [], home: true });
     await page.evaluate(() => document.getElementById('openPhotoImportBtn').click());
     await page.locator('[data-imp-tab="gtl"]').click();
     await page.setInputFiles('#gtlInput', path.join(__dirname, 'fixtures', file));

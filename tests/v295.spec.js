@@ -10,7 +10,7 @@ test('пустая карта: подсказка ведёт в форму, по
   const card = page.locator('#mapWelcome');
   await expect(card).toBeVisible();
   await expect(card).toContainText('Ваша карта пока пуста');
-  await expect(page.locator('#mapWelcomeHome')).toHaveText('Москва, Россия');
+  await expect(page.locator('#mapWelcomeHome')).toHaveText('не указан');
 
   // v3.11: на компьютере форма уже открыта слева — кнопка появляется на другой вкладке
   if (info.project.name === 'desktop') await page.click('#stab-list');

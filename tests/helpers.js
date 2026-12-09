@@ -141,7 +141,7 @@ function sampleRaces() {
 }
 
 async function openApp(page, opts = {}) {
-  const { build = 'edit', entries = sampleEntries(), races = sampleRaces(), tripMeta = {}, theme = null, mocks = {} } = opts;
+  const { build = 'edit', entries = sampleEntries(), races = sampleRaces(), tripMeta = {}, theme = null, mocks = {}, home = false } = opts;
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   // нарушение политики безопасности (CSP) — тоже ошибка: значит, что-то из
@@ -166,17 +166,19 @@ async function openApp(page, opts = {}) {
     return route.abort();
   });
   await page.addInitScript(
-    ({ entries, races, tripMeta, theme }) => {
+    ({ entries, races, tripMeta, theme, home }) => {
       try {
         if (!sessionStorage.getItem('__seeded')) {
           localStorage.setItem('travel-map-data', JSON.stringify({ entries, tripMeta, races }));
           localStorage.setItem('travel-map-basemap', 'plain'); // без тайлов из сети
           if (theme) localStorage.setItem('travel-map-theme', theme);
+          // дом: у новой пустой карты его нет (v3.39); тесты, которым он нужен, просят home: true
+          if (home) localStorage.setItem('travel-map-home', JSON.stringify({ name: 'Москва, Россия', lat: 55.7558, lng: 37.6173, countryKey: 'Russia' }));
           sessionStorage.setItem('__seeded', '1');
         }
       } catch (e) {}
     },
-    { entries, races, tripMeta, theme }
+    { entries, races, tripMeta, theme, home }
   );
   await page.goto(BASE + (build === 'friends' ? 'friends/' : ''));
   await page.waitForFunction(() => {
