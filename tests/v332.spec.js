@@ -315,7 +315,10 @@ test.describe('группы «Итогов» и «Ещё» (F11)', () => {
 
   test('компьютер: число замечаний проверки — и на кнопке «Данные ▾»', async ({ page }, info) => {
     test.skip(isPhone(info), 'шапка компьютера');
-    const { errors } = await openApp(page, { entries: sampleEntries().concat(manyYearsEntries()) });
+    // дубль — настоящее замечание: «страны по годам» в числе на значке с v3.40 не считаются
+    const entries = sampleEntries().concat(manyYearsEntries());
+    entries.push({ ...entries.find(e => e.id === 'ci_kz'), id: 'ci_kz2' });
+    const { errors } = await openApp(page, { entries });
     const inner = page.locator('#openDiagnosticsBtn .diag-badge');
     await expect(inner).toHaveCount(1);
     await expect(page.locator('#openDataMenu .diag-badge')).toBeVisible();

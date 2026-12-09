@@ -37,14 +37,14 @@ function applyReadOnlyUI() {
   // подробную подложку района, где он сам будет без интернета; зрителю, который
   // заглядывает в чужую карту, она ни к чему, а места в браузере берёт до 50 МБ.
   // Без этих разделов нет и «Настроек» в «Ещё» (вместе с подписью «есть что
-  // проверить»), и вкладки «Данные» на компьютере.
+  // проверить»), и вкладки «Настройки» на компьютере.
   ['backupSection', 'offlineMapSection', 'moreDataToggle'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.remove();
   });
   const dataTab = document.getElementById('stab-data');
   if (dataTab) dataTab.hidden = true;
-  // вкладки панели уже выбраны (44a-side-tabs.js) — до того, как «Данные» скрыты; если выбрана она, переходим на «Список» (v3.38)
+  // вкладки панели уже выбраны (44a-side-tabs.js) — до того, как «Настройки» скрыты; если выбрана она, переходим на «Список» (v3.38)
   if (typeof sideTabCurrent === 'function' && sideTabCurrent() && !sideTabIds().includes(sideTabCurrent())) sideTabShow('list', { remember: false });
   const h1 = document.querySelector('header h1');
   if (h1) {

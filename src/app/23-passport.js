@@ -80,6 +80,49 @@ function buildDiagSection(title, hint, items, emptyText, rowHtml, lead) {
     ${lead || ''}<div class="diag-list">${rows.join('')}</div>${unfold}${more}
   </div>`;
 }
+// «Страны по годам» (v3.40): городам за год не хватает отметки страны за тот же год.
+// Это не ошибка данных — такие отметки приложение выводит само из городов и
+// остановок маршрутов, поэтому они не строки замечаний и не входят в число на
+// значке (DIAG_BADGE_CATS), а одна свёрнутая группа сверху с кнопкой «Отметить все».
+// Список внутри остаётся открытым, пока окно перерисовывается после отметки.
+let diagCountryYearsOpen = false;
+function buildCountryYearsGroup(items) {
+  const title = 'Страны по годам';
+  if (!items.length) {
+    diagCleanTitles.push({ title, emptyText: 'Для каждого года, где есть города, отмечена и страна.' });
+    return '';
+  }
+  const n = items.length;
+  const num = n.toLocaleString('ru-RU');
+  const shown = items.slice(0, DIAG_ROW_LIMIT);
+  const rows = shown
+    .map(
+      (m, i) => `<div class="diag-row u-cur-default">
+      ${countryFlag(m.countryKey) ? countryFlag(m.countryKey) + ' ' : ''}${escapeHtml(COUNTRY_RU[m.countryKey] || m.countryKey)} · ${+m.year}
+      <div class="diag-row-meta">${escapeHtml(m.places.join(', '))}${m.places.length >= 6 ? ' …' : ''}</div>
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-addcountry-idx="${i}">Отметить страну за ${+m.year}</button></div>`}
+    </div>`
+    )
+    .join('');
+  const more = n > shown.length ? `<p class="diag-more">Показаны первые ${shown.length} из ${num}.</p>` : '';
+  return `<div class="diag-section diag-years" id="diagCountryYears">
+    <p class="diag-section-title">${title}: ${num} ${pluralRu(n, ['отметку', 'отметки', 'отметок'])} можно добавить по вашим городам</p>
+    <div class="diag-section-hint">Города за эти годы есть, а страна за этот год не отмечена — из-за этого занижаются топ стран, «новые страны в год» и фильтр по году.</div>
+    ${READ_ONLY ? '' : `<div class="diag-bulk"><button type="button" class="cancel-edit u-mt0" id="addAllCountriesBtn">Отметить все (${num})</button></div>`}
+    <details${diagCountryYearsOpen ? ' open' : ''}>
+      <summary>Показать по одной</summary>
+      <div class="diag-list">${rows}</div>${more}
+    </details>
+  </div>`;
+}
+// кнопка раздела «У точек маршрута не определена страна»
+function wpCountriesLead(routes) {
+  const totalPts = routes.reduce((s, e) => s + e.waypointNames.length, 0);
+  return `<div class="diag-bulk">
+    <button type="button" class="cancel-edit u-mt0" id="fixWpCountriesBtn">Определить страны для ${routes.length} ${routes.length === 1 ? 'маршрута' : 'маршрутов'}</button>
+    <div class="hint">Точек всего ${totalPts}. Поиск идёт по одной точке в секунду — займёт около ${Math.ceil((totalPts * 1.1) / 60)} мин. Окно можно не закрывать.</div>
+  </div>`;
+}
 function diagCleanSummary(anyFindings) {
   const n = diagCleanTitles.length;
   if (!n) return '';
@@ -598,7 +641,6 @@ const DIAG_BADGE_CATS = [
   'duplicateGroups',
   'noCountry',
   'countryNoKey',
-  'missingCountryYears',
   'routesNoWpCountry',
   'flightTrips',
   'sameSpot',
@@ -734,7 +776,8 @@ function renderDiagnostics() {
   markDiagnosticsSeen(diag);
 
   diagCleanTitles = [];
-  let html = '';
+  // не ошибки, а то, что приложение может вывести само, — одной группой над замечаниями
+  let html = buildCountryYearsGroup(missingCountryYears);
   html += buildDiagSection(
     'Несовпадение сохранённой и фактической страны',
     'Координаты записи на самом деле попадают в границы другой страны, чем сохранено — обычно значит, что при поиске подтянулся не тот город (например, одноимённый в другой стране).',
@@ -744,15 +787,13 @@ function renderDiagnostics() {
       <span class="u-cur-pointer" data-diag-id="${m.entry.id}">${escapeHtml(m.label)}</span>
       <div class="diag-row-meta">записано: ${escapeHtml(m.saved)} · по факту: ${escapeHtml(m.actual)}</div>
       ${READ_ONLY ? '' : `<div class="diag-merge"><button data-fixcountry-idx="${i}">Исправить на «${escapeHtml(m.actual)}»</button></div>`}
-    </div>`
-  );
-  if (countryMismatches.length > 1 && !READ_ONLY) {
+    </div>`,
     // все находки этой секции обычно относятся к одной причине (сместившаяся
     // граница, неверно выбранный город), поэтому чинить их по одной утомительно
-    html += `<div style="padding:0 20px 14px;margin-top:-8px;">
-      <button class="cancel-edit u-mt0" id="fixAllCountriesBtn">Исправить все ${countryMismatches.length} на фактическую страну</button>
-    </div>`;
-  }
+    countryMismatches.length > 1 && !READ_ONLY
+      ? `<div class="diag-bulk"><button type="button" class="cancel-edit u-mt0" id="fixAllCountriesBtn">Исправить все ${countryMismatches.length} на фактическую страну</button></div>`
+      : ''
+  );
   html += buildDiagSection(
     'Город не на своём месте',
     'Одноимённый город из справочника той же страны — далеко от точки записи. Обычно геокодер вернул центр области или штата вместо самого города: на карте точка не на месте, а коллекции (например, столицы) и моря такой город не засчитывают.',
@@ -894,21 +935,6 @@ function renderDiagnostics() {
     </div>`
   );
   html += buildDiagSection(
-    'Есть города, но страна за этот год не отмечена',
-    'Визиты стран считаются по годам, поэтому такой пропуск занижает топ стран, «новых стран в год» и выдачу при фильтре по году.',
-    missingCountryYears,
-    'Для каждого года, где есть города, отмечена и страна.',
-    (m, i) => `<div class="diag-row u-cur-default">
-      ${countryFlag(m.countryKey) ? countryFlag(m.countryKey) + ' ' : ''}${escapeHtml(COUNTRY_RU[m.countryKey] || m.countryKey)} · ${m.year}
-      <div class="diag-row-meta">${escapeHtml(m.places.join(', '))}${m.places.length >= 6 ? ' …' : ''}</div>
-      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-addcountry-idx="${i}">Отметить страну за ${m.year}</button></div>`}
-    </div>`,
-    // все разом (v3.30): раньше 143 кнопки нажимались по одной
-    missingCountryYears.length > 1 && !READ_ONLY
-      ? `<div class="diag-bulk"><button type="button" class="cancel-edit u-mt0" id="addAllCountriesBtn">Отметить все (${missingCountryYears.length.toLocaleString('ru-RU')})</button></div>`
-      : ''
-  );
-  html += buildDiagSection(
     'У точек маршрута не определена страна',
     'Такие точки не дают флага, не попадают в паспорт, в список поездок страны и не находятся поиском по стране. Обновление заново находит города по их названиям.',
     routesNoWpCountry,
@@ -916,15 +942,9 @@ function renderDiagnostics() {
     (e, i) => `<div class="diag-row u-cur-default">
       ${escapeHtml(e.name)}
       <div class="diag-row-meta">${e.year || ''} · точек: ${e.waypointNames.length} — ${escapeHtml(e.waypointNames.slice(0, 4).join(', '))}${e.waypointNames.length > 4 ? ' …' : ''}</div>
-    </div>`
+    </div>`,
+    routesNoWpCountry.length && !READ_ONLY ? wpCountriesLead(routesNoWpCountry) : ''
   );
-  if (routesNoWpCountry.length && !READ_ONLY) {
-    const totalPts = routesNoWpCountry.reduce((s, e) => s + e.waypointNames.length, 0);
-    html += `<div style="padding:0 20px 14px;margin-top:-8px;">
-      <button class="cancel-edit u-mt0" id="fixWpCountriesBtn">Определить страны для ${routesNoWpCountry.length} ${routesNoWpCountry.length === 1 ? 'маршрута' : 'маршрутов'}</button>
-      <div class="hint">Точек всего ${totalPts}. Поиск идёт по одной точке в секунду — займёт около ${Math.ceil((totalPts * 1.1) / 60)} мин. Окно можно не закрывать.</div>
-    </div>`;
-  }
   const dismissedCount = readDismissedPairs().size;
   if (dismissedCount && !READ_ONLY) {
     html += `<div class="u-pad-modal-sm">
@@ -937,6 +957,7 @@ function renderDiagnostics() {
       : f.off === 0
         ? 'в датах поездки'
         : `${Math.abs(f.off)} дн. ${f.off < 0 ? 'до начала' : 'после конца'} поездки`;
+  const sureFlights = flightTrips.filter(f => f.sure).length;
   html += buildDiagSection(
     'Перелёт без поездки',
     'Перелёт не привязан к поездке, а по датам рядом есть поездка. Привязанный перелёт виден на странице поездки и встаёт в неё по дате.',
@@ -947,14 +968,11 @@ function renderDiagnostics() {
       i
     ) => `<div class="diag-row u-cur-default"><span class="u-cur-pointer" data-diag-id="${f.entry.id}">${escapeHtml(f.entry.name)}${f.entry.airports ? ` <small class="u-dim">${escapeHtml(f.entry.airports.join(' → '))}</small>` : ''}</span>
       <div class="diag-row-meta">${escapeHtml(f.entry.dateFrom ? formatDateRange(f.entry.dateFrom) : `${monthLabel(f.entry.month) || ''} ${f.entry.year}`.trim())} · «${escapeHtml(f.trip)}» · ${escapeHtml(flightOff(f))}</div>
-      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-flighttrip="${i}">Привязать к «${escapeHtml(f.trip)}»</button><button data-flightnotrip="${i}" title="Перелёт не из этой поездки — больше не показывать">Не из поездки</button></div>`}</div>`
+      ${READ_ONLY ? '' : `<div class="diag-merge"><button data-flighttrip="${i}">Привязать к «${escapeHtml(f.trip)}»</button><button data-flightnotrip="${i}" title="Перелёт не из этой поездки — больше не показывать">Не из поездки</button></div>`}</div>`,
+    sureFlights > 1 && !READ_ONLY
+      ? `<div class="diag-bulk"><button type="button" class="cancel-edit u-mt0" id="flightTripAllBtn">Привязать все ${sureFlights} — в датах поездки ± 2 дня</button></div>`
+      : ''
   );
-  const sureFlights = flightTrips.filter(f => f.sure).length;
-  if (sureFlights > 1 && !READ_ONLY) {
-    html += `<div style="padding:0 20px 14px;margin-top:-8px;">
-      <button class="cancel-edit u-mt0" id="flightTripAllBtn">Привязать все ${sureFlights} — в датах поездки ± 2 дня</button>
-    </div>`;
-  }
   html += buildDiagSection(
     'Похоже на одну поездку',
     'Записи одного месяца, расположенные рядом друг с другом и пока не собранные в поездку. Название можно изменить перед объединением.',
@@ -973,7 +991,8 @@ function renderDiagnostics() {
       }
     </div>`
   );
-  const anyFindings = /class="diag-section"/.test(html);
+  // и группа «Страны по годам»: рядом с ней «Замечаний нет — данные в порядке» звучало бы спором
+  const anyFindings = /class="diag-section[" ]/.test(html);
   html += buildErrorLogSection();
   html += diagCleanSummary(anyFindings);
 
@@ -1241,6 +1260,8 @@ function renderDiagnostics() {
     allEntries.push(entry);
     return entry;
   };
+  const yearsList = container.querySelector('#diagCountryYears details');
+  if (yearsList) yearsList.addEventListener('toggle', () => (diagCountryYearsOpen = yearsList.open));
   container.querySelectorAll('[data-addcountry-idx]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const m = missingCountryYears[parseInt(btn.dataset.addcountryIdx, 10)];

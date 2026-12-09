@@ -4,7 +4,9 @@ function where0(v) {
 
 function buildBioSpreadHtml(allStamps) {
   const visited = allEntries.filter(e => e.status !== 'wishlist' && e.year);
-  const cities = distinctCityKeys(getAllCityVisits(visited)).size; // уникальные города, а не число визитов
+  const visits = getAllCityVisits(visited);
+  const cities = distinctCityKeys(visits).size; // уникальные города, а не число визитов
+  const stopsNote = routeStopsNote(cities - distinctCityKeys(visits.filter(v => !v.fromRoute)).size);
   const years = visited.map(e => e.year);
   const firstYear = years.length ? minOf(years) : null;
   const lastYear = years.length ? maxOf(years) : null;
@@ -18,7 +20,7 @@ function buildBioSpreadHtml(allStamps) {
   const homeNote = passportHomeNoStamp(allStamps) ? `${allStamps.length} ${pluralRu(allStamps.length, ['печать', 'печати', 'печатей'])} + дом` : '';
   const fields = [
     ['Стран посещено', String(nCountries), homeNote],
-    ['Городов посещено', String(cities)],
+    ['Городов посещено', String(cities), stopsNote],
     ['Доля стран мира', `${pct}%`],
     ['Первая запись', firstYear ? String(firstYear) : '—'],
     ['Последняя поездка', lastYear ? String(lastYear) : '—'],

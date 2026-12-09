@@ -136,7 +136,7 @@ test.describe('A4: меню «Ещё» и проверка данных', () => 
     const body = page.locator('#diagnosticsBody');
     const sections = body.locator('.diag-section:not(.diag-clean) .diag-section-title');
     await expect(sections).toHaveCount(1);
-    await expect(sections).toContainText('страна за этот год не отмечена');
+    await expect(sections).toContainText('Страны по годам'); // v3.40: группа, а не раздел замечаний
     await expect(body).toContainText('Батуми');
     await expect(body).not.toContainText('Замечаний нет');
     await expect(body.locator('#diagCleanSummary')).toBeVisible();

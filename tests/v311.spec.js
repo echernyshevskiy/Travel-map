@@ -2,11 +2,13 @@
 // год (выбранное видно в заголовке свёрнутой группы), пустая карта на компьютере
 // без нулей и пустых кнопок в шапке.
 const { test, expect } = require('@playwright/test');
-const { openApp, expectNoErrors } = require('./helpers');
+const { openApp, sampleEntries, expectNoErrors } = require('./helpers');
+// настоящее замечание (дубль): «страны по годам» в числе на значке с v3.40 не считаются
+const withDuplicate = list => list.concat({ ...list.find(e => e.id === 'ci_kz'), id: 'ci_kz2' });
 
 test('«Ещё»: три группы по смыслу, настройки свёрнуты', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'вкладка «Ещё» есть только на телефоне');
-  const { errors } = await openApp(page);
+  const { errors } = await openApp(page, { entries: withDuplicate(sampleEntries()) });
   await page.click('[data-mtab-btn="more"]');
   await expect(page.locator('#moreActionsSlot .more-group-title:visible')).toHaveText(['Итоги', 'Фото и игры', 'Данные', 'Оформление']); // v3.31: + тема
   await page.waitForFunction(() => document.getAnimations().length === 0);

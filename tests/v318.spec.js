@@ -262,6 +262,8 @@ test('строка списка открывается с клавиатуры (
 });
 
 test('видимый фокус у полей ввода и ползунка ленты лет', async ({ page }, info) => {
+  // телефон: ползунок и режим — в раскрытой ленте (v3.40)
+  await page.addInitScript(() => localStorage.setItem('travel-map-timeline-open', '1'));
   const { errors } = await openPhone(page, info);
   const ring = sel =>
     page.evaluate(sel => {
@@ -397,6 +399,8 @@ for (const theme of ['light', 'dark']) {
 }
 
 test('порядок Tab: кнопки карты и лента лет — раньше точек на карте', async ({ page }, info) => {
+  // телефон: ползунок и режим — в раскрытой ленте (v3.40)
+  await page.addInitScript(() => localStorage.setItem('travel-map-timeline-open', '1'));
   const { errors } = await openPhone(page, info);
   const order = await page.evaluate(() => {
     const all = [...document.querySelectorAll('a[href], button, input, select, [tabindex]:not([tabindex="-1"])')].filter(

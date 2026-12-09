@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createMapViewTally, mapViewParts } from '../../src/lib/map-view.js';
+import { createMapViewTally, mapViewParts, routeStopsNote } from '../../src/lib/map-view.js';
 import { visitedCountryKeys, placeCountryKeys } from '../../src/lib/countries.js';
 import { getAllCityVisits, distinctCityKeys } from '../../src/lib/visits.js';
 import { quizGapNote } from '../../src/lib/count-notes.js';
@@ -169,5 +169,22 @@ describe('quizGapNote — почему в «Где я был» меньше ст
   });
   it('в версии для друзей — страны автора', () => {
     expect(quizGapNote({ total: 3, inQuiz: 2, missing: [{ name: 'Косово', reason: 'excluded' }], whose: 'автора' })).toMatch(/^Из 3 стран автора здесь 2:/);
+  });
+});
+
+describe('города только из остановок маршрутов (v3.40)', () => {
+  it('город со своей отметкой и остановкой — не «только остановка»', () => {
+    const t = tallyOf([city('Казань', 'Russia'), route(['Казань', 'Самара', 'Пенза'], ['Russia', 'Russia', 'Russia'])]);
+    expect(t.cities()).toBe(3);
+    expect(t.stopsOnly()).toBe(2);
+    t.clear();
+    expect(t.stopsOnly()).toBe(0);
+  });
+  it('подпись склоняется; без таких городов её нет', () => {
+    expect(routeStopsNote(0)).toBe('');
+    expect(routeStopsNote(1)).toBe('из них 1 — только остановка маршрута');
+    expect(routeStopsNote(21)).toBe('из них 21 — только остановка маршрута');
+    expect(routeStopsNote(11)).toBe('из них 11 — только остановки маршрутов');
+    expect(routeStopsNote(94)).toBe('из них 94 — только остановки маршрутов');
   });
 });

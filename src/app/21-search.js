@@ -177,7 +177,7 @@ function renderWorldSuggest(q, online) {
   });
   if (!showWorld) {
     worldResults.push({ kind: 'world' });
-    html += `<div class="suggest-item ws-item ws-world" data-ws="${worldResults.length - 1}" aria-expanded="false">Найти новое место…<span class="ws-sub">страны и города мира</span></div>`;
+    html += `<div class="suggest-item ws-item ws-world" data-ws="${worldResults.length - 1}">Найти новое место…<span class="ws-sub">страны и города мира</span></div>`;
     // остальные свои — в списке под полем; эта строка последней, она нужна реже
     if (!inList && mine > own.top.length) {
       worldResults.push({ kind: 'list' });

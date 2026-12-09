@@ -67,6 +67,8 @@ for (const build of ['edit', 'friends'])
   });
 
 test('лента не на «Все годы» — кнопка «Все годы» на ленте; на свёрнутой — год на кнопке', async ({ page }, info) => {
+  // телефон: ползунок и режим — в раскрытой ленте (v3.40)
+  await page.addInitScript(() => localStorage.setItem('travel-map-timeline-open', '1'));
   const { errors } = await open(page, info);
   const all = page.locator('#timelineAllBtn');
   if (isPhone(info)) await page.evaluate(() => setTimelineFolded(false));

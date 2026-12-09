@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.39
+  Версия: v3.40
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -231,7 +231,7 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" role="tab" id="stab-trips" data-stab="trips">Поездки</button>
         <button type="button" role="tab" id="stab-stats" data-stab="stats">Статистика</button>
         <button type="button" role="tab" id="stab-filters" data-stab="filters">Фильтры</button>
-        <button type="button" role="tab" id="stab-data" data-stab="data">Данные</button>
+        <button type="button" role="tab" id="stab-data" data-stab="data">Настройки</button>
       </div>
     </div>
     <div class="section" id="moreSection" data-mtab="more">
@@ -679,6 +679,7 @@ window.addEventListener('unhandledrejection', function(e){
           <div class="stat-lead"><span>Посещено стран</span><b id="statCountriesF">0</b></div>
           <p class="stat-note"><b id="statWorldPct">0%</b> стран мира — доля стран и территорий справочника, а не площади Земли</p>
           <div class="stat-row"><span>Посещено городов</span><b id="statCitiesF">0</b></div>
+          <p class="stat-note" id="statCitiesNote" hidden></p>
           <div class="stat-row"><span>Регионов России</span><b id="statRuRegionsF">0</b></div>
           <div class="stat-row"><span>Морей</span><b id="statSeasF">0</b></div>
           <div class="stat-row"><span>Океанов на берегу</span><b id="statOceansF">0</b></div>
@@ -756,7 +757,7 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="search-wrap" id="globalSearchWrap">
         <input type="text" id="globalSearch" aria-label="Поиск по записям, странам и городам" placeholder="Записи, страна или город мира…" autocomplete="off" style="padding-right:32px;">
         <button id="clearSearchBtn" title="Очистить поиск" aria-label="Очистить поиск" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:var(--fs-4);display:none;">✕</button>
-        <div class="suggest-box world-suggest" id="worldSuggest" style="display:none;" role="listbox"></div>
+        <div class="suggest-box world-suggest" id="worldSuggest" style="display:none;"></div>
       </div>
     </div>
 
@@ -879,11 +880,13 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
         <!-- лента не на «Все годы» — вернуть всё одним нажатием (v3.26) -->
         <button type="button" id="timelineAllBtn" class="tl-all" title="Показать все годы на карте и в списке" hidden>Все годы</button>
+        <!-- телефон (v3.40): лента одной строкой, ползунок и режим — по кнопке «Годы» -->
+        <button type="button" id="timelineRowBtn" class="tl-row-btn" aria-expanded="false" aria-controls="timelineControls">Годы <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 10L8 5.5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" id="timelineFoldBtn" class="tl-fold" title="Свернуть ленту лет в кнопку «Годы»" aria-label="Свернуть ленту лет">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
-      <div class="tl-controls">
+      <div class="tl-controls" id="timelineControls">
         <!-- шкала под ползунком (v3.35): засечка на каждый год, по краям — первый и последний год -->
         <div class="tl-slider-box" id="timelineSliderBox">
           <input type="range" id="timelineSlider" aria-label="Год" min="0" max="0" value="0" step="1">
@@ -1150,7 +1153,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.39</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.40</span></p>
     </div>
   </div>
 </div>
@@ -1355,6 +1358,9 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="story-feed" id="storyFeed"></div>
   </div>
 </div>
+
+<!-- что нашлось в подсказках — для экранного диктора (06a-combobox.js) -->
+<div class="sr-only" id="suggestStatus" role="status" aria-live="polite"></div>
 
 <!-- Запечённые данные: в основной версии пусто, в версию для друзей их
      подставляет scripts/build-friends.mjs -->
