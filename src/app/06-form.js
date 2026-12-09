@@ -889,7 +889,7 @@ function guardPopupClicks(root) {
 }
 // Попап пересоздаётся при каждом клике, поэтому состояние блоков храним снаружи
 // и в localStorage: иначе пришлось бы раскрывать нужное заново каждый раз.
-const CPOP_SECTIONS_KEY = 'travel-map-cpop-sections';
+const CPOP_SECTIONS_KEY = uiKey('travel-map-cpop-sections');
 let cpopOpen = (() => {
   try {
     return JSON.parse(localStorage.getItem(CPOP_SECTIONS_KEY) || 'null') || { info: false, trips: true, add: true };

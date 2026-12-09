@@ -712,7 +712,7 @@ function stopTimelinePlay(opts = {}) {
 // ---------- на телефоне лента сворачивается в кнопку «Годы» у кнопок карты ----------
 // Сводка и легенда стоят над лентой — их отступ берётся из её настоящей высоты
 // (на телефоне лента в две строки, на компьютере — в одну, свёрнутая — нисколько).
-const TL_FOLD_KEY = 'travel-map-timeline-folded';
+const TL_FOLD_KEY = uiKey('travel-map-timeline-folded');
 function timelinePlaceOverlays() {
   const bar = document.getElementById('timelineBar');
   const wrap = document.getElementById('mapWrap');
