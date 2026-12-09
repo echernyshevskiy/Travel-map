@@ -44,6 +44,8 @@ function applyReadOnlyUI() {
   });
   const dataTab = document.getElementById('stab-data');
   if (dataTab) dataTab.hidden = true;
+  // вкладки панели уже выбраны (44a-side-tabs.js) — до того, как «Данные» скрыты; если выбрана она, переходим на «Список» (v3.38)
+  if (typeof sideTabCurrent === 'function' && sideTabCurrent() && !sideTabIds().includes(sideTabCurrent())) sideTabShow('list', { remember: false });
   const h1 = document.querySelector('header h1');
   if (h1) {
     // имя автора (v3.33): «Карта путешествий · Имя»; на телефоне имя — строкой под
@@ -77,7 +79,7 @@ function applyReadOnlyUI() {
 // Боковая панель выросла до двух десятков блоков, а на мобильном видно меньше
 // половины экрана. Каждый заголовок теперь сворачивает свой блок, состояние
 // запоминается между сессиями.
-const COLLAPSE_KEY = 'travel-map-collapsed';
+const COLLAPSE_KEY = uiKey('travel-map-collapsed');
 (function makeSectionsCollapsible() {
   const sidebar = document.getElementById('sidebar');
   if (!sidebar) return;
@@ -367,7 +369,7 @@ function mapIsCramped() {
 (function setupMapGlanceToggle() {
   const card = document.getElementById('mapGlance');
   if (!card) return;
-  const KEY = 'travel-map-glance-collapsed';
+  const KEY = uiKey('travel-map-glance-collapsed');
   let saved = null;
   saved = prefGet(KEY);
   const isNarrow = mapIsCramped();
@@ -402,7 +404,7 @@ function mapIsCramped() {
   const btn = document.getElementById('legendToggle');
   const body = document.getElementById('legendBody');
   if (!legend || !btn || !body) return;
-  const KEY = 'travel-map-legend-collapsed';
+  const KEY = uiKey('travel-map-legend-collapsed');
   let saved = null;
   saved = prefGet(KEY);
   const isNarrow = mapIsCramped();

@@ -6,9 +6,11 @@
 // «Статистику», «Ещё» без кнопок шапки — это «Данные» (синхронизация и копия).
 // Все функции берут состояние из разметки, а не из переменных этого файла:
 // mnavShow() из 44-mobile-nav.js может вызвать их раньше, чем файл выполнится.
-const SIDE_TAB_KEY = 'travel-map-sidetab';
+const SIDE_TAB_KEY = uiKey('travel-map-sidetab');
 function sideTabIds() {
-  return [...document.querySelectorAll('#sideTabs [data-stab]')].filter(b => !b.hidden).map(b => b.dataset.stab);
+  return [...document.querySelectorAll('#sideTabs [data-stab]')]
+    .filter(b => !b.closest('[hidden]') && getComputedStyle(b).display !== 'none')
+    .map(b => b.dataset.stab);
 }
 // какие элементы панели относятся к вкладке
 function sideTabOf(el) {

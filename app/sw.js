@@ -10,7 +10,7 @@
 // Имя хранилища своё у каждой версии: иначе при активации одна копия скрипта
 // стирала бы кеш другой, стоит их версиям разойтись. Подставляется при сборке.
 const APP_VARIANT = 'edit';
-const SHELL_CACHE_NAME = `travel-map-shell-${APP_VARIANT}-v5`;
+const SHELL_CACHE_NAME = `travel-map-shell-${APP_VARIANT}-v6`;
 const TILE_CACHE_NAME = `travel-map-tiles-${APP_VARIANT}-v1`;
 // подробные границы стран и регионов (папка borders/) — у каждой версии свой кэш
 const BORDER_CACHE_NAME = `travel-map-borders-${APP_VARIANT}-v1`;
@@ -117,6 +117,13 @@ async function vectorResponse(request) {
 // с проверкой по ETag), сравниваем с сохранённой: тот же ETag или то же тело —
 // ничего не делаем и никого не тревожим. Иначе кладём новую копию и сообщаем
 // открытым страницам. Одновременно идёт одно обновление.
+// Адрес главной страницы области: сама область или её index.html (запрос и
+// «?…» не в счёт, «#…» до воркера не доходит)
+function isHomeNavigation(url) {
+  const u = new URL(url);
+  const scope = new URL(self.registration.scope);
+  return u.origin === scope.origin && (u.pathname === scope.pathname || u.pathname === scope.pathname + 'index.html');
+}
 let shellRefresh = null;
 async function digest(response) {
   const buf = await response.arrayBuffer();
@@ -274,22 +281,35 @@ self.addEventListener('fetch', event => {
   // получает сообщение и предлагает «Обновить» (src/app/42-pwa-theme.js).
   // Копии нет (первый заход) — ждём сеть. Оборвалась загрузка — старая копия
   // остаётся: кэш перезаписывается только целым ответом.
+  // Копия страницы — одна, под адресом области (главная). Подставлять её можно
+  // только на саму главную: раньше любой адрес внутри области без своей копии
+  // (например, friends/ у того, кто уже открывал основную версию) получал
+  // главную, и по ссылке для друзей открывалась редактируемая карта (v3.38).
+  // Остальные адреса — всегда сеть, в кэш не кладём: у версии для друзей свой
+  // воркер, он берёт эти адреса себе, как только установится.
   if (event.request.mode === 'navigate') {
     event.respondWith(
       (async () => {
+        const home = self.registration.scope;
+        if (!isHomeNavigation(event.request.url)) {
+          try {
+            return await fetch(event.request);
+          } catch (e) {
+            return Response.error();
+          }
+        }
         const cache = await caches.open(SHELL_CACHE_NAME);
-        const own = await cache.match(event.request);
-        const cached = own || (await cache.match(self.registration.scope));
+        const cached = await cache.match(home);
         if (cached) {
-          // копию обновляем под тем же адресом, под которым взяли
-          event.waitUntil(refreshShell(own ? event.request.url : self.registration.scope).catch(() => {}));
+          event.waitUntil(refreshShell(home).catch(() => {}));
           return cached;
         }
         try {
           const response = await fetch(event.request);
-          if (response && response.ok) {
+          // кладём только целый ответ на саму главную (с «?…» — тоже под адресом области)
+          if (response && response.ok && !response.redirected) {
             const copy = response.clone();
-            event.waitUntil(cache.put(event.request, copy).catch(() => {}));
+            event.waitUntil(cache.put(home, copy).catch(() => {}));
           }
           return response;
         } catch (e) {

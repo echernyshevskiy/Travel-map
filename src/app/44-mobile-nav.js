@@ -304,7 +304,7 @@ const MORE_ICONS = {
 // нужны редко, поэтому свёрнуты в один раздел. Раскрытие запоминается. Когда с
 // синхронизацией что-то не так, у свёрнутого заголовка горит точка. Проверка
 // данных и журнал с v3.11 стоят в группе «Данные» на виду — у проверки свой счётчик.
-const MORE_DATA_KEY = 'travel-map-more-data-open';
+const MORE_DATA_KEY = uiKey('travel-map-more-data-open');
 function setMoreDataOpen(open) {
   document.body.classList.toggle('more-data-open', open);
   const t = document.getElementById('moreDataToggle');
