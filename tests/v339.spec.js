@@ -102,6 +102,7 @@ test.describe('аварийная плашка', () => {
   test('ошибка скрипта, пока заставка на месте, — плашка; после запуска — только журнал', async ({ page }) => {
     const { errors } = await openApp(page);
     const err = () => window.dispatchEvent(new ErrorEvent('error', { message: 'boom', error: new Error('boom') }));
+    await expect(page.locator('#bootOverlay')).toHaveCount(0); // заставка убирается через 0,4 с после запуска
     await page.evaluate(err);
     await expect(page.locator('[role="alert"]')).toHaveCount(0); // приложение уже поднялось
     await page.evaluate(() => {
