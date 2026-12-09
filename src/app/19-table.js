@@ -186,7 +186,7 @@ function renderTable() {
     searchQuery ||
     activeLayerTypes.size < 3
       ? `Показано ${visible.length} из ${allEntries.length} — с учётом фильтров в панели слева`
-      : `Всего записей: ${allEntries.length}`;
+      : `Всего ${allEntries.length} ${recordsWord(allEntries.length)}`;
   document.getElementById('modalCount').textContent = countText;
 
   const tbody = document.getElementById('entriesTableBody');

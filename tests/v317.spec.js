@@ -62,6 +62,8 @@ test('без касания — «Все годы»: всё видно, подп
 });
 
 test('подпись при перемотке в обоих режимах — с числом стран и склонением', async ({ page }) => {
+  // телефон: ползунок и режим — в раскрытой ленте (v3.40)
+  await page.addInitScript(() => localStorage.setItem('travel-map-timeline-open', '1'));
   const { errors } = await openApp(page, { entries: ENTRIES });
   await setSlider(page, 0);
   // Франция + дом (без фильтров дом считается всегда, как в шапке)
@@ -170,6 +172,8 @@ test('во время ▶ шар и прочие подписчики перер
 });
 
 test('кнопки ленты не меньше 40 px (компьютер) и 44 px (телефон), у ползунка виден фокус', async ({ page }, info) => {
+  // телефон: ползунок и режим — в раскрытой ленте (v3.40)
+  await page.addInitScript(() => localStorage.setItem('travel-map-timeline-open', '1'));
   const { errors } = await openApp(page, { entries: ENTRIES });
   const min = isPhone(info) ? 44 : 40;
   const sizes = await page.evaluate(() =>
@@ -180,7 +184,7 @@ test('кнопки ленты не меньше 40 px (компьютер) и 44
         return { id: el.id || el.textContent.trim(), w: r.width, h: r.height };
       })
   );
-  // ▶, два режима, ползунок (+ «свернуть» на телефоне)
+  // ▶, два режима, ползунок (+ «Годы» на телефоне)
   expect(sizes.length).toBeGreaterThanOrEqual(isPhone(info) ? 5 : 4);
   const small = sizes.filter(b => b.h < min - 0.5 || (b.id !== 'timelineSlider' && b.w < min - 0.5));
   expect(small, JSON.stringify(small)).toEqual([]);
@@ -202,13 +206,18 @@ test('кнопки ленты не меньше 40 px (компьютер) и 44
 test('телефон: лента сворачивается в «Годы» у кнопок карты и разворачивается обратно', async ({ page }, info) => {
   test.skip(!isPhone(info), 'сворачивается только на телефоне и маленькой карте');
   const { errors } = await openApp(page, { entries: ENTRIES });
+  // с v3.40 на телефоне лента — строка; в кнопку она сворачивается на низкой карте
+  // или остаётся свёрнутой у того, кто свернул её раньше
   await expect(page.locator('#timelineBar')).toBeVisible();
   await expect(page.locator('#timelineOpenBtn')).toBeHidden();
+  await expect(page.locator('#timelineFoldBtn')).toBeHidden();
   const before = await page.evaluate(() => document.getElementById('mapGlance').getBoundingClientRect().bottom);
-  await page.click('#timelineFoldBtn');
+  await page.evaluate(() => {
+    localStorage.setItem('travel-map-timeline-folded', '1');
+    setTimelineFolded(true);
+  });
   await expect(page.locator('#timelineBar')).toBeHidden();
   await expect(page.locator('#timelineOpenBtn')).toBeVisible();
-  await expect(page.locator('#timelineOpenBtn')).toBeFocused();
   const open = await page.locator('#timelineOpenBtn').boundingBox();
   expect(open.height).toBeGreaterThanOrEqual(44);
   expect(open.width).toBeGreaterThanOrEqual(44);

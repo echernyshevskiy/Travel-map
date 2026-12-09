@@ -5404,6 +5404,23 @@ body.friend-welcome .tl-count {
   border-color: var(--amber-dim);
   color: var(--amber-ink);
 }
+/* «Страны по годам» (v3.40): не замечания, а одна группа над ними со свёрнутым списком */
+.diag-years .diag-bulk {
+  margin-bottom: 2px;
+}
+.diag-years summary {
+  min-height: 44px;
+  padding: 0 10px;
+  cursor: pointer;
+  color: var(--amber-ink);
+  font-style: italic;
+  font-size: var(--fs-3);
+  line-height: 44px;
+}
+.diag-years summary:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
 /* длинный раздел свёрнут после пяти строк (v3.30) — тихая ссылка «Показать ещё N» */
 .diag-show-more {
   display: inline-flex;
@@ -7003,6 +7020,50 @@ body.tl-foldable.tl-folded .tl-open-btn {
   body.tl-foldable .tl-all + .tl-fold {
     margin-left: 0;
   }
+}
+/* Телефон (v3.40): лента одной строкой — ▶, год и «Годы»; со сводкой и легендой
+   она занимает не больше пятой части карты. Ползунок и режим — по «Годы». */
+.tl-row-btn {
+  display: none;
+}
+body.mnav .tl-row-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-3);
+  cursor: pointer;
+}
+body.mnav .tl-row-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.tl-row-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+/* на телефоне ленту сворачивает та же «Годы» — отдельной галочки нет */
+body.mnav.tl-foldable .tl-fold {
+  display: none;
+}
+/* поля по 2 px: строка 50 px, а под ней остаётся место подписи карты */
+body.mnav:not(.tl-expanded) .timeline-bar {
+  padding: 2px 6px;
+}
+body.mnav:not(.tl-expanded) .tl-controls,
+body.mnav:not(.tl-expanded) .tl-title {
+  display: none;
+}
+body.mnav:not(.tl-expanded) .tl-state {
+  white-space: nowrap;
+  font-size: var(--fs-4);
 }
 /* самые узкие телефоны (320–360 px): подпись переносится, а не обрезается */
 @media (max-width: 360px) {

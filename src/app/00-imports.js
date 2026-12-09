@@ -108,7 +108,7 @@ import { createErrorLog, formatErrorLog } from '../lib/errlog.js';
 import { levenshteinWithin, numbersIn } from '../lib/text-distance.js';
 import { stampKeys, newStamps, stampWording } from '../lib/stamp.js';
 import { visitedCountryKeys, placeCountryKeys, countryAskFor, countryAccusative, countryKeyByName } from '../lib/countries.js';
-import { createMapViewTally, mapViewParts } from '../lib/map-view.js';
+import { createMapViewTally, mapViewParts, routeStopsNote } from '../lib/map-view.js';
 import { quizGapNote } from '../lib/count-notes.js';
 import { ribbonYears, yearStepAt, yearSteps, ribbonCaption, yearChartTicks, YEAR_TICKS_ALL } from '../lib/year-ribbon.js';
 import { cityKeyer, firstYears, statsByYear, yearBars } from '../lib/year-places.js';

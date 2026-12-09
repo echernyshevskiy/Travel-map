@@ -76,12 +76,13 @@ const mapViewTally = createMapViewTally(HOME_COUNTRY_KEY);
 function mapViewHome() {
   return (timelineCurrentYear() === undefined || timelineMode === 'cumulative') && !anyFilterActive() ? 'any' : 'inHome';
 }
-// { all, countries, cities }: all — видно всё (лента на «Все годы», фильтров нет)
+// { all, countries, cities, stopsOnly }: all — видно всё (лента на «Все годы», фильтров нет)
 function mapViewNow() {
   return {
     all: timelineCurrentYear() === undefined && !anyFilterActive(),
     countries: mapViewTally.countries(mapViewHome()),
-    cities: mapViewTally.cities()
+    cities: mapViewTally.cities(),
+    stopsOnly: mapViewTally.stopsOnly()
   };
 }
 // Сводка перерисовывается не чаще раза за кадр, сколько бы подшагов и фильтров ни пришлось на него
@@ -197,7 +198,7 @@ document.getElementById('timelineFilterBtn').addEventListener('click', e => {
   buildYearChips();
   applyFilters();
   // ярлык спрятался — фокус на ползунок, он снова доступен
-  if (hadFocus) document.getElementById('timelineSlider').focus();
+  if (hadFocus) focusTimelineControl();
 });
 
 function updateTimelineModeButtons() {
@@ -341,9 +342,10 @@ function updateFilterCount() {
   const y = timelineCurrentYear();
   // обе единицы в одной строке (v3.35): «21 отметка» — записи, «29 городов» — места на карте
   // (город может стоять в нескольких записях и в остановках маршрутов); рядом они читались
-  // как противоречие
+  // как противоречие. С v3.40 сказано и откуда городов больше: «из них 8 — только остановки»
   const v = mapViewNow();
-  const units = m ? ` (${v.countries} ${countWord(v.countries, 'country')}, ${v.cities} ${countWord(v.cities, 'city')})` : '';
+  const stops = routeStopsNote(v.stopsOnly);
+  const units = m ? ` (${v.countries} ${countWord(v.countries, 'country')}, ${v.cities} ${countWord(v.cities, 'city')}${stops ? ', ' + stops : ''})` : '';
   let html;
   if (y !== undefined) {
     const head = ribbonCaption({ year: y, mode: timelineMode });
@@ -503,7 +505,7 @@ document.getElementById('timelineAllBtn').addEventListener('click', e => {
   const hadFocus = document.activeElement === e.currentTarget;
   timelineShowAll();
   // кнопка спряталась — фокус на ползунок, а не в никуда
-  if (hadFocus) document.getElementById('timelineSlider').focus();
+  if (hadFocus) focusTimelineControl();
 });
 
 document.getElementById('timelinePlayBtn').addEventListener('click', () => {
@@ -744,10 +746,38 @@ function timelineFoldable() {
 // карты настоящий. Маленькая карта (телефон с панелью сверху, 412 × 520) — по
 // умолчанию свёрнута; дальше — как оставил человек.
 function timelineInitFold() {
-  const wrap = document.getElementById('mapWrap');
   const saved = prefGet(TL_FOLD_KEY);
   document.body.classList.toggle('tl-foldable', timelineFoldable());
-  setTimelineFolded(saved === null ? !!(wrap && wrap.clientHeight && wrap.clientHeight < 480) : saved === '1');
+  applyTimelineExpanded();
+  setTimelineFolded(saved === null ? timelineMapLow() : saved === '1');
+}
+// карта низкая — открыта клавиатура или панель съела половину экрана
+function timelineMapLow() {
+  const wrap = document.getElementById('mapWrap');
+  return !!(wrap && wrap.clientHeight && wrap.clientHeight < 480);
+}
+
+// ползунок, а если он спрятан (лента одной строкой) — ▶
+function focusTimelineControl() {
+  const slider = document.getElementById('timelineSlider');
+  (slider.getClientRects().length ? slider : document.getElementById('timelinePlayBtn')).focus();
+}
+
+// ---------- телефон: лента одной строкой (v3.40) ----------
+// Сводка, легенда и лента в две-три строки закрывали четверть карты. По умолчанию
+// от ленты — строка «▶ · год · Годы»; ползунок и режим раскрывает «Годы», и
+// раскрытая лента запоминается. На низкой карте (клавиатура) — снова строка, но
+// выбор не забывается. Что прятать — решают стили (body.mnav без .tl-expanded).
+const TL_EXPANDED_KEY = uiKey('travel-map-timeline-open');
+function setTimelineExpanded(open) {
+  document.body.classList.toggle('tl-expanded', open);
+  const btn = document.getElementById('timelineRowBtn');
+  btn.setAttribute('aria-expanded', String(open));
+  btn.title = open ? 'Свернуть ленту лет в строку' : 'Выбрать год: ползунок и режим';
+  timelinePlaceOverlays();
+}
+function applyTimelineExpanded() {
+  setTimelineExpanded(prefGet(TL_EXPANDED_KEY) === '1' && !timelineMapLow());
 }
 (function setupTimelineFold() {
   document.getElementById('timelineFoldBtn').addEventListener('click', () => {
@@ -759,6 +789,11 @@ function timelineInitFold() {
     setTimelineFolded(false);
     prefSet(TL_FOLD_KEY, '0');
     document.getElementById('timelinePlayBtn').focus();
+  });
+  document.getElementById('timelineRowBtn').addEventListener('click', () => {
+    const open = !document.body.classList.contains('tl-expanded');
+    setTimelineExpanded(open);
+    prefSet(TL_EXPANDED_KEY, open ? '1' : '0');
   });
   const bar = document.getElementById('timelineBar');
   if (window.ResizeObserver) new ResizeObserver(() => timelinePlaceOverlays()).observe(bar);
@@ -776,10 +811,10 @@ function timelineInitFold() {
       // высоте карты: низкая — «Годы», клавиатура убрана — снова лента (v3.20).
       const wrap = document.getElementById('mapWrap');
       if (prefGet(TL_FOLD_KEY) === null && timelineFoldable() && wrap && wrap.clientHeight) {
-        const fold = wrap.clientHeight < 480;
+        const fold = timelineMapLow();
         if (fold !== document.body.classList.contains('tl-folded')) setTimelineFolded(fold);
       }
-      timelinePlaceOverlays();
+      applyTimelineExpanded();
     }, 100)
   );
 })();

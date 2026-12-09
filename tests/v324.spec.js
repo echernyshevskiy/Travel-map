@@ -53,6 +53,8 @@ const countriesIn = text => {
 };
 
 test('сводка следует за лентой лет: «2 страны из 3», на «Все годы» — общие числа', async ({ page }) => {
+  // телефон: ползунок и режим — в раскрытой ленте (v3.40)
+  await page.addInitScript(() => localStorage.setItem('travel-map-timeline-open', '1'));
   const { errors } = await openApp(page, { entries: ENTRIES });
   // видно всё — как раньше, без «из» и с долей стран мира
   expect(await glance(page)).toMatch(/^3страны·5городов·1%странмира/);
@@ -210,12 +212,15 @@ test('паспорт: «+ дом — без печати»; дом своей з
   await expect(page.locator('#passportCount')).toHaveText(/^Собрано печатей: 2 \+ дом — без печати · стран: 3 из \d+/);
   await page.locator('#ppNext').click();
   await expect(page.locator('.pp-bio-photo b')).toHaveText('3');
-  await expect(page.locator('.pp-bio-home')).toHaveText('2 печати + дом');
+  await expect(page.locator('.pp-bio-home').first()).toHaveText('2 печати + дом'); // вторая — про остановки (v3.40)
   // пояснение читается: непрозрачные чернила, не мельче 12 px
-  const look = await page.locator('.pp-bio-home').evaluate(el => {
-    const cs = getComputedStyle(el);
-    return { size: parseFloat(cs.fontSize), color: cs.color };
-  });
+  const look = await page
+    .locator('.pp-bio-home')
+    .first()
+    .evaluate(el => {
+      const cs = getComputedStyle(el);
+      return { size: parseFloat(cs.fontSize), color: cs.color };
+    });
   expect(look.size).toBeGreaterThanOrEqual(12);
   expect(look.color).not.toMatch(/rgba\(.*, 0\.\d+\)/);
   await page.keyboard.press('Escape');

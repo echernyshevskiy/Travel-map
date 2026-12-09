@@ -253,10 +253,14 @@ function missingCountries() {
 }
 const missSection = page => page.locator('.diag-section:not(.diag-clean)', { hasText: 'страна за этот год не отмечена' });
 
+// восемь городов, записанных не в той стране, — раздел из восьми строк
+const wrongCountry = () => COUNTRIES.map((k, i) => city('w' + i, 'Город ' + (i + 1), 2018, 4, 'France', 52.5 + i * 0.05, 13.4));
+
 test('длинный раздел свёрнут после пяти строк — «Показать ещё N»', async ({ page }, info) => {
-  const { errors } = await open(page, info, { entries: missingCountries(), races: [] });
+  const { errors } = await open(page, info, { entries: wrongCountry(), races: [] });
   await openDiag(page);
-  const sec = missSection(page);
+  const section = () => page.locator('.diag-section:not(.diag-clean)', { hasText: 'Несовпадение сохранённой и фактической страны' });
+  const sec = section();
   await expect(sec.locator('.diag-count-badge')).toHaveText('8');
   await expect(sec.locator('.diag-row:visible')).toHaveCount(5);
   const more = sec.locator('.diag-show-more');
@@ -266,10 +270,10 @@ test('длинный раздел свёрнут после пяти строк 
   await expect(sec.locator('.diag-row:visible')).toHaveCount(8);
   await expect(more).toHaveCount(0);
   // фокус — на первую открывшуюся строку
-  expect(await page.evaluate(() => document.activeElement.dataset.addcountryIdx)).toBe('5');
+  expect(await page.evaluate(() => [...document.activeElement.closest('.diag-list').children].indexOf(document.activeElement.closest('.diag-row')))).toBe(5);
   // после исправления раздел остаётся развёрнутым
-  await sec.locator('[data-addcountry-idx="0"]').click();
-  await expect(missSection(page).locator('.diag-row:visible')).toHaveCount(7);
+  await sec.locator('[data-fixcountry-idx="0"]').click();
+  await expect(section().locator('.diag-row:visible')).toHaveCount(7);
   await expectNoErrors(errors);
 });
 
@@ -303,7 +307,7 @@ test('«Отметить все (N)»: одна запись в хранилищ
   await expect(page.locator('#toast')).toContainText('Отмечено стран за годы: 8');
   // одна отмена откатывает всю пачку, и находки возвращаются в открытое окно
   await page.click('#undoDeleteBtn');
-  await expect(missSection(page).locator('.diag-count-badge')).toHaveText('8');
+  await expect(missSection(page).locator('#addAllCountriesBtn')).toHaveText('Отметить все (8)');
   expect(await page.evaluate(() => allEntries.filter(e => e.type === 'country').length)).toBe(0);
   await expect(page.locator('#toast')).toContainText('Отменено: отметку стран (8)');
   await expectNoErrors(errors);

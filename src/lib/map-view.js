@@ -8,7 +8,9 @@
 //
 // Правила те же, что у общих счётчиков:
 //   страны — записи «Страна» (кроме планов) и дом (src/lib/countries.js);
-//   города — уникальные города вместе с остановками маршрутов (src/lib/visits.js).
+//   города — уникальные города вместе с остановками маршрутов (src/lib/visits.js);
+//   сколько из них есть только остановками (без своей отметки города) — stopsOnly(),
+//   чтобы «21 отметка» и «29 городов» рядом не читались как противоречие (v3.40).
 // unit/map-view.test.js сверяет с ними на случайных наборах.
 
 import { entryLandKeys } from './countries.js';
@@ -16,28 +18,47 @@ import { isFlight, countWord } from './format.js';
 
 const cityName = n => (n || '').trim().toLowerCase();
 
+// счётчик уникальных городов по одному (то же правило, что distinctCityKeys)
+function createCityCounter() {
+  let count = 0;
+  // название города → страны, где оно встречалось (Париж во Франции и в Техасе — два города)
+  const cities = new Map();
+  return {
+    add(name, countryKey) {
+      const n = cityName(name);
+      if (!n) return;
+      let ks = cities.get(n);
+      if (!ks) {
+        ks = new Set();
+        cities.set(n, ks);
+        count++;
+      }
+      if (!countryKey || ks.has(countryKey)) return;
+      const before = Math.max(1, ks.size);
+      ks.add(countryKey);
+      count += Math.max(1, ks.size) - before;
+    },
+    clear() {
+      count = 0;
+      cities.clear();
+    },
+    size: () => count
+  };
+}
+
+// «из них 8 — только остановки маршрутов»; нет таких — пустая строка
+export function routeStopsNote(n) {
+  if (!(n > 0)) return '';
+  const one = n % 10 === 1 && n % 100 !== 11;
+  return `из них ${n} — только ${one ? 'остановка маршрута' : 'остановки маршрутов'}`;
+}
+
 export function createMapViewTally(homeKey) {
   let visitedN = 0;
   let inHomeN = 0;
-  let cityN = 0;
   const countries = new Set();
-  // название города → страны, где оно встречалось (Париж во Франции и в Техасе — два города)
-  const cities = new Map();
-
-  const addCity = (name, countryKey) => {
-    const n = cityName(name);
-    if (!n) return;
-    let ks = cities.get(n);
-    if (!ks) {
-      ks = new Set();
-      cities.set(n, ks);
-      cityN++;
-    }
-    if (!countryKey || ks.has(countryKey)) return;
-    const before = Math.max(1, ks.size);
-    ks.add(countryKey);
-    cityN += Math.max(1, ks.size) - before;
-  };
+  const all = createCityCounter(); // отметки городов и остановки маршрутов
+  const own = createCityCounter(); // только отметки городов
 
   return {
     // запись стала видна (планы не считаются)
@@ -46,16 +67,18 @@ export function createMapViewTally(homeKey) {
       visitedN++;
       if (e.type === 'country' && e.countryKey) countries.add(e.countryKey);
       if (homeKey && entryLandKeys(e).includes(homeKey)) inHomeN++;
-      if (e.type === 'city') addCity(e.name, e.countryKey);
-      else if (e.type === 'route' && Array.isArray(e.waypointNames) && !isFlight(e))
-        e.waypointNames.forEach((name, i) => addCity(name, (e.waypointCountryKeys && e.waypointCountryKeys[i]) || null));
+      if (e.type === 'city') {
+        all.add(e.name, e.countryKey);
+        own.add(e.name, e.countryKey);
+      } else if (e.type === 'route' && Array.isArray(e.waypointNames) && !isFlight(e))
+        e.waypointNames.forEach((name, i) => all.add(name, (e.waypointCountryKeys && e.waypointCountryKeys[i]) || null));
     },
     clear() {
       visitedN = 0;
       inHomeN = 0;
-      cityN = 0;
       countries.clear();
-      cities.clear();
+      all.clear();
+      own.clear();
     },
     // home: 'any' — дом, если видна хоть одна посещённая запись; 'inHome' — только
     // если видно место в домашней стране (как в countries.js)
@@ -64,7 +87,10 @@ export function createMapViewTally(homeKey) {
       return countries.size + (withHome && !countries.has(homeKey) ? 1 : 0);
     },
     cities() {
-      return cityN;
+      return all.size();
+    },
+    stopsOnly() {
+      return all.size() - own.size();
     },
     visited() {
       return visitedN;

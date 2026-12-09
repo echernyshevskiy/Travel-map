@@ -74,6 +74,9 @@ function updateFilteredStats(precomputedVisible) {
   document.getElementById('statCountriesF').textContent = countryKeys.size;
   document.getElementById('statWorldPct').textContent = `${Math.round((countryKeys.size / COUNTRY_LIST.length) * 100)}%`;
   document.getElementById('statCitiesF').textContent = cityKeys.size;
+  const citiesNote = document.getElementById('statCitiesNote');
+  citiesNote.textContent = routeStopsNote(cityKeys.size - distinctCityKeys(cityVisits.filter(c => !c.fromRoute)).size);
+  citiesNote.hidden = !citiesNote.textContent;
   document.getElementById('statRunningF').textContent = running;
   document.getElementById('statHikingF').textContent = hiking;
   document.getElementById('statCyclingF').textContent = cycling;
