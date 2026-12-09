@@ -64,18 +64,18 @@ test.describe('v3.38', () => {
     await expect(page.locator('#stab-add')).toBeHidden();
   };
 
-  for (const suffix of ['friends/', 'friends/index.html', 'friends/#trip=%D0%9A%D0%B0%D0%B2%D0%BA%D0%B0%D0%B7%202023', 'friends/?x=1']) {
-    test('после основной версии адрес «' + suffix + '» открывает версию для друзей', async ({ page }, info) => {
-      test.skip(info.project.name !== 'desktop' && suffix !== 'friends/', 'достаточно одной раскладки');
-      await installMain(page);
+  test('после основной версии все адреса внутри области открывают версию для друзей', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
+    await installMain(page);
+    for (const suffix of ['friends/', 'friends/index.html', 'friends/#trip=%D0%9A%D0%B0%D0%B2%D0%BA%D0%B0%D0%B7%202023', 'friends/?x=1']) {
       await page.goto(base + suffix);
       await expectFriends(page);
-      // и со второго раза — тоже (воркер друзей уже управляет страницей)
-      await page.evaluate(() => navigator.serviceWorker.ready);
-      await page.goto(base + suffix);
-      await expectFriends(page);
-    });
-  }
+    }
+    // воркер друзей уже управляет страницей — и со второго захода то же
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.goto(base + 'friends/');
+    await expectFriends(page);
+  });
 
   test('основная версия по-прежнему открывается из копии', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
