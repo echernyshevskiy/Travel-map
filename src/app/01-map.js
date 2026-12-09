@@ -58,7 +58,7 @@ function phoneStartView() {
   }
   if (lng === null) {
     try {
-      lng = HOME_LOCATION.lng;
+      lng = isFinite(HOME_LOCATION.lng) ? HOME_LOCATION.lng : 40;
     } catch (e) {
       lng = 40; // самый первый кадр, дом ещё не прочитан
     }
@@ -377,6 +377,8 @@ const COUNTRY_LIST = Object.keys(COUNTRY_RU)
 // Москва. Задаётся в разделе «Дом» (src/app/36-home.js); после смены
 // приложение перезапускается, чтобы всё пересчиталось с новой точкой отсчёта.
 const HOME_SETTING_KEY = 'travel-map-home';
+const HOME_ASKED_KEY = 'travel-map-home-asked'; // вопрос про дом уже задавали (или дом убрали сами)
+const HOME_NONE = { name: '', lat: null, lng: null, countryKey: null };
 const HOME_DEFAULT = { name: 'Москва, Россия', lat: 55.7558, lng: 37.6173, countryKey: 'Russia' };
 function readHomeSetting() {
   try {
@@ -395,10 +397,18 @@ function readHomeSetting() {
   } catch (e) {
     /* испорченная настройка — дом по умолчанию */
   }
-  return HOME_DEFAULT;
+  // v3.39: у нового человека дома нет — его спрашивают после первой записи (36-home.js).
+  // Версия для друзей и карты, где записи уже есть (дом тогда считался Москвой), остаются как были.
+  const baked = document.getElementById('baked-data');
+  const friendsView = !!baked && baked.textContent.slice(0, 40).indexOf('"readOnly":true') >= 0;
+  if (friendsView) return HOME_DEFAULT;
+  if (prefGet(HOME_ASKED_KEY)) return HOME_NONE;
+  const raw = prefGet('travel-map-data') || ''; // ключ данных; сами данные здесь не читаем — только есть ли записи
+  return /^\{"entries":\[\{/.test(raw) ? HOME_DEFAULT : HOME_NONE;
 }
 const HOME_SETTING = readHomeSetting();
-const HOME_COUNTRY_KEY = HOME_SETTING.countryKey;
+const HAS_HOME = !!HOME_SETTING.countryKey;
+const HOME_COUNTRY_KEY = HAS_HOME ? HOME_SETTING.countryKey : null;
 // Регионы России — справочник именно по России: от дома не зависят
 const RU_COUNTRY_KEY = 'Russia';
 // дом и регионы России — синие чернила (--map-home); это значение светлой темы,
@@ -433,7 +443,7 @@ const PURPOSES = [
   { key: 'business', ru: 'Бизнес' }
 ];
 const COMPANIES = [
-  { key: 'alone', ru: 'Один' },
+  { key: 'alone', ru: 'Один / одна' },
   { key: 'couple', ru: 'С парой' },
   { key: 'group', ru: 'Сообщество' },
   { key: 'friends', ru: 'Друзья' },
@@ -588,7 +598,7 @@ const fmtDayMonth = d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 
 
 // «на 2 ч позже, чем дома» (+ как меняется в течение года) — продолжение строки «Сейчас там»
 function countryTimeDiffHtml(key, tz) {
-  if (!tz || key === HOME_COUNTRY_KEY) return '';
+  if (!tz || !HAS_HOME || key === HOME_COUNTRY_KEY) return '';
   try {
     const t = timeDiffInfo(tz, HOME_TZ);
     const word = m => (m > 0 ? `на ${formatDiff(m).slice(1)} позже, чем дома` : m < 0 ? `на ${formatDiff(m).slice(1)} раньше, чем дома` : 'как дома');

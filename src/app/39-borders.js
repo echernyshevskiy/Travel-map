@@ -104,7 +104,7 @@ function borderTargets() {
   Object.values(layers).forEach(g => {
     if (g && g.__countryKey) add(g, () => 'c:' + g.__countryKey);
   });
-  add(homeRegionLayer, () => 'c:' + HOME_COUNTRY_KEY);
+  if (HAS_HOME) add(homeRegionLayer, () => 'c:' + HOME_COUNTRY_KEY);
   add(ruRegionsLayer, regionKey);
   add(quizRegionOutline, regionKey);
   return out;

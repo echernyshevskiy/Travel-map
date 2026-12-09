@@ -250,6 +250,22 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     toast(VIEW_ONLY_MSG);
     return;
   }
+  // v3.39: название набрано целиком, а подсказку не нажали — точное единственное совпадение принимаем
+  if (currentType === 'city' && !pendingLatLng) {
+    const typed = normSearch(document.getElementById('citySearch').value);
+    if (typed.length >= 2) {
+      const pool = mergeSettlementMatches(cityMatches, localCitySearch(typed, 8).map(cityAsMatch));
+      const exact = pool.filter(m => normSearch(m.name) === typed);
+      if (exact.length === 1) pickCity(exact[0]);
+      else if (exact.length > 1) {
+        showFieldError(document.getElementById('citySearch'), `Выберите, какой из ${exact.length} городов`);
+        return;
+      } else if (document.querySelector('#citySuggest .suggest-empty') && /Ищу/.test(document.getElementById('citySuggest').textContent)) {
+        showFieldError(document.getElementById('citySearch'), 'Ищу… подождите секунду и нажмите «Сохранить» ещё раз');
+        return;
+      }
+    }
+  }
   const name = document.getElementById('fieldName').value.trim();
   const year = parseInt(document.getElementById('fieldYear').value) || new Date().getFullYear();
   const month = parseInt(document.getElementById('fieldMonth').value) || undefined;
@@ -265,8 +281,8 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
   const hideFromFriends = document.getElementById('fieldHidden').checked;
   const entriesBefore = allEntries.length;
   const stampsBefore = stampSnapshot(); // новая страна — новая печать (29a-new-stamp.js)
-  const purpose = document.getElementById('fieldPurpose').value;
-  const company = document.getElementById('fieldCompany').value;
+  const purpose = document.getElementById('fieldPurpose').value || undefined; // «Не указано» — значения нет (v3.39)
+  const company = document.getElementById('fieldCompany').value || undefined;
   const community = formCommunityValue();
   // своё сообщество после сохранения остаётся выбранным — уже вариантом списка
   if (community && document.getElementById('fieldCommunity').value === COMMUNITY_NEW) fillCommunitySelect(community);
@@ -665,8 +681,8 @@ function exitEditMode() {
   document.getElementById('fieldYear').value = new Date().getFullYear();
   document.getElementById('fieldMonth').value = ''; // сбрасывался не всегда — из-за этого месяц расходился с сезоном
   setFormDates('', '');
-  document.getElementById('fieldPurpose').value = 'tourism';
-  document.getElementById('fieldCompany').value = 'alone';
+  document.getElementById('fieldPurpose').value = '';
+  document.getElementById('fieldCompany').value = '';
   document.getElementById('fieldCommunity').value = '';
   updateCommunityVisibility();
   document.getElementById('fieldSeason').value = ''; // «Не указан»: без месяца сезон не угадываем (v3.22)

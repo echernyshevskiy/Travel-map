@@ -1227,7 +1227,7 @@ function renderDiagnostics() {
       month: src.month,
       photos: [],
       notes: '',
-      purpose: src.purpose || 'tourism',
+      purpose: src.purpose,
       company: src.company,
       community: src.community,
       season: src.season,

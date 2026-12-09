@@ -46,8 +46,8 @@ async function expectCleanForm(page) {
   await expect(page.locator('#cancelEditBtn')).toBeHidden();
   expect(await page.evaluate(() => editingId)).toBeNull();
   await expect(page.locator('#fieldName')).toHaveValue('');
-  await expect(page.locator('#fieldPurpose')).toHaveValue('tourism');
-  await expect(page.locator('#fieldCompany')).toHaveValue('alone');
+  await expect(page.locator('#fieldPurpose')).toHaveValue('');
+  await expect(page.locator('#fieldCompany')).toHaveValue('');
   // сезон по умолчанию — «Не указан» (v3.22), а не «Лето»
   await expect(page.locator('#fieldSeason')).toHaveValue('');
   await expect(page.locator('#fieldCityCountry')).toHaveValue('');
@@ -93,13 +93,13 @@ test('новая запись после правки не получает чу
     await openAdd(page, info);
   }
   await expectCleanForm(page);
-  await expect(page.locator('#formMoreSummary')).toBeVisible();
-  await expect(page.locator('#formMoreSummaryText')).toHaveText('Туризм · Один');
+  // цель и компания по умолчанию «Не указано» (v3.39) — строки-итога нет
+  await expect(page.locator('#formMoreSummary')).toBeHidden();
   await addCountry(page, 'Финл', 'Финляндия');
   await expect.poll(() => page.evaluate(() => allEntries.some(e => e.countryKey === 'Finland'))).toBe(true);
   const fin = await page.evaluate(() => allEntries.find(e => e.countryKey === 'Finland'));
-  expect(fin.purpose).toBe('tourism');
-  expect(fin.company).toBe('alone');
+  expect(fin.purpose).toBeUndefined();
+  expect(fin.company).toBeUndefined();
   expect(fin.season).toBeUndefined();
   expect(fin.year).toBe(new Date().getFullYear());
   await expectNoErrors(errors);

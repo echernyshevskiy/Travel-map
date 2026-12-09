@@ -203,7 +203,7 @@ test('компания в карточке места — фраза, а не о
   const entries = [{ ...base, id: 'f', type: 'city', name: 'Рим', countryKey: 'Italy', year: 2023, month: 5, lat: 41.9, lng: 12.5, company: 'friends' }];
   const { errors } = await openApp(page, { entries });
   expect(await page.evaluate(() => companyPhrase('friends'))).toBe('с друзьями');
-  expect(await page.evaluate(() => companyPhrase('alone'))).toBe('один');
+  expect(await page.evaluate(() => companyPhrase('alone'))).toBe('в одиночку');
   expect(await page.evaluate(() => entryRowHtml(allEntries[0]))).toContain('с друзьями');
   await expectNoErrors(errors);
 });

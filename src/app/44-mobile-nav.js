@@ -287,6 +287,7 @@ const MORE_ICONS = {
   openTableBtn: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
   openDiagnosticsBtn: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5l1.8 1.8 3.2-3.6"/>',
   openChangelogBtn: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4.5l3 2"/>',
+  backupNudgeBtn: '<path d="M12 3.5v10M8 9.5l4 4 4-4M4 14.5v4.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-4.5"/>',
   openTipsBtn: '<path d="M9.5 17.5h5M10.5 20.5h3M12 3.5a5.7 5.7 0 0 0-3.4 10.3c.6.5.9 1.2.9 2.2h5c0-1 .3-1.7.9-2.2A5.7 5.7 0 0 0 12 3.5z"/>'
 };
 (function setupMoreIcons() {

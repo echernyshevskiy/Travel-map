@@ -8,7 +8,7 @@ function companyLabel(key) {
 }
 // В карточке места и в строке списка компания читается как часть фразы (v3.35): одинокое
 // «Друзья» ничего не говорило — «с друзьями», «один». В таблице и выгрузке подписи прежние.
-const COMPANY_PHRASE = { alone: 'один', couple: 'с парой', friends: 'с друзьями', parents: 'с родителями' };
+const COMPANY_PHRASE = { alone: 'в одиночку', couple: 'с парой', friends: 'с друзьями', parents: 'с родителями' };
 function companyPhrase(key) {
   return COMPANY_PHRASE[key] || companyLabel(key);
 }

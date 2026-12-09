@@ -295,7 +295,7 @@ test.describe('группы «Итогов» и «Ещё» (F11)', () => {
       const menuId = await btn.getAttribute('aria-controls');
       const ids = await page.locator('#' + menuId + ' > button').evaluateAll(els => els.map(e => e.id));
       // «Статистика» на компьютере — вкладка панели; в меню её нет (скрыта)
-      expect(ids.filter(id => id !== 'openStatsBtn')).toEqual(GROUPS[name]);
+      expect(ids.filter(id => id !== 'openStatsBtn' && id !== 'backupNudgeBtn')).toEqual(GROUPS[name]);
       await expect(page.locator('#openStatsBtn')).toBeHidden();
       // открыто только одно меню
       await expect(page.locator('.header-menu:visible')).toHaveCount(1);

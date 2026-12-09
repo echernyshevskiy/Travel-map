@@ -177,12 +177,12 @@ test.describe('B6: дом в настройках', () => {
     await page.reload();
     await waitReady(page);
     expect(await page.evaluate(() => HOME_COUNTRY_KEY)).toBe('Georgia');
-    // вернуть по умолчанию
+    // убрать дом (v3.39): остаётся «не указан», Москва не возвращается
     await openHomeEditor(page, info);
     await page.click('#homeResetBtn');
     await page.waitForLoadState('load');
     await waitReady(page);
-    expect(await page.evaluate(() => HOME_LOCATION.name)).toBe('Москва, Россия');
+    expect(await page.evaluate(() => HAS_HOME)).toBe(false);
     await expectNoErrors(errors);
   });
 

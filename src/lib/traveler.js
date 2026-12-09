@@ -10,7 +10,7 @@ const share = (a, b) => (a + b ? a / (a + b) : 0.5);
 // opts: { homeKey, continentOf(key) → 'Европа'…, regionsVisited — число регионов России,
 //   thirdPerson — текст о хозяине карты, а не обращение к нему (версия для друзей) }
 export function travelerProfile(entries, opts = {}) {
-  const homeKey = opts.homeKey || 'Russia';
+  const homeKey = opts.homeKey === undefined ? 'Russia' : opts.homeKey; // null — дома нет (v3.39)
   const continentOf = opts.continentOf || (() => null);
   const all = (entries || []).filter(e => e && e.status !== 'wishlist');
   if (all.length < 3) return null;

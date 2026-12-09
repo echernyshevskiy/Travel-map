@@ -261,7 +261,7 @@ document.getElementById('fltTripsBtn').addEventListener('click', async () => {
     fltStatus('Справочник аэропортов не загрузился — проверьте сеть');
     return;
   }
-  const list = tripHops(allEntries, HOME_LOCATION, 600).map(h => ({
+  const list = tripHops(allEntries, HAS_HOME ? HOME_LOCATION : null, 600).map(h => ({
     a: nearestAirport(airportsList, h.from[0], h.from[1], 150),
     b: nearestAirport(airportsList, h.to[0], h.to[1], 150),
     dateFrom: h.dateFrom,

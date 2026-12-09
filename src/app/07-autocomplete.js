@@ -222,11 +222,11 @@ function findAnyCountryKeyByRuName(ruName, isoCode) {
 // городу и по точкам маршрута. При добавлении поля в форму их легко было
 // развести, поэтому вынесен в общее место.
 function readFormContext() {
-  const company = document.getElementById('fieldCompany').value;
+  const company = document.getElementById('fieldCompany').value || undefined;
   return {
     year: parseInt(document.getElementById('fieldYear').value) || new Date().getFullYear(),
     month: parseInt(document.getElementById('fieldMonth').value) || undefined,
-    purpose: document.getElementById('fieldPurpose').value,
+    purpose: document.getElementById('fieldPurpose').value || undefined,
     company,
     community: formCommunityValue(),
     season: document.getElementById('fieldSeason').value || undefined,

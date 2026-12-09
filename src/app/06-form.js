@@ -177,12 +177,15 @@ function updateFormMoreSummary() {
   if (row.hidden) return;
   const community = communityLabel(formCommunityValue());
   const parts = [
-    selectedOptionText('fieldPurpose'),
-    community || selectedOptionText('fieldCompany'),
+    // «Не указано» в строке не называем (v3.39)
+    document.getElementById('fieldPurpose').value ? selectedOptionText('fieldPurpose') : '',
+    community || (document.getElementById('fieldCompany').value ? selectedOptionText('fieldCompany') : ''),
     // сезон «Не указан» (v3.22) в строке не называем
     document.getElementById('fieldSeason').value ? selectedOptionText('fieldSeason') : ''
   ];
-  document.getElementById('formMoreSummaryText').textContent = parts.filter(Boolean).join(' · ');
+  const text = parts.filter(Boolean).join(' · ');
+  document.getElementById('formMoreSummaryText').textContent = text;
+  row.hidden = !text; // всё «Не указано» — строки нет, вместо неё кнопка «Подробнее» (v3.39)
 }
 document.getElementById('formMoreSummaryEdit').addEventListener('click', () => {
   setFormMoreOpen(true);
@@ -220,7 +223,7 @@ document.getElementById('formMoreToggle').addEventListener('click', () => {
 // подсказка у выбора страны — про выбранный дом, а не всегда про Россию
 {
   const hint = document.getElementById('homeCountryHint');
-  if (hint)
+  if (hint && HAS_HOME)
     hint.textContent = `${COUNTRY_RU[HOME_COUNTRY_KEY] || HOME_COUNTRY_KEY} — ваш дом: как посещённая страна не отмечается, на карте она синяя. В ней отмечайте города и маршруты.`;
 }
 // При правке тип записи не меняется (геометрия у страны, города и маршрута разная): остальные

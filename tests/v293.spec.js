@@ -222,7 +222,7 @@ test('Esc в окне «Добавить или заменить?» — отме
 
 test('импорт истории: снятая галочка не возвращается при перерисовке', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
-  const { errors } = await openApp(page, { entries: [] });
+  const { errors } = await openApp(page, { entries: [], home: true });
   await page.evaluate(() => document.getElementById('openPhotoImportBtn').click());
   await page.locator('[data-imp-tab="gtl"]').click();
   await page.setInputFiles('#gtlInput', path.join(__dirname, 'fixtures', 'timeline-android.json'));

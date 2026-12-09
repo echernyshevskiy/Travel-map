@@ -483,8 +483,8 @@ function startEdit(entry) {
   document.getElementById('fieldNotes').value = entry.notes || '';
   document.getElementById('fieldHidden').checked = !!entry.hidden;
   document.getElementById('fieldTrip').value = entry.trip || '';
-  document.getElementById('fieldPurpose').value = entry.purpose || 'tourism';
-  document.getElementById('fieldCompany').value = entry.company || 'alone';
+  document.getElementById('fieldPurpose').value = entry.purpose || '';
+  document.getElementById('fieldCompany').value = entry.company || '';
   updateCommunityVisibility();
   if (entry.company === 'group') fillCommunitySelect(entry.community || '');
   // запись без сезона так и остаётся без него (v3.22): раньше форма молча ставила «Лето»

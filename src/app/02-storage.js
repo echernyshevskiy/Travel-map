@@ -310,6 +310,7 @@ function showDataRescue(earlier) {
 const BACKUP_STATE_KEY = 'travel-map-backup-state';
 const BACKUP_REMIND_CHANGES = 25; // столько изменений — уже жаль потерять
 const BACKUP_REMIND_DAYS = 30;
+const BACKUP_REMIND_ENTRIES = 20; // копия ни разу не скачивалась, а записей уже столько — пора (v3.39)
 
 function readBackupState() {
   try {
@@ -349,11 +350,14 @@ function requestPersistentStorage() {
     /* браузер не поддерживает постоянное хранилище — ничего не просим */
   }
 }
+// сколько записей добавили разом (импорт): считается столько правок, а не одна (v3.39)
+let pendingBulkChanges = 0;
 function noteDataChanged() {
   if (READ_ONLY) return;
   requestPersistentStorage();
   const s = readBackupState();
-  s.changes = (s.changes || 0) + 1;
+  s.changes = (s.changes || 0) + 1 + pendingBulkChanges;
+  pendingBulkChanges = 0;
   writeBackupState(s);
 }
 function markBackupDone() {
@@ -361,29 +365,46 @@ function markBackupDone() {
   renderBackupReminder();
 }
 
+// Нужно ли напомнить о копии и что сказать (v3.39). null — не нужно.
+// Чистая функция: всё берёт из аргументов, поэтому легко проверять.
+function backupNudgeInfo(state, entryCount, now, syncRecent) {
+  if (syncRecent) return null; // копии хранятся в истории репозитория
+  const changes = +state.changes || 0; // число из хранилища браузера
+  const lastMs = state.lastAt ? new Date(state.lastAt).getTime() : NaN;
+  const hasLast = Number.isFinite(lastMs);
+  const days = hasLast ? Math.max(0, Math.floor((now - lastMs) / 86400000)) : null;
+  const never = !hasLast && (entryCount >= BACKUP_REMIND_ENTRIES || changes >= BACKUP_REMIND_CHANGES);
+  const longAgo = hasLast && days >= BACKUP_REMIND_DAYS && changes > 0;
+  const many = changes >= BACKUP_REMIND_CHANGES;
+  if (!never && !longAgo && !many) return null;
+  const ago = days === 0 ? 'сегодня' : days === 1 ? 'вчера' : `${days} ${daysWord(days)} назад`;
+  const line = never ? `Копия не скачивалась · ${entryCount} ${countWord(entryCount, 'entry')}` : `Копия — ${ago}`;
+  return { never, days, changes, line };
+}
+
 function renderBackupReminder() {
+  if (READ_ONLY) return;
   const el = document.getElementById('backupReminder');
-  if (!el || READ_ONLY) return;
-  // при подключённой синхронизации копии хранятся в истории репозитория
+  const nudge = document.getElementById('backupNudgeBtn');
   const syncCfg = typeof readSyncConfig === 'function' ? readSyncConfig() : null;
-  if (syncCfg && syncCfg.lastSyncAt && Date.now() - syncCfg.lastSyncAt < 14 * 86400000) {
+  const syncRecent = !!(syncCfg && syncCfg.lastSyncAt && Date.now() - syncCfg.lastSyncAt < 14 * 86400000);
+  const info = backupNudgeInfo(readBackupState(), allEntries.length, Date.now(), syncRecent);
+  if (nudge) {
+    nudge.hidden = !info;
+    const label = nudge.querySelector('.backup-nudge-text');
+    if (info && label) label.textContent = info.line;
+    // у свёрнутого меню на компьютере — тихая точка на кнопке «Данные»
+    const dataBtn = document.getElementById('openDataMenu');
+    if (dataBtn) dataBtn.classList.toggle('has-nudge', !!info);
+  }
+  if (!el) return;
+  if (!info) {
     el.style.display = 'none';
     return;
   }
-  const s = readBackupState();
-  const changes = +s.changes || 0; // число из хранилища браузера
-  const days = s.lastAt ? Math.floor((Date.now() - new Date(s.lastAt).getTime()) / 86400000) : null;
-  const manyChanges = changes >= BACKUP_REMIND_CHANGES;
-  const longAgo = s.lastAt && days >= BACKUP_REMIND_DAYS && changes > 0;
-  const neverSaved = !s.lastAt && changes >= BACKUP_REMIND_CHANGES;
-  if (!manyChanges && !longAgo && !neverSaved) {
-    el.style.display = 'none';
-    return;
-  }
-  const wordChanges = changes === 1 ? 'изменение' : changes < 5 ? 'изменения' : 'изменений';
-  const when = s.lastAt ? (days === 0 ? 'сегодня' : days === 1 ? 'вчера' : `${days} дн. назад`) : 'копия ещё не скачивалась';
   const volatile = storagePersisted === false ? ' Браузер не гарантирует сохранность при нехватке места.' : '';
-  el.innerHTML = `С последней копии: <b>${changes}</b> ${wordChanges} · ${escapeHtml(when)}.<br>Стоит скачать файл — данные хранятся только в этом браузере.${volatile}`;
+  const detail = info.changes ? ` · ${info.changes} ${info.changes === 1 ? 'изменение' : info.changes < 5 ? 'изменения' : 'изменений'} с тех пор` : '';
+  el.innerHTML = `<b>${escapeHtml(info.line)}</b>${escapeHtml(info.never ? '' : detail)}.<br>Стоит скачать файл — данные хранятся только в этом браузере.${volatile}`;
   el.style.display = 'block';
 }
 
