@@ -3,8 +3,9 @@
 // раз, угадывал, где лента лет, поездки и резервная копия. Теперь в «Ещё» есть
 // пункт «Подсказки» — шесть коротких карточек о главном. Карточки строятся при
 // открытии окна, а не при запуске: до нажатия кнопки эта часть кода ничего не делает.
-// В версии для друзей тот же пункт зовётся «Как смотреть эту карту» и возвращает
-// приветствие, которое показывается один раз (17a-welcome.js).
+// В версии для друзей тот же пункт зовётся «Как смотреть эту карту»: те же окно и
+// механизм, свои шесть карточек в третьем лице и кнопка, возвращающая приветствие,
+// которое показывается один раз (17a-welcome.js).
 const TIPS = [
   [
     'Добавить место',
@@ -25,12 +26,24 @@ const TIPS = [
     'Отметки хранятся только в этом браузере. В «Ещё» → «Настройки» → «Резервная копия» сохраните их файлом — и держите его в надёжном месте.'
   ]
 ];
+// У друзей (v3.36) — про просмотр чужой карты, об авторе в третьем лице
+const TIPS_FRIENDS = [
+  ['Карта', 'Нажмите на страну или город — появится карточка: когда автор там был и в какой поездке. Кнопка «Вид» меняет вид карты, в том числе на глобус.'],
+  ['Лента лет', 'Кнопка «Годы» на карте открывает ленту. Двигайте ползунок или нажмите ▶ — карта покажет, где автор побывал к каждому году.'],
+  ['Фильтры', 'Во вкладке «Фильтры» оставьте на карте только нужное: один год, только города или одну поездку.'],
+  ['Поездки', 'Вкладка «Поездки» показывает поездки автора карточками, а страница поездки — маршрут, города и фото. Ссылку на поездку можно переслать.'],
+  ['Паспорт', 'В «Ещё» → «Итоги» → «Паспорт» собраны штампы по странам, где был автор. Рядом — «Год в путешествиях», «Вехи» и «Коллекции».'],
+  [
+    'Только просмотр',
+    'Менять на этой карте ничего нельзя. Новые места автор добавляет сам, а карта обновляется вместе с ними. Приветствие первого экрана всегда можно показать снова — кнопкой внизу окна.'
+  ]
+];
 function renderTips() {
   const body = document.getElementById('tipsBody');
   if (!body) return;
   const list = document.createElement('ol');
   list.className = 'tips-list';
-  TIPS.forEach(([title, text], i) => {
+  (READ_ONLY ? TIPS_FRIENDS : TIPS).forEach(([title, text], i) => {
     const li = document.createElement('li');
     li.className = 'tip-card';
     const num = document.createElement('span');
@@ -45,12 +58,19 @@ function renderTips() {
     list.append(li);
   });
   body.replaceChildren(list);
+  if (READ_ONLY) {
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'cancel-edit tips-welcome-btn';
+    again.textContent = 'Показать приветствие';
+    again.addEventListener('click', () => {
+      document.getElementById('tipsModal').style.display = 'none';
+      reopenFriendWelcome();
+    });
+    body.append(again);
+  }
 }
 function openTips() {
-  if (READ_ONLY) {
-    reopenFriendWelcome();
-    return;
-  }
   renderTips();
   document.getElementById('tipsModal').style.display = 'flex';
 }
@@ -61,6 +81,8 @@ function openTips() {
     btn.title = 'Как смотреть эту карту';
     const label = btn.querySelector('.theme-label');
     if (label) label.textContent = 'Как смотреть эту карту';
+    const h = document.querySelector('#tipsModal .modal-header h2');
+    if (h) h.textContent = 'Как смотреть эту карту';
   }
   btn.addEventListener('click', openTips);
   const modal = document.getElementById('tipsModal');
