@@ -225,7 +225,7 @@ async function updateWorldSuggest(q, online) {
   renderWorldSuggest(q, null);
   if (!online || navigator.onLine === false) return;
   const box = document.getElementById('worldSuggest');
-  if (box) box.insertAdjacentHTML('beforeend', '<div class="suggest-empty">Ищу в сети…</div>');
+  if (box) box.insertAdjacentHTML('beforeend', '<div class="suggest-empty suggest-searching">Ищу в сети…</div>');
   try {
     const res = await queryNominatimSettlements(q, null, { networkOnly: true });
     if (seq !== worldSuggestSeq) return;

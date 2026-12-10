@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.42
+  Версия: v3.43
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -423,9 +423,9 @@ window.addEventListener('unhandledrejection', function(e){
         <label>Страна города</label>
         <select id="fieldCityCountry"></select>
         <div class="hint">Заполняется автоматически при выборе города. Исправьте, если определилась неверно или осталась пустой.</div>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:12px;">
-          <input type="checkbox" id="fieldFavorite" style="width:16px;height:16px;accent-color:var(--amber);margin:0;">
-          <span style="margin:0;font-size:var(--fs-3);color:var(--text);">❤ Любимый город</span>
+        <label class="form-check">
+          <input type="checkbox" id="fieldFavorite">
+          <span data-ico="heart"> Любимый город</span>
         </label>
       </div>
       <label>Цель поездки</label>
@@ -440,7 +440,7 @@ window.addEventListener('unhandledrejection', function(e){
       <label>Компания</label>
       <select id="fieldCompany">
         <option value="">Не указано</option>
-        <option value="alone">Один / одна</option>
+        <option value="alone">В одиночку</option>
         <option value="couple">С парой</option>
         <option value="group">Сообщество</option>
         <option value="friends">Друзья</option>
@@ -494,9 +494,9 @@ window.addEventListener('unhandledrejection', function(e){
 
       <label>Заметка</label>
       <textarea id="fieldNotes" placeholder="необязательно"></textarea>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;">
-        <input type="checkbox" id="fieldHidden" style="width:16px;height:16px;accent-color:var(--amber);margin:0;">
-        <span data-ico="lock" style="margin:0;font-size:var(--fs-3);color:var(--text);"> Не показывать друзьям</span>
+      <label class="form-check">
+        <input type="checkbox" id="fieldHidden">
+        <span data-ico="lock"> Не показывать друзьям</span>
       </label>
       <div class="hint" style="margin-top:2px;">Запись не попадёт в версию для друзей. Заметки туда не попадают никогда.</div>
       </div>
@@ -614,7 +614,7 @@ window.addEventListener('unhandledrejection', function(e){
         <input type="password" id="syncTokenInput" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
         <label>Токен действует до <span class="u-dim-italic">(необязательно — напомню за 2 недели)</span></label>
         <input type="date" id="syncTokenExpInput">
-        <button class="save-btn" id="syncConnectBtn" style="margin-top:10px;">Подключить</button>
+        <button class="cancel-edit sync-connect" id="syncConnectBtn">Подключить</button>
         <details class="sync-help">
           <summary>Как настроить — 5 минут, бесплатно</summary>
           <ol>
@@ -675,7 +675,7 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" role="tab" data-lsw="stats" aria-selected="false">Статистика</button>
     </div>
     <div class="section" id="mnavStatsSection" data-mtab="list">
-      <p class="section-title">Статистика (с учётом фильтров)</p>
+      <p class="section-title" data-key="Статистика (с учётом фильтров)">Сводка (с учётом фильтров)</p>
       <!-- сводка (v3.21): четыре блока, у каждого одно ведущее число; пояснения — строкой
            на виду, а не только при наведении (на телефоне наведения нет) -->
       <div class="stat-blocks">
@@ -947,7 +947,7 @@ window.addEventListener('unhandledrejection', function(e){
       </select>
       <button id="bulkApplyPurpose" class="cancel-edit u-mt0">Цель</button>
       <select id="bulkCompanyValue">
-        <option value="alone">Один / одна</option>
+        <option value="alone">В одиночку</option>
         <option value="couple">С парой</option>
         <option value="group">Сообщество</option>
         <option value="friends">Друзья</option>
@@ -1048,6 +1048,7 @@ window.addEventListener('unhandledrejection', function(e){
         <div class="file-drop" id="gtlDrop">Нажмите, чтобы выбрать файл истории (.json)</div>
         <input type="file" id="gtlInput" accept=".json,application/json" multiple style="display:none;">
         <div class="hint" id="gtlStatus"></div>
+        <div class="hint gtl-nohome" id="gtlNoHome" hidden>Дом не указан — поездки рядом с домом не отброшены. <button type="button" class="link-btn" id="gtlSetHome">Указать дом</button> (приложение перезапустится, файл истории нужно будет выбрать снова)</div>
         <div class="hint" id="gtlFlightsHint" style="display:none;"></div>
         <progress id="gtlProgress" class="photo-progress" max="1" value="0" style="display:none;"></progress>
         <div class="gtl-filters" id="gtlFilters" style="display:none;">
@@ -1159,7 +1160,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.42</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.43</span></p>
     </div>
   </div>
 </div>

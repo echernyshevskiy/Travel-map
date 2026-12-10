@@ -195,7 +195,7 @@ function renderFilterBars(visibleCount) {
   const places = info ? info.places : 0;
   const placesTxt = escapeHtml(places + ' ' + placesWord(places));
   const tripHtml = trip
-    ? `<span class="mf-trip"><button type="button" class="mf-trip-open" data-mf-open aria-label="Поездка «${escapeAttr(trip)}», ${placesTxt} — открыть страницу поездки"><span class="mf-trip-k">Поездка:</span> <b>${escapeHtml(trip)}</b> <span class="mf-trip-n">· ${placesTxt}</span></button><button type="button" class="mf-x" data-mf-trip-x aria-label="Снять поездку «${escapeAttr(trip)}»" title="Снять поездку">✕</button></span>`
+    ? `<span class="mf-trip"><button type="button" class="mf-trip-open" data-mf-open aria-label="Поездка «${escapeAttr(trip)}», ${placesTxt} — открыть страницу поездки">${tripHasOwnPrefix(trip) ? '' : '<span class="mf-trip-k">Поездка:</span> '}<b>${escapeHtml(trip)}</b> <span class="mf-trip-n">· ${placesTxt}</span></button><button type="button" class="mf-x" data-mf-trip-x aria-label="Снять поездку «${escapeAttr(trip)}»" title="Снять поездку">✕</button></span>`
     : '';
   const chips = filterBarItems.map((it, i) => filterChipHtml(it.label, i)).join('');
   // строка в «Фильтрах»: место под неё зарезервировано и без выбора

@@ -17,7 +17,7 @@ function buildBioSpreadHtml(allStamps) {
   const homeCity = READ_ONLY ? COUNTRY_RU[HOME_COUNTRY_KEY] || '—' : HOME_LOCATION.name.split(',')[0].trim() || '—';
 
   // «46» рядом с «печатей: 45» на обложке — пояснение, откуда разница (v3.24)
-  const homeNote = passportHomeNoStamp(allStamps) ? `${allStamps.length} ${pluralRu(allStamps.length, ['печать', 'печати', 'печатей'])} + дом` : '';
+  const homeNote = passportHomeNoStamp(allStamps) ? `${stampsText(allStamps.length)}: дома печать не ставят` : '';
   const fields = [
     ['Стран посещено', String(nCountries), homeNote],
     ['Городов посещено', String(cities), stopsNote],
@@ -82,6 +82,8 @@ function buildBioSpreadHtml(allStamps) {
   return `<div class="pp-spread">${left}${right}</div>`;
 }
 
+const stampsText = n => `${n} ${pluralRu(n, ['печать', 'печати', 'печатей'])}`;
+
 // дом засчитан в странах, но печати у него нет (нет своей записи «Страна»)
 function passportHomeNoStamp(allStamps) {
   return visitedCountries().has(HOME_COUNTRY_KEY) && !allStamps.some(s => s.countryKey === HOME_COUNTRY_KEY);
@@ -94,7 +96,7 @@ function renderPassport() {
   // нет, поэтому стран на одну больше, чем печатей, — так и пишем (v3.24)
   const countries = visitedCountries();
   document.getElementById('passportCount').textContent =
-    `Собрано печатей: ${allStamps.length}${passportHomeNoStamp(allStamps) ? ' + дом — без печати' : ''} · стран: ${countries.size} из ${COUNTRY_LIST.length} (${Math.round((countries.size / COUNTRY_LIST.length) * 100)}% стран мира)` +
+    `${countries.size} ${countWord(countries.size, 'country')} из ${COUNTRY_LIST.length} (${Math.round((countries.size / COUNTRY_LIST.length) * 100)}% мира) · ${stampsText(allStamps.length)}${passportHomeNoStamp(allStamps) ? ': дома печать не ставят' : ''}` +
     (passportSearchQuery ? ` · показано: ${stamps.length}` : '');
 
   const book = document.getElementById('passportBook');

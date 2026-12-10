@@ -624,9 +624,13 @@ document.getElementById('cancelEditBtn').addEventListener('click', ev => {
 document.getElementById('editDeleteBtn').addEventListener('click', async ev => {
   const id = editingId;
   if (!id) return;
+  const byKeyboard = ev.detail === 0;
   exitEditMode();
-  editReturnFocus(ev.detail === 0);
+  editGoBack();
   await deleteEntry(id);
+  // с клавиатуры — на «Отменить»: строки удалённой записи больше нет
+  const undo = document.getElementById('undoDeleteBtn');
+  if (byKeyboard && undo) undo.focus({ preventScroll: true });
 });
 
 // Были ли изменения в форме правки — чтобы при уходе без «Сохранить» сказать,

@@ -154,7 +154,7 @@ async function fetchCitySuggestions(q, online) {
     if (!online) return;
     // пока ждём сеть (запросы к Nominatim не чаще раза в секунду) — видно, что поиск идёт
     if (!quick.length) citySuggestBox.innerHTML = '';
-    citySuggestBox.insertAdjacentHTML('beforeend', '<div class="suggest-empty">Ищу в сети…</div>');
+    citySuggestBox.insertAdjacentHTML('beforeend', '<div class="suggest-empty suggest-searching">Ищу в сети…</div>');
     citySuggestBox.style.display = 'block';
     fitSuggestBox(citySuggestBox);
     const res = await queryNominatimSettlements(q).catch(err => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildTripList, tripMetaLine, filterTrips, placesWord, tripYearsLabel } from '../../src/lib/trips.js';
+import { buildTripList, tripMetaLine, filterTrips, placesWord, tripYearsLabel, orderStopsByDate, tripHasOwnPrefix } from '../../src/lib/trips.js';
 
 const e = (trip, year, extra = {}) => ({ type: 'city', name: 'x', trip, year, status: 'visited', ...extra });
 const countries = list => new Set(list.map(x => x.countryKey).filter(Boolean)).size;
@@ -23,7 +23,7 @@ describe('buildTripList — карточки «Поездок» (v3.19)', () => 
       {},
       countries
     );
-    expect(t).toMatchObject({ years: '2022–2023', places: 3, countries: 2, planned: false, stampYear: '2023' });
+    expect(t).toMatchObject({ years: '2022–2023', places: 3, countries: 2, planned: false, stampYear: '2022' });
   });
   it('годы — по посещённым записям; поездка из одних планов помечена', () => {
     const list = buildTripList([e('А', 2022), e('А', 2027, { status: 'wishlist' }), e('План', 2028, { status: 'wishlist' })], {}, countries);
@@ -65,5 +65,21 @@ describe('подписи и поиск', () => {
     expect(filterTrips(list, 'озера').map(t => t.name)).toEqual(['Озёра Карелии']);
     expect(filterTrips(list, '  ')).toBe(list);
     expect(filterTrips(list, 'xyz')).toEqual([]);
+  });
+});
+
+describe('v3.43: порядок остановок и приставка «Поездка»', () => {
+  const s = (id, tripOrder, extra = {}) => ({ id, tripOrder, year: 2023, ...extra });
+  it('записи с датой идут по датам, без даты стоят на своём месте', () => {
+    const list = [s('июль', 1, { month: 7 }), s('без', 2), s('май-9', 3, { month: 5, dateFrom: '2023-05-09' }), s('май-2', 4, { dateFrom: '2023-05-02' })];
+    expect(orderStopsByDate(list).map(x => x.id)).toEqual(['май-2', 'без', 'май-9', 'июль']);
+  });
+  it('одна дата и без дат вовсе — порядок записи', () => {
+    expect(orderStopsByDate([s('б', 2, { month: 5 }), s('а', 1, { month: 5 })]).map(x => x.id)).toEqual(['а', 'б']);
+    expect(orderStopsByDate([s('б', 2), s('а', 1)]).map(x => x.id)).toEqual(['а', 'б']);
+  });
+  it('название, начинающееся с «Поездка», приставку не получает', () => {
+    expect(tripHasOwnPrefix('Поездка 2007')).toBe(true);
+    expect(tripHasOwnPrefix('Кавказ')).toBe(false);
   });
 });

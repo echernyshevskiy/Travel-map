@@ -219,7 +219,7 @@ test('история поездки, паспорт и порядок точек
   await expect.poll(() => page.evaluate(() => ['ci_tb', 'ci_mt'].map(id => allEntries.find(e => e.id === id).tripOrder))).toEqual([2, 1]);
   await page.evaluate(() => document.getElementById('openPassportBtn').click());
   await expect(page.locator('#passportModal')).toBeVisible();
-  await expect(page.locator('#passportCount')).toContainText('Собрано печатей: 2');
+  await expect(page.locator('#passportCount')).toContainText('2 печати');
   // поиск по стране оставляет одну печать и открывает страницы с печатями
   await page.fill('#passportSearchInput', 'Груз');
   await expect(page.locator('#passportCount')).toContainText('показано: 1');

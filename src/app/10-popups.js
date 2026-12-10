@@ -102,7 +102,8 @@ function buildPopup(entry) {
   const flag = entry.type === 'country' ? countryFlag(entry.countryKey) : entry.type === 'city' ? countryFlag(entry.countryKey) : '';
   const flagPrefix = flag ? `${flag} ` : '';
   // только заполненное, без «дек 2012 · —» на месте пустой цели (v3.27, как в списке)
-  const when = metaLine([escapeHtml(whenLabel(entry)), purposeLabel(entry.purpose)]);
+  // у друзей цель — с подписью, в метках ниже (v3.43): одно «Туризм» ничего не говорило
+  const when = metaLine([escapeHtml(whenLabel(entry)), READ_ONLY ? null : purposeLabel(entry.purpose)]);
   let html = `<div class="epop">
     <b>${flagPrefix}${heart}${escapeHtml(entry.name)}</b>${wishTag}${when ? `<br><span class="u-dim">${when /* html-ok: части экранированы или наши подписи */}</span>` : ''}`;
   if (entry.type === 'city' && entry.countryKey && flag)
@@ -117,6 +118,7 @@ function buildPopup(entry) {
   const tag = (label, value) => (value ? (READ_ONLY ? `${label}: ${value}` : value) : null);
   const low = v => (v ? v.charAt(0).toLowerCase() + v.slice(1) : v);
   const extras = [
+    READ_ONLY ? tag('Цель', low(purposeLabel(entry.purpose))) : null,
     tag('Сезон', low(seasonLabel(entry.season))),
     tag('Компания', companyPhrase(entry.company)),
     tag('Сообщество', communityHtml(entry.community)),
@@ -182,7 +184,7 @@ function buildPopup(entry) {
   html += `<div class="epop-actions">`;
   if (!READ_ONLY) html += `<button type="button" class="epop-btn epop-primary" data-popup-act="edit" data-id="${id}">Править</button>`;
   else if (entry.trip)
-    html += `<button type="button" class="epop-btn epop-primary epop-trip-main" data-popup-act="trip" data-trip="${escapeAttr(entry.trip)}" title="Открыть поездку">Поездка: ${escapeHtml(entry.trip)}</button>`;
+    html += `<button type="button" class="epop-btn epop-primary epop-trip-main" data-popup-act="trip" data-trip="${escapeAttr(entry.trip)}" title="Открыть поездку">${tripHasOwnPrefix(entry.trip) ? '' : 'Поездка: '}${escapeHtml(entry.trip)}</button>`;
   html += `<button type="button" class="epop-btn popup-inlist-btn" data-popup-act="inlist" data-id="${id}">≡ В списке</button>`;
   html += `</div>`;
   if (!READ_ONLY && entry.status === 'wishlist') {

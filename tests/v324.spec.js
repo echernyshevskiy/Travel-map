@@ -205,14 +205,14 @@ test('поездка: страны всех её мест — «4 страны»
   await expectNoErrors(errors);
 });
 
-test('паспорт: «+ дом — без печати»; дом своей записью — без пояснения', async ({ page }) => {
+test('паспорт: «дома печать не ставят»; дом своей записью — без пояснения', async ({ page }) => {
   // по умолчанию: Грузия и Армения — печати, дом — без записи
   const { errors } = await openApp(page);
   await page.evaluate(() => document.getElementById('openPassportBtn').click());
-  await expect(page.locator('#passportCount')).toHaveText(/^Собрано печатей: 2 \+ дом — без печати · стран: 3 из \d+/);
+  await expect(page.locator('#passportCount')).toHaveText(/^3 страны из \d+ \(\d+% мира\) · 2 печати: дома печать не ставят/);
   await page.locator('#ppNext').click();
   await expect(page.locator('.pp-bio-photo b')).toHaveText('3');
-  await expect(page.locator('.pp-bio-home').first()).toHaveText('2 печати + дом'); // вторая — про остановки (v3.40)
+  await expect(page.locator('.pp-bio-home').first()).toHaveText('2 печати: дома печать не ставят'); // вторая — про остановки (v3.40)
   // пояснение читается: непрозрачные чернила, не мельче 12 px
   const look = await page
     .locator('.pp-bio-home')
@@ -230,7 +230,7 @@ test('паспорт: «+ дом — без печати»; дом своей з
 test('паспорт: дом отмечен своей записью — печатей столько же, сколько стран', async ({ page }) => {
   const { errors } = await openApp(page, { entries: [country('ru', 'Russia', 2020), country('fr', 'France', 2021)] });
   await page.evaluate(() => document.getElementById('openPassportBtn').click());
-  await expect(page.locator('#passportCount')).toHaveText(/^Собрано печатей: 2 · стран: 2 из/);
+  await expect(page.locator('#passportCount')).toHaveText(/^2 страны из \d+ \(\d+% мира\) · 2 печати$/);
   await page.locator('#ppNext').click();
   await expect(page.locator('.pp-bio-home')).toHaveCount(0);
   await expectNoErrors(errors);

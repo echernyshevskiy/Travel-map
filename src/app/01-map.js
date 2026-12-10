@@ -443,7 +443,7 @@ const PURPOSES = [
   { key: 'business', ru: 'Бизнес' }
 ];
 const COMPANIES = [
-  { key: 'alone', ru: 'Один / одна' },
+  { key: 'alone', ru: 'В одиночку' },
   { key: 'couple', ru: 'С парой' },
   { key: 'group', ru: 'Сообщество' },
   { key: 'friends', ru: 'Друзья' },
