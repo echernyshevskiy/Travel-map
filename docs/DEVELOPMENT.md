@@ -40,7 +40,8 @@
    сложит сайт (`scripts/site-files.mjs`: содержимое `app/` — в корень сайта; исходники, тесты и служебные файлы лежат вне `app/`) и опубликует его на
    GitHub Pages архивом — без коммитов. В настройках Pages источник — «GitHub Actions». Сайт берёт `app/index.html`
    из свежей сборки, а релизы — из репозитория, поэтому «Тесты» проверяют, что они совпадают.
-3. Процесс **«Тесты»** проверит код, прогонит модульные тесты и проверит сборку в браузере — зелёная галочка у коммита.
+3. Процесс **«Тесты»** проверит код, прогонит модульные тесты и проверит сборку в браузере (на PR и после слияния в `main`,
+   см. «Проверка на GitHub»).
 4. Процесс **«Релиз»** (`.github/workflows/release.yml`, код — `scripts/release.mjs`): если версии из
    `src/index.html` ещё нет среди релизов, ставит тег `vX.YY` на коммит слияния PR из ветки `vX.YY` и создаёт
    релиз с описанием из PR и вложением `travel-map-vX.YY.html` (это `app/index.html` из коммита; у версий
@@ -64,7 +65,8 @@ npm run build:friends -- --data backup.json   # app/friends/index.html из фа
 npm run lint          # проверка кода
 npm run format        # оформить код (Prettier); npm run format:check — только проверить
 npm run test:unit     # модульные тесты src/lib
-npx playwright install chromium && npm test
+npx playwright install chromium
+npx playwright test tests/ИМЯ.spec.js   # только затронутые браузерные тесты
 ```
 
 **Windows.** Переводы строк закреплены в `.gitattributes` (`eol=lf`): исходники выгружаются с LF при любом
@@ -299,10 +301,37 @@ npx playwright install chromium && npm test
 
 ## Локальный прогон тестов
 
-Как в CI: `npm run build`, затем `node scripts/build-friends.mjs --data tests/fixtures/friends-sample.json`
-(версия для друзей на тестовых данных — иначе тесты версии для друзей откроют старую сборку),
-затем `npx playwright test`. Получившиеся `app/friends/index.html` и `app/friends/sw.js` не коммитить: их собирает GitHub.
+Перед PR локально: `npm run format:check`, `npm run lint`, `npm run test:unit`, `npm run build`,
+`node scripts/build-friends.mjs --data tests/fixtures/friends-sample.json`
+(версия для друзей на тестовых данных — иначе тесты версии для друзей откроют старую сборку)
+и **только затронутые** браузерные тесты: `npx playwright test tests/ИМЯ.spec.js …`.
+**Полный прогон локально не нужен — его делает GitHub.** Если там что-то упало, разберите по отчёту,
+почините и при необходимости прогоните упавший файл локально.
+
+Замеры скорости (`PERF_FILES` в `playwright.config.js`) локально гоняют, только если правка может повлиять
+на скорость: 2 прогона до правки и 2 после.
+
+Получившиеся `app/friends/index.html` и `app/friends/sw.js` не коммитить: их собирает GitHub.
 Если браузер Playwright другой версии, путь к нему можно передать в `CHROMIUM_PATH`. Запросы сервис-воркера Playwright перехватывает только с флагом `PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS=1` — его ставит `playwright.config.js`.
+
+## Проверка на GitHub
+
+Процесс «Тесты» (`.github/workflows/tests.yml`) запускается на каждый PR, после слияния в `main` и вручную
+(Actions → «Тесты» → Run workflow). Ветка без PR не проверяется; новый коммит в PR отменяет проверку старого.
+
+| Задание                 | Что делает                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| «Проверка кода»         | gitleaks, ESLint, Prettier, модульные тесты, сборка и сверка с репозиторием    |
+| «Браузер 1/4» … «4/4»   | браузерные тесты, поделённые на 4 машины (`--shard`)                           |
+| «Замеры скорости»       | файлы с замерами, по одному тесту на отдельной машине (`PERF_TESTS=only`)      |
+| «Отчёт»                 | только при падении: склеивает отчёты всех машин в один                         |
+| **«Тесты — итог»**      | зелёный, только если зелёное всё остальное — достаточно смотреть на него       |
+
+- **Отчёт при падении:** Actions → запуск → Artifacts → `playwright-report`, распаковать и открыть `index.html`
+  (или `npx playwright show-report <папка>`).
+- **Перезапустить одну часть:** Actions → запуск → нужное задание → кнопка «Re-run this job»;
+  все упавшие разом — «Re-run failed jobs». Из терминала: `gh run rerun <номер запуска> --failed`.
+- **Новый тест с замером времени** — его файл добавить в `PERF_FILES` в `playwright.config.js`.
 
 ## Окно для отладки и тестов
 
