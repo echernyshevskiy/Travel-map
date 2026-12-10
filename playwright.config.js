@@ -9,10 +9,17 @@ const { defineConfig, devices } = require('@playwright/test');
 // в настоящую сеть мимо подмены. Остальные тесты сервис-воркер отключают.
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 
+// Замеры скорости чувствительны к нагрузке, поэтому на GitHub идут отдельной машиной
+// по одному тесту (PERF_TESTS=only), а из остальных машин исключаются (PERF_TESTS=skip).
+// Без переменной, как при локальном запуске, берутся все тесты. Новый файл с замерами — добавить сюда.
+const PERF_FILES = ['regress-scale', 'v260', 'v271', 'v278', 'v317'].map(name => `**/${name}.spec.js`);
+const perf = process.env.PERF_TESTS;
+
 module.exports = defineConfig({
   testDir: './tests',
   // tests/unit/*.test.js — модульные тесты Vitest (npm run test:unit), не Playwright
-  testMatch: '**/*.spec.js',
+  testMatch: perf === 'only' ? PERF_FILES : '**/*.spec.js',
+  testIgnore: perf === 'skip' ? PERF_FILES : [],
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: true,

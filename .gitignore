@@ -1,6 +1,7 @@
 node_modules/
 test-results/
 playwright-report/
+blob-report/
 dist/
 # версия для друзей собирается при публикации (scripts/build-friends.mjs) и в репозитории не хранится
 app/friends/index.html

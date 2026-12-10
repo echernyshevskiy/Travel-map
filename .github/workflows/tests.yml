@@ -1,14 +1,25 @@
-# Автотесты: при каждой загрузке файлов в репозиторий сначала проверяют код
-# (ESLint: необъявленные имена, лишний код) и чистую логику (src/lib — модульные тесты Vitest, пара секунд), затем собирают карту
-# из src/ и открывают обе версии в настоящем Chromium (телефон и ПК).
-# Результат — зелёная галочка или красный крестик у коммита; при ошибке
-# подробный отчёт со снимками лежит в разделе Actions → запуск → Artifacts.
+# Автотесты: для каждого PR и после слияния в main. Задания идут одновременно:
+#   «Проверка кода» — секреты (gitleaks), ESLint, Prettier, модульные тесты Vitest, сверка сборки;
+#   «Браузер 1/4»…«4/4» — обе версии карты в настоящем Chromium (телефон и ПК), тесты поделены на 4 машины;
+#   «Замеры скорости» — на своей машине по одному, чтобы соседние тесты не искажали время;
+#   «Тесты — итог» — зелёный, только если зелёное всё перечисленное: смотреть достаточно на него.
+# При падении задание «Отчёт» склеивает отчёты всех машин в один со снимками:
+# Actions → запуск → Artifacts → playwright-report.
+# Перезапустить одну упавшую часть: Actions → запуск → задание → «Re-run this job» (или «Re-run failed jobs»).
 name: Тесты
 
+# Ветка без PR не проверяется: иначе каждый PR проверялся бы дважды (push ветки и pull_request).
+# Нужна проверка без PR — Actions → «Тесты» → Run workflow.
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+
+# новый коммит в PR отменяет проверку старого; запуски в main и вручную — каждый в своей группе, не отменяются
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 # тестам достаточно читать код: даже если зависимость окажется вредоносной,
 # у неё не будет права что-либо записать в репозиторий
@@ -16,9 +27,10 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-24.04  # Playwright 1.56 не ставит браузер на ubuntu-latest (26.04)
-    timeout-minutes: 30
+  code:
+    name: Проверка кода
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -55,11 +67,99 @@ jobs:
           if [ -n "$left" ]; then echo "$left"; echo "Сборка изменила app/fonts/ или app/vendor/ — закоммитьте эти файлы"; exit 1; fi
       - name: Собрать версию для друзей на тестовых данных
         run: node scripts/build-friends.mjs --data tests/fixtures/friends-sample.json
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+
+  browser:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04 # Playwright 1.56 не ставит браузер на ubuntu-latest (26.04)
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false # упавшая часть не гасит остальные, её можно перезапустить одну
+      matrix:
+        # perf: какие файлы брать — список замеров один, в playwright.config.js
+        include:
+          - { id: 1, name: Браузер 1/4, perf: skip, args: --shard=1/4, timeout: 15 }
+          - { id: 2, name: Браузер 2/4, perf: skip, args: --shard=2/4, timeout: 15 }
+          - { id: 3, name: Браузер 3/4, perf: skip, args: --shard=3/4, timeout: 15 }
+          - { id: 4, name: Браузер 4/4, perf: skip, args: --shard=4/4, timeout: 15 }
+          - { id: perf, name: Замеры скорости, perf: only, args: --workers=1, timeout: 10 }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Карту каждая машина собирает сама: это секунда, а передача готовой заставила бы
+      # ждать другое задание. Что сборка совпадает с репозиторием, проверяет «Проверка кода».
+      - name: Собрать карту и версию для друзей на тестовых данных
+        run: |
+          npm run build
+          node scripts/build-friends.mjs --data tests/fixtures/friends-sample.json
+      - name: Версия Playwright
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.pw.outputs.version }}
+      - name: Скачать браузер
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      # системные библиотеки браузера в кэш не входят
+      - name: Системные библиотеки браузера
+        run: npx playwright install-deps chromium
+      - name: Браузерные тесты
+        run: npx playwright test ${{ matrix.args }} --reporter=list,blob
+        env:
+          PERF_TESTS: ${{ matrix.perf }}
       - uses: actions/upload-artifact@v6
-        if: failure()
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.id }}
+          path: blob-report/
+          retention-days: 14
+          overwrite: true # при перезапуске части — заменить её прежний отчёт
+
+  report:
+    name: Отчёт
+    needs: browser
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports
+          merge-multiple: true
+      - name: Склеить отчёты в один
+        run: npx playwright merge-reports --reporter=html ./all-blob-reports
+      - uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+          overwrite: true
+
+  result:
+    name: Тесты — итог
+    needs: [code, browser]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Все проверки зелёные
+        env:
+          CODE: ${{ needs.code.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          echo "Проверка кода: $CODE"
+          echo "Браузерные тесты и замеры: $BROWSER"
+          [ "$CODE" = success ] && [ "$BROWSER" = success ]
