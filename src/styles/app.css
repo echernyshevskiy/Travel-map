@@ -10135,3 +10135,77 @@ body.mnav #moreActionsSlot #backupNudgeBtn {
 body.mnav .home-ask {
   bottom: calc(var(--mnav-h, 64px) + 12px + env(safe-area-inset-bottom, 0px));
 }
+
+/* ---------- v3.43: мелкая шлифовка ---------- */
+/* названия внутри машинописной строки — шрифтом текста: в «цифрах» есть латиница,
+   и «Lisbon» набирался машинкой */
+.glance-note .fig-name,
+.stat-row b .fig-name {
+  font-family: var(--font-text);
+  color: inherit;
+}
+.glance-note .fig-name {
+  color: var(--text);
+}
+/* галочки формы: «Любимый город», «Не показывать друзьям» */
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.form-check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--amber);
+  margin: 0;
+}
+.form-check span {
+  margin: 0;
+  font-size: var(--fs-3);
+  color: var(--text);
+}
+/* «Подключить» — второстепенная: главная кнопка вкладки одна, «Скачать копию» */
+.cancel-edit.sync-connect {
+  margin-top: 10px;
+  min-height: 44px;
+  color: var(--text);
+}
+/* «Ищу в сети…» видна и под длинным списком подсказок */
+.suggest-searching {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel-raised);
+  border-top: 1px solid var(--line);
+}
+/* приветствие у друзей на телефоне — компактнее, чтобы не закрывать Европу:
+   «Только просмотр» уже написано в шапке */
+@media (max-width: 768px) {
+  .map-welcome.map-welcome-friend {
+    padding: 8px 12px 10px;
+  }
+  .map-welcome-friend .map-welcome-mark,
+  .map-welcome-friend .map-welcome-note {
+    display: none;
+  }
+  .map-welcome-friend .map-welcome-title {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-right: 36px;
+    font-size: var(--fs-5);
+    line-height: 28px;
+  }
+  .map-welcome-friend .map-welcome-text {
+    margin: 2px 0 8px;
+    font-size: var(--fs-2);
+    line-height: 1.35;
+  }
+  .map-welcome-friend .map-welcome-actions {
+    margin: 0;
+  }
+  .map-welcome-friend .map-welcome-close {
+    top: 0;
+    right: 0;
+  }
+}

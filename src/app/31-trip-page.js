@@ -205,15 +205,9 @@ function buildTripMiniMap(holder, entry, tripCities) {
       .slice(0, 4)
       .forEach(c => addLabel(c.lat, c.lng, c.name));
   }
-  const many = labels.length > 8;
-  const W = m.getSize().x;
-  labels.forEach(([lat, lng, name], i) => {
-    const mk = L.circleMarker([lat, lng], { radius: 3.2, color: '#2B3B2E', weight: 1.2, fillColor: '#F6F0DE', fillOpacity: 1, interactive: false }).addTo(m);
-    // у правого края подпись — слева от точки, чтобы не обрезалась
-    const right = m.latLngToContainerPoint([lat, lng]).x > W * 0.62;
-    if (!many || i === 0 || i === labels.length - 1 || i % 2 === 0)
-      mk.bindTooltip(escapeHtml(name), { permanent: true, direction: right ? 'left' : 'right', offset: [right ? -5 : 5, 0], className: 'tp-map-label' });
-  });
+  const names = entry.waypointNames || [];
+  const ends = new Set([names[0], names[names.length - 1]].filter(Boolean).map(n => n.trim().toLowerCase()));
+  placeTripMiniLabels(m, labels, ends);
   // шкала Leaflet подписывает «km» и «m» по-английски — ставим «км» и «м» (v3.35)
   const scaleCtl = L.control.scale({ metric: true, imperial: false, position: 'bottomleft', maxWidth: 80 });
   const scaleUpdate = scaleCtl._updateScale;
@@ -229,6 +223,39 @@ function buildTripMiniMap(holder, entry, tripCities) {
     focusEntry(entry);
   });
 }
+// Подписи точек (v3.43): сначала начало и конец маршрута, потом остальные; та, что
+// легла бы на уже поставленную или вылезла за карту, пробует другую сторону точки и
+// без места не ставится (сама точка остаётся). Начало и конец подписаны всегда.
+function placeTripMiniLabels(m, labels, ends) {
+  const W = m.getSize().x;
+  const frame = m.getContainer().getBoundingClientRect();
+  const placed = [];
+  const hits = r => placed.some(p => r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top);
+  const inside = r => r.left >= frame.left && r.right <= frame.right && r.top >= frame.top && r.bottom <= frame.bottom;
+  const isEnd = l => ends.has(l[2].toLowerCase());
+  [...labels.filter(isEnd), ...labels.filter(l => !isEnd(l))].forEach(label => {
+    const [lat, lng, name] = label;
+    const mk = L.circleMarker([lat, lng], { radius: 3.2, color: '#2B3B2E', weight: 1.2, fillColor: '#F6F0DE', fillOpacity: 1, interactive: false }).addTo(m);
+    // у правого края подпись — слева от точки, чтобы не обрезалась
+    const right = m.latLngToContainerPoint([lat, lng]).x > W * 0.62;
+    const sides = right ? ['left', 'right', 'top', 'bottom'] : ['right', 'left', 'top', 'bottom'];
+    const bind = side => {
+      const offset = { left: [-5, 0], right: [5, 0], top: [0, -5], bottom: [0, 5] }[side];
+      mk.unbindTooltip().bindTooltip(escapeHtml(name), { permanent: true, direction: side, offset, className: 'tp-map-label' });
+      return mk.getTooltip().getElement().getBoundingClientRect();
+    };
+    for (const side of sides) {
+      const r = bind(side);
+      if (!hits(r) && inside(r)) {
+        placed.push(r);
+        return;
+      }
+    }
+    if (isEnd(label)) placed.push(bind(sides[0]));
+    else mk.unbindTooltip();
+  });
+}
+
 function setupTripMiniMaps(body, tripEntries) {
   const tripCities = tripEntries.filter(e => e.type === 'city' && isFinite(e.lat) && isFinite(e.lng));
   const holders = [...body.querySelectorAll('[data-route-map]')];
@@ -329,8 +356,8 @@ function renderTripPage() {
   if (s.totalElevation > 0) stats.push([Math.round(s.totalElevation).toLocaleString('ru-RU'), 'м набора']);
   if (photos.length) stats.push([photos.length, 'фото']);
 
-  // остановки в заданном порядке — страны исключаем, они не точки маршрута
-  const stops = s.entries.filter(e => e.type !== 'country').sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
+  // остановки по датам — страны исключаем, они не точки маршрута
+  const stops = orderStopsByDate(s.entries.filter(e => e.type !== 'country'));
 
   const stopsHtml = stops
     .map((e, i) => {

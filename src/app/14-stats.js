@@ -86,11 +86,13 @@ function updateFilteredStats(precomputedVisible) {
   // перелёты — отдельно. С v3.28 это единственное место с общими километрами
   const routeKm = document.getElementById('statRouteKmF');
   if (routeKm) routeKm.textContent = Math.round(routes.reduce((s, r) => s + (r.distanceKm || 0), 0)).toLocaleString('ru-RU');
-  document.getElementById('statLongestF').textContent = longest ? `${longest.name} · ${formatKm(longest.distanceKm)}` : '—';
+  document.getElementById('statLongestF').innerHTML = longest
+    ? `<span class="fig-name">${escapeHtml(longest.name)}</span> · ${formatKm(longest.distanceKm)}`
+    : '—';
   renderFlightStats(visited);
   document.getElementById('statHomeF').textContent = homeShownName();
-  document.getElementById('statFarthestF').textContent = farthest
-    ? `${farthest.countryKey ? countryFlag(farthest.countryKey) + ' ' : ''}${farthest.name} · ${Math.round(farthestDist).toLocaleString('ru-RU')} км`
+  document.getElementById('statFarthestF').innerHTML = farthest
+    ? `<span class="fig-name">${farthest.countryKey ? countryFlag(farthest.countryKey) + ' ' : ''}${escapeHtml(farthest.name)}</span> · ${Math.round(farthestDist).toLocaleString('ru-RU')} км`
     : '—';
 
   // «Страны по годам» и «Сезонность» (v3.34) — один проход по записям и один по визитам

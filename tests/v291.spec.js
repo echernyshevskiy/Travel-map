@@ -160,7 +160,7 @@ test.describe('найденные перелёты', () => {
     await page.locator('[data-imp-tab="gtl"]').click();
     // в обычной выгрузке Москва → Казань → Москва (синтетика): переезды за полдня-сутки — не перелёты
     await page.setInputFiles('#gtlInput', path.join(__dirname, 'fixtures', 'timeline-android.json'));
-    await expect(page.locator('#gtlStatus')).toContainText('поездок вне дома');
+    await expect(page.locator('#gtlStatus')).toContainText('поездок:'); // дома у пустой карты нет — «вне дома» не пишем (v3.43)
     await expect(page.locator('#gtlFlightsHint')).toBeHidden();
     const timeline = {
       semanticSegments: [

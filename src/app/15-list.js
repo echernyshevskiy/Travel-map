@@ -428,6 +428,19 @@ function focusEntry(entry) {
 // Откуда открыли правку (v3.18): после «Сохранить изменения» или «Отмена» фокус
 // возвращается туда — на кнопку ✎ в строке списка, в карточке, в таблице.
 let editOpener = null;
+let editFrom = null; // { tab, scroll } — вкладка и прокрутка панели до правки
+// Раньше после «Удалить отметку» оставалась пустая форма «Добавить» (v3.43).
+// Пришли из самой формы (на компьютере карточка на карте открывается и поверх
+// неё) — на телефоне это карта, на компьютере — список.
+function editGoBack() {
+  const from = editFrom;
+  editFrom = null;
+  editOpener = null;
+  const tab = from && from.tab && from.tab !== 'add' ? from.tab : mnavOn() ? 'map' : 'list';
+  if (mnavOn()) mnavShow(tab);
+  else sideTabShow(tab);
+  if (from && tab === from.tab && tab !== 'map') document.getElementById('sidebar').scrollTop = from.scroll;
+}
 function editOpenerOf(id) {
   const a = document.activeElement;
   if (!a || a === document.body) return null;
@@ -465,6 +478,8 @@ function startEdit(entry) {
     return;
   }
   editOpener = editOpenerOf(entry.id);
+  // откуда пришли (v3.43) — туда вернёмся, если запись удалят из правки
+  if (!editingId) editFrom = { tab: mnavOn() ? mnavTab : sideTabCurrent(), scroll: document.getElementById('sidebar').scrollTop };
   editingId = entry.id;
   applyTypeUI(entry.type);
   setTypeLocked(true);

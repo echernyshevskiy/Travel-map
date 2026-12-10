@@ -908,11 +908,11 @@ function renderDiagnostics() {
   );
   html += buildDiagSection(
     'Слишком быстрый темп бега',
-    `Темп быстрее ${formatPace(REAL_PACE_MIN)} /км — у людей так не бегают: скорее всего, в треке ошибка во времени или в дистанции. В «Год в путешествиях» и «лучший темп» такие пробежки не попадают.`,
+    `Темп быстрее ${formatPace(REAL_PACE_MIN)} — у людей так не бегают: скорее всего, в треке ошибка во времени или в дистанции. В «Год в путешествиях» и «лучший темп» такие пробежки не попадают.`,
     oddPace,
     'Нереально быстрых пробежек нет.',
     e =>
-      `<div class="diag-row" data-diag-id="${e.id}">${escapeHtml(e.name)}<div class="diag-row-meta">${e.year} · ${formatKm(e.distanceKm)} · ${formatPace(e.durationMin / e.distanceKm)} /км</div></div>`
+      `<div class="diag-row" data-diag-id="${e.id}">${escapeHtml(e.name)}<div class="diag-row-meta">${e.year} · ${formatKm(e.distanceKm)} · ${formatPace(e.durationMin / e.distanceKm)}</div></div>`
   );
   html += buildDiagSection(
     'Города без определённой страны',

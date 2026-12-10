@@ -380,8 +380,10 @@ async function handleGtlFiles(files) {
   document.getElementById('gtlFilters').style.display = gtlTrips.length ? 'flex' : 'none';
   const first = samples.reduce((m, p) => Math.min(m, p.t), Infinity),
     last = samples.reduce((m, p) => Math.max(m, p.t), 0);
-  gtlSummary = `Точек: ${samples.length.toLocaleString('ru-RU')} · ${new Date(first).getFullYear()}–${new Date(last).getFullYear()} · поездок вне дома: ${gtlTrips.length}`;
+  gtlSummary = `Точек: ${samples.length.toLocaleString('ru-RU')} · ${new Date(first).getFullYear()}–${new Date(last).getFullYear()} · ${HAS_HOME ? 'поездок вне дома' : 'поездок'}: ${gtlTrips.length}`;
   status.textContent = gtlSummary;
+  // без дома отбрасывать нечего (v3.43) — говорим об этом прямо
+  document.getElementById('gtlNoHome').hidden = HAS_HOME;
   renderGtl();
   gtlNameUnknown();
 }
@@ -487,6 +489,10 @@ document.querySelectorAll('[data-imp-tab]').forEach(b =>
     document.getElementById('impFlightPane').style.display = tab === 'flights' ? '' : 'none';
   })
 );
+document.getElementById('gtlSetHome').addEventListener('click', () => {
+  document.getElementById('closePhotoImportModal').click();
+  openHomeSettings();
+});
 document.getElementById('gtlDrop').addEventListener('click', () => document.getElementById('gtlInput').click());
 document.getElementById('gtlInput').addEventListener('change', e => {
   handleGtlFiles(e.target.files);
@@ -713,7 +719,7 @@ async function searchEditWaypoint(q, online) {
     }
     if (!online) return;
     if (!quick.length) box.innerHTML = '';
-    box.insertAdjacentHTML('beforeend', '<div class="suggest-empty">Ищу в сети…</div>');
+    box.insertAdjacentHTML('beforeend', '<div class="suggest-empty suggest-searching">Ищу в сети…</div>');
     box.style.display = 'block';
     const res = await queryNominatimSettlements(q, bias).catch(err => {
       if (quick.length) return [];

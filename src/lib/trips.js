@@ -27,6 +27,31 @@ function whenKey(e) {
   return y * 10000 + m * 100 + d;
 }
 
+function firstYear(entries) {
+  const first = entries.reduce((m, e) => {
+    const y = Number(e.year);
+    return y > 0 && y < m ? y : m;
+  }, Infinity);
+  return first === Infinity ? '' : String(first);
+}
+
+// «Поездка: Кавказ», но не «Поездка: Поездка 2007» (v3.43)
+export function tripHasOwnPrefix(name) {
+  return /^\s*поездк/i.test(String(name || ''));
+}
+
+// Остановки на странице поездки — по датам (v3.43). Переставляются только записи с
+// месяцем или точной датой; без них стоят на своём месте в порядке записи, как и
+// записи одной даты (их порядок задаётся стрелками «Порядок остановок»).
+export function orderStopsByDate(stops) {
+  const list = [...(stops || [])].sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
+  const dated = e => !!(Number(e.month) || /^\d{4}-\d{2}-\d{2}/.test(e.dateFrom || ''));
+  const startKey = e => whenKey({ year: e.year, month: e.month, dateFrom: e.dateFrom });
+  const sorted = list.filter(dated).sort((a, b) => startKey(a) - startKey(b));
+  let i = 0;
+  return list.map(e => (dated(e) ? sorted[i++] : e));
+}
+
 // Годы поездки строкой: «2023», «2022–2023». Годы — по посещённым записям; если
 // в поездке одни планы — по ним.
 export function tripYearsLabel(years) {
@@ -69,8 +94,9 @@ export function buildTripList(entries, meta, countriesOf) {
       countries,
       cover,
       planned: g.visited.length === 0,
-      // год на оттиске вместо обложки — последний: список идёт от новых к старым
-      stampYear: last ? String(Math.floor(last / 10000)) : '',
+      // год на оттиске вместо обложки — год начала (v3.43); весь срок «2018–2019» —
+      // строкой под названием
+      stampYear: firstYear(base),
       last
     });
   });

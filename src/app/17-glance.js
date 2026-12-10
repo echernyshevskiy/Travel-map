@@ -16,7 +16,7 @@ function glanceTimeLine() {
   if (upcoming) {
     const l = upcoming.left;
     const when = l === 0 ? 'сегодня' : `через ${l} ${daysWord(l)}`;
-    return `${escapeHtml(upcoming.r.name)} — <b>${when}</b>`;
+    return `<span class="fig-name">${escapeHtml(upcoming.r.name)}</span> — <b>${when}</b>`;
   }
 
   // 2) иначе — сколько прошло с последней поездки
@@ -33,7 +33,7 @@ function glanceTimeLine() {
   const lastAt = last.year * 12 + (last.month || 6);
   const nowAt = now.getFullYear() * 12 + (now.getMonth() + 1);
   const diff = nowAt - lastAt;
-  const where = escapeHtml(last.name);
+  const where = `<span class="fig-name">${escapeHtml(last.name)}</span>`;
   if (diff <= 0) return `последняя отметка — <b>${where}</b>`;
   if (diff === 1) return `с последней поездки — <b>месяц</b> · ${where}`;
   if (diff < 12) return `с последней поездки — <b>${diff} ${monthsWord(diff)}</b> · ${where}`;
