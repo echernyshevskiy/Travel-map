@@ -64,15 +64,20 @@ test('друзья: «Как смотреть эту карту» возвращ
   await expect(page.locator('#openTipsBtn')).toHaveAttribute('title', 'Как смотреть эту карту');
   await expect(page.locator('#openTipsBtn .theme-label')).toHaveText('Как смотреть эту карту');
   await page.click('#openTipsBtn');
+  await expect(page.locator('#tipsModal')).toBeVisible();
+  await expect(page.locator('#tipsModal h2')).toHaveText('Как смотреть эту карту');
+  await expect(page.locator('#tipsModal .tip-card')).toHaveCount(6);
+  expect(await page.locator('#tipsModal').innerText()).not.toMatch(/(^|[^а-яё])(вы|ваш[а-яё]*)(?![а-яё])/i);
+  await page.click('.tips-welcome-btn');
+  await expect(page.locator('#tipsModal')).toBeHidden();
   await expect(page.locator('#mapWelcome')).toBeVisible();
   await expect(page.locator('#mapWelcome .map-welcome-title')).toBeVisible();
-  await expect(page.locator('#tipsModal')).toBeHidden();
   // после перезагрузки приветствие закрыто (запомнено), пункт по-прежнему его возвращает
   await gotoFresh(page, 'friends/?again');
   await expect(page.locator('#mapWelcome')).toBeHidden();
   await moreTab(page, info);
   await page.click('#openTipsBtn');
-  await expect(page.locator('#mapWelcome')).toBeVisible();
+  await expect(page.locator('#tipsModal')).toBeVisible();
   await expectNoErrors(errors);
 });
 
