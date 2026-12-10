@@ -6,18 +6,64 @@
 const UNDO_MS = 10000;
 const UNDO_MIN_AFTER_PAUSE_MS = 3000;
 
-function showUndoToast(message) {
+function showUndoToast(message, { showId, ms = UNDO_MS } = {}) {
   const t = document.getElementById('toast');
-  t.innerHTML = `<span class="toast-text">${escapeHtml(message)}</span><button type="button" id="undoDeleteBtn" class="toast-undo">Отменить</button>`;
+  const show = showId ? '<button type="button" id="toastShowBtn" class="toast-undo">Показать</button>' : '';
+  t.innerHTML = `<span class="toast-text">${escapeHtml(message)}</span>${show /* html-ok: наша кнопка без данных */}<button type="button" id="undoDeleteBtn" class="toast-undo">Отменить</button>`;
   t.classList.add('has-undo');
+  t.classList.toggle('has-show', !!showId);
   placeToast();
   t.style.display = 'flex';
   document.getElementById('undoDeleteBtn').addEventListener('click', undoLastAction);
+  if (showId) document.getElementById('toastShowBtn').addEventListener('click', () => showSavedEntry(showId));
   clearTimeout(t._timer);
   t._undo = true;
   t._holds = new Set();
   if (document.hidden) t._holds.add('hidden');
-  undoTimerRun(t, UNDO_MS);
+  undoTimerRun(t, ms);
+}
+
+// ---------- сообщение после сохранения (v3.41) ----------
+// «Город Торжок добавлен · Показать · Отменить». Держится меньше, чем сообщение
+// об удалении (здесь ничего не пропадает), а пока на нём палец, мышь или фокус —
+// ждёт. Диктору текст уходит отдельной строкой: само сообщение появляется из
+// скрытого, и его содержимое читалки пропускают.
+const SAVED_MS = 6000;
+function entrySavedText(entry, edited) {
+  return savedMessage(entry, { edited, countryName: entry && entry.type === 'country' ? COUNTRY_RU[entry.countryKey] : '' });
+}
+function showSavedToast(message, id) {
+  showUndoToast(message, { showId: id, ms: SAVED_MS });
+  const live = document.getElementById('toastLive');
+  live.textContent = '';
+  setTimeout(() => (live.textContent = message), 60);
+}
+// всё, что добавило это «Сохранить» (записи с номера from), отменяется разом —
+// тем же путём, что и массовые действия: удаление, сохранение, пересчёт
+function showAddedToast(from, message, changed) {
+  const created = allEntries.slice(from);
+  if (!created.length) return;
+  recordBulkAction(
+    'добавление',
+    null,
+    [],
+    created.map(e => e.id)
+  );
+  if (changed) {
+    lastAction.snapshot = changed;
+    lastAction.fields = COUNTRY_ASK_FIELDS;
+  }
+  lastAction.trips = new Set(created.map(e => e.trip).filter(Boolean));
+  showSavedToast(message, created[0].id);
+}
+// «Показать»: карта — к записи; фильтры, которые её прячут, снимаются
+function showSavedEntry(id) {
+  const entry = allEntries.find(e => e.id === id);
+  if (!entry) return;
+  finishUndo(false);
+  hideNewStamp();
+  if (!passesFilter(entry)) document.getElementById('resetFiltersBtn').click();
+  focusEntry(entry);
 }
 
 function undoTimerRun(t, ms) {
@@ -106,6 +152,18 @@ function recordBulkAction(label, changed, fields, createdIds) {
   });
 }
 
+// вернуть запись такой, какой она была: лишние поля убрать (после смены типа),
+// отметки синхронизации не трогать — их заново поставит сохранение
+function restoreEntry(entry, snapshot) {
+  Object.keys(entry).forEach(k => {
+    if (!SYNC_META.has(k) && !(k in snapshot)) delete entry[k];
+  });
+  Object.keys(snapshot).forEach(k => {
+    if (!SYNC_META.has(k)) entry[k] = snapshot[k];
+  });
+  decodedCoordsCache.delete(entry.id);
+}
+
 async function undoLastAction() {
   if (!lastAction) return;
   // отмену уже нажали: сообщение убираем, но действие не «доводим» — его откатываем
@@ -138,6 +196,8 @@ async function undoLastAction() {
       });
     });
     const label = lastAction.label;
+    // поездки, появившиеся вместе с отменённым, — без осиротевших описаний
+    if (lastAction.trips) lastAction.trips.forEach(cleanupTripMetaIfOrphaned);
     lastAction = null;
     const saved = await saveData();
     rebuildAll();
@@ -161,10 +221,8 @@ async function undoLastAction() {
     if (saved) toast(count > 1 ? `Восстановлено записей: ${count}` : 'Восстановлено');
   } else if (lastAction.type === 'edit') {
     const entry = allEntries.find(e => e.id === lastAction.id);
-    if (entry)
-      Object.keys(lastAction.snapshot).forEach(k => {
-        entry[k] = lastAction.snapshot[k];
-      });
+    if (entry) restoreEntry(entry, lastAction.snapshot);
+    if (lastAction.tripMeta) Object.assign(tripMeta, lastAction.tripMeta);
     lastAction = null;
     const saved = await saveData();
     rebuildAll();

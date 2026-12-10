@@ -57,7 +57,7 @@ function applyReadOnlyUI() {
       h1.append(title);
       h1.classList.add('has-author');
       h1.insertAdjacentHTML('beforeend', `<span class="ro-author"><span class="ro-author-sep"> · </span>${escapeHtml(FRIENDS_AUTHOR)}</span>`);
-    }
+    } else h1.innerHTML = 'Карта <span>друга</span>'; // чья карта, а не как называется приложение (v3.41)
     h1.insertAdjacentHTML('beforeend', ' <span class="ro-badge">Только просмотр</span>');
   }
   const legendVersion = document.getElementById('legendVersion');

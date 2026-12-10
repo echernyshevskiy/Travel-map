@@ -121,6 +121,8 @@ function saveHomeSetting(home) {
 function renderFriendsAuthorField() {
   const input = document.getElementById('friendsAuthorInput');
   if (input && document.activeElement !== input) input.value = friendsAuthor.name;
+  const nudge = document.getElementById('friendsAuthorNudge');
+  if (nudge) nudge.hidden = !!friendsAuthor.name;
 }
 (function setupFriendsAuthor() {
   const section = document.getElementById('friendsAuthorSection');
@@ -137,11 +139,12 @@ function renderFriendsAuthorField() {
     if (name === friendsAuthor.name) return;
     const before = friendsAuthor;
     friendsAuthor = { name, updatedAt: Date.now() };
-    if (await saveData()) toast(name ? 'Имя для версии для друзей сохранено' : 'Имя убрано — у друзей будет «автор»');
+    if (await saveData()) toast(name ? 'Имя для версии для друзей сохранено' : 'Имя убрано — друзья увидят «Карта друга»');
     else {
       friendsAuthor = before;
       input.value = before.name;
     }
+    renderFriendsAuthorField();
   };
   input.addEventListener('change', commit);
   input.addEventListener('keydown', ev => {

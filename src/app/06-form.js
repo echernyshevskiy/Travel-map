@@ -226,28 +226,82 @@ document.getElementById('formMoreToggle').addEventListener('click', () => {
   if (hint && HAS_HOME)
     hint.textContent = `${COUNTRY_RU[HOME_COUNTRY_KEY] || HOME_COUNTRY_KEY} — ваш дом: как посещённая страна не отмечается, на карте она синяя. В ней отмечайте города и маршруты.`;
 }
-// При правке тип записи не меняется (геометрия у страны, города и маршрута разная): остальные
-// типы по-настоящему недоступны — не нажимаются, Tab их пропускает, диктор говорит «недоступно»
-// (v3.35); раньше они только бледнели, а нажатие отвечало подсказкой.
+// Тип при правке (v3.41, правила — src/lib/type-change.js): город и страна меняются местами,
+// маршрут переводится в город или страну. В маршрут не переводим — ему нужна линия на карте:
+// такая кнопка по-настоящему недоступна (v3.35).
+const TYPE_ACCUSATIVE = { country: 'страну', city: 'город', route: 'маршрут' };
 function setTypeLocked(on) {
-  document.getElementById('typeToggle').classList.toggle('type-locked', on);
+  const entry = on ? allEntries.find(e => e.id === editingId) : null;
+  let locked = false;
   document.querySelectorAll('.type-btn[data-type]').forEach(b => {
-    const off = on && !b.classList.contains('active');
+    const off = !!entry && b.dataset.type !== entry.type && !typeTargets(entry.type).includes(b.dataset.type);
+    locked = locked || off;
     b.disabled = off;
-    if (off) b.title = 'Тип при правке не меняется';
+    if (off) b.title = 'В маршрут запись не перевести — ему нужна линия на карте';
     else b.removeAttribute('title');
   });
-  const hint = document.getElementById('typeLockedHint');
-  if (hint) hint.hidden = !on;
+  document.getElementById('typeToggle').classList.toggle('type-locked', locked);
+  document.getElementById('typeLockedHint').hidden = !locked;
+  document.getElementById('typeChangeNote').hidden = true;
 }
+// Сменить тип в правке. Ничего не меняется в данных до «Сохранить изменения»: здесь только
+// форма — общие поля уже в ней, а о пропадающих говорит строка под переключателем.
+function switchEditType(type) {
+  const entry = allEntries.find(e => e.id === editingId);
+  if (!entry || type === currentType) return;
+  const prev = currentType;
+  editDirty = true;
+  clearCitySelection();
+  clearCountrySelection();
+  applyTypeUI(type);
+  document.getElementById('routeSourceBlock').style.display = 'none';
+  const name = document.getElementById('fieldName');
+  const ownCountry = entry.type === 'country' ? COUNTRY_RU[entry.countryKey] : null;
+  const color = document.getElementById('fieldColor').value;
+  if (color.toLowerCase() === String(DEFAULT_COLOR[prev]).toLowerCase()) setFieldColor(DEFAULT_COLOR[type]);
+  if (type === entry.type) {
+    if (!name.value.trim()) name.value = entry.name;
+    editShowCurrentPlace(entry);
+    if (type === 'city') document.getElementById('fieldCityCountry').value = entry.countryKey || '';
+    if (type === 'route') {
+      document.getElementById('refreshWaypointsField').style.display = entry.waypointNames && entry.waypointNames.length && !isFlight(entry) ? 'block' : 'none';
+      renderEditWaypoints();
+    }
+  } else {
+    // страна маршрута — только если она одна, иначе выбирает человек
+    const keys = [...new Set((entry.waypointCountryKeys || []).filter(k => k && k !== HOME_COUNTRY_KEY))];
+    const key = entry.countryKey || (keys.length === 1 ? keys[0] : null);
+    if (type === 'city') {
+      // название было просто названием страны — пусть его заменит город
+      if (ownCountry && name.value.trim() === ownCountry) name.value = '';
+      document.getElementById('fieldCityCountry').value = key || '';
+      document.getElementById('fieldFavorite').checked = !!entry.favorite;
+    } else if (key && key !== HOME_COUNTRY_KEY) pickCountry({ key, ru: COUNTRY_RU[key] || key });
+    if (entry.type === 'route') {
+      currentStatus = 'visited';
+      document.querySelectorAll('.type-btn[data-status]').forEach(b => setChipActive(b, b.dataset.status === 'visited'));
+    }
+  }
+  const note = document.getElementById('typeChangeNote');
+  note.hidden = type === entry.type;
+  if (note.hidden) return;
+  const lost = lostOnTypeChange(entry, type);
+  const need = type === 'city' ? 'Выберите город ниже.' : document.querySelector('#countrySelectedTag .selected-tag') ? '' : 'Выберите страну ниже.';
+  document.getElementById('typeChangeText').textContent = [lost.length ? `Пропадут: ${lost.join(', ')}.` : 'Всё заполненное сохранится.', need]
+    .filter(Boolean)
+    .join(' ');
+  document.getElementById('typeChangeBack').textContent = `Оставить ${TYPE_ACCUSATIVE[entry.type]}`;
+}
+document.getElementById('typeChangeBack').addEventListener('click', () => {
+  const entry = allEntries.find(e => e.id === editingId);
+  if (!entry) return;
+  switchEditType(entry.type);
+  document.querySelector(`.type-btn[data-type="${entry.type}"]`).focus();
+});
 document.querySelectorAll('.type-btn[data-type]').forEach(btn => {
   btn.addEventListener('click', () => {
-    // тип существующей записи не меняется — геометрия у страны, города и маршрута разная
-    if (editingId) {
-      toast('Тип при правке не меняется — чтобы сменить, удалите запись и добавьте заново');
-      return;
-    }
-    applyTypeUI(btn.dataset.type);
+    if (editingId) switchEditType(btn.dataset.type);
+    else applyTypeUI(btn.dataset.type);
   });
 });
 

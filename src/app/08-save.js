@@ -297,34 +297,26 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
   if (editingId) {
     const entry = allEntries.find(x => x.id === editingId);
     if (entry) {
-      const snapshot = {
-        name: entry.name,
-        year: entry.year,
-        month: entry.month,
-        photos: entry.photos,
-        instagramUrl: entry.instagramUrl,
-        mapLinkUrl: entry.mapLinkUrl,
-        docLinkUrl: entry.docLinkUrl,
-        notes: entry.notes,
-        purpose: entry.purpose,
-        company: entry.company,
-        community: entry.community,
-        season: entry.season,
-        color: entry.color,
-        trip: entry.trip,
-        tripOrder: entry.tripOrder,
-        status: entry.status,
-        activity: entry.activity,
-        favorite: entry.favorite,
-        trackDays: entry.trackDays,
-        lat: entry.lat,
-        lng: entry.lng,
-        countryKey: entry.countryKey,
-        hidden: entry.hidden,
-        dateFrom: entry.dateFrom,
-        dateTo: entry.dateTo,
-        flightNo: entry.flightNo
-      };
+      // смена типа (v3.41): новому типу нужно своё место — проверяем до изменения записи
+      const retype = currentType !== entry.type && typeTargets(entry.type).includes(currentType);
+      if (retype && currentType === 'city' && !pendingLatLng) {
+        showFieldError(document.getElementById('citySearch'), 'Выберите город из подсказок или укажите точку на карте');
+        return;
+      }
+      if (retype && currentType === 'country' && (!pendingCountryKey || pendingCountryKey === HOME_COUNTRY_KEY)) {
+        showFieldError(
+          document.getElementById('countrySearch'),
+          pendingCountryKey ? 'Это ваш дом — выберите другую страну' : 'Выберите страну из подсказок или на карте'
+        );
+        return;
+      }
+      // копия всей записи: «Отменить» возвращает её целиком, вместе с прежним типом
+      const snapshot = JSON.parse(JSON.stringify(entry));
+      const metaBefore = entry.trip && tripMeta[entry.trip] ? { [entry.trip]: JSON.parse(JSON.stringify(tripMeta[entry.trip])) } : null;
+      if (retype) {
+        changeEntryType(entry, currentType);
+        decodedCoordsCache.delete(entry.id);
+      }
       entry.name = name || entry.name;
       entry.year = year;
       entry.month = month;
@@ -376,13 +368,13 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
       if (entry.type === 'country' && pendingCountryKey) {
         entry.countryKey = pendingCountryKey;
       }
-      setLastAction({ type: 'edit', id: entry.id, snapshot });
+      setLastAction({ type: 'edit', id: entry.id, snapshot, tripMeta: metaBefore });
     }
     const saved = await saveData();
     exitEditMode();
     rebuildAll();
     editReturnFocus(byKeyboard);
-    if (saved) showUndoToast('Изменения сохранены');
+    if (saved) showSavedToast(entry ? entrySavedText(entry, true) : 'Изменения сохранены', entry && entry.id);
     if (saved) celebrateNewStamps(stampsBefore);
     return;
   }
@@ -405,7 +397,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
       resetEntryFormFields();
       const saved = await saveData();
       rebuildAll();
-      if (saved) toast(`Перелёт добавлен: ${r.entry.airports.join(' → ')}, ${Math.round(r.entry.distanceKm).toLocaleString('ru-RU')} км`);
+      if (saved) showAddedToast(entriesBefore, `${entrySavedText(r.entry)}, ${Math.round(r.entry.distanceKm).toLocaleString('ru-RU')} км`);
       return;
     }
 
@@ -473,7 +465,10 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
       resetEntryFormFields();
       const saved = await saveData();
       rebuildAll();
-      if (saved) toast(isEstimated ? 'Маршрут добавлен: сервис дорог недоступен, использована прямая линия' : 'Маршрут добавлен по дорогам');
+      if (saved) {
+        const text = entrySavedText(allEntries[entriesBefore]);
+        showAddedToast(entriesBefore, isEstimated ? `${text} прямой линией: сервис дорог недоступен` : `${text} по дорогам`);
+      }
       suggestMissingCountriesForWaypoints(routeWaypointsForSuggest);
       return;
     }
@@ -530,7 +525,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     resetEntryFormFields();
     const saved = await saveData();
     rebuildAll();
-    if (saved) toast(addedCount === 1 ? 'Маршрут добавлен' : `Добавлено маршрутов: ${addedCount}`);
+    if (saved) showAddedToast(entriesBefore, addedCount === 1 ? entrySavedText(allEntries[entriesBefore]) : `Добавлено маршрутов: ${addedCount}`);
     return;
   } else if (currentType === 'city') {
     if (!pendingLatLng) {
@@ -567,7 +562,11 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     });
     // страна — после города, с теми же годом, месяцем, поездкой и целью; даты и
     // «не показывать друзьям» ей проставит markNewEntriesHidden, как городу
-    if (countryAsk) countryAsk.entry = applyCityCountryAsk(countryAsk, { year, month, purpose, company, community, season, trip });
+    if (countryAsk) {
+      const wish = countryAsk.mode === 'wishlist' && allEntries.find(e => e.id === countryAsk.id);
+      if (wish) countryAsk.before = snapshotEntries([wish], COUNTRY_ASK_FIELDS);
+      countryAsk.entry = applyCityCountryAsk(countryAsk, { year, month, purpose, company, community, season, trip });
+    }
     clearCitySelection();
     document.getElementById('fieldFavorite').checked = false;
   } else {
@@ -606,9 +605,13 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
 
   const saved = await saveData();
   rebuildAll();
-  if (saved && !celebrateNewStamps(stampsBefore))
-    toast(countryAsk && countryAsk.entry ? `Добавлено вместе со страной: ${COUNTRY_RU[countryAsk.key] || countryAsk.key}` : 'Добавлено');
+  if (saved) {
+    const withCountry = countryAsk && countryAsk.entry ? `, и страна ${COUNTRY_RU[countryAsk.key] || countryAsk.key}` : '';
+    showAddedToast(entriesBefore, entrySavedText(allEntries[entriesBefore]) + withCountry, countryAsk && countryAsk.before);
+    celebrateNewStamps(stampsBefore);
+  }
 });
+const COUNTRY_ASK_FIELDS = ['status', 'year', 'month', 'season', 'trip', 'tripOrder', 'dateFrom', 'dateTo', 'purpose', 'company', 'community'];
 
 document.getElementById('cancelEditBtn').addEventListener('click', ev => {
   exitEditMode();

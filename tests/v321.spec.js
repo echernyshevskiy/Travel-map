@@ -402,6 +402,9 @@ test('новый маршрут: по умолчанию не «Бег», ист
 test('друзья: квиз «Где был автор» — первым и выбран; остановки без фото — штамп с номером', async ({ page }, info) => {
   const { errors } = await open(page, info, { build: 'friends' });
   await page.evaluate(() => document.getElementById('openQuizBtn').click());
+  // v3.41: у друзей первым выбран режим вопросов об авторе; наборы стран — у остальных режимов
+  await expect(page.locator('#quizBody [data-qmode]').first()).toHaveAttribute('data-qmode', 'author');
+  await page.locator('[data-qmode="flag"]').click();
   const first = page.locator('#quizBody [data-qset]').first();
   await expect(first).toHaveAttribute('data-qset', 'visited');
   await expect(first).toContainText('Где был автор');

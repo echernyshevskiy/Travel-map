@@ -44,11 +44,14 @@ export function mergeAuthor(local, remote) {
   return r.updatedAt > l.updatedAt ? r : l;
 }
 
+// без имени (v3.41, FF4): общее название приложения не говорило, чья это карта
+export const FRIENDS_NO_NAME_TITLE = 'Карта друга';
+
 // «Карта путешествий · Имя» — плашка первого экрана. Перед точкой неразрывный
 // пробел: при переносе точка остаётся в первой строке, а не начинает вторую
 export function friendsMapTitle(name) {
   const n = cleanAuthorName(name);
-  return n ? `Карта путешествий\u00a0· ${n}` : 'Карта путешествий';
+  return n ? `Карта путешествий\u00a0· ${n}` : FRIENDS_NO_NAME_TITLE;
 }
 
 // Подпись значка дома у друзей: города нет (FF3), страна — по желанию
