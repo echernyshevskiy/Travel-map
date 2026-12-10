@@ -47,8 +47,8 @@ describe('normalizeAuthor и mergeAuthor', () => {
 describe('подписи версии для друзей', () => {
   it('заголовок: с именем и без', () => {
     expect(friendsMapTitle('Тестовый Автор')).toBe('Карта путешествий\u00a0· Тестовый Автор');
-    expect(friendsMapTitle('')).toBe('Карта путешествий');
-    expect(friendsMapTitle(undefined)).toBe('Карта путешествий');
+    expect(friendsMapTitle('')).toBe('Карта друга');
+    expect(friendsMapTitle(undefined)).toBe('Карта друга');
   });
   it('дом без города: «Дом автора» или «Дом · Имя», страна по желанию', () => {
     expect(friendsHomeLabel('')).toBe('Дом автора');

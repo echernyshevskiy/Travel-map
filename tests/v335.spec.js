@@ -128,17 +128,19 @@ test('выбор GPX — настоящая кнопка: с клавиатур�
   await expectNoErrors(errors);
 });
 
-test('при правке записи остальные «Типы» по-настоящему недоступны', async ({ page }, info) => {
+// v3.41: город и страну можно поменять местами, маршрут — перевести в них
+test('при правке записи недоступны только типы, в которые не перевести', async ({ page }, info) => {
   const { errors } = await openApp(page);
   if (isPhone(info)) await page.click('[data-mtab-btn="list"]');
   else await page.click('#stab-list');
   await page.locator('.entry-row [data-act="edit"]').first().click();
   const active = await page.locator('.type-btn[data-type].active').getAttribute('data-type');
+  const off = active === 'route' ? [] : ['route'];
   for (const t of ['country', 'city', 'route']) {
-    if (t === active) await expect(page.locator(`.type-btn[data-type="${t}"]`)).toBeEnabled();
-    else await expect(page.locator(`.type-btn[data-type="${t}"]`)).toBeDisabled();
+    if (off.includes(t)) await expect(page.locator(`.type-btn[data-type="${t}"]`)).toBeDisabled();
+    else await expect(page.locator(`.type-btn[data-type="${t}"]`)).toBeEnabled();
   }
-  await expect(page.locator('#typeLockedHint')).toBeVisible();
+  await expect(page.locator('#typeLockedHint')).toBeVisible({ visible: off.length > 0 });
   // отмена правки — типы снова доступны
   await page.click('#cancelEditBtn');
   for (const t of ['country', 'city', 'route']) await expect(page.locator(`.type-btn[data-type="${t}"]`)).toBeEnabled();

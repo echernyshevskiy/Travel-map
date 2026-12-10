@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.40
+  Версия: v3.41
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -250,7 +250,11 @@ window.addEventListener('unhandledrejection', function(e){
         <button type="button" class="type-btn active" aria-pressed="true" data-type="city">Город</button>
         <button type="button" class="type-btn" aria-pressed="false" data-type="route">Маршрут</button>
       </div>
-      <div class="hint" id="typeLockedHint" hidden>Тип при правке не меняется — чтобы сменить, удалите запись и добавьте заново.</div>
+      <div class="hint" id="typeLockedHint" hidden>В маршрут запись не перевести — ему нужна линия на карте.</div>
+      <div class="type-change-note" id="typeChangeNote" hidden>
+        <span id="typeChangeText" role="status"></span>
+        <button type="button" class="link-btn" id="typeChangeBack"></button>
+      </div>
 
       <label id="statusLabel">Статус</label>
       <div class="type-toggle" id="statusToggle" role="group" aria-labelledby="statusLabel">
@@ -653,8 +657,9 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="section u-flex0" id="friendsAuthorSection" data-mtab="more">
       <p class="section-title">Версия для друзей</p>
       <label for="friendsAuthorInput">Имя автора для версии для друзей</label>
-      <input type="text" id="friendsAuthorInput" autocomplete="off" enterkeyhint="done" aria-describedby="friendsAuthorHint">
-      <div class="hint" id="friendsAuthorHint">Необязательно. Друзья увидят его в шапке, на первом экране и в паспорте. Пусто — там просто «автор». Дойдёт до друзей со следующей синхронизацией с GitHub.</div>
+      <input type="text" id="friendsAuthorInput" autocomplete="off" enterkeyhint="done" aria-describedby="friendsAuthorNudge friendsAuthorHint">
+      <div class="friends-name-nudge" id="friendsAuthorNudge" hidden>Впишите имя — друзья увидят, чья это карта.</div>
+      <div class="hint" id="friendsAuthorHint">Необязательно. Друзья увидят его в шапке, на первом экране и в паспорте. Пусто — там «Карта друга». Дойдёт до друзей со следующей синхронизацией с GitHub.</div>
     </div>
 
     <div class="section u-flex0" id="offlineMapSection" data-mtab="more">
@@ -856,6 +861,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
     <div class="toast" id="toast"></div>
+    <div class="sr-only" id="toastLive" role="status"></div>
     <!-- новая страна — новая печать (29a-new-stamp.js) -->
     <div class="new-stamp" id="newStamp" role="status" hidden>
       <div class="new-stamp-mark" aria-hidden="true"></div>
@@ -1153,7 +1159,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.40</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.41</span></p>
     </div>
   </div>
 </div>

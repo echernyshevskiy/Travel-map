@@ -113,7 +113,7 @@ function renderPassport() {
     book.innerHTML = `<div class="pp-cover">
       <div class="pp-cover-top">
         <div class="pp-emblem">${PASSPORT_EMBLEM_SVG}</div>
-        <div class="pp-cover-country">Карта путешествий</div>
+        <div class="pp-cover-country">${READ_ONLY && !FRIENDS_AUTHOR ? escapeHtml(FRIENDS_NO_NAME_TITLE) : 'Карта путешествий'}</div>
       </div>
       <div class="pp-cover-mid">
         <div class="pp-cover-line"></div>

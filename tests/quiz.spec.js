@@ -110,6 +110,7 @@ test('мелкая страна засчитывается в радиусе 150
 test('квиз есть и в версии для друзей', async ({ page }) => {
   const { errors } = await openApp(page, { build: 'friends' });
   await page.evaluate(() => document.getElementById('openQuizBtn').click());
+  await page.locator('[data-qmode="flag"]').click(); // v3.41: первым выбран режим про автора
   await expect(page.locator('[data-qset="visited"]')).toContainText('Где был автор');
   await page.locator('#quizStartBtn').click();
   await expect(page.locator('.quiz-flag')).toBeVisible();

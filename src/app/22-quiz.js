@@ -1,6 +1,7 @@
 // ---------- квиз ----------
-// Четыре режима: флаг → страна, страна → столица, столица → страна и «Где это?»
-// (клик по чистой карте). Формат: раунд из 10 вопросов или марафон до первой
+// Режимы: флаг → страна, страна → столица, столица → страна, «Где это?»
+// (клик по чистой карте), регионы России и вопросы по самой карте (v3.41,
+// src/lib/author-quiz.js). Формат: раунд из 10 вопросов или марафон до первой
 // ошибки. Набор: весь мир, часть света или «мои» страны. Рекорды — в браузере.
 // В квиз входят страны ООН и Ватикан; территории и частично признанные — нет.
 const QUIZ_EXCLUDE = new Set([
@@ -62,12 +63,18 @@ const QUIZ_FLAG_LOOKALIKES = [
   ['Niger', 'India'],
   ['Haiti', 'Liechtenstein']
 ];
+// вопросы про путешествия автора — у друзей первыми, в своей карте последними
+const QUIZ_AUTHOR_MODE = READ_ONLY
+  ? { title: 'Где был автор?', sub: 'Вопросы о путешествиях автора' }
+  : { title: 'Где я был?', sub: 'Вопросы по вашим записям' };
 const QUIZ_MODES = {
+  ...(READ_ONLY ? { author: QUIZ_AUTHOR_MODE } : {}),
   flag: { title: 'Флаг → страна', sub: 'Чей это флаг?' },
   capital: { title: 'Страна → столица', sub: 'Какая столица у страны?' },
   country: { title: 'Столица → страна', sub: 'Столицей чего является город?' },
   map: { title: 'Где это?', sub: 'Найдите страну на карте' },
-  ruregion: { title: 'Регионы России', sub: 'Найдите регион на карте' }
+  ruregion: { title: 'Регионы России', sub: 'Найдите регион на карте' },
+  ...(READ_ONLY ? {} : { author: QUIZ_AUTHOR_MODE })
 };
 const QUIZ_REGION_SETS = [
   ['all', 'Все регионы'],
@@ -130,16 +137,43 @@ const QUIZ_SETS_ALL = [
 // стоит первым и выбран по умолчанию, а не прячется в конце после частей света.
 const QUIZ_SETS = READ_ONLY ? [QUIZ_SETS_ALL.find(x => x[0] === 'visited'), ...QUIZ_SETS_ALL.filter(x => x[0] !== 'visited')] : QUIZ_SETS_ALL;
 const QUIZ_DEFAULT_SET = READ_ONLY ? 'visited' : 'world';
+const QUIZ_DEFAULT_MODE = READ_ONLY ? 'author' : 'flag';
 const QUIZ_KEY = 'travel-map-quiz';
 const QUIZ_ROUND = 10;
 let quizState = null; // текущая игра
 
 function quizStore() {
   try {
-    return Object.assign({ mode: 'flag', format: 'round', set: QUIZ_DEFAULT_SET, records: {}, stats: {} }, JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}'));
+    return Object.assign(
+      { mode: QUIZ_DEFAULT_MODE, format: 'round', set: QUIZ_DEFAULT_SET, records: {}, stats: {} },
+      JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}')
+    );
   } catch (e) {
-    return { mode: 'flag', format: 'round', set: QUIZ_DEFAULT_SET, records: {}, stats: {} };
+    return { mode: QUIZ_DEFAULT_MODE, format: 'round', set: QUIZ_DEFAULT_SET, records: {}, stats: {} };
   }
+}
+// выбранный режим; «про автора» без достаточных данных — «Флаг → страна»
+function quizSettings() {
+  const st = quizStore();
+  if (st.mode === 'author' && !authorQuizAvailable(allEntries)) st.mode = 'flag';
+  return st;
+}
+function quizAuthorQuestions() {
+  const countries = quizCountries()
+    .map(k => {
+      const b = countryBounds(k);
+      const c = b && b.getCenter();
+      return c && COUNTRY_RU[k] ? { key: k, name: COUNTRY_RU[k], center: [c.lat, c.lng] } : null;
+    })
+    .filter(Boolean);
+  // точки записанных треков (через одну двадцатую) — чтобы не спросить «нет» про город на пути
+  const extraPoints = allEntries
+    .filter(e => e.type === 'route' && e.status !== 'wishlist' && !isFlight(e) && !e.waypointCoords)
+    .flatMap(e => {
+      const c = getEntryCoords(e);
+      return c.filter((_, i) => i % Math.max(1, Math.floor(c.length / 20)) === 0);
+    });
+  return buildAuthorQuiz({ entries: allEntries, homeKey: HOME_COUNTRY_KEY, countries, cities: getWorldCities(), extraPoints, own: !READ_ONLY });
 }
 function quizSave(st) {
   prefSet(QUIZ_KEY, JSON.stringify(st));
@@ -189,6 +223,7 @@ function quizEligible(mode, k) {
   return !!countryFlag(k);
 }
 function quizPool(mode, set) {
+  if (mode === 'author') return quizAuthorQuestions();
   if (mode === 'ruregion') {
     let names = RU_REGIONS.map(r => r.name);
     if (set === 'visited') {
@@ -278,14 +313,16 @@ function closeQuiz() {
   document.getElementById('quizModal').style.display = 'none';
 }
 function renderQuizSetup() {
-  const st = quizStore();
+  const st = quizSettings();
+  const author = st.mode === 'author';
   // у регионов свои наборы; наборы без единого вопроса («· 0») не показываем
-  // (v3.22): у пустой карты «Где я был» был неактивной кнопкой с нулём
-  const allSets = st.mode === 'ruregion' ? QUIZ_REGION_SETS : QUIZ_SETS;
+  // (v3.22): у пустой карты «Где я был» был неактивной кнопкой с нулём.
+  // У вопросов про автора набор один — сама карта
+  const allSets = author ? [] : st.mode === 'ruregion' ? QUIZ_REGION_SETS : QUIZ_SETS;
   const setSize = new Map(allSets.map(([k]) => [k, quizPool(st.mode, k).length]));
   const nonEmpty = allSets.filter(([k]) => setSize.get(k) > 0);
   const sets = nonEmpty.length ? nonEmpty : allSets;
-  if (!sets.some(x => x[0] === st.set)) {
+  if (!author && !sets.some(x => x[0] === st.set)) {
     st.set = sets[0][0];
     quizSave(st);
   }
@@ -295,13 +332,14 @@ function renderQuizSetup() {
   const keep = fa && body.contains(fa) ? ['qmode', 'qformat', 'qset'].find(k => fa.dataset[k] != null) : null;
   const keepVal = keep ? fa.dataset[keep] : null;
   const pool = quizPool(st.mode, st.set);
-  const rec = st.records[quizRecordKey(st.mode, st.format, st.set)];
+  const rec = st.records[quizRecordKey(st.mode, st.format, author ? 'map' : st.set)];
   const stat = st.stats[st.mode];
   // пояснение к «Где я был · 44» — когда этот набор выбран или его число видно на кнопке
   const gapNote = sets.some(x => x[0] === 'visited') ? quizVisitedGapNote(st.mode) : '';
   body.innerHTML = `
     <div class="quiz-label">Режим</div>
     <div class="quiz-modes">${Object.entries(QUIZ_MODES)
+      .filter(([k]) => k !== 'author' || authorQuizAvailable(allEntries))
       .map(
         ([k, m]) =>
           `<button type="button" class="quiz-mode${st.mode === k ? ' active' : ''}" aria-pressed="${st.mode === k}" data-qmode="${k}"><b>${m.title}</b><span>${m.sub}</span></button>`
@@ -312,16 +350,20 @@ function renderQuizSetup() {
       <button type="button" class="chip${st.format === 'round' ? ' active' : ''}" aria-pressed="${st.format === 'round'}" data-qformat="round">Раунд · ${QUIZ_ROUND} вопросов</button>
       <button type="button" class="chip${st.format === 'marathon' ? ' active' : ''}" aria-pressed="${st.format === 'marathon'}" data-qformat="marathon">Марафон · до первой ошибки</button>
     </div>
-    <div class="quiz-label">${st.mode === 'ruregion' ? 'Регионы' : 'Страны'}</div>
+    ${
+      author
+        ? ''
+        : `<div class="quiz-label">${st.mode === 'ruregion' ? 'Регионы' : 'Страны'}</div>
     <div class="quiz-chips">${sets
       .map(([k, label]) => {
         const n = +setSize.get(k);
         return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${escapeAttr(k)}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
       })
-      .join('')}</div>
+      .join('')}</div>`
+    }
     ${gapNote ? `<p class="quiz-gap">${escapeHtml(gapNote)}</p>` : ''}
     <div class="quiz-record">
-      ${pool.length ? `В наборе ${st.mode === 'ruregion' ? 'регионов' : 'стран'}: <b>${pool.length}</b>${st.format === 'round' && pool.length < QUIZ_ROUND ? ` — раунд будет короче` : ''}` : 'В этом наборе нет подходящих стран'}<br>
+      ${pool.length ? `В наборе ${author ? 'вопросов' : st.mode === 'ruregion' ? 'регионов' : 'стран'}: <b>${pool.length}</b>${st.format === 'round' && pool.length < QUIZ_ROUND ? ` — раунд будет короче` : ''}` : 'В этом наборе нет подходящих стран'}<br>
       ${rec ? (st.format === 'round' ? `Рекорд: <b>${+rec.best} из ${+rec.total}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}` : `Рекорд серии: <b>${+rec.best}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}`) : 'Рекорда в этой комбинации пока нет'}
       ${stat && stat.answered ? `<br>Всего ответов в режиме: <b>${+stat.answered}</b>, верно <b>${Math.round((stat.correct / stat.answered) * 100)}%</b>` : ''}
     </div>
@@ -361,13 +403,13 @@ function renderQuizSetup() {
   }
 }
 function quizStart() {
-  const st = quizStore();
+  const st = quizSettings();
   const pool = shuffle(quizPool(st.mode, st.set));
   if (!pool.length) return;
   quizState = {
     mode: st.mode,
     format: st.format,
-    set: st.set,
+    set: st.mode === 'author' ? 'map' : st.set,
     queue: st.format === 'round' ? pool.slice(0, QUIZ_ROUND) : pool,
     i: 0,
     correct: 0,
@@ -393,17 +435,18 @@ function renderQuizQuestion() {
   const q = quizState,
     k = q.queue[q.i];
   q.answered = false;
-  q.options = quizOptions(q.mode, k);
+  q.options = q.mode === 'author' ? k.options : quizOptions(q.mode, k);
   const body = document.getElementById('quizBody');
   const progress = q.format === 'round' ? `Вопрос ${q.i + 1} из ${q.queue.length}` : `Марафон · вопрос ${q.i + 1}`;
   let prompt;
-  if (q.mode === 'flag') prompt = `<div class="quiz-flag">${countryFlag(k)}</div><div class="quiz-q">Чей это флаг?</div>`;
+  if (q.mode === 'author') prompt = `<div class="quiz-q quiz-q-long">${escapeHtml(k.text)}</div>`;
+  else if (q.mode === 'flag') prompt = `<div class="quiz-flag">${countryFlag(k)}</div><div class="quiz-q">Чей это флаг?</div>`;
   else if (q.mode === 'capital')
     prompt = `<div class="quiz-q">${countryFlag(k) || ''} ${escapeHtml(COUNTRY_RU[k])}</div><div class="quiz-hint">Какая столица у этой страны?</div>`;
   else prompt = `<div class="quiz-q">«${escapeHtml(quizCapital(k))}»</div><div class="quiz-hint">Столица какой страны?</div>`;
-  const label = o => (q.mode === 'capital' ? escapeHtml(quizCapital(o)) : escapeHtml(COUNTRY_RU[o]));
+  const label = o => escapeHtml(q.mode === 'author' ? o : q.mode === 'capital' ? quizCapital(o) : COUNTRY_RU[o]);
   body.innerHTML = `
-    <div class="quiz-progress"><span>${progress /* html-ok: номер вопроса и счёт — числа */}</span><span>верно: ${q.correct /* html-ok: номер вопроса и счёт — числа */}</span></div>
+    <div class="quiz-progress"><span>${progress /* html-ok: номер вопроса и счёт — числа */}</span><span class="quiz-correct" aria-live="polite">верно: ${q.correct /* html-ok: номер вопроса и счёт — числа */}</span></div>
     <div class="quiz-prompt">${prompt}</div>
     <div class="quiz-options">${q.options.map((o, i) => `<button class="quiz-opt" data-qopt="${i}"><kbd>${i + 1}</kbd>${label(o)}</button>`).join('')}</div>
     <div class="quiz-feedback" id="quizFeedback"></div>
@@ -412,25 +455,29 @@ function renderQuizQuestion() {
 }
 function quizAnswer(i) {
   const q = quizState;
-  if (!q || q.answered || isMapMode(q.mode)) return;
+  if (!q || q.answered || isMapMode(q.mode) || i >= q.options.length) return;
   q.answered = true;
   const k = q.queue[q.i];
+  const author = q.mode === 'author';
+  const right = author ? k.answer : k;
   const chosen = q.options[i];
-  const ok = chosen === k;
+  const ok = chosen === right;
   if (ok) q.correct++;
   else q.mistakes.push({ key: k, chosen });
+  quizShowScore();
   quizCount(ok);
   const btns = document.querySelectorAll('#quizBody [data-qopt]');
   btns.forEach((b, j) => {
     b.disabled = true;
-    if (q.options[j] === k) b.classList.add('right');
+    if (q.options[j] === right) b.classList.add('right');
     else if (j === i) b.classList.add('wrong');
   });
   const facts = [];
-  if (q.mode === 'flag') facts.push(`${countryFlag(k)} ${COUNTRY_RU[k]}${quizCapital(k) ? ' · столица — ' + quizCapital(k) : ''}`);
+  if (author) facts.push(k.note);
+  else if (q.mode === 'flag') facts.push(`${countryFlag(k)} ${COUNTRY_RU[k]}${quizCapital(k) ? ' · столица — ' + quizCapital(k) : ''}`);
   else facts.push(`${countryFlag(k)} ${COUNTRY_RU[k]} — ${quizCapital(k)}`);
-  if (QUIZ_CAPITAL_NOTES[k] && q.mode !== 'flag') facts.push(QUIZ_CAPITAL_NOTES[k]);
-  const trip = quizTravelNote(k);
+  if (!author && QUIZ_CAPITAL_NOTES[k] && q.mode !== 'flag') facts.push(QUIZ_CAPITAL_NOTES[k]);
+  const trip = author ? '' : quizTravelNote(k);
   document.getElementById('quizFeedback').innerHTML =
     `<b>${ok ? '✓ Верно' : '✗ Неверно'}</b> · ${escapeHtml(facts[0])}` +
     (facts[1] ? `<br><span class="u-dim">${escapeHtml(facts[1])}</span>` : '') +
@@ -441,6 +488,10 @@ function quizAnswer(i) {
   document.getElementById('quizNextBtn').textContent = last ? 'Итог →' : 'Дальше →';
   document.getElementById('quizNextBtn').addEventListener('click', () => quizNext(ok));
   document.getElementById('quizNextBtn').focus();
+}
+// счёт меняется сразу после ответа, а не со следующим вопросом (v3.41)
+function quizShowScore() {
+  document.querySelectorAll('.quiz-correct').forEach(el => (el.textContent = `верно: ${quizState.correct}`));
 }
 function quizNext(lastOk) {
   const q = quizState;
@@ -473,7 +524,7 @@ function quizFinish() {
   const body = document.getElementById('quizBody');
   body.innerHTML = `
     <div class="quiz-result">
-      <div class="quiz-label">${escapeHtml(QUIZ_MODES[q.mode].title)} · ${escapeHtml(([...QUIZ_SETS, ...QUIZ_REGION_SETS].find(s => s[0] === q.set) || [null, ''])[1])}</div>
+      <div class="quiz-label">${escapeHtml([QUIZ_MODES[q.mode].title, ([...QUIZ_SETS, ...QUIZ_REGION_SETS].find(s => s[0] === q.set) || [null, ''])[1]].filter(Boolean).join(' · '))}</div>
       <div class="quiz-score">${q.format === 'round' ? `${score /* html-ok: счёт — число */} из ${q.queue.length}` : score /* html-ok: счёт — число */}</div>
       <div>${q.format === 'round' ? 'правильных ответов' : perfect ? 'весь набор без единой ошибки!' : 'правильных ответов подряд'}</div>
       ${better && score > 0 ? `<div class="quiz-badge">${prev ? 'Новый рекорд!' : 'Первый рекорд'}</div>` : prev ? `<div class="quiz-record">Рекорд: <b>${+prev.best}${q.format === 'round' ? ' из ' + +prev.total : ''}</b></div>` : ''}
@@ -481,12 +532,13 @@ function quizFinish() {
     ${
       q.mistakes.length
         ? `<div class="quiz-label">Ошибки</div><div class="quiz-mistakes">${q.mistakes
-            .map(
-              m =>
-                `${quizFlag(m.key)} <b>${escapeHtml(quizName(m.key))}</b>${q.mode === 'flag' || isMapMode(q.mode) ? '' : ' — ' + escapeHtml(quizCapital(m.key))}` +
-                (m.chosen
-                  ? ` <span class="u-dim">(вы ${isMapMode(q.mode) ? 'попали' : 'ответили'}: ${escapeHtml(isMapMode(q.mode) ? m.chosen : label(m.chosen))})</span>`
-                  : '')
+            .map(m =>
+              q.mode === 'author'
+                ? `<b>${escapeHtml(m.key.text)}</b> ${escapeHtml(m.key.answer)} <span class="u-dim">(вы ответили: ${escapeHtml(m.chosen)})</span>`
+                : `${quizFlag(m.key)} <b>${escapeHtml(quizName(m.key))}</b>${q.mode === 'flag' || isMapMode(q.mode) ? '' : ' — ' + escapeHtml(quizCapital(m.key))}` +
+                  (m.chosen
+                    ? ` <span class="u-dim">(вы ${isMapMode(q.mode) ? 'попали' : 'ответили'}: ${escapeHtml(isMapMode(q.mode) ? m.chosen : label(m.chosen))})</span>`
+                    : '')
             )
             .join('<br>')}</div>`
         : ''
@@ -606,7 +658,7 @@ function quizMapQuestion() {
   map.fitBounds(quizViewBounds, { padding: [20, 20] });
   const progress = q.format === 'round' ? `${q.i + 1} из ${q.queue.length}` : `марафон · ${q.i + 1}`;
   document.getElementById('quizMapPanel').innerHTML = `
-    <div class="quiz-progress" style="margin:0 0 4px;"><span>${progress /* html-ok: номер вопроса и счёт — числа */}</span><span>верно: ${q.correct /* html-ok: номер вопроса и счёт — числа */}</span></div>
+    <div class="quiz-progress" style="margin:0 0 4px;"><span>${progress /* html-ok: номер вопроса и счёт — числа */}</span><span class="quiz-correct">верно: ${q.correct /* html-ok: номер вопроса и счёт — числа */}</span></div>
     <div class="quiz-q">Где ${quizFlag(k)} ${escapeHtml(quizName(k))}?</div>
     <div class="quiz-hint">Нажмите на карту${!quizIsRegion() && quizTolerance(k) > 30 ? ' · маленькая страна: засчитывается в радиусе 150 км' : quizIsRegion() && quizTolerance(k) > 20 ? ' · маленький регион: засчитывается в радиусе 60 км' : ''}</div>
     <div class="quiz-feedback" id="quizMapFeedback"></div>
@@ -641,6 +693,7 @@ function quizMapAnswer(latlng) {
   }
   if (ok) q.correct++;
   else q.mistakes.push({ key: k, chosen: hitName || 'пропуск' });
+  quizShowScore();
   quizCount(ok);
   const geom = quizGeom(k);
   if (geom)

@@ -1,6 +1,6 @@
 // v3.02: новая страна — новая печать. После первой отметки страны на экране
 // появляется печать с её номером и кнопкой «Открыть паспорт»; повторная
-// поездка в знакомую страну обходится обычным «Добавлено».
+// поездка в знакомую страну обходится обычным сообщением о добавлении.
 const { test, expect } = require('@playwright/test');
 const { openApp, expectNoErrors } = require('./helpers');
 
@@ -22,7 +22,8 @@ test('новая страна — печать с номером; открыва
   await expect(card.locator('.new-stamp-title')).toHaveText('Новая печать');
   await expect(card.locator('.new-stamp-text')).toHaveText('Финляндия — 4-я страна в паспорте.');
   await expect(card.locator('.stamp .stamp-name')).toHaveText('Финляндия');
-  await expect(page.locator('#toast')).toBeHidden();
+  // v3.41: рядом с печатью — обычное сообщение: в нём «Отменить»
+  await expect(page.locator('#toast')).toContainText('Страна Финляндия добавлена');
   await card.locator('.new-stamp-open').click();
   await expect(card).toBeHidden();
   await expect(page.locator('#passportModal')).toBeVisible();
@@ -35,7 +36,7 @@ test('знакомая страна — без печати; закрытие и
   if (info.project.name === 'phone') await page.click('[data-mtab-btn="add"]');
   const card = page.locator('#newStamp');
   await addCountry(page, 'Груз', 'Грузия');
-  await expect(page.locator('#toast')).toHaveText('Добавлено');
+  await expect(page.locator('#toast .toast-text')).toHaveText('Страна Грузия добавлена');
   await expect(card).toBeHidden();
   await addCountry(page, 'Финл', 'Финляндия');
   await expect(card).toBeVisible();

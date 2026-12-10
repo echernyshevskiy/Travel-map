@@ -13,15 +13,16 @@ const NOVGOROD = {
   addresstype: 'city'
 };
 
-test('правка маршрута открывает поля маршрута, тип не меняется', async ({ page }) => {
+test('правка маршрута открывает поля маршрута, тип сам не меняется', async ({ page }) => {
   const { errors } = await openApp(page);
   await page.evaluate(() => startEdit(allEntries.find(e => e.id === 'rt_city')));
   expect(await page.evaluate(() => currentType)).toBe('route');
   await expect(page.locator('#fieldActivity')).toBeVisible();
   await expect(page.locator('[data-wp-edit="1"]')).toBeVisible();
   await expect(page.locator('#routeSourceBlock')).toBeHidden();
-  // остальные типы недоступны по-настоящему (v3.35): не нажимаются
-  await expect(page.locator('.type-btn[data-type="city"]')).toBeDisabled();
+  // v3.41: маршрут можно перевести в город или страну, но сам тип не меняется
+  await expect(page.locator('.type-btn[data-type="city"]')).toBeEnabled();
+  await expect(page.locator('#typeChangeNote')).toBeHidden();
   expect(await page.evaluate(() => currentType)).toBe('route');
   await page.locator('#cancelEditBtn').click();
   await expect(page.locator('#routeSourceBlock')).toBeVisible();

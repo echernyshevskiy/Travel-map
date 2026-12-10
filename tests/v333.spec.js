@@ -89,7 +89,7 @@ test.describe('FF2: имя автора — из настроек основно
     const f2 = await friendsFacts(p2);
     expect(f2.author).toBeNull();
     expect(f2.h1).not.toContain('·');
-    expect(f2.plate).toBe('Карта путешествий');
+    expect(f2.plate).toBe('Карта друга');
     expect(f2.homeLabel).toBe('Дом автора, Россия');
     await expectNoErrors(o2.errors);
     await p2.close();
@@ -126,7 +126,7 @@ test.describe('FF2: имя автора — из настроек основно
     expect(first.name).not.toMatch(/[<>]/);
     await input.fill('');
     await input.press('Enter');
-    await expect(page.locator('#toast')).toContainText('у друзей будет «автор»');
+    await expect(page.locator('#toast')).toContainText('друзья увидят «Карта друга»');
     const cleared = await page.evaluate(() => JSON.parse(localStorage.getItem('travel-map-data')).author);
     expect(cleared.name).toBe('');
     expect(cleared.updatedAt).toBeGreaterThanOrEqual(first.updatedAt);

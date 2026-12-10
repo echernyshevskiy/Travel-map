@@ -108,7 +108,7 @@ for (const v of VARIANTS) {
 
     test('первый заход работает, повторный при долгом теле страницы — сразу', async ({ page }) => {
       const errors = await install(page);
-      await expect(page.locator('#legendVersion')).toContainText('v3.40');
+      await expect(page.locator('#legendVersion')).toContainText('v3.41');
       net.bodyDelayMs = 20000; // заголовки быстро, тело — очень долго
       const t0 = Date.now();
       await page.goto(url(), { waitUntil: 'domcontentloaded' });
