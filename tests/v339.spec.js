@@ -75,7 +75,8 @@ test.describe('аварийная плашка', () => {
   const rejection = () =>
     window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { promise: Promise.resolve(), reason: new TypeError('A network error occurred') }));
 
-  test('сетевой сбой — только в журнал, плашки нет', async ({ page }) => {
+  test('сетевой сбой — только в журнал, плашки нет', async ({ page, consoleErrors }) => {
+    consoleErrors.allow('фоновая операция: TypeError: A network error occurred'); // сбой вызывает сам тест
     const { errors } = await openApp(page);
     await page.evaluate(rejection);
     await expect(page.locator('[role="alert"]')).toHaveCount(0);
@@ -99,7 +100,8 @@ test.describe('аварийная плашка', () => {
     await expectNoErrors(errors);
   });
 
-  test('ошибка скрипта, пока заставка на месте, — плашка; после запуска — только журнал', async ({ page }) => {
+  test('ошибка скрипта, пока заставка на месте, — плашка; после запуска — только журнал', async ({ page, consoleErrors }) => {
+    consoleErrors.allow('скрипт: Error: boom'); // ошибку вызывает сам тест
     const { errors } = await openApp(page);
     const err = () => window.dispatchEvent(new ErrorEvent('error', { message: 'boom', error: new Error('boom') }));
     await expect(page.locator('#bootOverlay')).toHaveCount(0); // заставка убирается через 0,4 с после запуска
@@ -115,7 +117,8 @@ test.describe('аварийная плашка', () => {
     expect(errors).toEqual([]);
   });
 
-  test('у друзей: фоновые сбои не видны, плашка — без совета про копию', async ({ page }) => {
+  test('у друзей: фоновые сбои не видны, плашка — без совета про копию', async ({ page, consoleErrors }) => {
+    consoleErrors.allow('фоновая операция: TypeError: A network error occurred'); // сбой вызывает сам тест
     const { errors } = await openApp(page, { build: 'friends' });
     await page.evaluate(rejection);
     await expect(page.locator('[role="alert"]')).toHaveCount(0);

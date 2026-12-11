@@ -118,7 +118,8 @@ test.describe('E1: исправления доверия', () => {
     await expectNoErrors(errors);
   });
 
-  test('нечитаемые данные: копия отложена, предупреждение, исходник не затирается', async ({ page }, info) => {
+  test('нечитаемые данные: копия отложена, предупреждение, исходник не затирается', async ({ consoleErrors, page }, info) => {
+    consoleErrors.allow('запуск: сохранённые данные не читаются: SyntaxError'); // данные портит сам тест
     desktopOnly(info);
     const broken = '{"entries":[{"id":"x","type":"city","name":"Обрез';
     await page.addInitScript(b => {

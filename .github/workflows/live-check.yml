@@ -1,0 +1,69 @@
+# Проверка живого сайта: открывается ли то, что видят люди.
+#
+# Тесты «Тесты» проверяют сборку на выдуманных данных с подменной сетью и не
+# видят того, что бывает только после публикации: сайт не обновился, не
+# собралась версия для друзей, сервис-воркер основной версии отдаёт её копию
+# по адресу /friends/ (так было до v3.37).
+#
+# Что проверяется (tests-live/, на компьютере и на телефоне):
+#   • на сайте версия не старше, чем в main;
+#   • основная версия открывается в чистом браузере без ошибок в консоли;
+#   • версия для друзей открывается: только просмотр, поездки и записи не пустые;
+#   • после основной версии по адресу /friends/ открывается именно версия для друзей.
+#
+# Когда: после успешной «Сборки сайта», раз в 6 часов и вручную
+# (Actions → «Проверка живого сайта» → Run workflow). Красный крестик —
+# GitHub пришлёт письмо. Что делать — docs/DEVELOPMENT.md, «Проверка живого сайта».
+#
+# ПРИВАТНОСТЬ: на сайте настоящие данные, а журнал публичный. В лог идут только
+# числа и да/нет; артефактов, снимков и трасс этот процесс не выкладывает.
+name: Проверка живого сайта
+
+on:
+  workflow_run:
+    workflows: [Сборка сайта]
+    types: [completed]
+    branches: [main]
+  schedule:
+    # «Сборка сайта» идёт в 0, 6, 12 и 18 часов (23 минуты) — проверяем между сборками
+    - cron: '53 2,8,14,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Живой сайт
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Версия Playwright
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ steps.pw.outputs.version }}
+      - name: Скачать браузер
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - name: Системные библиотеки браузера
+        run: npx playwright install-deps chromium
+      - name: Проверить сайт
+        run: npx playwright test -c playwright.live.config.js
+        env:
+          # после сборки и вручную ждём публикацию до 10 минут; по расписанию — сразу
+          LIVE_WAIT_MINUTES: ${{ github.event_name == 'schedule' && '0' || '10' }}

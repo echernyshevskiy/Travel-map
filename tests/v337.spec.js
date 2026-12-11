@@ -83,6 +83,7 @@ for (const v of VARIANTS) {
       if (v.needsData)
         await context.addInitScript(
           ({ entries, races }) => {
+            if (location.protocol === 'about:') return; // на пустой стартовой странице хранилища нет
             if (!localStorage.getItem('travel-map-data')) {
               localStorage.setItem('travel-map-data', JSON.stringify({ entries, races, tripMeta: {} }));
               localStorage.setItem('travel-map-basemap', 'plain');

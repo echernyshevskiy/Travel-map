@@ -300,7 +300,8 @@ test('страница поездки: название один раз, одн�
   await expectNoErrors(errors);
 });
 
-test('обложка поездки: под фото — год-оттиск; не загрузилось — оттиск остаётся', async ({ page }, info) => {
+test('обложка поездки: под фото — год-оттиск; не загрузилось — оттиск остаётся', async ({ consoleErrors, page }, info) => {
+  consoleErrors.allow(/status of 404 \(Not Found\) @ https:\/\/img\.example\.com\/broken\.png/); // битая обложка — нарочно
   const entries = sampleEntries().map(e =>
     e.id === 'ci_tb'
       ? { ...e, photos: ['https://img.example.com/ok.png'] }

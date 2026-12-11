@@ -242,7 +242,8 @@ test('фрагменты карты: давно не открытые вытес
   expect(order).toEqual(['2', '3', '1']);
 });
 
-test('без сети: «Подробная» карта из кэша, и после недельного обновления карты тоже', async ({ context, page }, info) => {
+test('без сети: «Подробная» карта из кэша, и после недельного обновления карты тоже', async ({ consoleErrors, context, page }, info) => {
+  consoleErrors.allow('подробная карта: TypeError: Failed to fetch'); // тест отключает сеть
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
   test.setTimeout(120_000);
   const errors = [];

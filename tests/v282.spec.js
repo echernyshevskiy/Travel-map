@@ -33,7 +33,8 @@ test.describe('«Подробная» без OpenFreeMap', () => {
     state.tilesUp = true;
   });
 
-  test('сервис не отвечает: обычная карта, выбор сохранён, при запуске не ждём, потом пробуем снова', async ({ page }, info) => {
+  test('сервис не отвечает: обычная карта, выбор сохранён, при запуске не ждём, потом пробуем снова', async ({ consoleErrors, page }, info) => {
+    consoleErrors.allow(/status of 503 \(Service Unavailable\) @ https:\/\/tiles\.openfreemap\.org\//, 'подробная карта: Error: стиль карты: 503'); // сервис карты «ломает» сам тест
     desktopOnly(info);
     const { errors } = await openApp(page, { mocks });
     await page.evaluate(() => setBasemap('vector'));
@@ -87,7 +88,8 @@ test.describe('«Подробная» без OpenFreeMap', () => {
     await expectNoErrors(errors);
   });
 
-  test('стиль есть, а плитки перестали грузиться — обычная карта, а не пустой фон', async ({ page }, info) => {
+  test('стиль есть, а плитки перестали грузиться — обычная карта, а не пустой фон', async ({ consoleErrors, page }, info) => {
+    consoleErrors.allow('[Карта путешествий] подробная карта: '); // плитки «ломает» сам тест; текст ошибки — из сторонней библиотеки
     desktopOnly(info);
     const { errors } = await openApp(page, { mocks });
     await page.evaluate(() => setBasemap('vector'));

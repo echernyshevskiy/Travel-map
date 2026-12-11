@@ -86,7 +86,8 @@ test('карточка у верхнего края не уходит под ш�
   await expectNoErrors(errors);
 });
 
-test('карточка не выше места между кнопками и нижними плашками — прокручивается, верх виден', async ({ page }, info) => {
+test('карточка не выше места между кнопками и нижними плашками — прокручивается, верх виден', async ({ consoleErrors, page }, info) => {
+  consoleErrors.allow(/status of 404 \(Not Found\) @ https:\/\/travel-map\.test\/slow-photo\.png/); // фото в этом тесте нарочно не существует
   test.skip(!isPhone(info), 'клавиатура — только на телефоне');
   const { errors } = await openApp(page, { entries: entries() });
   // клавиатура открылась: окно ниже при той же ширине

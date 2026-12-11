@@ -21,7 +21,8 @@ test('в собранных файлах есть CSP: скрипты тольк
   }
 });
 
-test('внедрённый обработчик не выполняется, отправка на чужой адрес блокируется', async ({ page }) => {
+test('внедрённый обработчик не выполняется, отправка на чужой адрес блокируется', async ({ consoleErrors, page }) => {
+  consoleErrors.allow('https://evil.example/steal', /(Refused to execute|Executing) inline event handler/); // политика безопасности и должна это заблокировать
   const { errors } = await openApp(page, { allowCsp: true });
   const r = await page.evaluate(async () => {
     const seen = [];
@@ -55,7 +56,8 @@ test('Excel: модуль берётся со своего сайта с про�
   await expectNoErrors(errors);
 });
 
-test('Excel: подмена файла модуля — браузер его не выполняет, приложение предлагает CSV', async ({ page }, info) => {
+test('Excel: подмена файла модуля — браузер его не выполняет, приложение предлагает CSV', async ({ consoleErrors, page }, info) => {
+  consoleErrors.allow("Failed to find a valid digest in the 'integrity' attribute for resource 'https://travel-map.test/vendor/xlsx-"); // тест сам подменяет файл
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
   const { errors } = await openApp(page, { allowCsp: true });
   // своя копия подменена (маршрут, добавленный позже, срабатывает первым), CDN недоступен
