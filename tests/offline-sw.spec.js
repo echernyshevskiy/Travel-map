@@ -242,8 +242,15 @@ test('фрагменты карты: давно не открытые вытес
   expect(order).toEqual(['2', '3', '1']);
 });
 
+// Сбой загрузки «Подробной» карты в журнале приложения — в двух видах: от самой
+// страницы и от библиотеки карты (имя её класса ошибки после сборки случайное)
+const MAP_FETCH_FAILED = [
+  'подробная карта: TypeError: Failed to fetch',
+  /подробная карта: \S+ AJAXError: Failed to fetch \(0\): https:\/\/tiles\.openfreemap\.org\//
+];
+
 test('без сети: «Подробная» карта из кэша, и после недельного обновления карты тоже', async ({ consoleErrors, context, page }, info) => {
-  consoleErrors.allow('подробная карта: TypeError: Failed to fetch'); // тест отключает сеть
+  consoleErrors.allow(...MAP_FETCH_FAILED); // тест отключает сеть
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
   test.setTimeout(120_000);
   const errors = [];
@@ -311,7 +318,7 @@ test('без сети: «Подробная» карта из кэша, и по�
 
 test('сервис отвечает ошибкой, а сеть есть — «Подробная» из сохранённого, а не обычная карта', async ({ consoleErrors, context, page }, info) => {
   // тест роняет сервис карты: сбой загрузки ожидаем (попадает в журнал или нет — зависит от того, как сложится по времени)
-  consoleErrors.allow('подробная карта: TypeError: Failed to fetch');
+  consoleErrors.allow(...MAP_FETCH_FAILED);
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
   test.setTimeout(120_000);
   const errors = [];
