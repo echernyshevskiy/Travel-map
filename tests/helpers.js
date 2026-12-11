@@ -141,7 +141,7 @@ function sampleRaces() {
 }
 
 async function openApp(page, opts = {}) {
-  const { build = 'edit', entries = sampleEntries(), races = sampleRaces(), tripMeta = {}, theme = null, mocks = {}, home = false } = opts;
+  const { build = 'edit', entries = sampleEntries(), races = sampleRaces(), tripMeta = {}, theme = null, mocks = {}, home = false, hash = '' } = opts;
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   // нарушение политики безопасности (CSP) — тоже ошибка: значит, что-то из
@@ -180,7 +180,7 @@ async function openApp(page, opts = {}) {
     },
     { entries, races, tripMeta, theme, home }
   );
-  await page.goto(BASE + (build === 'friends' ? 'friends/' : ''));
+  await page.goto(BASE + (build === 'friends' ? 'friends/' : '') + hash);
   await page.waitForFunction(() => {
     const b = document.getElementById('bootOverlay');
     return (!b || b.classList.contains('hiding')) && !!window.__travelMap;

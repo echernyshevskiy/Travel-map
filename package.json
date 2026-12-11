@@ -12,8 +12,8 @@
     "test": "playwright test",
     "test:unit": "vitest run",
     "lint": "node scripts/lint.mjs",
-    "format": "prettier --write \"src/**/*.{js,css}\" \"scripts/*.mjs\" \"tests/**/*.js\" app/sw.js \"*.config.{js,mjs}\"",
-    "format:check": "prettier --check \"src/**/*.{js,css}\" \"scripts/*.mjs\" \"tests/**/*.js\" app/sw.js \"*.config.{js,mjs}\""
+    "format": "prettier --write \"src/**/*.{js,css}\" \"scripts/*.mjs\" \"tests/**/*.js\" \"tests-live/**/*.js\" app/sw.js \"*.config.{js,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{js,css}\" \"scripts/*.mjs\" \"tests/**/*.js\" \"tests-live/**/*.js\" app/sw.js \"*.config.{js,mjs}\""
   },
   "dependencies": {
     "d3-geo": "^3.1.1",

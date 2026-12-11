@@ -35,6 +35,10 @@ function fakeGitHub() {
   gh.data = () => gh.file && JSON.parse(gh.file);
   return gh;
 }
+// В пустом репозитории файла данных ещё нет — GitHub (и поддельный в тесте) отвечает 404
+test.beforeEach(({ consoleErrors }) => {
+  consoleErrors.allow(/status of 404 \(Not Found\) @ https:\/\/api\.github\.com\/repos\/[^ ]*\/contents\//);
+});
 async function device(browser, gh, entries) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block' });
   const page = await ctx.newPage();
@@ -69,7 +73,8 @@ test.beforeEach(async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
 });
 
-test('два устройства: правки офлайн складываются, удаление не воскресает', async ({ browser }) => {
+test('два устройства: правки офлайн складываются, удаление не воскресает', async ({ browser, consoleErrors }) => {
+  consoleErrors.allow(/net::ERR_INTERNET_DISCONNECTED @ https:\/\/api\.github\.com\//); // тест сам отключает сеть
   const gh = fakeGitHub();
   const a = await device(browser, gh, [city('c1', 'Казань'), city('c2', 'Тверь')]);
   await connect(a.page);
@@ -136,7 +141,8 @@ test('одна запись на двух устройствах — побеж�
   expect(await names(a.page)).toEqual(['Псков (позже)']);
 });
 
-test('публичный репозиторий и неверный токен не подключаются; токен не попадает в данные', async ({ browser }) => {
+test('публичный репозиторий и неверный токен не подключаются; токен не попадает в данные', async ({ browser, consoleErrors }) => {
+  consoleErrors.allow(/status of 401 \(Unauthorized\) @ https:\/\/api\.github\.com\//); // неверный токен — нарочно
   const gh = fakeGitHub();
   gh.private = false;
   const a = await device(browser, gh, [city('c1', 'Казань')]);
