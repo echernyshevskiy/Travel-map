@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.44
+  Версия: v3.45
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -34,6 +34,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Карта путешествий">
 <link rel="apple-touch-icon" href="icon-192.png">
+<!-- значок вкладки (v3.45): без него браузер искал favicon.ico в корне домена, которого там нет -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <script>
 // Аварийная плашка (v3.39): только для настоящей поломки — скрипт упал при запуске, приложение не поднялось.
 // Сетевые и фоновые сбои (плитки, геокодер, синхронизация, сервис-воркер) идут только в журнал ошибок.
@@ -1160,7 +1162,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.44</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.45</span></p>
     </div>
   </div>
 </div>

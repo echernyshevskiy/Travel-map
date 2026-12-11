@@ -63,10 +63,7 @@ async function watch(context) {
     else if (m.type() === 'warning' && text.startsWith('[Карта путешествий] ')) errors.push({ kind: 'журнал приложения', text });
   });
   context.on('weberror', e => errors.push({ kind: 'ошибка страницы', text: String(e.error().message) }));
-  // известная, ждёт решения владельца: у страницы не задан значок вкладки, и браузер
-  // сам просит favicon.ico в корне домена, которого там нет
-  const noFavicon = e => e.url === new URL('/favicon.ico', SITE).href && e.text.includes('status of 404');
-  return () => errors.filter(e => !(e.text === 'Failed to load resource: net::ERR_FAILED' && blocked.has(e.url)) && !noFavicon(e));
+  return () => errors.filter(e => !(e.text === 'Failed to load resource: net::ERR_FAILED' && blocked.has(e.url)));
 }
 
 // только вид и число; из текста — разве что название типа ошибки (TypeError)
