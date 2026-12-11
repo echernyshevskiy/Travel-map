@@ -49,7 +49,8 @@ for (const build of ['edit', 'friends']) {
   });
 }
 
-test('нет файлов границ — остаются лёгкие контуры, без ошибок', async ({ page }, info) => {
+test('нет файлов границ — остаются лёгкие контуры, без ошибок', async ({ consoleErrors, page }, info) => {
+  consoleErrors.allow(/status of 404 \(Not Found\) @ https:\/\/travel-map\.test\/borders\//); // тест сам убирает файлы границ
   test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
   const { errors } = await openApp(page);
   await page.route('**/borders/**', r => r.fulfill({ status: 404, body: '' }));

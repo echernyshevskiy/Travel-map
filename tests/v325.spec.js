@@ -353,7 +353,8 @@ test('«История» у друга: после перехода к след�
   await expectNoErrors(errors);
 });
 
-test('«История»: плитки не грузятся — мини-карта переходит на контуры стран', async ({ page }, info) => {
+test('«История»: плитки не грузятся — мини-карта переходит на контуры стран', async ({ consoleErrors, page }, info) => {
+  consoleErrors.allow(/status of 503 \(Service Unavailable\) @ https:\/\/tile\.openstreetmap\.org\//); // плитки «ломает» сам тест
   const errors = await openStory(page, info, { mocks: tilesDown, theme: 'dark' });
   await expect.poll(() => storyBase(page).then(b => b.outlines)).toBeGreaterThan(50);
   await goToStop(page, 3, 6);

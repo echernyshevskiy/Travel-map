@@ -70,7 +70,8 @@ test.describe('D1: подложка «Подробная»', () => {
     await expectNoErrors(errors);
   });
 
-  test('сервис недоступен — включается обычная подложка и объяснение', async ({ page }) => {
+  test('сервис недоступен — включается обычная подложка и объяснение', async ({ consoleErrors, page }) => {
+    consoleErrors.allow(/status of 503 \(Service Unavailable\) @ https:\/\/tiles\.openfreemap\.org\//, 'подробная карта: Error: стиль карты: 503'); // сервис карты «ломает» сам тест
     const { errors } = await openApp(page, { mocks: { ...mocks, 'tiles.openfreemap.org': () => ({ status: 503, body: '' }) } });
     await page.evaluate(() => setBasemap('vector'));
     await page.waitForFunction(() => basemapMode === 'street');
@@ -78,7 +79,8 @@ test.describe('D1: подложка «Подробная»', () => {
     await expectNoErrors(errors);
   });
 
-  test('без WebGL — обычная подложка и понятное сообщение', async ({ page }) => {
+  test('без WebGL — обычная подложка и понятное сообщение', async ({ consoleErrors, page }) => {
+    consoleErrors.allow('подробная карта: Error: нет WebGL'); // WebGL отключает сам тест
     await page.addInitScript(() => {
       const orig = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (type, ...rest) {

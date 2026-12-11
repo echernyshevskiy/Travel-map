@@ -14,7 +14,8 @@ test.describe('B1: журнал ошибок', () => {
     await expectNoErrors(errors);
   });
 
-  test('сбой скрипта попадает в журнал, виден в проверке и переживает перезагрузку', async ({ page }) => {
+  test('сбой скрипта попадает в журнал, виден в проверке и переживает перезагрузку', async ({ consoleErrors, page }) => {
+    consoleErrors.allow('проверочный сбой 4417', 'проверочный отказ 4419'); // ошибки вызывает сам тест
     await openApp(page);
     // искусственный сбой «в фоне»: такие раньше видели только в консоли
     await page.evaluate(() =>
@@ -43,7 +44,8 @@ test.describe('B1: журнал ошибок', () => {
     await expect(errSection(page)).toContainText('проверочный сбой 4417');
   });
 
-  test('переполнение хранилища при сохранении настройки — в журнале, приложение работает', async ({ page }) => {
+  test('переполнение хранилища при сохранении настройки — в журнале, приложение работает', async ({ consoleErrors, page }) => {
+    consoleErrors.allow('хранилище переполнено: travel-map-theme: QuotaExceededError'); // переполнение устраивает сам тест
     const { errors } = await openApp(page);
     await page.evaluate(() => {
       const orig = Storage.prototype.setItem;
@@ -76,7 +78,8 @@ test.describe('B1: журнал ошибок', () => {
     await expectNoErrors(errors);
   });
 
-  test('«Скопировать» и «Очистить»', async ({ page, context }, info) => {
+  test('«Скопировать» и «Очистить»', async ({ consoleErrors, page, context }, info) => {
+    consoleErrors.allow('для копирования 7731'); // ошибку вызывает сам тест
     await openApp(page);
     await page.evaluate(() =>
       setTimeout(() => {
@@ -108,7 +111,8 @@ test.describe('B1: журнал ошибок', () => {
     expect(await page.evaluate(() => localStorage.getItem('travel-map-errlog'))).toBe(null);
   });
 
-  test('в журнал не попадает содержимое записей', async ({ page }) => {
+  test('в журнал не попадает содержимое записей', async ({ consoleErrors, page }) => {
+    consoleErrors.allow(/Expected ',' or ']' after array element in JSON/); // ошибку вызывает сам тест
     await openApp(page);
     // ошибка разбора JSON цитирует разбираемый текст — в журнале его быть не должно
     await page.evaluate(() =>

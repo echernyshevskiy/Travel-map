@@ -42,6 +42,7 @@ test.describe('v3.38', () => {
     );
     await context.addInitScript(
       ({ entries, races }) => {
+        if (location.protocol === 'about:') return; // на пустой стартовой странице хранилища нет
         if (location.pathname.includes('/friends/')) return;
         if (!localStorage.getItem('travel-map-data')) {
           localStorage.setItem('travel-map-data', JSON.stringify({ entries, races, tripMeta: {} }));
@@ -114,6 +115,7 @@ test.describe('v3.38', () => {
   test('чужое запомненное значение вкладки (скрытая «Добавить») у друзей не ломает панель', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'вкладки панели — только на компьютере');
     await page.addInitScript(() => {
+      if (location.protocol === 'about:') return; // на пустой стартовой странице хранилища нет
       if (location.pathname.includes('/friends/')) localStorage.setItem('travel-map-sidetab-friends', 'data');
     });
     await page.goto(base + 'friends/');
