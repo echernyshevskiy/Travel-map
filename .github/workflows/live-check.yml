@@ -28,6 +28,8 @@ on:
     # «Сборка сайта» идёт в 0, 6, 12 и 18 часов (23 минуты) — проверяем между сборками
     - cron: '53 2,8,14,20 * * *'
   workflow_dispatch:
+  push: # временно: проверить из ветки, пока процесса нет в main
+    branches: [safety-net]
 
 permissions:
   contents: read
