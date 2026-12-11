@@ -4,8 +4,9 @@
 // свой вход (вкладка телефона и панели компьютера), внутри — карточки от новых
 // к старым; нажатие открывает страницу поездки, историю — кнопка на ней.
 // Список строится только при открытии и берётся из кэша, пока данные
-// (dataVersion) и обложки не менялись: на запуск и на правки он не влияет.
-const tripsView = { key: '', rendered: '', list: [], metaStamp: 0 };
+// (dataVersion) и обложки не менялись. Если он уже на экране, а данные
+// загрузились или изменились, — перерисовывается из rebuildAll() (v3.44).
+const tripsView = { key: '', rendered: '', html: '', list: [], metaStamp: 0 };
 
 function tripsViewKey() {
   return dataVersion + ':' + tripsView.metaStamp;
@@ -42,28 +43,46 @@ function tripTileHtml(t) {
 
 function renderTripsView() {
   const root = document.getElementById('tripsView');
-  if (!root) return;
+  // вкладка, открытая при запуске, зовёт сюда раньше, чем прочитаны данные: пока
+  // оставляем место пустым, а не пишем «Поездок пока нет» (v3.44)
+  if (!root || !dataVersion) return;
   const key = tripsViewKey();
   if (tripsView.rendered !== key) {
     const list = tripsList();
+    let html;
+    let search = '';
     if (!list.length) {
-      root.innerHTML = READ_ONLY
+      html = READ_ONLY
         ? `<p class="trips-empty">Поездок пока нет.</p>`
         : `<p class="trips-empty">Поездок пока нет. Впишите одно и то же название в поле «Поездка» у нескольких записей — и они соберутся здесь в поездку со своей страницей и историей.</p>`;
     } else {
-      const search =
+      search =
         list.length >= TRIP_SEARCH_FROM
-          ? `<div class="trips-search"><input type="text" enterkeyhint="search" id="tripsSearch" placeholder="Найти поездку…" aria-label="Найти поездку по названию" autocomplete="off" value="${escapeAttr(tripsView.query || '')}"></div>`
+          ? `<div class="trips-search"><input type="text" enterkeyhint="search" id="tripsSearch" placeholder="Найти поездку…" aria-label="Найти поездку по названию" autocomplete="off"></div>`
           : '';
-      root.innerHTML = `${search /* html-ok: собрано выше с экранированием */}
+      html = `${search /* html-ok: постоянная разметка */}
         <p class="trips-count">${list.length} ${countWord(list.length, 'trip')} · от новых к старым</p>
         <ul class="trips-list">${list.map(tripTileHtml).join('') /* html-ok: tripTileHtml экранирует */}</ul>
         <p class="trips-none" hidden>Таких поездок нет</p>`;
-      if (search) filterTripsView();
+    }
+    // правка, не изменившая список, его не переписывает: фокус на карточке
+    // (туда он вернётся после закрытия страницы поездки) и обложки остаются
+    if (!tripsView.rendered || tripsView.html !== html) {
+      root.innerHTML = html; // html-ok: собрано выше с экранированием
+      tripsView.html = html;
+      if (search) {
+        document.getElementById('tripsSearch').value = tripsView.query || '';
+        filterTripsView();
+      }
     }
     tripsView.rendered = key;
   }
   markCurrentTrip();
+}
+// «Поездки» сейчас на экране (вкладка панели или шторка телефона) — догнать данные
+function refreshTripsViewIfShown() {
+  const shown = document.body.classList;
+  if (shown.contains('stab-trips') || shown.contains('mtab-trips')) renderTripsView();
 }
 // поиск прячет лишние карточки, а не перерисовывает список
 function filterTripsView() {

@@ -585,6 +585,8 @@ function rebuildAll() {
   updateDiagnosticsBadge();
   updateLegendPresence();
   T('сводка и значки');
+  refreshTripsViewIfShown();
+  T('поездки');
   T.end();
 }
 // Легенда (v3.35): строки о том, чего в данных нет, бледнеют, а переключатель перелётов без
