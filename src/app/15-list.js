@@ -434,9 +434,17 @@ function showCityMarker(layer) {
     }
   }
   // доводим до открытой карточки: раздвигаем кружок, а если переход сорвался — повторяем
+  // карточка уже открывалась (и, может быть, закрыта) или карту повели сами — не мешаем
+  let done = false;
+  const stop = () => {
+    done = true;
+    map.off('popupopen dragstart click', stop);
+  };
+  map.on('popupopen dragstart click', stop);
+  if (layer.isPopupOpen()) stop();
   let tries = 0;
   const tick = () => {
-    if (run !== cityFocusRun || layer.isPopupOpen()) return; // нажали другую запись или уже готово
+    if (done || run !== cityFocusRun) return stop(); // готово или нажали другую запись
     // пока идёт приближение, кружки ещё прежние
     if (!map._animatingZoom) {
       if (onScreen()) layer.openPopup();
@@ -450,6 +458,7 @@ function showCityMarker(layer) {
       }
     }
     if (++tries < 30) setTimeout(tick, 100);
+    else stop();
   };
   setTimeout(tick, deep ? 100 : 900);
 }

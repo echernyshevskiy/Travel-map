@@ -222,6 +222,16 @@ test('быстрые нажатия подряд открывают послед
   await expectNoErrors(errors);
 });
 
+test('закрытую карточку города переход сам снова не открывает', async ({ page }) => {
+  const { errors } = await openApp(page, { entries: twice() });
+  await page.evaluate(() => focusEntry(allEntries.find(e => e.id === 'solo')));
+  await expect(popup(page)).toContainText('Тверь');
+  await page.evaluate(() => map.closePopup());
+  await page.waitForTimeout(1500); // дольше, чем длится доводка перехода
+  await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+  await expectNoErrors(errors);
+});
+
 // ---------- «Список» после «Статистики» ----------
 test('после «Ещё → Статистика» вкладка «Список» показывает записи, свой выбор внутри — остаётся', async ({ page }, info) => {
   test.skip(!isPhone(info), 'нижние вкладки есть только на телефоне');
