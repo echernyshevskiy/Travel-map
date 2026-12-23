@@ -272,8 +272,11 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     const btn = document.getElementById('saveBtn');
     btn.disabled = true;
     btn.textContent = 'Строим маршрут…';
-    await draft.pending;
-    if (routeDraft !== draft) return; // пока ждали, правку отменили
+    // пока ждём, точки могут поменять ещё раз — тогда ждём и новый ответ
+    while (draft.busy) {
+      await draft.pending;
+      if (routeDraft !== draft) return; // пока ждали, правку отменили
+    }
     btn.disabled = false;
     btn.textContent = 'Сохранить изменения';
   }

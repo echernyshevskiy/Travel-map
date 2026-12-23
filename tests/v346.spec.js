@@ -1,7 +1,7 @@
 // v3.46, три серьёзных замечания разбора 22.12: правка точек маршрута — черновиком,
 // страна залита один раз, приветствие друга не делит место с плашкой поездки
 const { test, expect } = require('@playwright/test');
-const { openApp, json, expectNoErrors, sampleEntries } = require('./helpers');
+const { openApp, json, expectNoErrors, sampleEntries, encodePolyline } = require('./helpers');
 
 const NOVGOROD = {
   display_name: 'Великий Новгород, Россия',
@@ -127,6 +127,108 @@ test('«Обновить координаты» — тоже в черновик
   await page.evaluate(() => sideTabShow('list'));
   await expect(page.locator('#toast')).toContainText('не сохранены');
   expect(await record(page)).toBe(before);
+  await expectNoErrors(errors);
+});
+
+// маршрут по городам из четырёх точек с «дорожной» линией: сервис дорог отвечает линией через точки
+const roads = url => {
+  const pts = url
+    .split('/driving/')[1]
+    .split('?')[0]
+    .split(';')
+    .map(p => p.split(',').map(Number));
+  return json({ code: 'Ok', routes: [{ distance: pts.length * 100000, geometry: { coordinates: pts } }] })(url);
+};
+function cityRoute(extra = {}) {
+  const points = [
+    [55.75, 37.62],
+    [56.86, 35.9],
+    [58.0, 33.3],
+    [59.94, 30.31]
+  ];
+  const e = sampleEntries().find(x => x.id === 'rt_city');
+  return {
+    ...e,
+    coordsEncoded: encodePolyline(points),
+    distanceKm: 800,
+    isEstimated: false,
+    elevationGain: null,
+    maxElevation: null,
+    durationMin: null,
+    profile: null,
+    waypointNames: ['Москва', 'Тверь', 'Валдай', 'Санкт-Петербург'],
+    waypointCoords: points,
+    waypointCountryKeys: points.map(() => 'Russia'),
+    ...extra
+  };
+}
+const openRoute = async (page, entry) => {
+  const app = await openApp(page, { entries: [entry], mocks: { 'router.project-osrm.org': roads } });
+  await page.evaluate(id => startEdit(allEntries.find(e => e.id === id)), entry.id);
+  return app;
+};
+const line = page => page.evaluate(() => allEntries[0].coordsEncoded + ' ' + allEntries[0].distanceKm);
+const points = page => page.locator('#editWaypointsList [data-wp-del]');
+
+for (const [title, days] of [
+  ['без дней', null],
+  ['с указанными днями похода', '3']
+]) {
+  test(`маршрут по городам ${title}: после сохранения правки линия перестраивается и во второй раз`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
+    const { errors } = await openRoute(page, cityRoute({ activity: 'hiking' }));
+    let before = await line(page);
+    for (const left of [3, 2]) {
+      if (left === 2) await page.evaluate(() => startEdit(allEntries[0]));
+      if (days && left === 3) await page.locator('#fieldTrackDays').fill(days);
+      await page.locator('[data-wp-del="1"]').click();
+      await expect(points(page)).toHaveCount(left);
+      await page.locator('#saveBtn').click();
+      await expect.poll(() => page.evaluate(() => allEntries[0].waypointNames.length)).toBe(left);
+      expect(await line(page)).not.toBe(before);
+      before = await line(page);
+    }
+    if (days) expect(await page.evaluate(() => allEntries[0].trackDays)).toBe(3);
+    await expectNoErrors(errors);
+  });
+}
+
+test('записанный трек без времени и высот при замене точек не перестраивается', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
+  // так его сохраняет загрузка GPX: дни указаны вручную, точек остановок нет или линия из кусков
+  const track = cityRoute({ activity: 'hiking', trackDays: 1, segBreaks: [2] });
+  const { errors } = await openRoute(page, track);
+  const before = await line(page);
+  await page.locator('[data-wp-del="1"]').click();
+  await page.locator('#saveBtn').click();
+  await expect.poll(() => page.evaluate(() => allEntries[0].waypointNames.length)).toBe(3);
+  expect(await line(page)).toBe(before);
+  await expectNoErrors(errors);
+});
+
+test('точку убрали, пока «Сохранить» ждёт дорогу: в записи линия по последним точкам', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
+  const { errors } = await openRoute(page, cityRoute());
+  const held = [];
+  await page.route('**/router.project-osrm.org/**', route => held.push(route));
+  const answer = () => held.splice(0).forEach(r => r.fulfill(roads(r.request().url())));
+  await page.locator('[data-wp-del="1"]').click();
+  await expect.poll(() => held.length).toBe(1);
+  await page.locator('#saveBtn').click();
+  await expect(page.locator('#saveBtn')).toBeDisabled();
+  await page.locator('[data-wp-del="1"]').click();
+  await expect.poll(() => held.length).toBe(2);
+  const first = held.shift(); // ответ для уже устаревшего набора точек
+  await first.fulfill(roads(first.request().url()));
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => editingId)).toBe('rt_city'); // ждёт и второй ответ
+  answer();
+  await expect.poll(() => page.evaluate(() => allEntries[0].waypointNames.length)).toBe(2);
+  expect(await page.evaluate(() => allEntries[0].distanceKm)).toBe(200); // дорога по двум точкам, а не по трём
+  expect(await page.evaluate(() => layers.rt_city.getLatLngs().map(p => [+p.lat.toFixed(2), +p.lng.toFixed(2)]))).toEqual([
+    [55.75, 37.62],
+    [59.94, 30.31]
+  ]);
   await expectNoErrors(errors);
 });
 

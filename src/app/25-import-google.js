@@ -539,10 +539,18 @@ const WAYPOINT_GEOMETRY_FIELDS = ['waypointNames', 'waypointCoords', 'waypointCo
 // по дорогам (OSRM) или прямой нельзя
 function hasRecordedTrack(e) {
   if (isFlight(e)) return true;
+  // одно число дней — ещё не трек, если у записи есть точки остановок (v3.46):
+  // «Сохранить изменения» пишет дни любому маршруту, и маршрут по городам после
+  // первой правки переставал перестраиваться. Загрузка GPX точек не создаёт
+  const daysOnly = e.trackDays != null && !(e.waypointNames && e.waypointNames.length);
   return (
     !e.isEstimated &&
     !!e.coordsEncoded &&
-    (e.trackDays != null || (Array.isArray(e.profile) && e.profile.length > 0) || e.durationMin > 0 || e.elevationGain > 0)
+    (daysOnly ||
+      (Array.isArray(e.segBreaks) && e.segBreaks.length > 0) ||
+      (Array.isArray(e.profile) && e.profile.length > 0) ||
+      e.durationMin > 0 ||
+      e.elevationGain > 0)
   );
 }
 async function rebuildRouteGeometry(entry, oldNames) {
