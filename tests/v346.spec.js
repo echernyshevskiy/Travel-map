@@ -220,6 +220,17 @@ test.describe('друг по ссылке на поездку', () => {
     await expectNoErrors(errors);
   });
 
+  test('«Как смотреть эту карту» при выбранной поездке — над плашкой, не под ней', async ({ page }) => {
+    const { errors } = await open(page, '#trip=' + encodeURIComponent(friendTrip));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mapWelcome')).toBeHidden();
+    await page.evaluate(() => reopenFriendWelcome());
+    await expect(page.locator('#mapWelcome')).toBeVisible();
+    await expect(page.locator('#mapFilterBar')).toBeVisible();
+    expect(await overlap(page)).toBe(false);
+    await expectNoErrors(errors);
+  });
+
   test('фильтр при открытом приветствии не ложится на него', async ({ page }) => {
     const { errors } = await open(page);
     await expect(page.locator('#mapWelcome')).toBeVisible();
