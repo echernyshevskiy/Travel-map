@@ -126,7 +126,7 @@ test.describe('FF2: имя автора — из настроек основно
     expect(first.name).not.toMatch(/[<>]/);
     await input.fill('');
     await input.press('Enter');
-    await expect(page.locator('#toast')).toContainText('друзья увидят «Карта друга»');
+    await expect(page.locator('#toast')).toContainText('в версии для друзей будет «Карта друга»');
     const cleared = await page.evaluate(() => JSON.parse(localStorage.getItem('travel-map-data')).author);
     expect(cleared.name).toBe('');
     expect(cleared.updatedAt).toBeGreaterThanOrEqual(first.updatedAt);

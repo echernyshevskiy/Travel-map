@@ -490,6 +490,11 @@ function mapIsCramped() {
   } catch (err) {
     logError('запуск: напоминание о копии', err);
   }
+  try {
+    homeJustSet();
+  } catch (err) {
+    logError('запуск: новый дом', err);
+  }
   // опорный снимок для журнала: изменения считаются относительно него
   try {
     changelogSnapshot = snapshotForLog();

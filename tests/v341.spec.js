@@ -141,7 +141,7 @@ test.describe('FF4: чья это карта', () => {
       await page.click('#moreDataToggle');
     } else await page.click('#stab-data');
     const nudge = page.locator('#friendsAuthorNudge');
-    await expect(nudge).toHaveText('Впишите имя — друзья увидят, чья это карта.');
+    await expect(nudge).toHaveText('Публикуете версию для друзей? Впишите имя — они увидят, чья это карта.');
     await page.fill('#friendsAuthorInput', 'Тестовый Автор');
     await page.locator('#friendsAuthorInput').press('Enter');
     await expect(nudge).toBeHidden();

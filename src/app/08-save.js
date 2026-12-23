@@ -442,8 +442,11 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
 
       const autoName = `${routeWaypoints[0].name} — ${routeWaypoints[routeWaypoints.length - 1].name}`;
       const routeWaypointsForSuggest = routeWaypoints.slice();
+      // у маршрута по городам дни в пути вводит только человек (v3.48); один день не записываем
+      const days = activity === 'hiking' ? parseInt(document.getElementById('fieldTrackDays').value) || 1 : 1;
       allEntries.push({
         id: genId(),
+        trackDays: days > 1 ? days : undefined,
         type: 'route',
         name: name || autoName,
         year,
@@ -688,6 +691,8 @@ function exitEditMode() {
   setFormMoreOpen(false);
   resetEntryFormFields();
   document.getElementById('fieldActivity').value = 'hiking';
+  activityChosen = false;
+  applyDefaultActivity();
   document.getElementById('fieldActivity').disabled = false;
   document.querySelector('#fieldActivity option[value="flight"]').disabled = false;
   resetFlightForm();
@@ -697,6 +702,7 @@ function exitEditMode() {
   document.getElementById('refreshWaypointsField').style.display = 'none';
   document.getElementById('editWaypointsField').style.display = 'none';
   editWaypointIndex = -1;
+  editWaypointAdding = false;
   document.getElementById('fieldFavorite').checked = false;
   editTabsSync(); // форма снова «Добавить» — и вкладка тоже
   setFieldColor(DEFAULT_COLOR[currentType]);

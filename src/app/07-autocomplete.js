@@ -114,9 +114,13 @@ citySearchInput.addEventListener('input', () => {
   clearTimeout(cityDebounceTimer);
   if (!q || q.length < 2) {
     citySuggestBox.style.display = 'none';
+    renderCityCountryAsk();
     return;
   }
-  cityDebounceTimer = setTimeout(() => fetchCitySuggestions(q), 120);
+  cityDebounceTimer = setTimeout(() => {
+    fetchCitySuggestions(q);
+    renderCityCountryAsk(); // название вписано целиком — «и отметить страну» видно до сохранения (v3.48)
+  }, 120);
 });
 citySearchInput.addEventListener('keydown', e => {
   if (citySuggestBox.style.display === 'none') return;
@@ -286,9 +290,20 @@ function suggestMissingCountriesForWaypoints(waypoints) {
 // Галочка по умолчанию стоит; снятая остаётся снятой, пока не сменится страна
 // (страна, для которой она показана, — в data-key: функция зовётся и при запуске,
 // раньше, чем дошла бы очередь до переменной этого файла).
+// Город не выбран из подсказок, но вписан целиком и такой один — «Сохранить» возьмёт
+// его сам (08-save.js), поэтому и про страну спрашиваем заранее (v3.48)
+function typedCityMatch() {
+  const typed = normSearch(document.getElementById('citySearch').value);
+  if (typed.length < 2) return null;
+  const pool = mergeSettlementMatches(cityMatches, localCitySearch(typed, 8).map(cityAsMatch));
+  const exact = pool.filter(m => normSearch(m.name) === typed);
+  return exact.length === 1 ? exact[0] : null;
+}
 function cityCountryAskState() {
-  if (READ_ONLY || editingId || currentType !== 'city' || currentStatus !== 'visited' || !pendingLatLng) return null;
-  const key = document.getElementById('fieldCityCountry').value || pendingCityCountryKey;
+  if (READ_ONLY || editingId || currentType !== 'city' || currentStatus !== 'visited') return null;
+  const typed = pendingLatLng ? null : typedCityMatch();
+  if (!pendingLatLng && !typed) return null;
+  const key = typed ? findAnyCountryKeyByRuName(typed.country, typed.countryCode) : document.getElementById('fieldCityCountry').value || pendingCityCountryKey;
   // дом как страна не отмечается — он и так в счёте
   if (!key || key === HOME_COUNTRY_KEY || !COUNTRY_RU[key]) return null;
   const year = parseInt(document.getElementById('fieldYear').value, 10) || new Date().getFullYear();
