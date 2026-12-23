@@ -417,7 +417,7 @@ function renderTripPage() {
       return `<div class="tp-stop">
       <div class="tp-stop-num">${i + 1}</div>
       <div class="tp-stop-body">
-        <div class="tp-stop-name" data-tp-focus="${escapeAttr(e.id)}">${flag ? flag + ' ' : ''}${escapeHtml(e.name)}</div>
+        <button type="button" class="tp-stop-name" data-tp-focus="${escapeAttr(e.id)}">${flag ? flag + ' ' : ''}${escapeHtml(e.name)}</button>
         ${metaBits ? `<div class="tp-stop-meta">${escapeHtml(metaBits)}</div>` : ''}
         ${
           e.type === 'route' && Array.isArray(e.waypointNames) && e.waypointNames.length
@@ -428,7 +428,9 @@ function renderTripPage() {
         ${photo ? `<img class="tp-stop-photo" src="${escapeAttr(safeUrl(photo))}" alt="" loading="lazy" data-photo>` : ''}
         ${
           note
-            ? `<div class="tp-stop-note" ${READ_ONLY ? '' : `data-tp-edit="${escapeAttr(e.id)}" title="Нажмите, чтобы изменить" style="cursor:text;"`}>${escapeHtml(note)}</div>`
+            ? READ_ONLY
+              ? `<div class="tp-stop-note">${escapeHtml(note)}</div>`
+              : `<button type="button" class="tp-stop-note u-cur-text" data-tp-edit="${escapeAttr(e.id)}" title="Нажмите, чтобы изменить">${escapeHtml(note)}</button>`
             : READ_ONLY
               ? ''
               : `<button type="button" class="tp-add-note" data-tp-note="${escapeAttr(e.id)}" aria-label="Добавить заметку к «${escapeAttr(e.name || '')}»">+ заметка</button>`
@@ -490,7 +492,15 @@ function openInlineNote(entryId, anchorEl, onDone) {
   if (!entry || READ_ONLY) return;
   // редактор зовут и со страницы поездки, и из дневника — перерисовывать нужно
   // тот раздел, из которого пришли
-  const refresh = onDone || renderTripPage;
+  // клавиатура: после перерисовки страницы фокус возвращается на ту же заметку (v3.49)
+  const refresh =
+    onDone ||
+    (() => {
+      renderTripPage();
+      const id = CSS.escape(entryId);
+      const back = document.querySelector(`#tripPageModal [data-tp-edit="${id}"], #tripPageModal [data-tp-note="${id}"]`);
+      if (back) back.focus({ preventScroll: true });
+    });
   const box = document.createElement('div');
   box.className = 'tp-note-edit';
   box.innerHTML = `
@@ -522,7 +532,11 @@ function openInlineNote(entryId, anchorEl, onDone) {
   // Ctrl+Enter — быстрое сохранение, чтобы не тянуться к кнопке
   ta.addEventListener('keydown', ev => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') box.querySelector('[data-act="save"]').click();
-    if (ev.key === 'Escape') close();
+    if (ev.key === 'Escape') {
+      // только отменить правку: общий Esc (32-compare.js) закрыл бы всю страницу
+      ev.stopPropagation();
+      close();
+    }
   });
 }
 

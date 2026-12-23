@@ -63,8 +63,8 @@ function renderUpcoming() {
           return `<tr>
           <td><span class="race-name">${escapeHtml(r.name || '—')}</span>
             ${where ? `<span class="race-where">${escapeHtml(where)}</span>` : ''}</td>
-          <td class="race-num">${r.distanceKm ? formatKm(r.distanceKm) : '—'}</td>
-          <td class="race-num">${escapeHtml(when)}<div style="margin-top:3px;">${countdown}</div></td>
+          <td class="race-num" data-th="Дистанция">${r.distanceKm ? formatKm(r.distanceKm) : '—'}</td>
+          <td class="race-num" data-th="Когда">${escapeHtml(when)}<div style="margin-top:3px;">${countdown}</div></td>
           ${
             READ_ONLY
               ? ''
@@ -119,11 +119,11 @@ function renderRaces() {
           return `<tr>
           <td><span class="race-name">${escapeHtml(r.name || '—')}</span>
             <span class="race-where">${escapeHtml([when, where].filter(Boolean).join(' · '))}</span></td>
-          <td class="race-num">${r.distanceKm ? formatKm(r.distanceKm) : '—'}</td>
-          <td class="race-num">${formatRaceTime(min)}</td>
-          <td class="race-num">${pace}</td>
-          <td class="race-num">${r.place ? r.place + (r.participants ? ' / ' + r.participants : '') : '—'}</td>
-          <td>${sh == null ? '—' : `<span class="race-share ${shCls}">${sh < 1 ? sh.toFixed(1) : Math.round(sh)}%</span>`}</td>
+          <td class="race-num" data-th="Дистанция">${r.distanceKm ? formatKm(r.distanceKm) : '—'}</td>
+          <td class="race-num" data-th="Время">${formatRaceTime(min)}</td>
+          <td class="race-num" data-th="Темп">${pace}</td>
+          <td class="race-num" data-th="Место">${r.place ? r.place + (r.participants ? ' / ' + r.participants : '') : '—'}</td>
+          <td data-th="Доля">${sh == null ? '—' : `<span class="race-share ${shCls}">${sh < 1 ? sh.toFixed(1) : Math.round(sh)}%</span>`}</td>
           ${
             READ_ONLY
               ? ''

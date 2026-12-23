@@ -86,20 +86,25 @@ let ruRegionsOn = (function () {
     return true;
   }
 })();
+// Дом-Россия — синие чернила, как раньше. Иначе страна залита ржавчиной, и синий на
+// ней выходил грязно-серым, будто данных нет (v3.49) — берём мох атласа
+const ruRegionsAtHome = () => HAS_HOME && HOME_COUNTRY_KEY === RU_COUNTRY_KEY;
+function ruRegionInk() {
+  return ruRegionsAtHome() ? homeInk() : themeInk('--sage', '#3F5240');
+}
 function ruRegionStyle(f) {
   const n = f.properties.name;
   const isVisited = ruRegionsState.visited.has(n);
   const isPassed = !isVisited && ruRegionsState.passed.has(n);
   return {
-    color: homeInk(),
+    color: ruRegionInk(),
     weight: 0.6,
     opacity: 0.45,
-    // синие чернила, как у дома: иначе посещённые регионы сливались бы
-    // с посещёнными странами-соседями (ржавчина)
-    fillColor: homeInk(),
-    // синий на кремовой бумаге при малой плотности уходит в серый — поэтому плотнее,
+    // не ржавчина: иначе посещённые регионы сливались бы с посещёнными странами
+    fillColor: ruRegionInk(),
+    // при малой плотности цвет на бумаге уходит в серый — поэтому плотнее,
     // чем заливка стран
-    fillOpacity: isVisited ? 0.42 : isPassed ? 0.14 : 0,
+    fillOpacity: isVisited ? (ruRegionsAtHome() ? 0.42 : 0.6) : isPassed ? (ruRegionsAtHome() ? 0.14 : 0.24) : 0,
     dashArray: isPassed ? '3,4' : null
   };
 }
@@ -139,8 +144,12 @@ function updateRuRegions(visibleVisited) {
   }
   const chip = document.getElementById('ruRegionsChip');
   if (chip) setChipActive(chip, ruRegionsOn);
+  // строка легенды — только когда на карте есть что объяснять
   const leg = document.getElementById('legendRuRegions');
-  if (leg) leg.style.display = ruRegionsOn ? '' : 'none';
+  if (leg) {
+    leg.hidden = !(ruRegionsOn && (ruRegionsState.visited.size || ruRegionsState.passed.size));
+    leg.classList.toggle('at-home', ruRegionsAtHome());
+  }
   // на шаре регионы рисуются по тому же состоянию
   try {
     globeRedraw();

@@ -366,6 +366,11 @@ function mapIsCramped() {
   return wrap.clientWidth < 640 || wrap.clientHeight < 560;
 }
 
+// Телефон (F18): раскрытые сводка и легенда не помещаются рядом — открыли одну,
+// сворачивается другая. На компьютере они друг другу не мешают
+const mapCards = {};
+const onlyOneCard = () => !!window.matchMedia && window.matchMedia('(max-width:768px)').matches;
+
 (function setupMapGlanceToggle() {
   const card = document.getElementById('mapGlance');
   if (!card) return;
@@ -379,11 +384,16 @@ function mapIsCramped() {
     card.title = state ? 'Развернуть сводку' : 'Свернуть сводку';
   };
   apply(saved === null ? isNarrow : saved === '1');
+  const set = next => {
+    apply(next);
+    prefSet(KEY, next ? '1' : '0');
+  };
+  mapCards.glance = { isOpen: () => !card.classList.contains('collapsed'), close: () => set(true) };
   const toggle = ev => {
     if (ev && ev.target && ev.target.closest && ev.target.closest('a')) return;
     const next = !card.classList.contains('collapsed');
-    apply(next);
-    prefSet(KEY, next ? '1' : '0');
+    set(next);
+    if (!next && onlyOneCard() && mapCards.legend && mapCards.legend.isOpen()) mapCards.legend.close();
   };
   card.addEventListener('click', toggle);
   card.addEventListener('keydown', e => {
@@ -414,11 +424,17 @@ function mapIsCramped() {
     btn.setAttribute('aria-expanded', String(!state));
     btn.title = state ? 'Развернуть легенду' : 'Свернуть легенду';
   };
-  apply(collapsed);
-  btn.addEventListener('click', () => {
-    const next = !legend.classList.contains('collapsed');
+  // обе могли остаться раскрытыми с прошлой версии — на телефоне оставляем сводку
+  apply(collapsed || (onlyOneCard() && !!mapCards.glance && mapCards.glance.isOpen()));
+  const set = next => {
     apply(next);
     prefSet(KEY, next ? '1' : '0');
+  };
+  mapCards.legend = { isOpen: () => !legend.classList.contains('collapsed'), close: () => set(true) };
+  btn.addEventListener('click', () => {
+    const next = !legend.classList.contains('collapsed');
+    set(next);
+    if (!next && onlyOneCard() && mapCards.glance && mapCards.glance.isOpen()) mapCards.glance.close();
   });
 })();
 
