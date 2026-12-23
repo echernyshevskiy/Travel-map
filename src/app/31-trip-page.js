@@ -370,7 +370,7 @@ function renderTripPage() {
   // страны поездки с флагами — те же, что в числе «N стран» ниже (v3.24): страны
   // всех её мест, без стран пересадок (Доха по пути) — computeTripSummary
   const allKeys = [...s.countryKeys];
-  const flags = allKeys.map(k => `${countryFlag(k) || ''} ${escapeHtml(COUNTRY_RU[k] || k)}`).join(' · ');
+  const flags = allKeys.map(k => `${countryFlag(k) || ''}\u00a0${escapeHtml(COUNTRY_RU[k] || k)}`).join(' · ');
 
   const photos = [];
   s.entries.forEach(e =>
@@ -417,7 +417,7 @@ function renderTripPage() {
       return `<div class="tp-stop">
       <div class="tp-stop-num">${i + 1}</div>
       <div class="tp-stop-body">
-        <button type="button" class="tp-stop-name" data-tp-focus="${escapeAttr(e.id)}">${flag ? flag + ' ' : ''}${escapeHtml(e.name)}</button>
+        <button type="button" class="tp-stop-name" data-tp-focus="${escapeAttr(e.id)}">${flag ? flag + '\u00a0' : ''}${escapeHtml(e.name)}</button>
         ${metaBits ? `<div class="tp-stop-meta">${escapeHtml(metaBits)}</div>` : ''}
         ${
           e.type === 'route' && Array.isArray(e.waypointNames) && e.waypointNames.length

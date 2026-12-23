@@ -58,6 +58,7 @@
   --sage-dim: #2e3d30;
   --danger: #9c3b2e;
   --on-accent: #f3ecd8;
+  --danger-bar: #9c3b2e;
   /* ржавый текст на плотном картоне (--panel-raised): --amber там даёт 3,7–4,0 : 1 */
   --amber-ink: #7c4222;
   /* то же для сургуча: «Удалить» на картоне (--danger там — 4,0 : 1) */
@@ -166,6 +167,8 @@
   --sage-dim: #6b8778; /* светлее, чем было: тёмный текст на активных кнопках и всплывающих сообщениях читался плохо (контраст 2,7) */
   --danger: #c1543e;
   --on-accent: #14150f;
+  /* плашка поломки и «другой вкладки»: на --danger тёмный текст давал 4,03 : 1 (v3.50) */
+  --danger-bar: #cf6a52;
   --amber-ink: #d9944f;
   --danger-ink: #e07a62;
   --heart-ink: var(--heart);
@@ -2701,7 +2704,7 @@ body.mnav .update-bar-btn {
   gap: 10px;
   align-items: center;
   padding: 10px 14px;
-  background: var(--danger);
+  background: var(--danger-bar);
   color: var(--on-accent);
   font-size: var(--fs-3);
   line-height: 1.4;
@@ -2715,9 +2718,16 @@ body.mnav .update-bar-btn {
   color: var(--on-accent);
   border-radius: 3px;
   padding: 6px 10px;
+  min-height: 36px;
+  font-family: var(--font-text);
   font-size: var(--fs-3);
   cursor: pointer;
   flex-shrink: 0;
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .data-rescue button {
+    min-height: 44px;
+  }
 }
 .flight-picked:empty {
   display: none;
@@ -7593,7 +7603,8 @@ body.mnav:not(.tl-expanded) .tl-state {
 /* «Начать» прилипает к низу окна (v3.36): набор, формат и режим длинные — кнопка уходила за край */
 .quiz-start-bar {
   position: sticky;
-  bottom: 0;
+  /* отступ окна снизу sticky считает своим краем: без минуса под кнопкой видна полоска (v3.50) */
+  bottom: -20px;
   z-index: 2;
   margin: 10px -20px -20px;
   padding: 10px 20px 16px;
@@ -10368,4 +10379,181 @@ body.mnav .home-ask {
 
 #addWaypointBtn + .search-wrap {
   margin-top: 8px;
+}
+
+/* ---------- v3.50: вид и нажатия ---------- */
+.glance-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.run-body {
+  padding: 0 20px 18px;
+}
+.search-field {
+  position: relative;
+}
+.world-suggest.ws-inflow {
+  position: static;
+}
+.stamp-name {
+  overflow-wrap: anywhere;
+}
+.pp-bio-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.pp-bio-side .pp-bio-oval {
+  position: static;
+}
+.row-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+/* уже 600 px у этих кнопок своё правило — 44 px */
+@media (min-width: 601px) {
+  .race-actions button {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+@media (min-width: 601px) and (pointer: coarse) {
+  .race-actions button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* под палец (v3.50) */
+@media (max-width: 768px), (pointer: coarse) {
+  .row-check {
+    min-width: 40px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  #tableModal th:first-child,
+  #tableModal td:first-child {
+    padding: 0;
+  }
+  [data-source].type-btn {
+    min-height: 44px;
+  }
+  .tp-tour-btn,
+  .tp-add-note,
+  #recapYear,
+  .diag-merge button,
+  #showMoreEntriesBtn,
+  #tableShowMoreBtn,
+  #gtlMore,
+  .form-check,
+  input[type='date'] {
+    min-height: 40px;
+  }
+  #fieldColor {
+    height: 40px;
+  }
+  .color-swatches {
+    row-gap: 14px;
+  }
+  /* зона 40 px вокруг кружка, рисунок прежний */
+  .color-sw::after {
+    content: '';
+    position: absolute;
+    inset: -9px -5px;
+  }
+}
+
+/* окна на телефоне: одно поле вместо трёх (окно, прокрутка, содержимое) */
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 8px;
+  }
+  .modal-overlay .modal-header,
+  .modal-overlay .modal-sub,
+  .modal-overlay .bulk-bar,
+  .modal-overlay .modal-panel > .u-pad-modal,
+  .modal-overlay .modal-panel > .u-pad-modal-sm,
+  .modal-overlay .table-wrap,
+  .modal-overlay .quiz-body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .modal-overlay .table-wrap > :is(.u-pad-modal, .u-pad-modal-top, .u-pad-modal-sm, .run-body),
+  .modal-overlay .tips-list {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  /* у страницы поездки поля свои — у каждого блока */
+  #tripPageModal .table-wrap {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .modal-overlay .quiz-start-bar {
+    margin-left: -14px;
+    margin-right: -14px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  /* календарь: все двенадцать месяцев без прокрутки вбок */
+  #calendarModal .table-wrap {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .calendar-table {
+    table-layout: fixed;
+    font-size: var(--fs-1);
+  }
+  .calendar-table th,
+  .calendar-table td {
+    min-width: 0;
+    padding: 8px 0;
+  }
+  .calendar-table th:first-child,
+  .calendar-table td:first-child {
+    width: 40px;
+    padding-left: 4px;
+  }
+  .calendar-table td.traveled {
+    font-size: var(--fs-3);
+  }
+}
+
+/* подсказка глобуса на телефоне — сверху: внизу её перекрывала сводка */
+@media (max-width: 768px) {
+  .globe-hint,
+  #mapWrap.tl-measured .globe-hint {
+    top: 62px;
+    bottom: auto;
+  }
+}
+
+/* «+ заметка» на компьютере видна при наведении или фокусе и места не занимает */
+@media (hover: hover) and (min-width: 769px) {
+  .tp-stop-body {
+    position: relative;
+  }
+  .tp-add-note {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+    min-height: 24px;
+  }
+  .tp-stop-body:has(> .tp-add-note) > :is(.tp-stop-name, .tp-stop-meta) {
+    max-width: calc(100% - 90px);
+  }
+}
+
+/* вопрос о доме и «Снять отметку» на компьютере — сверху карты: внизу они
+   закрывали ленту лет и сводку */
+body:not(.mnav) .home-ask {
+  position: absolute;
+  top: 12px;
+  bottom: auto;
+  width: min(460px, calc(100% - 150px));
 }

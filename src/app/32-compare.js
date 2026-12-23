@@ -209,6 +209,16 @@ const PASSPORT_EMBLEM_SVG = `<svg viewBox="0 0 100 100" width="100%" height="100
   <path d="M50 46v22M42 60l8 8 8-8" stroke-width="1.8"/>
 </svg>`;
 
+// Названия, чьё слово шире печати, переносятся по слогам, а не выходят за край (v3.50)
+const STAMP_BREAKS = {
+  Центральноафриканская: 'Центрально\u00adафриканская',
+  Доминиканская: 'Доминикан\u00adская',
+  Экваториальная: 'Экватори\u00adальная',
+  Демократическая: 'Демократи\u00adческая',
+  Великобритания: 'Велико\u00adбритания'
+};
+const stampName = name => String(name).replace(/[А-ЯЁа-яё]{13,}/g, w => STAMP_BREAKS[w] || w);
+
 function buildStampHtml(s) {
   const yearsSorted = [...new Set(s.years)].sort((a, b) => a - b);
   const yearsLabel = yearsSorted.length > 1 ? `${yearsSorted[0]}–${yearsSorted[yearsSorted.length - 1]}` : `${yearsSorted[0]}`;
@@ -223,7 +233,7 @@ function buildStampHtml(s) {
     ${s.count > 1 ? `<div class="stamp-count">×${s.count /* html-ok: число */}</div>` : ''}
     <div class="stamp-arrow">${arrow}</div>
     ${flag ? `<div class="stamp-flag">${flag}</div>` : ''}
-    <div class="stamp-name">${escapeHtml(s.name)}</div>
+    <div class="stamp-name">${escapeHtml(stampName(s.name))}</div>
     <div class="stamp-year">${yearsLabel /* html-ok: годы — числа */}</div>
   </div>`;
 }

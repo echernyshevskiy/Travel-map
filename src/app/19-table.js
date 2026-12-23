@@ -237,9 +237,11 @@ function renderTable() {
             .filter(Boolean)
             .join(' · ')
         : '—';
+    // в обозначениях приложения круг — город, квадрат — страна (v3.50)
+    const dotShape = entry.type === 'city' ? 'border-radius:50%' : 'border-radius:2px';
     rows.push(`<tr data-row-id="${escapeAttr(entry.id)}">
-      <td>${READ_ONLY ? '' : `<input type="checkbox" class="row-checkbox" aria-label="Выбрать: ${escapeAttr(entry.name || '')}" ${selectedIds.has(entry.id) ? 'checked' : ''}>`}</td>
-      <td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${entry.color};margin-right:6px;"></span>${typeLabel}</td>
+      <td>${READ_ONLY ? '' : `<label class="row-check"><input type="checkbox" class="row-checkbox" aria-label="Выбрать: ${escapeAttr(entry.name || '')}" ${selectedIds.has(entry.id) ? 'checked' : ''}></label>`}</td>
+      <td><span style="display:inline-block;width:9px;height:9px;${dotShape};background:${entry.color};margin-right:6px;"></span>${typeLabel}</td>
       <td class="name-cell">${(entry.type === 'country' || entry.type === 'city') && countryFlag(entry.countryKey) ? countryFlag(entry.countryKey) + ' ' : ''}${entry.type === 'city' && entry.favorite ? '❤ ' : ''}${escapeHtml(entry.name)}</td>
       <td>${escapeHtml(whenLabel(entry))}</td>
       <td>${purposeLabel(entry.purpose)}</td>

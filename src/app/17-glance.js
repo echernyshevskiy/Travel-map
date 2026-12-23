@@ -80,19 +80,20 @@ function renderGlance() {
   const fullHtml =
     `<div class="glance-nums">${parts
       .map(
-        p =>
-          `<span class="glance-num"${p.title ? ` title="${escapeAttr(p.title)}"` : ''}>${escapeHtml(p.n)}<small>${escapeHtml(p.word)}</small>${p.of ? `<small class="glance-of">${escapeHtml(p.of)}</small>` : ''}</span>`
+        (p, i) =>
+          // точка переносится вместе со следующим числом, а не виснет в конце строки (v3.50)
+          `<span class="glance-item">${i ? glanceSep('·') : ''}<span class="glance-num"${p.title ? ` title="${escapeAttr(p.title)}"` : ''}>${escapeHtml(p.n)}<small>${escapeHtml(p.word)}</small>${p.of ? `<small class="glance-of">${escapeHtml(p.of)}</small>` : ''}</span></span>`
       )
-      .join(glanceSep('·'))}</div>` + (T.noteHtml ? `<div class="glance-note">${T.noteHtml}</div>` : '');
+      .join('')}</div>` + (T.noteHtml ? `<div class="glance-note">${T.noteHtml}</div>` : '');
   // каждое число со словом — неразрывно; стрелка — внутри последней части, чтобы
   // не уезжать одной на вторую строку
   const chevHtml = ' <span class="mg-chev" aria-hidden="true">▸</span>';
   const compactHtml = parts
     .map(
       (p, i) =>
-        `<span class="mg-part"><b>${escapeHtml(p.n)}</b>${escapeHtml(p.word)}${p.of ? ` <span class="mg-of">${escapeHtml(p.of)}</span>` : ''}${i === parts.length - 1 ? chevHtml : ''}</span>`
+        `<span class="mg-part">${i ? glanceSep('·') + '\u00a0' : ''}<b>${escapeHtml(p.n)}</b>${escapeHtml(p.word)}${p.of ? ` <span class="mg-of">${escapeHtml(p.of)}</span>` : ''}${i === parts.length - 1 ? chevHtml : ''}</span>`
     )
-    .join(glanceSep(' · '));
+    .join(' ');
   // перерисовка — только если числа изменились: при ▶ большинство подшагов их не меняет
   if (fullHtml === glanceDrawn.fullHtml && compactHtml === glanceDrawn.compactHtml) return;
   glanceDrawn = { fullHtml, compactHtml };
