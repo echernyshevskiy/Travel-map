@@ -128,6 +128,7 @@ test('правка маршрута: замена остановки у запи
   const first = page.locator('#editWaypointSuggest [data-wp-pick]').first();
   await expect(first).toContainText('Мир — ');
   await first.click();
+  await page.locator('#saveBtn').click(); // v3.46: точки меняются по «Сохранить изменения»
   await expect.poll(() => page.evaluate(() => allEntries.find(e => e.id === 'rt_by').waypointNames[1])).toBe('Мир');
   expect(
     await page.evaluate(() => {

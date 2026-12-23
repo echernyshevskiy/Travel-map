@@ -58,6 +58,21 @@ function openTripsFromWelcome() {
   else sideTabShow('trips', { focus: true });
 }
 
+// Приветствие и плашка поездки (ссылка #trip=) стояли на одном месте, и нажатие по
+// «Паспорту» попадало в плашку (v3.46). Пока выбрана поездка, приветствие ждёт и
+// появится, когда поездку снимут, — если его не закрыли. Открытое по просьбе
+// («Как смотреть эту карту») видно и при поездке: стоит над строкой выбранного (стили).
+let friendWelcomeWanted = false;
+let friendWelcomeAsked = false;
+function syncFriendWelcome() {
+  const box = document.getElementById('mapWelcome');
+  if (!box || !READ_ONLY) return;
+  const show = friendWelcomeWanted && (friendWelcomeAsked || activeTrips.size === 0);
+  box.hidden = !show;
+  // плашка лежит на месте сводки — пока она видна, сводку прячем (стили)
+  document.body.classList.toggle('friend-welcome', show);
+}
+
 // Плашка строится один раз — при запуске, если её ещё не закрывали, а иначе только
 // когда зритель сам просит её вернуть (пункт «Как смотреть эту карту», v3.36).
 let friendWelcomeBuilt = false;
@@ -93,8 +108,8 @@ function buildFriendWelcome(box) {
   box.append(title, text, acts, note);
   const dismiss = () => {
     prefSet(FRIEND_WELCOME_KEY, 'done');
-    box.hidden = true;
-    document.body.classList.remove('friend-welcome');
+    friendWelcomeWanted = false;
+    syncFriendWelcome();
   };
   close.addEventListener('click', dismiss);
   passport.addEventListener('click', () => {
@@ -108,9 +123,8 @@ function buildFriendWelcome(box) {
 }
 function showFriendWelcome(box) {
   buildFriendWelcome(box);
-  // плашка лежит на месте сводки — пока она видна, сводку прячем (стили)
-  document.body.classList.add('friend-welcome');
-  box.hidden = false;
+  friendWelcomeWanted = true;
+  syncFriendWelcome();
 }
 function setupFriendWelcome(box) {
   if (prefGet(FRIEND_WELCOME_KEY) === 'done') {
@@ -124,6 +138,7 @@ function reopenFriendWelcome() {
   const box = document.getElementById('mapWelcome');
   if (!box || !READ_ONLY) return;
   if (mnavOn()) mnavShow('map');
+  friendWelcomeAsked = true;
   showFriendWelcome(box);
   const close = box.querySelector('.map-welcome-close');
   if (close) close.focus({ preventScroll: true });

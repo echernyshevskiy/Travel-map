@@ -116,6 +116,7 @@ import { storyReadingLine, nearestCard } from '../lib/story-focus.js';
 import { buildTripList, tripMetaLine, filterTrips, placesWord, TRIP_SEARCH_FROM, tripHasOwnPrefix, orderStopsByDate } from '../lib/trips.js';
 import { OFM_ORIGIN, vectorStyleUrl, russifyStyle, vectorTileKey, planDownload, tilesOf } from '../lib/vector-map.js';
 import { countryFill, fillBand } from '../lib/map-fill.js';
+import { createRouteDraft, routeDraftChanged, applyRouteDraft, followAutoName, trackDraftWork } from '../lib/route-draft.js';
 import { sortForList, isFutureYear, metaLine, metaParts } from '../lib/list-order.js';
 import { diagIssueKeys, countUnseen, shortKey } from '../lib/diag-seen.js';
 import { fitNameLines } from '../lib/name-lines.js';

@@ -48,6 +48,7 @@ test('замена точки перестраивает линию и кило�
   await page.locator('#editWaypointSuggest [data-online-search]').click();
   await expect(page.locator('#editWaypointSuggest [data-online-search]')).toHaveCount(0);
   await page.locator('#editWaypointSuggest .suggest-item').first().click();
+  await page.locator('#saveBtn').click(); // v3.46: точки меняются по «Сохранить изменения»
   await expect.poll(line).toContainEqual([58.52, 31.27]);
   const e = await page.evaluate(() => allEntries.find(x => x.id === 'rt_city'));
   expect(e.waypointNames[1]).toBe('Великий Новгород');

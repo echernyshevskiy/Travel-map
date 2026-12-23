@@ -208,6 +208,7 @@ function filterChipHtml(label, i, extraClass) {
 // visibleCount — сколько записей прошло фильтры (уже посчитано в applyFilters)
 let filterBarsVisibleN = 0;
 function renderFilterBars(visibleCount) {
+  syncFriendWelcome(); // выбранная поездка и приветствие друга не делят место (v3.46)
   filterBarItems = activeFilterItems();
   const trip = activeTrips.size === 1 ? [...activeTrips][0] : null;
   const info = trip ? tripInfo(trip) : null;

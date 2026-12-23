@@ -212,10 +212,8 @@ function timelineTargetStyle(entry, included) {
     return { opacity: included ? ROUTE_OPACITY : 0 };
   }
   if (entry.type === 'country') {
-    const isWishlist = entry.status === 'wishlist';
-    return isWishlist
-      ? { opacity: included ? 1 : 0 }
-      : { opacity: included ? 1 : 0, fillOpacity: included ? (entry.type === 'country' ? countryFillOnMap(entry.countryKey) : 0.35) : 0 };
+    // заливку назначает settleCountryFill — одну на страну (v3.46)
+    return { opacity: included ? 1 : 0 };
   }
   return null;
 }
@@ -278,6 +276,7 @@ function applyTimelineOpacity(opts = {}) {
   });
   if (remove.length) cityCluster.removeLayers(remove);
   if (add.length) cityCluster.addLayers(add);
+  repaintCountryFills();
   try {
     updateRouteStops();
   } catch (err) {
@@ -613,6 +612,7 @@ function timelineShowEntries(list, animate) {
       if (e.type === 'route') routes.push(e);
     }
   });
+  settleCountryFills(list);
   if (cityLayers.length) {
     cityCluster.addLayers(cityLayers);
     if (animate) timelineStampIn(cityLayers);
@@ -686,6 +686,7 @@ function timelineHideYear(y) {
     } else if (map.hasLayer(layer)) setTimelineStyle(e, layer, false);
   });
   if (cityLayers.length) cityCluster.removeLayers(cityLayers);
+  settleCountryFills((P && P.byYear.get(y)) || []);
   routeStopsReset(new Set());
   // на карте пусто до первого подшага нового года — и в сводке тоже
   mapViewTally.clear();
