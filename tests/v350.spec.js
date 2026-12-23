@@ -187,7 +187,7 @@ test('F49, FF22, F59: мелкие кнопки под палец на теле�
   await atLeast('.tp-add-note');
   await click(page, 'closeTripPageModal');
   await click(page, 'openRunningBtn');
-  await atLeast('.race-actions button');
+  await atLeast('.race-actions button', 44);
   await click(page, 'closeRunningModal');
   await click(page, 'openRecapBtn');
   await atLeast('#recapYear');

@@ -169,6 +169,7 @@ function renderWorldSuggest(q, online) {
   const showWorld = worldOpen || mine === 0 || !!(online && online.length);
   // короткая подсказка «в списке ниже» раздвигает список, а не лежит поверх него (v3.50)
   box.classList.toggle('ws-inflow', inList && !showWorld);
+  box.style.visibility = '';
   let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${+mine}${inList && mine ? ' — в списке ниже' : ''}</div>`;
   own.top.forEach(e => {
     worldResults.push({ kind: 'entry', id: e.id });
@@ -425,6 +426,8 @@ function pickWorldResult(i) {
   document.addEventListener('pointercancel', released, true);
   const closeSoon = () => {
     if (!pressed || !box.classList.contains('ws-inflow')) return closeWorldSuggest();
+    // гаснет сразу, а место освобождает после отпускания
+    box.style.visibility = 'hidden';
     const later = () => {
       document.removeEventListener('pointerup', later);
       document.removeEventListener('pointercancel', later);

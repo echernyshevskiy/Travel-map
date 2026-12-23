@@ -10415,9 +10415,18 @@ body.mnav .home-ask {
   justify-content: center;
   margin: 0;
 }
-.race-actions button {
-  min-width: 24px;
-  min-height: 24px;
+/* уже 600 px у этих кнопок своё правило — 44 px */
+@media (min-width: 601px) {
+  .race-actions button {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+@media (min-width: 601px) and (pointer: coarse) {
+  .race-actions button {
+    min-width: 40px;
+    min-height: 40px;
+  }
 }
 
 /* под палец (v3.50) */
@@ -10438,17 +10447,12 @@ body.mnav .home-ask {
   .tp-add-note,
   #recapYear,
   .diag-merge button,
-  .diag-show-more,
   #showMoreEntriesBtn,
   #tableShowMoreBtn,
   #gtlMore,
   .form-check,
-  input[type='date'],
-  .race-actions button {
+  input[type='date'] {
     min-height: 40px;
-  }
-  .race-actions button {
-    min-width: 40px;
   }
   #fieldColor {
     height: 40px;
