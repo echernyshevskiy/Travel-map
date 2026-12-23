@@ -56,9 +56,11 @@ function buildBioSpreadHtml(allStamps) {
 
   const right = `<div class="pp-page right pp-bio-page">
     <div class="pp-page-head"><span>сводка / summary</span><span>2</span></div>
-    <div class="pp-bio-oval">${pct}%</div>
     <div class="pp-bio-top">
-      <div class="pp-bio-photo"><b>${nCountries}</b><span>стран посещено</span></div>
+      <div class="pp-bio-side">
+        <div class="pp-bio-photo"><b>${nCountries}</b><span>стран посещено</span></div>
+        <div class="pp-bio-oval">${pct}%</div>
+      </div>
       <div class="pp-bio-fields">
         ${fields
           .slice(0, 3)
@@ -212,7 +214,7 @@ function renderGallery() {
     }
     const e = it.entry;
     const flag = e.type === 'country' || e.type === 'city' ? countryFlag(e.countryKey) : '';
-    const cap = `${flag ? flag + ' ' : ''}${escapeHtml(e.name)}`;
+    const cap = `${flag ? flag + '\u00a0' : ''}${escapeHtml(e.name)}`;
     const sub = `${escapeHtml(whenLabel(e))}`;
     const albumLinks = it.albums.length
       ? `<a class="gal-album-link" href="${escapeAttr(safeUrl(it.albums[0]))}" target="_blank" rel="noopener">${listIcon('album')} альбом${it.albums.length > 1 ? ` (${it.albums.length})` : ''} · ${escapeHtml(galleryHostLabel(it.albums[0]))}</a>`
@@ -393,7 +395,7 @@ function renderRecap() {
   if (r.bestRun) hi.push(['Лучший темп бега', `${formatPace(r.bestRun.durationMin / r.bestRun.distanceKm)}`]);
   if (r.seasYear.length) hi.push(['Моря и океаны', r.seasYear.map(n => escapeHtml(n) + (r.newSeas.includes(n) ? ' <i>(впервые)</i>' : '')).join(', ')]);
   if (r.newCountries.length)
-    hi.push(['Новые страны', r.newCountries.map(k => (countryFlag(k) ? countryFlag(k) + ' ' : '') + escapeHtml(COUNTRY_RU[k] || k)).join(', ')]);
+    hi.push(['Новые страны', r.newCountries.map(k => (countryFlag(k) ? countryFlag(k) + '\u00a0' : '') + escapeHtml(COUNTRY_RU[k] || k)).join(', ')]);
 
   body.innerHTML = `
     <div class="recap-head">

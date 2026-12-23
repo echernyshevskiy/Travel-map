@@ -374,6 +374,29 @@ function countryBounds(key) {
   return L.latLngBounds(use.map(c => [c[1], c[0]]));
 }
 
+// Карточка маршрута — над самой северной точкой, а карта подогнана с запасом на её
+// высоту: раньше карточка открывалась посередине и закрывала половину линии (v3.50)
+function showRouteWithCard(entry, layer, bb) {
+  const coords = getEntryCoords(entry) || [];
+  if (!coords.length) {
+    map.fitBounds(bb, { padding: [40, 40] });
+    layer.openPopup();
+    return;
+  }
+  const top = coords.reduce((a, b) => (b[0] > a[0] ? b : a));
+  map.fitBounds(bb, { padding: [40, 40], animate: false });
+  layer.openPopup(top);
+  const popup = layer.getPopup();
+  const card = popup && popup.getElement();
+  if (!card) return;
+  const size = map.getSize();
+  const safe = popupSafeInsets(map.getContainer(), 0, size.x);
+  const above = Math.min(safe.top + card.offsetHeight + 30, Math.round(size.y * 0.65));
+  const below = Math.max(40, Math.min(safe.bottom, Math.round(size.y * 0.2)));
+  map.fitBounds(bb, { paddingTopLeft: [40, above], paddingBottomRight: [40, below], animate: false });
+  popup.update();
+}
+
 function focusEntry(entry) {
   cityFocusRun++; // прежний переход к городу, если ещё идёт, отменяем
   const layer = layers[entry.id];
@@ -397,9 +420,14 @@ function focusEntry(entry) {
   } else if (entry.type === 'route' || entry.type === 'country') {
     // трек из одной точки: у рамки нулевой размер, и fitBounds уходил в NaN
     const bb = layer.getBounds();
-    if (bb.getNorthEast().equals(bb.getSouthWest())) map.setView(bb.getCenter(), 10);
-    else map.fitBounds(bb, { padding: [40, 40] });
-    layer.openPopup();
+    if (bb.getNorthEast().equals(bb.getSouthWest())) {
+      map.setView(bb.getCenter(), 10);
+      layer.openPopup();
+    } else if (entry.type === 'route') showRouteWithCard(entry, layer, bb);
+    else {
+      map.fitBounds(bb, { padding: [40, 40] });
+      layer.openPopup();
+    }
     if (entry.type === 'route') animateRouteDraw(entry);
   } else if (typeof cityCluster.zoomToShowLayer === 'function') {
     showCityMarker(layer);

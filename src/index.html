@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.49
+  Версия: v3.50
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -765,8 +765,11 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- без свёртываемого заголовка (v3.35): поле поиска всегда на виду -->
       <h2 class="sr-only">Поиск</h2>
       <div class="search-wrap" id="globalSearchWrap">
-        <input type="text" id="globalSearch" aria-label="Поиск по записям, странам и городам" placeholder="Записи, страна или город мира…" autocomplete="off" style="padding-right:32px;">
-        <button id="clearSearchBtn" title="Очистить поиск" aria-label="Очистить поиск" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:var(--fs-4);display:none;">✕</button>
+        <!-- крестик стоит по высоте поля, а не поля вместе с подсказкой в потоке (v3.50) -->
+        <div class="search-field">
+          <input type="text" id="globalSearch" aria-label="Поиск по записям, странам и городам" placeholder="Записи, страна или город мира…" autocomplete="off" style="padding-right:32px;">
+          <button id="clearSearchBtn" title="Очистить поиск" aria-label="Очистить поиск" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:var(--fs-4);display:none;">✕</button>
+        </div>
         <div class="suggest-box world-suggest" id="worldSuggest" style="display:none;"></div>
       </div>
     </div>
@@ -980,7 +983,7 @@ window.addEventListener('unhandledrejection', function(e){
       <table id="entriesTable">
         <thead>
           <tr>
-            <th><input type="checkbox" id="selectAllCheckbox" aria-label="Выбрать все"></th>
+            <th><label class="row-check"><input type="checkbox" id="selectAllCheckbox" aria-label="Выбрать все"></label></th>
             <th>Тип</th>
             <th>Название</th>
             <th>Год</th>
@@ -1175,7 +1178,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.49</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.50</span></p>
     </div>
   </div>
 </div>
@@ -1298,7 +1301,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <div class="modal-sub" id="runningSummary"></div>
     <div class="table-wrap">
-      <div style="padding:0 20px 18px;">
+      <div class="run-body">
         <div class="run-hero" id="runTotals"></div>
         <div id="runNext"></div>
 

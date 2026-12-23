@@ -167,6 +167,8 @@ function renderWorldSuggest(q, online) {
   const inList = listIsShown();
   if (inList) own.top = [];
   const showWorld = worldOpen || mine === 0 || !!(online && online.length);
+  // короткая подсказка «в списке ниже» раздвигает список, а не лежит поверх него (v3.50)
+  box.classList.toggle('ws-inflow', inList && !showWorld);
   let html = `<div class="ws-head">${READ_ONLY ? 'Записи на карте' : 'Ваши записи'}: ${+mine}${inList && mine ? ' — в списке ниже' : ''}</div>`;
   own.top.forEach(e => {
     worldResults.push({ kind: 'entry', id: e.id });
@@ -415,7 +417,23 @@ function pickWorldResult(i) {
       suggestOnline.world();
     }
   });
-  input.addEventListener('blur', () => setTimeout(closeWorldSuggest, 150));
+  // Подсказка, стоящая в потоке (v3.50), закрываясь, поднимает список: пока палец или
+  // мышь нажаты, ждём — иначе нажатие на строку попало бы в соседнюю
+  let pressed = false;
+  const released = () => (pressed = false);
+  document.addEventListener('pointerup', released, true);
+  document.addEventListener('pointercancel', released, true);
+  const closeSoon = () => {
+    if (!pressed || !box.classList.contains('ws-inflow')) return closeWorldSuggest();
+    const later = () => {
+      document.removeEventListener('pointerup', later);
+      document.removeEventListener('pointercancel', later);
+      setTimeout(closeWorldSuggest, 50);
+    };
+    document.addEventListener('pointerup', later);
+    document.addEventListener('pointercancel', later);
+  };
+  input.addEventListener('blur', () => setTimeout(closeSoon, 150));
   // касание мимо списка и прокрутка панели закрывают его (v3.19): на телефоне
   // поле не всегда теряет фокус, и список висел поверх записей
   const wrap = document.getElementById('globalSearchWrap');
@@ -423,7 +441,8 @@ function pickWorldResult(i) {
   document.addEventListener(
     'pointerdown',
     e => {
-      if (open() && wrap && !wrap.contains(e.target)) closeWorldSuggest();
+      pressed = true;
+      if (open() && wrap && !wrap.contains(e.target)) closeSoon();
     },
     true
   );
