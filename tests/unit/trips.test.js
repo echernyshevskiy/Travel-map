@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { buildTripList, tripMetaLine, filterTrips, placesWord, tripYearsLabel, orderStopsByDate, tripHasOwnPrefix } from '../../src/lib/trips.js';
+import {
+  buildTripList,
+  tripMetaLine,
+  filterTrips,
+  placesWord,
+  tripYearsLabel,
+  orderStopsByDate,
+  tripHasOwnPrefix,
+  orderTripEntries,
+  canSwapStops,
+  swappedTripOrder
+} from '../../src/lib/trips.js';
 
 const e = (trip, year, extra = {}) => ({ type: 'city', name: 'x', trip, year, status: 'visited', ...extra });
 const countries = list => new Set(list.map(x => x.countryKey).filter(Boolean)).size;
@@ -81,5 +92,34 @@ describe('v3.43: порядок остановок и приставка «По�
   it('название, начинающееся с «Поездка», приставку не получает', () => {
     expect(tripHasOwnPrefix('Поездка 2007')).toBe(true);
     expect(tripHasOwnPrefix('Кавказ')).toBe(false);
+  });
+});
+
+describe('один порядок остановок (v3.47)', () => {
+  const stop = (name, tripOrder, extra = {}) => ({ type: 'city', name, tripOrder, year: 2023, ...extra });
+  const late = stop('Позже', 1, { month: 7 });
+  const free = stop('Без даты', 2);
+  const early = stop('Раньше', 3, { month: 5 });
+  const names = list => list.map(x => x.name);
+
+  it('страны не сдвигают остальные остановки относительно страницы поездки', () => {
+    const country = stop('Страна', 3, { type: 'country', month: 1 });
+    const list = [late, free, country];
+    expect(names(orderTripEntries(list).filter(x => x.type !== 'country'))).toEqual(names(orderStopsByDate([late, free])));
+    expect(orderTripEntries(list)).toHaveLength(3);
+  });
+  it('стрелка работает без даты и при одной дате, при разных датах — нет', () => {
+    expect(canSwapStops(late, early)).toBe(false);
+    expect(canSwapStops(late, free)).toBe(true);
+    expect(canSwapStops(late, { ...late, name: 'тот же месяц' })).toBe(true);
+    expect(canSwapStops(late, undefined)).toBe(false);
+    expect(swappedTripOrder([early, late], 0, 1)).toEqual([]);
+  });
+  it('после нажатия стрелки порядок на экране меняется ровно на этот шаг', () => {
+    const shown = orderStopsByDate([late, free, early]);
+    expect(names(shown)).toEqual(['Раньше', 'Без даты', 'Позже']);
+    const moved = swappedTripOrder(shown, 1, -1).map(([x, tripOrder]) => ({ ...x, tripOrder }));
+    expect(names(orderStopsByDate(moved))).toEqual(['Без даты', 'Раньше', 'Позже']);
+    expect(early.tripOrder).toBe(3); // сами записи функция не меняет
   });
 });

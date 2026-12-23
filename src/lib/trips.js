@@ -45,11 +45,38 @@ export function tripHasOwnPrefix(name) {
 // записи одной даты (их порядок задаётся стрелками «Порядок остановок»).
 export function orderStopsByDate(stops) {
   const list = [...(stops || [])].sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
-  const dated = e => !!(Number(e.month) || /^\d{4}-\d{2}-\d{2}/.test(e.dateFrom || ''));
-  const startKey = e => whenKey({ year: e.year, month: e.month, dateFrom: e.dateFrom });
   const sorted = list.filter(dated).sort((a, b) => startKey(a) - startKey(b));
   let i = 0;
   return list.map(e => (dated(e) ? sorted[i++] : e));
+}
+
+const dated = e => !!(Number(e.month) || /^\d{4}-\d{2}-\d{2}/.test(e.dateFrom || ''));
+const startKey = e => whenKey({ year: e.year, month: e.month, dateFrom: e.dateFrom });
+
+// То же, но вместе со странами поездки («История», v3.47): остальные остановки идут
+// в том же порядке, что и на странице поездки, где стран нет.
+export function orderTripEntries(entries) {
+  const stops = orderStopsByDate((entries || []).filter(e => e.type !== 'country'));
+  let i = 0;
+  return orderStopsByDate(entries).map(e => (e.type === 'country' ? e : stops[i++]));
+}
+
+// Можно ли поменять местами две соседние остановки стрелками: у остановок с разными
+// датами порядок задан датой, и стрелка ничего бы не изменила.
+export function canSwapStops(a, b) {
+  return !!a && !!b && (!dated(a) || !dated(b) || startKey(a) === startKey(b));
+}
+
+// Новые номера после нажатия стрелки: stops — остановки в показанном порядке.
+// Возвращает пары [запись, номер]; даты и сами записи не меняет.
+export function swappedTripOrder(stops, index, direction) {
+  const other = index + direction;
+  if (!canSwapStops(stops[index], stops[other])) return [];
+  const next = [...stops];
+  [next[index], next[other]] = [next[other], next[index]];
+  const nums = stops.map(e => e.tripOrder || 0).sort((a, b) => a - b);
+  for (let i = 1; i < nums.length; i++) if (nums[i] <= nums[i - 1]) nums[i] = nums[i - 1] + 1;
+  return next.map((e, i) => [e, nums[i]]);
 }
 
 // Годы поездки строкой: «2023», «2022–2023». Годы — по посещённым записям; если

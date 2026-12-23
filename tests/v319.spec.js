@@ -140,7 +140,8 @@ test('карточка поездки открывает страницу; на 
   await expect(page.locator('#storyModal')).toBeVisible();
   await page.click('#closeStoryModal');
   await expect(page.locator('#storyModal')).toBeHidden();
-  await page.locator('.trip-tile', { hasText: TRIP }).click();
+  // «История» закрывается обратно на страницу поездки (v3.47)
+  await expect(page.locator('#tripPageModal')).toBeVisible();
   await page.locator('[data-tp-show]').click();
   await expect(page.locator('#tripPageModal')).toBeHidden();
   const label = page.locator('#mapFilterBar .mf-trip');

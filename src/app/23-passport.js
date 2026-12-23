@@ -1017,8 +1017,9 @@ function renderDiagnostics() {
     row.addEventListener('click', () => {
       const entry = allEntries.find(e => e.id === row.dataset.diagId);
       if (!entry) return;
+      // сначала правка: ей нужна прокрутка ещё открытого окна
+      startEdit(entry, 'diag');
       document.getElementById('diagnosticsModal').style.display = 'none';
-      startEdit(entry);
     });
   });
 

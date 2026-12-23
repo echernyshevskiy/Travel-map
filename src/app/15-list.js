@@ -252,7 +252,7 @@ document.getElementById('entryList').addEventListener('click', async ev => {
     entry.favorite = !entry.favorite;
     await saveData();
     rebuildAll();
-  } else if (act === 'edit') startEdit(entry);
+  } else if (act === 'edit') startEdit(entry, 'list');
 });
 
 // строка списка с клавиатуры (v3.18): Enter или пробел на ней — как нажатие
@@ -375,6 +375,7 @@ function countryBounds(key) {
 }
 
 function focusEntry(entry) {
+  cityFocusRun++; // прежний переход к городу, если ещё идёт, отменяем
   const layer = layers[entry.id];
   const empty = !layer || (entry.type === 'route' && !(layer.getBounds && layer.getBounds().isValid()));
   if (empty) {
@@ -401,85 +402,185 @@ function focusEntry(entry) {
     layer.openPopup();
     if (entry.type === 'route') animateRouteDraw(entry);
   } else if (typeof cityCluster.zoomToShowLayer === 'function') {
-    // быстрые нажатия подряд: кластер ещё в анимации предыдущего приближения
-    // и бросает ошибку — тогда просто подлетаем к точке
-    try {
-      cityCluster.zoomToShowLayer(layer, () => {
-        if (layer._map) layer.openPopup();
-      });
-    } catch (e) {
-      map.setView(layer.getLatLng(), 10);
-      setTimeout(() => {
-        try {
-          cityCluster.zoomToShowLayer(layer, () => {
-            if (layer._map) layer.openPopup();
-          });
-        } catch (x) {
-          /* отрисуется со следующим нажатием */
-        }
-      }, 400);
-    }
+    showCityMarker(layer);
   } else {
     map.setView(layer.getLatLng(), 8);
     layer.openPopup();
   }
 }
 
-// Откуда открыли правку (v3.18): после «Сохранить изменения» или «Отмена» фокус
-// возвращается туда — на кнопку ✎ в строке списка, в карточке, в таблице.
-let editOpener = null;
-let editFrom = null; // { tab, scroll } — вкладка и прокрутка панели до правки
-// Раньше после «Удалить отметку» оставалась пустая форма «Добавить» (v3.43).
-// Пришли из самой формы (на компьютере карточка на карте открывается и поверх
-// неё) — на телефоне это карта, на компьютере — список.
+// Город на карте (v3.47): не ближе 11-го масштаба. Раньше для двух отметок в одной
+// точке (один город в разные годы) кластер приближал до 18-го — улица без ориентиров.
+// Если и на 11-м отметка остаётся в кружке, раздвигаем кружок и открываем её карточку.
+const CITY_FOCUS_ZOOM = 11;
+let cityFocusRun = 0;
+function showCityMarker(layer) {
+  const run = ++cityFocusRun;
+  const at = () => layer._preSpiderfyLatlng || layer.getLatLng();
+  // раздвинутые отметки остаются на карте и за краем экрана — это тоже «не видно»
+  const onScreen = () => !!layer._map && map.getBounds().contains(layer.getLatLng());
+  const parent = layer.__parent;
+  const deep = !onScreen() && parent && parent.getBounds && (parent._zoom >= CITY_FOCUS_ZOOM || map.getBoundsZoom(parent.getBounds()) > CITY_FOCUS_ZOOM);
+  if (deep) map.setView(at(), CITY_FOCUS_ZOOM);
+  else {
+    // быстрые нажатия подряд: кластер ещё в анимации предыдущего приближения
+    // и бросает ошибку — тогда доведёт проверка ниже
+    try {
+      cityCluster.zoomToShowLayer(layer, () => {
+        if (run === cityFocusRun && layer._map) layer.openPopup();
+      });
+    } catch (e) {
+      map.setView(at(), 10);
+    }
+  }
+  // доводим до открытой карточки: раздвигаем кружок, а если переход сорвался — повторяем
+  let tries = 0;
+  const tick = () => {
+    if (run !== cityFocusRun || layer.isPopupOpen()) return; // нажали другую запись или уже готово
+    // пока идёт приближение, кружки ещё прежние
+    if (!map._animatingZoom) {
+      if (onScreen()) layer.openPopup();
+      else if (!map.getBounds().contains(at())) map.setView(at(), CITY_FOCUS_ZOOM);
+      else {
+        const shown = cityCluster.getVisibleParent(layer);
+        if (shown && shown !== layer && shown.spiderfy) shown.spiderfy();
+        if (layer._map) layer.openPopup();
+        // кружки не пересчитались после быстрых нажатий — просим их об этом
+        else if (!shown) map.fire('moveend');
+      }
+    }
+    if (++tries < 30) setTimeout(tick, 100);
+  };
+  setTimeout(tick, deep ? 100 : 900);
+}
+
+// Откуда открыли правку: после «Сохранить изменения», «Отмена» и удаления человек
+// возвращается туда (v3.47 — и пальцем тоже: раньше на телефоне оставалась пустая
+// «Новая отметка»). where: 'list' | 'popup' | 'table' | 'diag'; tab — вкладка и
+// scroll — прокрутка панели до правки; box — прокрутка окна, at — где стояла карточка.
+let editFrom = null;
+const editVisible = el => !!(el && el.isConnected && el.getClientRects().length);
+// Вкладка и прокрутка, как до правки. Пришли из самой формы (на компьютере
+// карточка на карте открывается и поверх неё) — на телефоне это карта, на
+// компьютере — список. Возвращает, откуда открывали, и была ли это не форма.
 function editGoBack() {
   const from = editFrom;
   editFrom = null;
-  editOpener = null;
-  const tab = from && from.tab && from.tab !== 'add' ? from.tab : mnavOn() ? 'map' : 'list';
+  const own = !!(from && from.tab && from.tab !== 'add');
+  const tab = own ? from.tab : mnavOn() ? 'map' : 'list';
   if (mnavOn()) mnavShow(tab);
   else sideTabShow(tab);
-  if (from && tab === from.tab && tab !== 'map') document.getElementById('sidebar').scrollTop = from.scroll;
-}
-function editOpenerOf(id) {
-  const a = document.activeElement;
-  if (!a || a === document.body) return null;
-  const where = a.closest('#entryList') ? 'list' : a.closest('.leaflet-popup') ? 'popup' : a.closest('#tableModal') ? 'table' : null;
-  return { id, el: a, where };
-}
-function editReturnFocus(byKeyboard) {
-  const o = editOpener;
-  editOpener = null;
-  if (!o) return;
-  const visible = el => !!(el && el.isConnected && el.getClientRects().length);
-  // строка списка перерисована после сохранения — ищем её кнопку заново
-  const rowBtn = () => {
-    const row = [...document.querySelectorAll('#entryList .entry-row')].find(r => r.dataset.entryId === o.id);
-    return row && (row.querySelector('[data-act="edit"]') || row.querySelector('.entry-main'));
-  };
-  let t = visible(o.el) ? o.el : o.where === 'list' && visible(rowBtn()) ? rowBtn() : null;
-  // с клавиатуры возвращаемся и туда, где правку начали: к списку, к точке на карте
-  if (!t && byKeyboard) {
-    if (o.where === 'list') {
-      mnavShow('list');
-      t = rowBtn();
-    } else if (o.where === 'popup') {
-      mnavShow('map');
-      const l = layers[o.id];
-      t = l && l._icon;
-    } else if (o.where === 'table') t = document.getElementById('openTableBtn');
+  if (own && tab !== 'map') {
+    document.getElementById('sidebar').scrollTop = from.scroll;
+    // на компьютере список прокручивается сам, внутри панели
+    document.getElementById('entryList').scrollTop = from.listScroll;
   }
-  if (visible(t)) t.focus();
+  return from && { ...from, own };
+}
+function editReopenWindow(id, renderWindow, scroll) {
+  const modal = document.getElementById(id);
+  renderWindow();
+  modal.style.display = 'flex';
+  modal.querySelector('.table-wrap').scrollTop = scroll;
+  return modal;
+}
+function editReopenPopup(entry, at) {
+  if (!passesFilter(entry) || !timelineIncludes(entry)) return null;
+  const layer = layers[entry.id];
+  if (entry.type === 'country' && entry.countryKey) {
+    if (layer) openCountryPopup(entry.countryKey, at || countryAnchor(entry.countryKey, layer.getBounds()));
+  } else if (layer) {
+    if (layer._map) layer.openPopup(entry.type === 'route' ? at : undefined);
+    else if (entry.type === 'city') showCityMarker(layer);
+  }
+  return layer && layer._icon;
+}
+const editRow = id => [...document.querySelectorAll('#entryList .entry-row')].find(r => r.dataset.entryId === id);
+// на каком расстоянии от верха панели стоит строка
+const editRowPlace = row => row.getBoundingClientRect().top - document.getElementById('sidebar').getBoundingClientRect().top;
+function editListRow(id, place) {
+  const find = () => editRow(id);
+  let row = find();
+  if (!row) {
+    // запись после правки ушла дальше показанной части списка — раскрываем до неё
+    const idx = sortForList(mapShown.list, new Date().getFullYear()).findIndex(e => e.id === id);
+    if (idx < 0) return null;
+    listLimit = Math.max(listLimit, idx + 1);
+    renderList();
+    row = find();
+  }
+  if (!row || !editVisible(row)) return row;
+  // Одного числа прокрутки мало: высоты ещё не показанных строк браузер считает
+  // примерно, и список вставал со сдвигом. Возвращаем саму строку на прежнее место —
+  // сразу и ещё раз, когда высоты уточнятся.
+  if (place != null) {
+    const list = document.getElementById('entryList');
+    const scroller = list.scrollHeight > list.clientHeight + 1 ? list : document.getElementById('sidebar');
+    const settle = () => {
+      if (row.isConnected && editVisible(row)) scroller.scrollTop += editRowPlace(row) - place;
+    };
+    settle();
+    requestAnimationFrame(settle);
+  }
+  // если строка из-за правки уехала из вида (сменили год) — подводим к ней
+  const box = document.getElementById('sidebar').getBoundingClientRect();
+  const list = document.getElementById('entryList').getBoundingClientRect();
+  const r = row.getBoundingClientRect();
+  if (r.top < Math.max(box.top, list.top) || r.bottom > Math.min(box.bottom, list.bottom, window.innerHeight)) row.scrollIntoView({ block: 'center' });
+  return row;
+}
+function editReturn(byKeyboard) {
+  // правку открыли не из списка, карточки или окна — остаёмся, где есть
+  if (!editFrom || !editFrom.where) return (editFrom = null);
+  const from = editGoBack();
+  const entry = from && allEntries.find(e => e.id === from.id);
+  // таблица и «Проверка данных» — окна поверх панели: в них возвращаемся с любой вкладки
+  if (!entry || !(from.own || from.where === 'table' || from.where === 'diag')) return;
+  const focus = el => {
+    if (byKeyboard && editVisible(el)) el.focus({ preventScroll: true });
+  };
+  if (from.where === 'table') {
+    const modal = editReopenWindow('tableModal', renderTable, from.box);
+    // после того как окно поставит фокус на заголовок
+    setTimeout(() => {
+      const row = [...modal.querySelectorAll('[data-row-id]')].find(r => r.dataset.rowId === entry.id);
+      if (row) row.scrollIntoView({ block: 'nearest' });
+      focus(row && row.querySelector('[data-act="edit"]'));
+    }, 0);
+  } else if (from.where === 'diag') editReopenWindow('diagnosticsModal', renderDiagnostics, from.box);
+  else if (from.where === 'popup') focus(editReopenPopup(entry, from.at));
+  else if (from.where === 'list') {
+    // сменили год или название — строка переехала, старое место ей не нужно
+    const row = editListRow(entry.id, entry.year + entry.name === from.key ? from.place : null);
+    const btn = row && (row.querySelector('[data-act="edit"]') || row.querySelector('.entry-main'));
+    if (editVisible(btn)) btn.focus({ preventScroll: true });
+  }
 }
 
-function startEdit(entry) {
+function startEdit(entry, where, at) {
   if (READ_ONLY) {
     toast(VIEW_ONLY_MSG);
     return;
   }
-  editOpener = editOpenerOf(entry.id);
-  // откуда пришли (v3.43) — туда вернёмся, если запись удалят из правки
-  if (!editingId) editFrom = { tab: mnavOn() ? mnavTab : sideTabCurrent(), scroll: document.getElementById('sidebar').scrollTop };
+  // откуда пришли — туда вернёмся после сохранения, отмены или удаления; перешли из
+  // правки к другой записи — место прежнее
+  if (editingId && editFrom) editFrom.id = entry.id;
+  else {
+    const row = where === 'list' ? editRow(entry.id) : null;
+    const box =
+      where === 'table' || where === 'diag' ? document.querySelector('#' + (where === 'table' ? 'tableModal' : 'diagnosticsModal') + ' .table-wrap') : null;
+    editFrom = {
+      id: entry.id,
+      where,
+      at,
+      place: row ? editRowPlace(row) : null,
+      key: entry.year + entry.name,
+      box: box ? box.scrollTop : 0,
+      tab: mnavOn() ? mnavTab : sideTabCurrent(),
+      scroll: document.getElementById('sidebar').scrollTop,
+      listScroll: document.getElementById('entryList').scrollTop
+    };
+  }
   editingId = entry.id;
   routeDraft = null; // точки — с записи, а не из прежней правки
   document.getElementById('saveBtn').disabled = false;
@@ -723,8 +824,9 @@ document.addEventListener('click', e => {
   else if (act === 'edit') {
     const entry = allEntries.find(x => x.id === b.dataset.id);
     if (!entry) return;
+    const at = map._popup && map._popup.getLatLng();
     map.closePopup();
-    startEdit(entry);
+    startEdit(entry, 'popup', at);
   } else if (act === 'trip') {
     openTripFromMap(b.dataset.trip);
   }

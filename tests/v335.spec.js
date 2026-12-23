@@ -90,8 +90,12 @@ test('«Статистика» из «Ещё»: шторка называетс�
   await expect(page.locator('#mnavSheetTitle')).toHaveText('Статистика');
   await expect(page.locator('[data-mtab-btn="more"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[data-mtab-btn="list"]')).toHaveAttribute('aria-selected', 'false');
-  // из «Списка» тот же вид — подсвечен «Список», а заголовок по-прежнему «Статистика»
-  await page.click('[data-mtab-btn="list"]'); // «Список» при открытой шторке закрывает её, второе нажатие открывает снова
+  // «Список» после этого — записи (v3.47)
+  await page.click('[data-mtab-btn="list"]');
+  await expect(page.locator('#mnavSheetTitle')).toHaveText('Список');
+  // переключили сами внутри «Списка» — выбор сохраняется, подсвечен «Список»
+  await page.click('#listSwitch [data-lsw="stats"]');
+  await page.click('[data-mtab-btn="list"]'); // повторное нажатие закрывает шторку, следующее открывает снова
   await page.click('[data-mtab-btn="list"]');
   await expect(page.locator('#mnavSheetTitle')).toHaveText('Статистика');
   await expect(page.locator('[data-mtab-btn="list"]')).toHaveAttribute('aria-selected', 'true');

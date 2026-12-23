@@ -9693,6 +9693,15 @@ body.stabs.stab-trips #sidebar > [data-mtab='trips'] {
   gap: 8px;
   margin-top: 10px;
 }
+.tp-share-link {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.tp-share-link input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+}
 .tp-act-btn {
   flex: 1 1 auto;
   width: auto;

@@ -101,7 +101,7 @@ function storyStampHtml(e, i, flag) {
 }
 
 function openTripStory(tripName) {
-  const entries = allEntries.filter(e => e.trip === tripName).sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
+  const entries = orderTripEntries(allEntries.filter(e => e.trip === tripName));
   if (entries.length === 0) return;
 
   document.getElementById('storyTitle').textContent = tripName;
@@ -142,6 +142,8 @@ function openTripStory(tripName) {
   else storyUseTiles();
 
   setTimeout(() => {
+    // закрыли раньше, чем карта успела построиться: у скрытой карты нет размера
+    if (document.getElementById('storyModal').style.display === 'none') return;
     try {
       storyMap.invalidateSize();
       const points = entries.map(getEntryRepresentativePoint).filter(Boolean);
@@ -276,7 +278,9 @@ function closeTripStory() {
 
 document.getElementById('closeStoryModal').addEventListener('click', closeTripStory);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.getElementById('storyModal').style.display !== 'none') closeTripStory();
+  if (e.key !== 'Escape' || document.getElementById('storyModal').style.display === 'none') return;
+  e.stopImmediatePropagation(); // под «Историей» может быть страница поездки — она остаётся
+  closeTripStory();
 });
 
 function clearTripCard() {
@@ -316,7 +320,7 @@ function clearTripPath() {
 }
 
 function focusTrip(tripName) {
-  const tripEntries = allEntries.filter(e => e.trip === tripName).sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
+  const tripEntries = orderTripEntries(allEntries.filter(e => e.trip === tripName));
   const tripLayers = tripEntries.filter(e => layers[e.id]).map(e => layers[e.id]);
   if (tripLayers.length === 0) return;
   const group = L.featureGroup(tripLayers);

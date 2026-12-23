@@ -301,7 +301,7 @@ document.getElementById('entriesTableBody').addEventListener('click', async ev =
     await upgradeToVisited(id);
     renderTable();
   } else if (act === 'edit') {
-    startEdit(entry);
+    startEdit(entry, 'table');
     closeTableModal();
   } else if (act === 'del') {
     await deleteEntry(id);
