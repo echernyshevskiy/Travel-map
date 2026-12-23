@@ -20,6 +20,7 @@ function updateServiceStatus() {
 
 let pendingGpxList = []; // array of {coords, distanceKm, fileName, elevationGain, maxElevation, durationMin, profile}
 let editingId = null;
+let routeDraft = null; // черновик правки точек маршрута (v3.46, 25-import-google.js)
 let activeYears = new Set(); // empty = all
 let activePurposes = new Set(); // empty = all
 let activeCompanies = new Set(); // empty = all

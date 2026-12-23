@@ -32,7 +32,8 @@ function countryStyle(entry, isWishlist) {
   const c = pinCanvas(entry.color);
   return isWishlist
     ? { color: c, weight: 1.5, fillOpacity: 0, dashArray: '4,4' }
-    : { color: c, weight: 1.5, fillColor: c, fillOpacity: countryFillOnMap(entry.countryKey), dashArray: null };
+    : // заливку получает один слой страны — её назначает settleCountryFill (v3.46)
+      { color: c, weight: 1.5, fillColor: c, fillOpacity: 0, dashArray: null };
 }
 // При смене темы перекрашиваем только цвет: линии маршрутов, страны, дом и
 // регионы России. Видимость по ленте лет (прозрачность) не трогаем.
@@ -249,11 +250,16 @@ function visitedCountriesIn(entries) {
 }
 
 let countryVisitCounts = new Map();
+let countryVisitEntries = new Map(); // ключ страны → её посещения: кто из них несёт заливку
 function rebuildCountryVisitCounts() {
   countryVisitCounts = new Map();
+  countryVisitEntries = new Map();
   allEntries.forEach(e => {
     if (e.type !== 'country' || e.status === 'wishlist' || !e.countryKey) return;
     countryVisitCounts.set(e.countryKey, (countryVisitCounts.get(e.countryKey) || 0) + 1);
+    const list = countryVisitEntries.get(e.countryKey);
+    if (list) list.push(e);
+    else countryVisitEntries.set(e.countryKey, [e]);
   });
 }
 
@@ -271,16 +277,33 @@ let countryFillDark = false;
 function countryFillOnMap(countryKey) {
   return countryFill(countryVisitCounts.get(countryKey) || 0, countryFillBand, countryFillDark);
 }
-function repaintCountryFills() {
-  allEntries.forEach(entry => {
-    if (entry.type !== 'country' || entry.status === 'wishlist') return;
-    const layer = layers[entry.id];
-    if (!layer || !layer.setStyle) return;
-    // скрытые лентой лет (прозрачность 0) не трогаем — лента вернёт их уже с новой заливкой
-    let hidden = false;
-    if (layer.eachLayer) layer.eachLayer(p => (hidden = hidden || (p.options && p.options.opacity === 0)));
-    if (!hidden) layer.setStyle({ fillOpacity: countryFillOnMap(entry.countryKey) });
+// Страна залита ровно один раз (v3.46): раньше каждый визит клал свою полупрозрачную
+// заливку, шесть визитов складывались в глухую плиту, и шкала не различалась.
+// Заливку несёт последний видимый слой страны (на карте и не скрыт лентой лет),
+// остальные — без заливки. Фильтр, лента, удаление спрятали несущего — берёт другой.
+const layerShown = layer => map.hasLayer(layer) && layer.getLayers().every(p => p.options.opacity !== 0);
+function settleCountryFill(key) {
+  const list = countryVisitEntries.get(key);
+  if (!list) return;
+  let carrier = null;
+  for (let i = list.length - 1; i >= 0 && !carrier; i--) {
+    const layer = layers[list[i].id];
+    if (layer && layer.getLayers && layerShown(layer)) carrier = layer;
+  }
+  list.forEach(e => {
+    const layer = layers[e.id];
+    if (!layer || !layer.getLayers) return;
+    const fillOpacity = layer === carrier ? countryFillOnMap(key) : 0;
+    // только по разнице: лента лет зовёт это на каждом шаге
+    if (layer.getLayers().some(p => p.options.fillOpacity !== fillOpacity)) layer.setStyle({ fillOpacity });
   });
+}
+// шаг ▶ меняет несколько записей — пересчитываем только их страны
+function settleCountryFills(entries) {
+  new Set(entries.filter(e => e.type === 'country').map(e => e.countryKey)).forEach(settleCountryFill);
+}
+function repaintCountryFills() {
+  for (const key of countryVisitEntries.keys()) settleCountryFill(key);
 }
 function setCountryFillDark(dark) {
   if (dark === countryFillDark) return;

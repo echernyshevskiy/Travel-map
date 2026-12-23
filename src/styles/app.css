@@ -10067,6 +10067,13 @@ body.mnav #formMoreSummaryEdit {
     bottom: calc(var(--tl-top) + 4px);
   }
 }
+/* выбранное в фильтрах (v3.46): приветствие встаёт над строкой ярлыков, как сводка и легенда */
+#mapWrap.mf-on .map-welcome {
+  bottom: calc(76px + var(--mf-h, 0px));
+}
+#mapWrap.mf-on.tl-measured .map-welcome {
+  bottom: calc(var(--tl-top) + var(--mf-h, 0px));
+}
 body.friend-welcome:not(.quiz-map) .legend,
 body.map-welcome-on:not(.quiz-map) .legend {
   display: none !important;

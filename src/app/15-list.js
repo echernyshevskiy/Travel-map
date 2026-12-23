@@ -481,6 +481,8 @@ function startEdit(entry) {
   // откуда пришли (v3.43) — туда вернёмся, если запись удалят из правки
   if (!editingId) editFrom = { tab: mnavOn() ? mnavTab : sideTabCurrent(), scroll: document.getElementById('sidebar').scrollTop };
   editingId = entry.id;
+  routeDraft = null; // точки — с записи, а не из прежней правки
+  document.getElementById('saveBtn').disabled = false;
   applyTypeUI(entry.type);
   setTypeLocked(true);
   // при правке трек не меняется — выбор источника (GPX / по городам) здесь лишний

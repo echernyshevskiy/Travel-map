@@ -269,7 +269,7 @@ function switchEditType(type) {
     }
   } else {
     // страна маршрута — только если она одна, иначе выбирает человек
-    const keys = [...new Set((entry.waypointCountryKeys || []).filter(k => k && k !== HOME_COUNTRY_KEY))];
+    const keys = [...new Set((editedRoute(entry).waypointCountryKeys || []).filter(k => k && k !== HOME_COUNTRY_KEY))];
     const key = entry.countryKey || (keys.length === 1 ? keys[0] : null);
     if (type === 'city') {
       // название было просто названием страны — пусть его заменит город
@@ -626,21 +626,30 @@ async function refreshWaypointCoords() {
   const btn = document.getElementById('refreshWaypointsBtn');
   const originalText = btn.textContent;
   btn.disabled = true;
-  const res = await refetchRouteWaypoints(entry, (i, total) => {
-    btn.textContent = `Ищу точку ${i} из ${total}…`;
-  });
-  const failCount = res.failCount;
+  // координаты — тоже в черновик точек: в запись по «Сохранить изменения» (v3.46)
+  const draft = routeDraftFor(entry);
+  const found = JSON.parse(JSON.stringify(draft.work));
+  const res = await trackDraftWork(
+    draft,
+    refetchRouteWaypoints(found, (i, total) => {
+      btn.textContent = `Ищу точку ${i} из ${total}…`;
+    })
+  );
   btn.disabled = false;
   btn.textContent = originalText;
-  const saved = await saveData();
-  rebuildAll();
-  if (saved) {
-    toast(
-      failCount === 0
-        ? 'Координаты точек маршрута обновлены'
-        : `Обновлено. Не найдено ${failCount} из ${entry.waypointNames.length} — у них оставлены прежние координаты`
-    );
+  if (routeDraft !== draft) return; // правку отменили, пока искали
+  if (JSON.stringify(draft.work.waypointNames) !== JSON.stringify(found.waypointNames)) {
+    toast('Пока искали, точки изменились — обновите координаты ещё раз');
+    return;
   }
+  draft.work.waypointCoords = found.waypointCoords;
+  draft.work.waypointCountryKeys = found.waypointCountryKeys;
+  renderEditWaypoints();
+  toast(
+    (res.failCount === 0
+      ? 'Координаты точек обновлены'
+      : `Обновлено. Не найдено ${res.failCount} из ${found.waypointNames.length} — у них оставлены прежние координаты`) + DRAFT_SAVE_NOTE
+  );
 }
 document.getElementById('refreshWaypointsBtn').addEventListener('click', refreshWaypointCoords);
 

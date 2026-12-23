@@ -351,8 +351,9 @@ test('на крупном масштабе заливка стран тише, �
   const { errors } = await openApp(page, { entries, theme: 'dark' });
   const fill = () =>
     page.evaluate(() => {
-      let o = null;
-      layers.c_fr0.eachLayer(p => (o = p.options.fillOpacity));
+      // v3.46: заливку несёт один слой из пяти
+      let o = 0;
+      for (let i = 0; i < 5; i++) layers['c_fr' + i].eachLayer(p => (o = Math.max(o, p.options.fillOpacity)));
       return o;
     });
   await page.evaluate(() => map.setView([46.5, 2.5], 3, { animate: false }));

@@ -266,6 +266,17 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
       }
     }
   }
+  // точки маршрута ещё перестраиваются — дожидаемся, чтобы сохранить готовую линию
+  if (editingId && currentType === 'route' && routeDraft && routeDraft.busy) {
+    const draft = routeDraft;
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Строим маршрут…';
+    await draft.pending;
+    if (routeDraft !== draft) return; // пока ждали, правку отменили
+    btn.disabled = false;
+    btn.textContent = 'Сохранить изменения';
+  }
   const name = document.getElementById('fieldName').value.trim();
   const year = parseInt(document.getElementById('fieldYear').value) || new Date().getFullYear();
   const month = parseInt(document.getElementById('fieldMonth').value) || undefined;
@@ -316,7 +327,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
       if (retype) {
         changeEntryType(entry, currentType);
         decodedCoordsCache.delete(entry.id);
-      }
+      } else if (entry.type === 'route' && applyRouteDraft(entry, routeDraft)) decodedCoordsCache.delete(entry.id);
       entry.name = name || entry.name;
       entry.year = year;
       entry.month = month;
@@ -637,8 +648,9 @@ document.getElementById('editDeleteBtn').addEventListener('click', async ev => {
 // что они не сохранились (без изменений сообщение было бы лишним).
 let editDirty = false;
 ['input', 'change'].forEach(ev =>
-  document.getElementById('addEntrySection').addEventListener(ev, () => {
-    if (editingId) editDirty = true;
+  document.getElementById('addEntrySection').addEventListener(ev, e => {
+    // набор в поиске замены точки сам по себе ничего не меняет — точки сверяет черновик
+    if (editingId && e.target.id !== 'editWaypointSearch') editDirty = true;
   })
 );
 // Уйти из правки, не нажав «Сохранить» (крестик шторки, смахивание, другая
@@ -649,7 +661,7 @@ function leaveEditMode() {
   clearFormErrors();
   if (!editingId) return;
   editOpener = null; // ушли в другое место сами — фокус уже там
-  const dirty = editDirty;
+  const dirty = editDirty || routeDraftChanged(routeDraft);
   exitEditMode();
   if (dirty) toast('Правка отменена — изменения не сохранены');
 }
@@ -661,6 +673,8 @@ function leaveEditMode() {
 function exitEditMode() {
   editingId = null;
   editDirty = false;
+  routeDraft = null;
+  document.getElementById('saveBtn').disabled = false;
   clearCitySelection();
   clearCountrySelection();
   setTypeLocked(false);

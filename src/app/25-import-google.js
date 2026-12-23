@@ -566,20 +566,74 @@ async function rebuildRouteGeometry(entry, oldNames) {
   }
   return { rebuilt: true, estimated: !road };
 }
-// поле «Название» в форме правки должно показывать новое автоназвание,
-// иначе кнопка «Сохранить изменения» вернула бы старое
-function syncEditNameField(entry) {
-  if (editingId === entry.id) document.getElementById('fieldName').value = entry.name;
-}
 function geometryToastSuffix(res) {
   if (!res.rebuilt) return '';
   return res.estimated ? ' · линия по прямой: сервис дорог недоступен' : ' · маршрут перестроен по дорогам';
 }
 
+// ---------- черновик правки точек (v3.46) ----------
+// Замена и удаление точек меняют только черновик (src/lib/route-draft.js): запись,
+// карта и хранилище меняются по «Сохранить изменения» (08-save.js).
+const DRAFT_FIELDS = WAYPOINT_GEOMETRY_FIELDS.filter(f => f !== 'name'); // название — из поля формы
+const DRAFT_LINE_FIELDS = ['coordsEncoded', 'segBreaks', 'distanceKm', 'isEstimated'];
+const DRAFT_SAVE_NOTE = ' — сохранится по кнопке «Сохранить изменения»';
+
+function routeDraftFor(entry) {
+  if (!routeDraft || routeDraft.id !== entry.id) routeDraft = createRouteDraft(entry, DRAFT_FIELDS);
+  return routeDraft;
+}
+// то, что сейчас показывает форма: черновик, а пока точки не трогали — сама запись
+function editedRoute(entry) {
+  return entry && routeDraft && routeDraft.id === entry.id ? routeDraft.work : entry;
+}
+
+// Линия черновика строится в стороне и переносится, только если за это время правку
+// не отменили и точки не поменяли ещё раз: запоздавший ответ ничего не записывает.
+function rebuildDraftLine(draft) {
+  const seq = ++draft.seq;
+  // «записанный трек или маршрут по городам» решает запись до правки: линия,
+  // перестроенная в черновике, не должна запрещать следующее перестроение
+  const next = JSON.parse(JSON.stringify(draft.base));
+  ['waypointNames', 'waypointCoords', 'waypointCountryKeys'].forEach(f => (next[f] = draft.work[f]));
+  const run = rebuildRouteGeometry(next, null)
+    .then(res => {
+      if (routeDraft !== draft || seq !== draft.seq) return null;
+      if (res.rebuilt)
+        DRAFT_LINE_FIELDS.forEach(f => {
+          if (next[f] === undefined) delete draft.work[f];
+          else draft.work[f] = next[f];
+        });
+      return res;
+    })
+    .catch(err => {
+      logError('перестроение маршрута', err);
+      return null;
+    });
+  return trackDraftWork(draft, run);
+}
+
+async function changeDraftPoints(entry, message, change) {
+  const draft = routeDraftFor(entry);
+  const w = draft.work;
+  const before = w.waypointNames.slice();
+  // массивы координат и стран могли не существовать у старых маршрутов
+  if (!Array.isArray(w.waypointCoords)) w.waypointCoords = before.map(() => null);
+  if (!Array.isArray(w.waypointCountryKeys)) w.waypointCountryKeys = before.map(() => null);
+  change(w);
+  if (!hasRecordedTrack(draft.base)) {
+    const name = document.getElementById('fieldName');
+    name.value = followAutoName(name.value, before, w.waypointNames);
+  }
+  editWaypointIndex = -1;
+  renderEditWaypoints();
+  const res = await rebuildDraftLine(draft);
+  if (res) toast(message + geometryToastSuffix(res) + DRAFT_SAVE_NOTE);
+}
+
 function renderEditWaypoints() {
   const field = document.getElementById('editWaypointsField');
   const list = document.getElementById('editWaypointsList');
-  const entry = allEntries.find(e => e.id === editingId);
+  const entry = editedRoute(allEntries.find(e => e.id === editingId));
   // у перелёта точки — аэропорты; заменять их городами нельзя
   if (!entry || entry.type !== 'route' || isFlight(entry) || !entry.waypointNames || entry.waypointNames.length === 0) {
     field.style.display = 'none';
@@ -621,24 +675,22 @@ function renderEditWaypoints() {
     });
   });
   list.querySelectorAll('[data-wp-del]').forEach(btn => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       const i = parseInt(btn.dataset.wpDel, 10);
       if (entry.waypointNames.length <= 2) {
         toast('В маршруте должно остаться хотя бы две точки');
         return;
       }
-      recordBulkAction('удаление точки маршрута', [entry], WAYPOINT_GEOMETRY_FIELDS, []);
-      const oldNames = entry.waypointNames.slice();
-      entry.waypointNames = entry.waypointNames.filter((_, j) => j !== i);
-      if (entry.waypointCoords) entry.waypointCoords = entry.waypointCoords.filter((_, j) => j !== i);
-      if (entry.waypointCountryKeys) entry.waypointCountryKeys = entry.waypointCountryKeys.filter((_, j) => j !== i);
-      editWaypointIndex = -1;
-      const geo = await rebuildRouteGeometry(entry, oldNames);
-      const saved = await saveData();
-      rebuildAll();
-      renderEditWaypoints();
-      syncEditNameField(entry);
-      if (saved) showUndoToast('Точка удалена' + geometryToastSuffix(geo));
+      changeDraftPoints(
+        allEntries.find(x => x.id === editingId),
+        'Точка убрана',
+        w => {
+          const keep = (_, j) => j !== i;
+          w.waypointNames = w.waypointNames.filter(keep);
+          w.waypointCoords = w.waypointCoords.filter(keep);
+          w.waypointCountryKeys = w.waypointCountryKeys.filter(keep);
+        }
+      );
     });
   });
 }
@@ -655,31 +707,19 @@ function renderEditWaypointSuggest() {
   box.style.display = 'block';
   offerOnlineSearch(box, 'waypoint');
   box.querySelectorAll('[data-wp-pick]').forEach(el => {
-    el.addEventListener('click', async () => {
+    el.addEventListener('click', () => {
       const m = editWaypointMatches[parseInt(el.dataset.wpPick, 10)];
       const entry = allEntries.find(e => e.id === editingId);
-      if (!entry || editWaypointIndex < 0) return;
-      recordBulkAction('замену точки маршрута', [entry], WAYPOINT_GEOMETRY_FIELDS, []);
-      const oldNames = entry.waypointNames.slice();
-      // массивы координат и стран могли не существовать у старых маршрутов
-      if (!Array.isArray(entry.waypointCoords)) entry.waypointCoords = entry.waypointNames.map(() => null);
-      if (!Array.isArray(entry.waypointCountryKeys)) entry.waypointCountryKeys = entry.waypointNames.map(() => null);
-      entry.waypointNames = entry.waypointNames.slice();
-      entry.waypointCoords = entry.waypointCoords.slice();
-      entry.waypointCountryKeys = entry.waypointCountryKeys.slice();
-      entry.waypointNames[editWaypointIndex] = m.name;
-      entry.waypointCoords[editWaypointIndex] = [m.lat, m.lng];
-      entry.waypointCountryKeys[editWaypointIndex] = m.countryKey || findAnyCountryKeyByRuName(m.country, m.countryCode);
-      editWaypointIndex = -1;
+      const i = editWaypointIndex;
+      if (!entry || i < 0) return;
       editWaypointMatches = [];
       document.getElementById('editWaypointSearch').value = '';
       box.style.display = 'none';
-      const geo = await rebuildRouteGeometry(entry, oldNames);
-      const saved = await saveData();
-      rebuildAll();
-      renderEditWaypoints();
-      syncEditNameField(entry);
-      if (saved) showUndoToast(`Точка заменена на «${m.name}»` + geometryToastSuffix(geo));
+      changeDraftPoints(entry, `Точка заменена на «${m.name}»`, w => {
+        w.waypointNames[i] = m.name;
+        w.waypointCoords[i] = [m.lat, m.lng];
+        w.waypointCountryKeys[i] = m.countryKey || findAnyCountryKeyByRuName(m.country, m.countryCode);
+      });
     });
   });
 }
@@ -704,7 +744,7 @@ async function searchEditWaypoint(q, online) {
   try {
     // смещаем поиск к соседним точкам маршрута — как при создании,
     // чтобы не подхватить одноимённый город на другом континенте
-    const entry = allEntries.find(x => x.id === editingId);
+    const entry = editedRoute(allEntries.find(x => x.id === editingId));
     let bias = null;
     if (entry && Array.isArray(entry.waypointCoords)) {
       const near = entry.waypointCoords.find((c, j) => c && c[0] != null && j !== editWaypointIndex);
