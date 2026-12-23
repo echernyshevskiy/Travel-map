@@ -813,13 +813,14 @@ async function fetchRoadRoute(waypoints) {
 }
 
 // ---------- secondary "click on map" mode toggles ----------
-document.getElementById('showCountryMapMode').addEventListener('click', () => {
-  const el = document.getElementById('countryMapMode');
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
-});
-document.getElementById('showCityMapMode').addEventListener('click', () => {
-  const el = document.getElementById('cityMapMode');
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+['country', 'city'].forEach(kind => {
+  const btn = document.getElementById(kind === 'country' ? 'showCountryMapMode' : 'showCityMapMode');
+  const el = document.getElementById(kind + 'MapMode');
+  btn.addEventListener('click', () => {
+    const open = el.style.display === 'none';
+    el.style.display = open ? 'block' : 'none';
+    btn.setAttribute('aria-expanded', String(open));
+  });
 });
 
 // ---------- placing a city point ----------

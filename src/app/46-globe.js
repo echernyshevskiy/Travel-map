@@ -205,7 +205,7 @@ function globeColors() {
     if (!inks.has(c)) inks.set(c, pinCanvas(c));
     return inks.get(c);
   };
-  return { ...globeBaseColors(dark), home: homeInk(), ink };
+  return { ...globeBaseColors(dark), home: homeInk(), region: ruRegionInk(), ink };
 }
 function globeBaseColors(dark) {
   return dark
@@ -446,8 +446,8 @@ function globeDraw() {
     ctx.stroke();
   });
   ctx.setLineDash([]);
-  // регионы России — как на плоской карте (если слой включён): синяя
-  // заливка посещённых, штрих — проездом; границы — когда шар уже близко
+  // регионы России — как на плоской карте (если слой включён): заливка
+  // посещённых, штрих — проездом; границы — когда шар уже близко
   if (ruRegionsOn && RU_REGIONS.length) {
     const showBorders = s >= globeFitScale() * 1.6;
     RU_REGIONS.forEach(rg => {
@@ -459,15 +459,15 @@ function globeDraw() {
       ctx.beginPath();
       draw(prep, G(prep));
       if (vis || pass) {
-        ctx.globalAlpha = vis ? 0.42 : 0.14;
-        ctx.fillStyle = C.home;
+        ctx.globalAlpha = vis ? (ruRegionsAtHome() ? 0.42 : 0.6) : ruRegionsAtHome() ? 0.14 : 0.24;
+        ctx.fillStyle = C.region;
         ctx.fill();
         ctx.globalAlpha = 1;
       }
       if (showBorders || pass) {
         ctx.setLineDash(pass ? [3, 4] : []);
         ctx.lineWidth = 0.6;
-        ctx.strokeStyle = C.home;
+        ctx.strokeStyle = C.region;
         ctx.globalAlpha = 0.45;
         ctx.stroke();
         ctx.globalAlpha = 1;

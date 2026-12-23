@@ -97,12 +97,13 @@ function renderRunHero(perfs) {
   const totalGain = runs.reduce((s, r) => s + (r.elevationGain || 0), 0);
   const raceKm = done.reduce((s, r) => s + (r.distanceKm || 0), 0);
   const tiles = [];
-  if (runs.length) tiles.push([totalKm >= 100 ? Math.round(totalKm) : totalKm.toFixed(1).replace('.', ','), 'км по трекам']);
-  if (done.length) tiles.push([done.length, pluralRu(done.length, ['старт', 'старта', 'стартов'])]);
-  if (done.length) tiles.push([Math.round(raceKm), 'км на стартах']);
-  if (runs.length) tiles.push([runs.length, countWord(runs.length, 'run')]);
-  if (totalMin) tiles.push([Math.floor(totalMin / 60) + ' ч', 'в движении']);
-  if (totalGain) tiles.push([Math.round(totalGain).toLocaleString('ru-RU'), 'м набора']);
+  const num = n => Math.round(n).toLocaleString('ru-RU');
+  if (runs.length) tiles.push([totalKm >= 100 ? num(totalKm) : totalKm.toFixed(1).replace('.', ','), 'км по трекам']);
+  if (done.length) tiles.push([num(done.length), pluralRu(done.length, ['старт', 'старта', 'стартов'])]);
+  if (done.length) tiles.push([num(raceKm), 'км на стартах']);
+  if (runs.length) tiles.push([num(runs.length), countWord(runs.length, 'run')]);
+  if (totalMin) tiles.push([num(Math.floor(totalMin / 60)) + ' ч', 'в движении']);
+  if (totalGain) tiles.push([num(totalGain), 'м набора']);
   document.getElementById('runTotals').innerHTML = tiles
     .map(([v, l]) => `<div class="tp-stat"><b>${escapeHtml(String(v))}</b><span>${escapeHtml(l)}</span></div>`)
     .join('');

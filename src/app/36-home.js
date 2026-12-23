@@ -94,14 +94,17 @@ async function removeHomeMarks() {
   const trips = new Set(items.map(i => i.entry.trip).filter(Boolean));
   const before = allEntries;
   allEntries = allEntries.filter(e => !ids.has(e.id));
+  // описания опустевших поездок чистит finishUndo, когда «Отменить» уже недоступно (v3.49):
+  // раньше они стирались сразу, и отмена возвращала отметку без описания поездки
   setLastAction({ type: 'delete', items, tripsToCleanup: trips });
-  if (!(await saveData())) {
+  const saved = await saveData();
+  if (!saved) {
     allEntries = before;
-    return;
+    lastAction = null;
   }
-  trips.forEach(cleanupTripMetaIfOrphaned);
   rebuildAll();
-  showUndoToast(items.length > 1 ? 'Отметки дома сняты' : 'Отметка дома снята');
+  renderTable();
+  if (saved) showUndoToast(items.length > 1 ? 'Отметки дома сняты' : 'Отметка дома снята');
 }
 document.getElementById('homeDoubleRemove').addEventListener('click', removeHomeMarks);
 document.getElementById('homeDoubleKeep').addEventListener('click', () => {

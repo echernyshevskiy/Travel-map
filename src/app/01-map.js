@@ -360,6 +360,45 @@ const flightStopsLayer = L.layerGroup().addTo(flightsLayer);
 if (flightsShown) flightsLayer.addTo(map);
 let currentType = 'city'; // новая запись по умолчанию — город (чаще всего добавляют его)
 
+// Палец (v3.49, F58): точка города — 12 px, кружок группы — 21–31 px, и нажатие
+// мимо уходило в страну под ними. На сенсорном экране срабатывает ближайший к
+// пальцу значок в радиусе 20 px (зона 40 px): рисунок не меняется, соседние точки
+// друг друга не перехватывают, а считается это только в момент нажатия.
+const TAP_RADIUS = 20;
+function nearestMarkerIcon(x, y) {
+  let best = null,
+    bestD = Infinity;
+  map
+    .getPane('markerPane')
+    .querySelectorAll('.leaflet-marker-icon.leaflet-interactive')
+    .forEach(icon => {
+      const r = icon.getBoundingClientRect();
+      const d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);
+      if (d < bestD && d <= Math.max(TAP_RADIUS, r.width / 2)) {
+        best = icon;
+        bestD = d;
+      }
+    });
+  return best;
+}
+map.getContainer().addEventListener(
+  'click',
+  e => {
+    // свой повторный щелчок и щелчки с клавиатуры (без координат) — как есть
+    if (!e.isTrusted || (!e.clientX && !e.clientY) || !window.matchMedia('(pointer: coarse)').matches) return;
+    // ставят точку или отвечают в викторине — нужно само место нажатия
+    if (placingCity || placingCountry || quizMapActive()) return;
+    // сама карта или то, что на ней нарисовано; кнопки карты и карточка — как обычно
+    if (e.target !== map.getContainer() && !e.target.closest('.leaflet-map-pane')) return;
+    if (e.target.closest('.leaflet-popup')) return;
+    const icon = nearestMarkerIcon(e.clientX, e.clientY);
+    if (!icon || icon.contains(e.target)) return;
+    e.stopPropagation();
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+  },
+  true
+);
+
 let placingCity = false;
 let pendingLatLng = null;
 let pendingCityName = null;
