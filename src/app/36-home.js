@@ -49,8 +49,64 @@ function saveHomeSetting(home) {
   prefSet(HOME_ASKED_KEY, '1'); // решение принято — больше не спрашиваем и Москву не подставляем
   if (home) prefSet(HOME_SETTING_KEY, JSON.stringify(home));
   else prefRemove(HOME_SETTING_KEY);
+  // после перезапуска — сообщение и центр на доме (homeJustSet)
+  try {
+    if (home) sessionStorage.setItem(HOME_NEW_KEY, '1');
+  } catch (e) {
+    /* хранилище недоступно — обойдёмся без сообщения */
+  }
   location.reload();
 }
+const HOME_NEW_KEY = 'travel-map-home-new';
+// Вызывается из запуска (45-init.js), когда записи уже прочитаны и нарисованы (v3.48)
+function homeJustSet() {
+  try {
+    if (!sessionStorage.getItem(HOME_NEW_KEY)) return;
+    sessionStorage.removeItem(HOME_NEW_KEY);
+  } catch (e) {
+    return;
+  }
+  if (READ_ONLY || !HAS_HOME) return;
+  map.setView([HOME_LOCATION.lat, HOME_LOCATION.lng], 5, { animate: false });
+  toast(`Дом: ${HOME_LOCATION.name.split(',')[0]}`);
+  offerHomeUnmark();
+}
+// дом как страна не отмечается — а отметка могла появиться раньше, чем его указали
+const homeCountryMarks = () => allEntries.filter(e => e.type === 'country' && e.status !== 'wishlist' && e.countryKey === HOME_COUNTRY_KEY);
+function offerHomeUnmark() {
+  const marks = homeCountryMarks();
+  const box = document.getElementById('homeDouble');
+  if (!box || !marks.length) return;
+  const years = [...new Set(marks.map(e => e.year))].sort((a, b) => a - b).join(', ');
+  document.getElementById('homeDoubleText').textContent =
+    `${COUNTRY_RU[HOME_COUNTRY_KEY]} — ваш дом, а в записях есть отметка этой страны (${years}). Дом не считается посещённой страной.`;
+  document.getElementById('homeDoubleRemove').textContent = marks.length > 1 ? 'Снять отметки' : 'Снять отметку';
+  box.hidden = false;
+}
+async function removeHomeMarks() {
+  document.getElementById('homeDouble').hidden = true;
+  const ids = new Set(homeCountryMarks().map(e => e.id));
+  if (!ids.size) return;
+  const items = [];
+  allEntries.forEach((entry, index) => {
+    if (ids.has(entry.id)) items.push({ entry, index });
+  });
+  const trips = new Set(items.map(i => i.entry.trip).filter(Boolean));
+  const before = allEntries;
+  allEntries = allEntries.filter(e => !ids.has(e.id));
+  setLastAction({ type: 'delete', items, tripsToCleanup: trips });
+  if (!(await saveData())) {
+    allEntries = before;
+    return;
+  }
+  trips.forEach(cleanupTripMetaIfOrphaned);
+  rebuildAll();
+  showUndoToast(items.length > 1 ? 'Отметки дома сняты' : 'Отметка дома снята');
+}
+document.getElementById('homeDoubleRemove').addEventListener('click', removeHomeMarks);
+document.getElementById('homeDoubleKeep').addEventListener('click', () => {
+  document.getElementById('homeDouble').hidden = true;
+});
 (function setupHomeSection() {
   const cur = document.getElementById('homeCurrent');
   const statHome = document.getElementById('statHomeF');
@@ -139,7 +195,7 @@ function renderFriendsAuthorField() {
     if (name === friendsAuthor.name) return;
     const before = friendsAuthor;
     friendsAuthor = { name, updatedAt: Date.now() };
-    if (await saveData()) toast(name ? 'Имя для версии для друзей сохранено' : 'Имя убрано — друзья увидят «Карта друга»');
+    if (await saveData()) toast(name ? 'Имя для версии для друзей сохранено' : 'Имя убрано — в версии для друзей будет «Карта друга»');
     else {
       friendsAuthor = before;
       input.value = before.name;

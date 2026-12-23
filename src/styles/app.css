@@ -10225,3 +10225,22 @@ body.mnav .home-ask {
     right: 0;
   }
 }
+
+/* ---------- v3.48 ---------- */
+/* «Скачать копию»: состояние копии — мелко второй строкой */
+.backup-nudge-text small {
+  display: block;
+  font-size: var(--fs-2);
+  font-weight: 400;
+}
+/* стрелки, замена и удаление точки — под палец */
+@media (pointer: coarse) {
+  #editWaypointsList .waypoint-actions button {
+    min-width: 36px;
+    min-height: 40px;
+  }
+}
+
+#addWaypointBtn + .search-wrap {
+  margin-top: 8px;
+}

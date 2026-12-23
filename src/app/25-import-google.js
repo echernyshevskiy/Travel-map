@@ -526,6 +526,7 @@ document.getElementById('photoInput').addEventListener('change', e => {
 // Правка отдельной точки сохранённого маршрута. Раньше, чтобы исправить один
 // неверно определившийся город, приходилось пересоздавать весь маршрут.
 let editWaypointIndex = -1;
+let editWaypointAdding = false; // «Добавить точку»: найденный город встанет в конец (v3.48)
 let editWaypointMatches = [];
 let editWaypointTimer = null;
 
@@ -628,6 +629,7 @@ async function changeDraftPoints(entry, message, change) {
   if (!Array.isArray(w.waypointCoords)) w.waypointCoords = before.map(() => null);
   if (!Array.isArray(w.waypointCountryKeys)) w.waypointCountryKeys = before.map(() => null);
   change(w);
+  editWaypointAdding = false;
   if (!hasRecordedTrack(draft.base)) {
     const name = document.getElementById('fieldName');
     name.value = followAutoName(name.value, before, w.waypointNames);
@@ -648,6 +650,10 @@ function renderEditWaypoints() {
     return;
   }
   field.style.display = 'block';
+  document.getElementById('addWaypointBtn').setAttribute('aria-pressed', String(editWaypointAdding));
+  document.getElementById('editWaypointSearch').placeholder = editWaypointAdding
+    ? 'Новая точка в конец — введите город…'
+    : 'Заменить выбранную точку — введите город…';
   list.innerHTML = entry.waypointNames
     .map((name, i) => {
       const c = entry.waypointCoords && entry.waypointCoords[i];
@@ -660,6 +666,8 @@ function renderEditWaypoints() {
         <span style="display:block;font-family:var(--font-figures);font-size:var(--fs-1);color:var(--text-dim);">${coordText}</span>
       </span>
       <div class="waypoint-actions">
+        <button data-wp-up="${i}" title="Выше" aria-label="Выше" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button data-wp-down="${i}" title="Ниже" aria-label="Ниже" ${i === entry.waypointNames.length - 1 ? 'disabled' : ''}>↓</button>
         <button data-wp-edit="${i}" title="Заменить точку" aria-label="Заменить точку">✎</button>
         <button data-wp-del="${i}" title="Убрать точку" aria-label="Убрать точку">✕</button>
       </div>
@@ -667,10 +675,13 @@ function renderEditWaypoints() {
     })
     .join('');
 
+  list.querySelectorAll('[data-wp-up]').forEach(btn => btn.addEventListener('click', () => moveDraftPoint(+btn.dataset.wpUp, -1)));
+  list.querySelectorAll('[data-wp-down]').forEach(btn => btn.addEventListener('click', () => moveDraftPoint(+btn.dataset.wpDown, 1)));
   list.querySelectorAll('[data-wp-edit]').forEach(btn => {
     btn.addEventListener('click', () => {
       const i = parseInt(btn.dataset.wpEdit, 10);
       editWaypointIndex = editWaypointIndex === i ? -1 : i;
+      editWaypointAdding = false;
       renderEditWaypoints();
       const search = document.getElementById('editWaypointSearch');
       if (editWaypointIndex >= 0) {
@@ -703,6 +714,32 @@ function renderEditWaypoints() {
   });
 }
 
+// Переставить точку соседней (v3.48); курсор остаётся на той же стрелке уехавшей точки
+function moveDraftPoint(i, step) {
+  const entry = allEntries.find(x => x.id === editingId);
+  const j = i + step;
+  if (!entry || j < 0 || j >= editedRoute(entry).waypointNames.length) return;
+  changeDraftPoints(entry, 'Порядок точек изменён', w => {
+    ['waypointNames', 'waypointCoords', 'waypointCountryKeys'].forEach(f => {
+      const a = w[f];
+      while (a.length < w.waypointNames.length) a.push(null);
+      [a[i], a[j]] = [a[j], a[i]];
+    });
+  });
+  const row = document.querySelectorAll('#editWaypointsList .waypoint-row')[j];
+  const same = row && row.querySelector(step < 0 ? '[data-wp-up]' : '[data-wp-down]');
+  if (same) (same.disabled ? row.querySelector(step < 0 ? '[data-wp-down]' : '[data-wp-up]') : same).focus();
+}
+document.getElementById('addWaypointBtn').addEventListener('click', () => {
+  editWaypointAdding = !editWaypointAdding;
+  editWaypointIndex = -1;
+  renderEditWaypoints();
+  const search = document.getElementById('editWaypointSearch');
+  search.value = '';
+  document.getElementById('editWaypointSuggest').style.display = 'none';
+  if (editWaypointAdding) search.focus();
+});
+
 function renderEditWaypointSuggest() {
   const box = document.getElementById('editWaypointSuggest');
   if (editWaypointMatches.length === 0) {
@@ -719,14 +756,20 @@ function renderEditWaypointSuggest() {
       const m = editWaypointMatches[parseInt(el.dataset.wpPick, 10)];
       const entry = allEntries.find(e => e.id === editingId);
       const i = editWaypointIndex;
-      if (!entry || i < 0) return;
+      const adding = editWaypointAdding;
+      if (!entry || (i < 0 && !adding)) return;
       editWaypointMatches = [];
       document.getElementById('editWaypointSearch').value = '';
       box.style.display = 'none';
-      changeDraftPoints(entry, `Точка заменена на «${m.name}»`, w => {
-        w.waypointNames[i] = m.name;
-        w.waypointCoords[i] = [m.lat, m.lng];
-        w.waypointCountryKeys[i] = m.countryKey || findAnyCountryKeyByRuName(m.country, m.countryCode);
+      changeDraftPoints(entry, adding ? `Точка «${m.name}» добавлена` : `Точка заменена на «${m.name}»`, w => {
+        const at = adding ? w.waypointNames.length : i;
+        // у старых маршрутов массивы координат и стран бывают короче списка названий
+        ['waypointCoords', 'waypointCountryKeys'].forEach(f => {
+          while (w[f].length < at) w[f].push(null);
+        });
+        w.waypointNames[at] = m.name;
+        w.waypointCoords[at] = [m.lat, m.lng];
+        w.waypointCountryKeys[at] = m.countryKey || findAnyCountryKeyByRuName(m.country, m.countryCode);
       });
     });
   });
@@ -735,8 +778,8 @@ function renderEditWaypointSuggest() {
 document.getElementById('editWaypointSearch').addEventListener('input', e => {
   const q = e.target.value.trim();
   const box = document.getElementById('editWaypointSuggest');
-  if (editWaypointIndex < 0) {
-    toast('Сначала выберите точку кнопкой ✎');
+  if (editWaypointIndex < 0 && !editWaypointAdding) {
+    toast('Сначала выберите точку кнопкой ✎ или нажмите «Добавить точку»');
     box.style.display = 'none';
     return;
   }
@@ -755,7 +798,9 @@ async function searchEditWaypoint(q, online) {
     const entry = editedRoute(allEntries.find(x => x.id === editingId));
     let bias = null;
     if (entry && Array.isArray(entry.waypointCoords)) {
-      const near = entry.waypointCoords.find((c, j) => c && c[0] != null && j !== editWaypointIndex);
+      // новая точка встаёт в конец — ищем рядом с последней
+      const list = editWaypointAdding ? entry.waypointCoords.slice().reverse() : entry.waypointCoords;
+      const near = list.find((c, j) => c && c[0] != null && j !== editWaypointIndex);
       if (near) bias = near;
     }
     const seq = ++suggestSeq.waypoint;

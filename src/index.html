@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.47
+  Версия: v3.48
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -259,10 +259,12 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
 
       <label id="statusLabel">Статус</label>
-      <div class="type-toggle" id="statusToggle" role="group" aria-labelledby="statusLabel">
+      <div class="type-toggle" id="statusToggle" role="group" aria-labelledby="statusLabel" aria-describedby="statusRouteHint">
         <button type="button" class="type-btn active" aria-pressed="true" data-status="visited">Посещено</button>
         <button type="button" class="type-btn" aria-pressed="false" data-status="wishlist">Хочу посетить</button>
       </div>
+
+      <div class="hint" id="statusRouteHint" hidden>Маршрут всегда считается пройденным — запланировать его нельзя. Планы отмечайте городом или страной.</div>
 
       <div id="countryFields" style="display:none;">
         <label>Страна</label>
@@ -312,7 +314,7 @@ window.addEventListener('unhandledrejection', function(e){
         </div>
 
         <div id="hikingDaysField" style="display:none;">
-          <label>Число дней в пути <span class="u-dim-italic">(если в файле нет меток времени по дням — определите сами)</span></label>
+          <label>Число дней в пути <span class="u-dim-italic" id="trackDaysHint">(если в файле нет меток времени по дням — определите сами)</span></label>
           <input type="number" id="fieldTrackDays" min="1" max="365" step="1">
         </div>
 
@@ -339,11 +341,12 @@ window.addEventListener('unhandledrejection', function(e){
         <div id="editWaypointsField" style="display:none;">
           <label>Точки маршрута</label>
           <div id="editWaypointsList"></div>
+          <button type="button" class="cancel-edit u-mt8" id="addWaypointBtn" aria-pressed="false">+ Добавить точку</button>
           <div class="search-wrap">
             <input type="text" id="editWaypointSearch" placeholder="Заменить выбранную точку — введите город…" autocomplete="off">
             <div class="suggest-box" id="editWaypointSuggest" style="display:none;"></div>
           </div>
-          <div class="hint">Нажмите ✎ у точки и найдите нужный город. Линия маршрута перестроится по дорогам; у записанного трека линия останется прежней — поменяется только точка для статистики и снимка. Всё это попадёт в запись по кнопке «Сохранить изменения».</div>
+          <div class="hint">Стрелки меняют порядок, ✎ заменяет точку, «Добавить точку» ставит новую в конец. Линия маршрута перестроится по дорогам; у записанного трека линия останется прежней — поменяются только точки для статистики и снимка. Всё это попадёт в запись по кнопке «Сохранить изменения».</div>
         </div>
 
         <div id="refreshWaypointsField" style="display:none;">
@@ -660,8 +663,8 @@ window.addEventListener('unhandledrejection', function(e){
       <p class="section-title">Версия для друзей</p>
       <label for="friendsAuthorInput">Имя автора для версии для друзей</label>
       <input type="text" id="friendsAuthorInput" autocomplete="off" enterkeyhint="done" aria-describedby="friendsAuthorNudge friendsAuthorHint">
-      <div class="friends-name-nudge" id="friendsAuthorNudge" hidden>Впишите имя — друзья увидят, чья это карта.</div>
-      <div class="hint" id="friendsAuthorHint">Необязательно. Друзья увидят его в шапке, на первом экране и в паспорте. Пусто — там «Карта друга». Дойдёт до друзей со следующей синхронизацией с GitHub.</div>
+      <div class="friends-name-nudge" id="friendsAuthorNudge" hidden>Публикуете версию для друзей? Впишите имя — они увидят, чья это карта.</div>
+      <div class="hint" id="friendsAuthorHint">Версия для друзей — отдельная страница только для просмотра. Сама она не появляется: нужна ваша копия приложения на GitHub с настроенной публикацией (как — в описании проекта). Если она есть, имя появится там в шапке, на первом экране и в паспорте после синхронизации с GitHub. Пусто — «Карта друга».</div>
     </div>
 
     <div class="section u-flex0" id="offlineMapSection" data-mtab="more">
@@ -808,6 +811,13 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="mg-compact" id="mapGlanceCompact"></div>
       <div class="mg-full" id="mapGlanceFull"></div>
     </div>
+    <div class="home-ask" id="homeDouble" role="group" aria-labelledby="homeDoubleText" hidden>
+      <div class="home-ask-text" id="homeDoubleText"></div>
+      <div class="home-ask-actions">
+        <button type="button" class="save-btn u-mt0" id="homeDoubleRemove">Снять отметку</button>
+        <button type="button" class="cancel-edit u-mt0" id="homeDoubleKeep">Оставить</button>
+      </div>
+    </div>
     <div class="home-ask" id="homeAsk" role="group" aria-labelledby="homeAskTitle" hidden>
       <div class="home-ask-text"><b id="homeAskTitle">Где ваш дом?</b><span class="u-dim"> От него считаются «самая дальняя точка» и разница во времени.</span></div>
       <div class="home-ask-actions">
@@ -935,29 +945,32 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="bulk-bar" id="bulkBar" style="display:none;">
       <span class="bulk-count" id="bulkCount">Выбрано: 0</span>
       <select id="bulkSeasonValue">
+        <option value="">Выберите сезон</option>
         <option value="winter">Зима</option>
         <option value="spring">Весна</option>
         <option value="summer">Лето</option>
         <option value="autumn">Осень</option>
       </select>
-      <button id="bulkApplySeason" class="cancel-edit u-mt0">Сезон</button>
+      <button id="bulkApplySeason" class="cancel-edit u-mt0">Поставить сезон</button>
       <select id="bulkPurposeValue">
+        <option value="">Выберите цель</option>
         <option value="tourism">Туризм</option>
         <option value="transit">Транзит</option>
         <option value="sport">Спорт</option>
         <option value="business">Бизнес</option>
       </select>
-      <button id="bulkApplyPurpose" class="cancel-edit u-mt0">Цель</button>
+      <button id="bulkApplyPurpose" class="cancel-edit u-mt0">Поставить цель</button>
       <select id="bulkCompanyValue">
+        <option value="">Выберите компанию</option>
         <option value="alone">В одиночку</option>
         <option value="couple">С парой</option>
         <option value="group">Сообщество</option>
         <option value="friends">Друзья</option>
         <option value="parents">Родители</option>
       </select>
-      <button id="bulkApplyCompany" class="cancel-edit u-mt0">Компания</button>
+      <button id="bulkApplyCompany" class="cancel-edit u-mt0">Поставить компанию</button>
       <input type="text" id="bulkTripValue" list="tripDatalist" placeholder="Название поездки" style="width:150px;">
-      <button id="bulkApplyTrip" class="cancel-edit u-mt0">Поездка</button>
+      <button id="bulkApplyTrip" class="cancel-edit u-mt0">Поставить поездку</button>
       <button id="bulkApplyVisited" class="cancel-edit" style="margin-top:0;color:var(--amber-ink);border-color:var(--amber-dim);">✓ Отметить посещёнными</button>
       <button id="bulkToggleHidden" class="cancel-edit u-mt0" data-ico="lock"> Скрыть от друзей / показать</button>
       <button id="bulkDelete" class="cancel-edit" style="margin-top:0;color:var(--danger-ink);border-color:var(--danger);">Удалить выбранные</button>
@@ -1162,7 +1175,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.47</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.48</span></p>
     </div>
   </div>
 </div>

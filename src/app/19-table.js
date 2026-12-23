@@ -25,16 +25,26 @@ document.getElementById('selectAllCheckbox').addEventListener('change', e => {
 
 document.getElementById('bulkClear').addEventListener('click', () => {
   selectedIds.clear();
+  resetBulkValues();
   renderTable();
 });
+// в списках массовой правки сначала пусто: лишнее не проставить случайно (v3.48)
+function resetBulkValues() {
+  ['bulkSeasonValue', 'bulkPurposeValue', 'bulkCompanyValue', 'bulkTripValue'].forEach(id => (document.getElementById(id).value = ''));
+}
 
 document.getElementById('bulkApplySeason').addEventListener('click', async () => {
   const value = document.getElementById('bulkSeasonValue').value;
+  if (!value) {
+    toast('Сначала выберите сезон');
+    return;
+  }
   const touched = allEntries.filter(e => selectedIds.has(e.id));
   if (touched.length === 0) {
     toast('Сначала отметьте записи галочками');
     return;
   }
+  resetBulkValues();
   recordBulkAction('сезон для нескольких записей', touched, ['season'], []);
   touched.forEach(e => {
     e.season = value;
@@ -47,11 +57,16 @@ document.getElementById('bulkApplySeason').addEventListener('click', async () =>
 
 document.getElementById('bulkApplyPurpose').addEventListener('click', async () => {
   const value = document.getElementById('bulkPurposeValue').value;
+  if (!value) {
+    toast('Сначала выберите цель');
+    return;
+  }
   const touched = allEntries.filter(e => selectedIds.has(e.id));
   if (touched.length === 0) {
     toast('Сначала отметьте записи галочками');
     return;
   }
+  resetBulkValues();
   recordBulkAction('цель для нескольких записей', touched, ['purpose'], []);
   touched.forEach(e => {
     e.purpose = value;
@@ -73,6 +88,7 @@ document.getElementById('bulkApplyTrip').addEventListener('click', async () => {
     toast('Сначала отметьте записи галочками');
     return;
   }
+  resetBulkValues();
   recordBulkAction('поездку для нескольких записей', touched, ['trip', 'tripOrder'], []);
   const oldTrips = new Set();
   touched.forEach(e => {
@@ -88,6 +104,10 @@ document.getElementById('bulkApplyTrip').addEventListener('click', async () => {
 
 document.getElementById('bulkApplyCompany').addEventListener('click', async () => {
   const value = document.getElementById('bulkCompanyValue').value;
+  if (!value) {
+    toast('Сначала выберите компанию');
+    return;
+  }
   const touched = allEntries.filter(e => selectedIds.has(e.id));
   if (touched.length === 0) {
     toast('Сначала отметьте записи галочками');
@@ -95,6 +115,7 @@ document.getElementById('bulkApplyCompany').addEventListener('click', async () =
   }
   // сообщество имеет смысл только при компании «Сообщество» — иначе снимаем,
   // чтобы в данных не осталось висящего значения без основания
+  resetBulkValues();
   recordBulkAction('компанию для нескольких записей', touched, ['company', 'community'], []);
   touched.forEach(e => {
     e.company = value;

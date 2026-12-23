@@ -1,12 +1,35 @@
 // ---------- type toggle (form) ----------
 let currentStatus = 'visited';
+let routeSource = 'gpx'; // источник нового маршрута: GPX-файл или города по порядку
 function updateHikingDaysVisibility() {
   const activity = document.getElementById('fieldActivity').value;
   document.getElementById('hikingDaysField').style.display = activity === 'hiking' ? 'block' : 'none';
   const tf = document.getElementById('terrainField');
   if (tf) tf.style.display = activity === 'running' ? 'block' : 'none';
   updateFlightFieldsVisibility();
+  updateTrackDaysHint();
 }
+// Подпись про «дни в пути» — по источнику маршрута (v3.48): про файл говорим только там, где он есть
+function updateTrackDaysHint() {
+  const entry = editingId ? allEntries.find(e => e.id === editingId) : null;
+  const byCities = entry ? !!(entry.waypointNames && entry.waypointNames.length) : routeSource === 'cities';
+  document.getElementById('trackDaysHint').textContent = byCities
+    ? '(сколько дней заняла дорога — укажите сами)'
+    : entry
+      ? '(если в файле трека не было меток времени по дням — проверьте число)'
+      : '(если в файле нет меток времени по дням — определите сами)';
+}
+// Занятие по умолчанию (v3.48): маршрут «По городам» — по дорогам, поэтому «Автотрип»,
+// а не «Поход». Выбранное человеком не меняем.
+let activityChosen = false;
+function applyDefaultActivity() {
+  if (activityChosen || editingId) return;
+  document.getElementById('fieldActivity').value = routeSource === 'cities' ? 'roadtrip' : 'hiking';
+  updateHikingDaysVisibility();
+}
+document.getElementById('fieldActivity').addEventListener('change', () => {
+  if (!editingId) activityChosen = true;
+});
 
 // Порог подобран по реальному разрыву между шоссе и трейлом: у шоссейных
 // забегов набор обычно 3-8 м/км, у трейла — десятки. 18 м/км лежит в пустоте
@@ -145,6 +168,8 @@ function applyTypeUI(type) {
   statusToggle.querySelectorAll('.type-btn').forEach(b => (b.disabled = isRoute));
   statusToggle.classList.toggle('is-disabled', isRoute);
   statusLabel.classList.toggle('is-disabled', isRoute);
+  // почему кнопки выключены — строкой под ними (v3.48)
+  document.getElementById('statusRouteHint').hidden = !isRoute;
   if (!editingId) setFieldColor(DEFAULT_COLOR[currentType]);
   else renderColorSwatches();
   renderCityCountryAsk();
@@ -314,7 +339,6 @@ document.querySelectorAll('.type-btn[data-status]').forEach(btn => {
 });
 
 // ---------- route source toggle (GPX vs manual city sequence) ----------
-let routeSource = 'gpx';
 let routeWaypoints = [];
 document.querySelectorAll('.type-btn[data-source]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -322,6 +346,8 @@ document.querySelectorAll('.type-btn[data-source]').forEach(btn => {
     routeSource = btn.dataset.source;
     document.getElementById('gpxSourceFields').style.display = routeSource === 'gpx' ? 'block' : 'none';
     document.getElementById('citiesSourceFields').style.display = routeSource === 'cities' ? 'block' : 'none';
+    applyDefaultActivity();
+    updateTrackDaysHint();
   });
 });
 

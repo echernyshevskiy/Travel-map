@@ -629,6 +629,7 @@ function startEdit(entry, where, at) {
     updateHikingDaysVisibility();
     document.getElementById('refreshWaypointsField').style.display = entry.waypointNames && entry.waypointNames.length && !isFlight(entry) ? 'block' : 'none';
     editWaypointIndex = -1;
+    editWaypointAdding = false;
     document.getElementById('editWaypointSearch').value = '';
     document.getElementById('editWaypointSuggest').style.display = 'none';
     renderEditWaypoints();
@@ -652,9 +653,7 @@ function startEdit(entry, where, at) {
   editTabsSync(); // на компьютере mnavShow выбирает вкладку, но подпись меняет здесь
   // про линию говорим только у маршрутов: у города и страны её нет
   if (entry.type === 'route') {
-    toast(
-      hasRecordedTrack(entry) ? 'Линия трека при правке не меняется — остальное можно изменить' : 'При замене или удалении точки линия маршрута перестроится'
-    );
+    toast(hasRecordedTrack(entry) ? 'Линия трека при правке не меняется — остальное можно изменить' : 'При изменении точек линия маршрута перестроится');
   }
 }
 

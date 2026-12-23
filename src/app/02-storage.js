@@ -393,7 +393,8 @@ function renderBackupReminder() {
   if (nudge) {
     nudge.hidden = !info;
     const label = nudge.querySelector('.backup-nudge-text');
-    if (info && label) label.textContent = info.line;
+    // кнопка называет действие, состояние копии — мелко под ним (v3.48)
+    if (info && label) label.innerHTML = `Скачать копию<small>${escapeHtml(info.line)}</small>`;
     // у свёрнутого меню на компьютере — тихая точка на кнопке «Данные»
     const dataBtn = document.getElementById('openDataMenu');
     if (dataBtn) dataBtn.classList.toggle('has-nudge', !!info);
