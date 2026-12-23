@@ -387,7 +387,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     const saved = await saveData();
     exitEditMode();
     rebuildAll();
-    editReturnFocus(byKeyboard);
+    editReturn(byKeyboard);
     if (saved) showSavedToast(entry ? entrySavedText(entry, true) : 'Изменения сохранены', entry && entry.id);
     if (saved) celebrateNewStamps(stampsBefore);
     return;
@@ -629,7 +629,7 @@ const COUNTRY_ASK_FIELDS = ['status', 'year', 'month', 'season', 'trip', 'tripOr
 
 document.getElementById('cancelEditBtn').addEventListener('click', ev => {
   exitEditMode();
-  editReturnFocus(ev.detail === 0);
+  editReturn(ev.detail === 0);
 });
 
 // «Удалить отметку» в правке (v3.27): удаление уходит из строк списка, здесь и в
@@ -663,7 +663,7 @@ let editDirty = false;
 function leaveEditMode() {
   clearFormErrors();
   if (!editingId) return;
-  editOpener = null; // ушли в другое место сами — фокус уже там
+  editFrom = null; // ушли в другое место сами — возвращать некуда
   const dirty = editDirty || routeDraftChanged(routeDraft);
   exitEditMode();
   if (dirty) toast('Правка отменена — изменения не сохранены');

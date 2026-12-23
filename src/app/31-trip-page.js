@@ -23,6 +23,44 @@ function openTripPage(tripName) {
   } else histStepExtra = { url: tripPageHash(tripName), state: { tripPage: tripName } };
   modal.style.display = 'flex';
 }
+// «Переслать» (v3.47) — только в версии для друзей: у получателя откроется та же
+// карта. Ссылка на основную открыла бы его собственную пустую.
+async function shareTripPage(tripName) {
+  const url = window.location.origin + window.location.pathname + tripPageHash(tripName);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: tripName, url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // человек сам закрыл системное окно
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Ссылка скопирована');
+  } catch (e) {
+    showShareLink(url);
+  }
+}
+// Ни окна «Поделиться», ни копирования — ссылку показываем, чтобы скопировать руками
+function showShareLink(url) {
+  const actions = document.querySelector('#tripPageBody .tp-actions');
+  if (!actions) return;
+  let input = actions.querySelector('.tp-share-link input');
+  if (!input) {
+    const label = document.createElement('label');
+    label.className = 'tp-share-link';
+    label.textContent = 'Скопируйте ссылку';
+    input = document.createElement('input');
+    input.type = 'text';
+    input.readOnly = true;
+    label.appendChild(input);
+    actions.appendChild(label);
+  }
+  input.value = url;
+  input.focus();
+  input.select();
+}
 // Ссылка на поездку при запуске (после applyTripFromUrl, которая ставит фильтр): открыть
 // её страницу. Обновление страницы (F5) страницу не открывает — иначе активный фильтр
 // по поездке «выскакивал» бы окном при каждой перезагрузке. Неизвестное название —
@@ -408,6 +446,7 @@ function renderTripPage() {
       <div class="tp-actions">
         <button type="button" class="tp-act-btn" data-tp-show>Показать на карте</button>
         <button type="button" class="tp-act-btn" data-tp-story>${uiIcon('book')} История</button>
+        ${READ_ONLY ? `<button type="button" class="tp-act-btn" data-tp-share>${uiIcon('share')} Переслать</button>` : ''}
       </div>
       ${stops.length ? `<button type="button" class="cancel-edit tp-tour-btn" data-tour-trip="${escapeAttr(tripName)}">${uiIcon('globe')} Облёт на глобусе</button>` : ''}
     </div>
@@ -418,11 +457,10 @@ function renderTripPage() {
 
   // «Показать на карте» — выбрать поездку фильтром; «История» — слайды (v3.19: вход из «Поездок»)
   body.querySelector('[data-tp-show]').addEventListener('click', () => showTripOnMap(tripName));
-  body.querySelector('[data-tp-story]').addEventListener('click', () => {
-    document.getElementById('tripPageModal').style.display = 'none';
-    destroyTripMiniMaps();
-    openTripStory(tripName);
-  });
+  // «История» ложится поверх страницы (v3.47): закрыли — та же страница с той же прокруткой
+  body.querySelector('[data-tp-story]').addEventListener('click', () => openTripStory(tripName));
+  const share = body.querySelector('[data-tp-share]');
+  if (share) share.addEventListener('click', () => shareTripPage(tripName));
   // клик по названию — показать точку на карте
   body.querySelectorAll('[data-tp-focus]').forEach(el => {
     el.addEventListener('click', () => {

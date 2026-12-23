@@ -1,7 +1,7 @@
 // ---------- облёт поездки на шаре ----------
 // Шар сам летит по поездке: линия прорисовывается от начала к концу, остановки
 // загораются по мере прохождения, внизу — название, месяц и текущая остановка.
-// Порядок — как на странице поездки (tripOrder), маршруты — по своим трекам,
+// Порядок — как на странице поездки (по датам), маршруты — по своим трекам,
 // между частями поездки — дугой по шару. Камера идёт за «головой» линии с
 // небольшим запаздыванием, в конце отлетает так, чтобы видно было всю поездку.
 // Любой жест на шаре ставит облёт на паузу; ▶ — продолжить, ✕ — закончить.
@@ -27,14 +27,8 @@ const globeTour = {
 function globeTourEntries(target) {
   // одна запись (маршрут без поездки) или вся поездка
   const list = target.trip ? allEntries.filter(e => e.trip === target.trip) : [target];
-  const ord = e => [e.tripOrder || 0, (e.year || 0) * 10000 + (e.month || 0) * 100 + (e.day || 0)];
-  return list
-    .filter(e => e.type !== 'country' && e.status !== 'wishlist')
-    .sort((a, b) => {
-      const x = ord(a),
-        y = ord(b);
-      return x[0] - y[0] || x[1] - y[1];
-    });
+  // порядок — как на странице поездки: по датам
+  return orderStopsByDate(list.filter(e => e.type !== 'country')).filter(e => e.status !== 'wishlist');
 }
 function globeTourBuild(target) {
   const entries = globeTourEntries(target);

@@ -287,7 +287,12 @@ function renderTripCard(tripName) {
   );
   const cover = meta.coverPhoto && availablePhotos.includes(meta.coverPhoto) ? meta.coverPhoto : availablePhotos[0];
 
-  const orderedEntries = s.entries.filter(e => e.type !== 'country').sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
+  const orderedEntries = orderStopsByDate(s.entries.filter(e => e.type !== 'country'));
+  // стрелка, которая ничего не изменит (порядок задан датой), выключена
+  const byDate = (i, j) => j >= 0 && j < orderedEntries.length && !canSwapStops(orderedEntries[i], orderedEntries[j]);
+  const arrow = (act, label, sign, i, j) =>
+    `<button data-act="${act}" ${j < 0 || j >= orderedEntries.length || byDate(i, j) ? 'disabled' : ''} title="${byDate(i, j) ? 'Порядок задан датой' : label}" aria-label="${label}">${sign}</button>`;
+  const someByDate = orderedEntries.some((e, i) => byDate(i, i + 1));
 
   container.innerHTML = `
     <div class="trip-card">
@@ -337,8 +342,8 @@ function renderTripCard(tripName) {
                 READ_ONLY
                   ? ''
                   : `<div class="waypoint-actions">
-                <button data-act="up" ${i === 0 ? 'disabled' : ''} title="Выше" aria-label="Выше">↑</button>
-                <button data-act="down" ${i === orderedEntries.length - 1 ? 'disabled' : ''} title="Ниже" aria-label="Ниже">↓</button>
+                ${arrow('up', 'Выше', '↑', i, i - 1)}
+                ${arrow('down', 'Ниже', '↓', i, i + 1)}
               </div>`
               }
             </div>
@@ -346,7 +351,7 @@ function renderTripCard(tripName) {
             )
             .join('')}
         </div>
-        ${READ_ONLY ? '' : `<div class="hint">Порядок задаёт пунктирную линию пути на карте.</div>`}
+        ${READ_ONLY ? '' : `<div class="hint">${someByDate ? 'Остановки с разными датами идут по датам — их стрелки выключены. ' : ''}Тот же порядок — в «Истории» и на пунктирной линии пути.</div>`}
       `
           : ''
       }
@@ -405,15 +410,11 @@ function renderTripCard(tripName) {
 }
 
 async function moveTripEntry(tripName, entryId, direction) {
-  const entries = allEntries.filter(e => e.trip === tripName && e.type !== 'country').sort((a, b) => (a.tripOrder || 0) - (b.tripOrder || 0));
+  const entries = orderStopsByDate(allEntries.filter(e => e.trip === tripName && e.type !== 'country'));
   const idx = entries.findIndex(e => e.id === entryId);
-  const swapIdx = idx + direction;
-  if (idx === -1 || swapIdx < 0 || swapIdx >= entries.length) return;
-  const a = entries[idx],
-    b = entries[swapIdx];
-  const tmp = a.tripOrder;
-  a.tripOrder = b.tripOrder;
-  b.tripOrder = tmp;
+  const changes = idx < 0 ? [] : swappedTripOrder(entries, idx, direction);
+  if (!changes.length) return;
+  changes.forEach(([entry, order]) => (entry.tripOrder = order));
   await saveData();
   rebuildAll();
   renderTripCard(tripName);

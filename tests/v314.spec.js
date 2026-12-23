@@ -88,10 +88,9 @@ test('новая запись после правки не получает чу
   await editFromList(page, info, 'ci_paris');
   await page.locator('#saveBtn').click();
   await expect(page.locator('#saveBtn')).toHaveText('Сохранить');
-  if (isPhone(info)) {
-    await page.click('#mnavCloseBtn');
-    await openAdd(page, info);
-  }
+  // после сохранения — снова список, откуда открыли правку (v3.47)
+  if (isPhone(info)) await page.click('#mnavCloseBtn');
+  await openAdd(page, info);
   await expectCleanForm(page);
   // цель и компания по умолчанию «Не указано» (v3.39) — строки-итога нет
   await expect(page.locator('#formMoreSummary')).toBeHidden();

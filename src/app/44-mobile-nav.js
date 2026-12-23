@@ -114,6 +114,9 @@ function mnavOn() {
 // с ней называется «Статистика», а не «Список» (v3.35). Если её открыли из «Ещё», подсвечена
 // нижняя вкладка «Ещё», откуда пришли, — отдельной вкладки «Статистика» внизу нет.
 let mnavStatsFromMore = false;
+// «Статистику» в «Списке» включил пункт из «Ещё», а не сам человек (v3.47): вкладка
+// «Список» после этого снова показывает записи
+let listStatsBorrowed = false;
 function mnavStatsSync() {
   if (!mnavOn() || mnavTab === 'map') return;
   const stats = mnavTab === 'list' && document.body.classList.contains('list-stats');
@@ -135,6 +138,7 @@ function setListView(view) {
 document.querySelectorAll('#listSwitch [data-lsw]').forEach(b =>
   b.addEventListener('click', () => {
     mnavStatsFromMore = false; // переключили сами внутри «Списка» — подсвечен «Список»
+    listStatsBorrowed = false;
     setListView(b.dataset.lsw);
   })
 );
@@ -142,8 +146,10 @@ document.querySelectorAll('#listSwitch [data-lsw]').forEach(b =>
 // (переключатель «Записи / Статистика»), а этот пункт открывает тот же вид — его
 // там не искали. На компьютере пункта нет: «Статистика» — своя вкладка панели.
 document.getElementById('openStatsBtn').addEventListener('click', () => {
+  const own = document.body.classList.contains('list-stats') && !listStatsBorrowed;
   mnavShow('list');
   setListView('stats');
+  listStatsBorrowed = mnavOn() && !own;
   mnavStatsFromMore = mnavOn();
   mnavStatsSync();
 });
@@ -161,6 +167,10 @@ function mnavShow(tab) {
   const prevTab = mnavTab;
   mnavTab = tab;
   const body = document.body;
+  if (tab === 'list' && listStatsBorrowed) {
+    listStatsBorrowed = false;
+    setListView('entries');
+  }
   if (tab === 'map' && wasOpen) mnavKeepWhileClosing(prevTab);
   else if (tab !== 'map') mnavKeepWhileClosing(null);
   MNAV_TABS.forEach(t => body.classList.toggle('mtab-' + t, t === tab));
@@ -346,7 +356,8 @@ function updateMnavBadge() {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.mtabBtn;
       // повторное нажатие на открытую вкладку убирает панель
-      mnavShow(tab === mnavTab ? 'map' : tab);
+      // «Список» под «Статистикой» из «Ещё» (подсвечено «Ещё») — это не повтор: нужны записи
+      mnavShow(tab === mnavTab && !(tab === 'list' && listStatsBorrowed) ? 'map' : tab);
     });
   });
   document.getElementById('mnavCloseBtn').addEventListener('click', () => mnavShow('map'));
