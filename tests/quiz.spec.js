@@ -49,6 +49,7 @@ test('марафон заканчивается на первой ошибке',
   await openApp(page);
   await page.evaluate(() => document.getElementById('openQuizBtn').click());
   await page.locator('[data-qmode="capital"]').click();
+  await page.locator('#quizOptsBtn').click();
   await page.locator('[data-qformat="marathon"]').click();
   await page.locator('#quizStartBtn').click();
   for (let n = 0; n < 3; n++) {
@@ -69,6 +70,7 @@ test('«Где это?»: чистая карта, попадание и про�
     document.getElementById('openQuizBtn').click();
   });
   await page.locator('[data-qmode="map"]').click();
+  await page.locator('#quizOptsBtn').click();
   await page.locator('[data-qset="Южная Америка"]').click();
   await page.locator('#quizStartBtn').click();
   await expect(page.locator('#quizMapPanel')).toBeVisible();

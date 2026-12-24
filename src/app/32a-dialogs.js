@@ -229,6 +229,10 @@ function dialogCloseByBack(el) {
     if (top) {
       e.stopImmediatePropagation();
       dialogCloseByBack(top);
+    } else if (quizLooking && (!mnavOn() || mnavTab === 'map')) {
+      // «На карте» из квиза: «Назад» возвращает к итогам
+      e.stopImmediatePropagation();
+      quizLookBack(true);
     }
   });
   // Tab и Shift+Tab не выходят за пределы верхнего окна

@@ -253,6 +253,7 @@ test('квиз: наборов с нулём вопросов нет', async ({ 
     document.getElementById('openQuizBtn').click();
   });
   const chips = page.locator('#quizBody [data-qset]');
+  await page.click('#quizOptsBtn'); // v3.55: наборы — за строкой настроек
   await expect(chips.first()).toBeVisible();
   const texts = await chips.allTextContents();
   expect(texts.filter(s => /·\s*0$/.test(s))).toEqual([]);

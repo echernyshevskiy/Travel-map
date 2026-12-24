@@ -88,6 +88,11 @@ test('зоны касания: на телефоне 44 × 44, на компью
     ]) {
       await page.evaluate(id => document.getElementById(id).click(), open);
       await page.waitForTimeout(400);
+      // v3.55: кнопки формата и набора — за строкой настроек
+      if (open === 'openQuizBtn') {
+        await expectMin(page, '#quizOptsBtn', 44);
+        await page.click('#quizOptsBtn');
+      }
       for (const sel of list) await expectMin(page, sel, 44);
       await page.evaluate(sel => document.querySelector(sel).click(), list[0]);
       await page.waitForTimeout(200);
@@ -147,6 +152,8 @@ test('чипы и переключатели формы — кнопки, наж
 test('квиз: выбор формата с клавиатуры не теряет фокус', async ({ page }) => {
   const { errors } = await openApp(page);
   await page.evaluate(() => document.getElementById('openQuizBtn').click());
+  await page.locator('#quizOptsBtn').focus(); // v3.55: формат — за строкой настроек
+  await page.keyboard.press('Enter');
   const marathon = page.locator('[data-qformat="marathon"]');
   await marathon.focus();
   await page.keyboard.press('Enter');

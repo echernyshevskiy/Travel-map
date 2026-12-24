@@ -139,6 +139,7 @@ const QUIZ_DEFAULT_MODE = READ_ONLY ? 'author' : 'flag';
 const QUIZ_KEY = 'travel-map-quiz';
 const QUIZ_ROUND = 10;
 let quizState = null; // текущая игра
+let quizOptsOpen = false; // раскрыты ли формат и набор на экране настроек
 
 function quizStore() {
   try {
@@ -301,11 +302,14 @@ const quizRecordKey = (mode, format, set) => `${mode}|${format}|${set}`;
 
 function openQuiz() {
   if (quizMapActive()) return; // идёт «Где это?»
+  if (quizLooking) return quizLookBack(); // смотрели ошибку на карте — итоги не теряются
   quizState = null;
+  quizOptsOpen = false;
   renderQuizSetup();
   document.getElementById('quizModal').style.display = 'flex';
 }
 function closeQuiz() {
+  quizLookLeave();
   if (quizState && isMapMode(quizState.mode)) quizMapStop();
   quizState = null;
   document.getElementById('quizModal').style.display = 'none';
@@ -332,8 +336,17 @@ function renderQuizSetup() {
   const pool = quizPool(st.mode, st.set);
   const rec = st.records[quizRecordKey(st.mode, st.format, author ? 'map' : st.set)];
   const stat = st.stats[st.mode];
-  // пояснение к «Где я был · 44» — когда этот набор выбран или его число видно на кнопке
+  // пояснение к «Где я был · 44»: набор выбран — видно сразу, иначе вместе с кнопками наборов
   const gapNote = sets.some(x => x[0] === 'visited') ? quizVisitedGapNote(st.mode) : '';
+  const gapHtml = gapNote ? `<p class="quiz-gap">${escapeHtml(gapNote)}</p>` : '';
+  // настройки одной строкой (v3.55): называет ровно то, что запустится
+  const length = Math.min(QUIZ_ROUND, pool.length);
+  const summary = [
+    st.format === 'marathon' ? 'Марафон' : `${length} ${countWord(length, 'question')}`,
+    author ? '' : (sets.find(x => x[0] === st.set) || [null, ''])[1]
+  ]
+    .filter(Boolean)
+    .join(' · ');
   body.innerHTML = `
     <div class="quiz-label">Режим</div>
     <div class="quiz-modes">${Object.entries(QUIZ_MODES)
@@ -343,29 +356,42 @@ function renderQuizSetup() {
           `<button type="button" class="quiz-mode${st.mode === k ? ' active' : ''}" aria-pressed="${st.mode === k}" data-qmode="${k}"><b>${m.title}</b><span>${m.sub}</span></button>`
       )
       .join('')}</div>
-    <div class="quiz-label">Формат</div>
-    <div class="quiz-chips">
-      <button type="button" class="chip${st.format === 'round' ? ' active' : ''}" aria-pressed="${st.format === 'round'}" data-qformat="round">Раунд · ${QUIZ_ROUND} вопросов</button>
-      <button type="button" class="chip${st.format === 'marathon' ? ' active' : ''}" aria-pressed="${st.format === 'marathon'}" data-qformat="marathon">Марафон · до первой ошибки</button>
-    </div>
-    ${
-      author
-        ? ''
-        : `<div class="quiz-label">${st.mode === 'ruregion' ? 'Регионы' : 'Страны'}</div>
-    <div class="quiz-chips">${sets
-      .map(([k, label]) => {
-        const n = +setSize.get(k);
-        return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${escapeAttr(k)}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
-      })
-      .join('')}</div>`
-    }
-    ${gapNote ? `<p class="quiz-gap">${escapeHtml(gapNote)}</p>` : ''}
+    ${st.set === 'visited' && !author ? gapHtml : ''}
     <div class="quiz-record">
       ${pool.length ? `В наборе ${author ? 'вопросов' : st.mode === 'ruregion' ? 'регионов' : 'стран'}: <b>${pool.length}</b>${st.format === 'round' && pool.length < QUIZ_ROUND ? ` — раунд будет короче` : ''}` : 'В этом наборе нет подходящих стран'}<br>
       ${rec ? (st.format === 'round' ? `Рекорд: <b>${+rec.best} из ${+rec.total}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}` : `Рекорд серии: <b>${+rec.best}</b> · ${new Date(rec.at).toLocaleDateString('ru-RU')}`) : 'Рекорда в этой комбинации пока нет'}
       ${stat && stat.answered ? `<br>Всего ответов в режиме: <b>${+stat.answered}</b>, верно <b>${Math.round((stat.correct / stat.answered) * 100)}%</b>` : ''}
     </div>
-    <div class="quiz-start-bar"><button class="save-btn quiz-start" id="quizStartBtn"${pool.length ? '' : ' disabled'}>Начать</button></div>`;
+    <div class="quiz-start-bar">
+      <button type="button" class="quiz-summary" id="quizOptsBtn" aria-expanded="${quizOptsOpen}" aria-controls="quizOpts"><span>${escapeHtml(summary)}</span><span class="quiz-summary-act">${quizOptsOpen ? 'Свернуть' : 'Изменить'}</span></button>
+      <div class="quiz-opts" id="quizOpts"${quizOptsOpen ? '' : ' hidden'}>
+        <div class="quiz-label">Формат</div>
+        <div class="quiz-chips">
+          <button type="button" class="chip${st.format === 'round' ? ' active' : ''}" aria-pressed="${st.format === 'round'}" data-qformat="round">Раунд · ${QUIZ_ROUND} вопросов</button>
+          <button type="button" class="chip${st.format === 'marathon' ? ' active' : ''}" aria-pressed="${st.format === 'marathon'}" data-qformat="marathon">Марафон · до первой ошибки</button>
+        </div>
+        ${
+          author
+            ? ''
+            : `<div class="quiz-label">${st.mode === 'ruregion' ? 'Регионы' : 'Страны'}</div>
+        <div class="quiz-chips">${sets
+          .map(([k, label]) => {
+            const n = +setSize.get(k);
+            return `<button type="button" class="chip${st.set === k ? ' active' : ''}${n ? '' : ' disabled'}" aria-pressed="${st.set === k}" data-qset="${escapeAttr(k)}">${escapeHtml(label)}${k === 'visited' || k === 'planned' || k === 'unvisited' ? ` · ${n}` : ''}</button>`;
+          })
+          .join('')}</div>`
+        }
+        ${st.set === 'visited' || author ? '' : gapHtml}
+      </div>
+      <button class="save-btn quiz-start" id="quizStartBtn"${pool.length ? '' : ' disabled'}>Начать</button>
+    </div>`;
+  const optsBtn = document.getElementById('quizOptsBtn');
+  optsBtn.addEventListener('click', () => {
+    quizOptsOpen = !quizOptsOpen;
+    optsBtn.setAttribute('aria-expanded', String(quizOptsOpen));
+    optsBtn.querySelector('.quiz-summary-act').textContent = quizOptsOpen ? 'Свернуть' : 'Изменить';
+    document.getElementById('quizOpts').hidden = !quizOptsOpen;
+  });
   body.querySelectorAll('[data-qmode]').forEach(b =>
     b.addEventListener('click', () => {
       const s2 = quizStore();
@@ -519,6 +545,11 @@ function quizFinish() {
   }
   const perfect = q.format === 'marathon' && score === q.queue.length;
   const label = k => (q.mode === 'capital' ? quizCapital(k) : COUNTRY_RU[k]);
+  q.targets = q.mistakes.map(m => quizTarget(m.key));
+  const onMap = i =>
+    q.targets[i]
+      ? `<button type="button" class="chip quiz-onmap" data-qmap="${i /* html-ok: номер в списке */}" aria-label="На карте: ${escapeAttr(q.targets[i].name)}">На карте</button>`
+      : '';
   const body = document.getElementById('quizBody');
   body.innerHTML = `
     <div class="quiz-result">
@@ -530,15 +561,17 @@ function quizFinish() {
     ${
       q.mistakes.length
         ? `<div class="quiz-label">Ошибки</div><div class="quiz-mistakes">${q.mistakes
-            .map(m =>
-              q.mode === 'author'
-                ? `<b>${escapeHtml(m.key.text)}</b> ${escapeHtml(m.key.answer)} <span class="u-dim">(вы ответили: ${escapeHtml(m.chosen)})</span>`
-                : `${quizFlag(m.key)} <b>${escapeHtml(quizName(m.key))}</b>${q.mode === 'flag' || isMapMode(q.mode) ? '' : ' — ' + escapeHtml(quizCapital(m.key))}` +
-                  (m.chosen
-                    ? ` <span class="u-dim">(вы ${isMapMode(q.mode) ? 'попали' : 'ответили'}: ${escapeHtml(isMapMode(q.mode) ? m.chosen : label(m.chosen))})</span>`
-                    : '')
-            )
-            .join('<br>')}</div>`
+            .map((m, i) => {
+              const text =
+                q.mode === 'author'
+                  ? `<b>${escapeHtml(m.key.text)}</b> ${escapeHtml(m.key.answer)} <span class="u-dim">(вы ответили: ${escapeHtml(m.chosen)})</span>`
+                  : `${quizFlag(m.key)} <b>${escapeHtml(quizName(m.key))}</b>${q.mode === 'flag' || isMapMode(q.mode) ? '' : ' — ' + escapeHtml(quizCapital(m.key))}` +
+                    (m.chosen
+                      ? ` <span class="u-dim">(вы ${isMapMode(q.mode) ? 'попали' : 'ответили'}: ${escapeHtml(isMapMode(q.mode) ? m.chosen : label(m.chosen))})</span>`
+                      : '');
+              return `<div class="quiz-mistake"><div>${text}</div>${onMap(i)}</div>`;
+            })
+            .join('')}</div>`
         : ''
     }
     <div class="quiz-actions">
@@ -546,6 +579,7 @@ function quizFinish() {
       <button class="cancel-edit" id="quizSetupBtn">Другой режим</button>
     </div>`;
   document.getElementById('quizModal').style.display = 'flex';
+  body.querySelectorAll('[data-qmap]').forEach(b => b.addEventListener('click', () => quizLook(+b.dataset.qmap)));
   document.getElementById('quizAgainBtn').addEventListener('click', () => quizStart());
   document.getElementById('quizSetupBtn').addEventListener('click', () => {
     quizState = null;
@@ -553,8 +587,97 @@ function quizFinish() {
   });
 }
 
+// ---- вид карты: запомнить и вернуть (v3.55) ----
+function quizRememberView() {
+  if (!globe.active) return { globe: false, center: map.getCenter(), zoom: map.getZoom() };
+  const z = Math.round(globeZoomForScale(globe.proj.scale()));
+  return { globe: true, center: globeCenter(), zoom: Math.max(2, Math.min(GLOBE_HANDOFF_ZOOM, z)) };
+}
+function quizRestoreView(v) {
+  const go = () => {
+    map.invalidateSize();
+    map.setView(v.center, v.zoom, { animate: false });
+    if (v.globe) globeEnter({ noFlyOut: true });
+  };
+  // пока идёт анимация масштаба, Leaflet новое положение молча пропускает — ждём её конца
+  if (map._animatingZoom) map.once('zoomend', go);
+  else go();
+}
+
+// ---- «На карте» из итогов (v3.55) ----
+let quizLooking = null; // { i, view, layer, step } — смотрим ошибку на карте
+// что показать по ошибке: страна, регион или место из вопроса; нечего — null
+function quizTarget(key) {
+  if (quizState.mode === 'author') {
+    const p = key.place;
+    if (!p) return null;
+    if (p.lat != null) return { name: p.name, point: [p.lat, p.lng] };
+    key = p.countryKey;
+  }
+  const geom = quizGeom(key);
+  if (!geom) return null;
+  return { name: quizName(key), geom, bounds: quizBounds(key), small: quizCountryAreaKm2(key) < QUIZ_SMALL_KM2 };
+}
+function quizLook(i) {
+  const t = quizState.targets[i];
+  const modal = document.getElementById('quizModal');
+  const info = dialogInfo.get(modal);
+  quizLooking = { i, view: quizRememberView(), step: info.pushed, opener: info.opener };
+  info.pushed = false; // шаг истории окна переходит плашке: «Назад» вернёт к итогам
+  modal.style.display = 'none';
+  mnavShow('map');
+  map.closePopup();
+  if (globe.active) globeExit();
+  document.body.classList.add('quiz-look');
+  const panel = document.getElementById('quizMapPanel');
+  panel.innerHTML = `<div class="quiz-q">${escapeHtml(t.name)}</div>
+    <div class="quiz-actions"><button type="button" class="save-btn" id="quizLookBack">← К итогам</button><button type="button" class="cancel-edit" id="quizLookClose">Закрыть квиз</button></div>`;
+  panel.style.display = 'block';
+  document.getElementById('quizLookBack').addEventListener('click', () => quizLookBack());
+  document.getElementById('quizLookClose').addEventListener('click', quizLookClose);
+  const style = { className: 'quiz-mark', color: '#A6592E', weight: 3, fillColor: '#D2691E', fillOpacity: 0.3, interactive: false };
+  const ring = at => L.circleMarker(at, Object.assign({ radius: 18 }, style));
+  // крошечную страну на карте не разглядеть — обводим кольцом и не приближаем вплотную
+  quizLooking.layer = (t.point ? ring(t.point) : L.featureGroup([L.geoJSON(t.geom, { style }), ...(t.small ? [ring(t.bounds.getCenter())] : [])])).addTo(map);
+  const pad = { paddingTopLeft: [30, panel.offsetHeight + 24], paddingBottomRight: [30, 30], animate: false };
+  map.invalidateSize();
+  if (t.point) map.fitBounds(L.latLngBounds(t.point, t.point), Object.assign({ maxZoom: 7 }, pad));
+  else map.fitBounds(t.bounds, Object.assign({ maxZoom: t.small ? 4 : 6 }, pad));
+  document.getElementById('quizLookBack').focus({ preventScroll: true });
+}
+// убрать плашку и подсветку, вернуть прежний вид; что было — возвращает
+function quizLookLeave() {
+  const look = quizLooking;
+  if (!look) return null;
+  quizLooking = null;
+  map.removeLayer(look.layer);
+  map.closePopup();
+  document.getElementById('quizMapPanel').style.display = 'none';
+  quizRestoreView(look.view);
+  document.body.classList.remove('quiz-look');
+  return look;
+}
+// fromBack — системное «Назад» уже сняло шаг истории само
+function quizLookBack(fromBack) {
+  const look = quizLookLeave();
+  if (!look) return;
+  if (look.step && !fromBack) historyBackSilently(); // окно добавит свой шаг заново
+  const modal = document.getElementById('quizModal');
+  modal.style.display = 'flex';
+  const b = modal.querySelector(`[data-qmap="${look.i}"]`);
+  if (b) b.focus();
+  setTimeout(() => (dialogInfo.get(modal).opener = look.opener), 0);
+}
+function quizLookClose() {
+  const look = quizLookLeave();
+  if (!look) return;
+  if (look.step) historyBackSilently();
+  quizState = null;
+}
+
 // ---- «Где это?» ----
 let quizMarks = null,
+  quizPrevView = null,
   quizPrevBasemap = null,
   quizViewBounds = null;
 const QUIZ_SMALL_KM2 = 3000;
@@ -618,6 +741,7 @@ function quizTolerance(k) {
 let quizRegionOutline = null;
 function quizMapStart() {
   document.getElementById('quizModal').style.display = 'none';
+  quizPrevView = quizRememberView();
   mnavShow('map');
   map.closePopup();
   quizPrevBasemap = basemapMode;
@@ -742,6 +866,9 @@ function quizMapStop() {
   }
   if (quizPrevBasemap && quizPrevBasemap !== basemapMode) setBasemap(quizPrevBasemap);
   quizPrevBasemap = null;
+  // вид и глобус — как до игры (v3.55)
+  if (quizPrevView) quizRestoreView(quizPrevView);
+  quizPrevView = null;
   if (quizState) quizState.active = false;
 }
 
@@ -752,6 +879,13 @@ document.getElementById('quizModal').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (!quizState) return;
+  if (quizLooking) {
+    if (e.key === 'Escape' && !openModalIds().length) {
+      e.stopImmediatePropagation(); // иначе общий Esc тут же закрыл бы вернувшиеся итоги
+      quizLookBack();
+    }
+    return;
+  }
   const inModal = document.getElementById('quizModal').style.display !== 'none';
   if (e.key === 'Escape') {
     if (quizMapActive()) {

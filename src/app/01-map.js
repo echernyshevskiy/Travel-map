@@ -108,7 +108,7 @@ function saveMapViewSoon() {
   clearTimeout(mapViewSaveTimer);
   mapViewSaveTimer = setTimeout(() => {
     // в квизе «Где это?» и на глобусе вид карты служебный — не запоминаем
-    if (document.body.classList.contains('quiz-map') || document.body.classList.contains('globe-mode')) return;
+    if (['quiz-map', 'quiz-look', 'globe-mode'].some(c => document.body.classList.contains(c))) return;
     // стартовый вид не запоминаем: карту двигало само приложение, а не человек
     if (atStartView()) return;
     const c = map.getCenter();
