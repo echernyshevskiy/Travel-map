@@ -236,6 +236,139 @@ test('поля на телефоне при открытой клавиатур�
   await expectNoErrors(errors);
 });
 
+// сохранение записи не удаётся, пока выставлен window.__full
+const breakSaving = page =>
+  page.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    window.__full = true;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'travel-map-data' && window.__full) throw new DOMException('нет места', 'QuotaExceededError');
+      return set.call(this, k, v);
+    };
+  });
+// как сохраняется то, что не прошло: сразу, после очистки кэша или в хранилище окружения
+const laterSaves = {
+  браузер: () => {
+    window.__full = false;
+  },
+  'повтор после переполнения': () => {
+    const set = Storage.prototype.setItem;
+    let left = 1;
+    Storage.prototype.setItem = function (k, v) {
+      window.__full = k === 'travel-map-data' && left-- > 0;
+      return set.call(this, k, v);
+    };
+  },
+  'хранилище окружения': () => {
+    window.storage = { get: async () => null, set: async () => true };
+  }
+};
+for (const [how, repair] of Object.entries(laterSaves)) {
+  test(`после сбоя прошло другое сохранение (${how}) — черновика-дубля нет`, async ({ page }) => {
+    const { errors } = await openApp(page);
+    await typeCity(page);
+    await breakSaving(page);
+    await page.locator('#saveBtn').click();
+    await expect(page.locator('#toast')).toContainText('Не удалось сохранить');
+    expect(await stored(page)).toContain('Казань');
+    await page.evaluate(repair);
+    expect(await page.evaluate(() => saveData())).toBe(true);
+    expect(await stored(page)).toBe(null);
+    await page.locator('#fieldTrip').fill('Ока'); // набранное дальше снова пишется
+    await expect.poll(async () => (await stored(page)) || '').toContain('Ока');
+    expect(await stored(page)).not.toContain('Казань');
+    await expectNoErrors(errors);
+  });
+}
+
+test('после сбоя черновик другой вкладки не удаляется; набранное переживает правку', async ({ page }) => {
+  const { errors } = await openApp(page);
+  await typeCity(page);
+  await breakSaving(page);
+  await page.locator('#saveBtn').click();
+  await expect(page.locator('#toast')).toContainText('Не удалось сохранить');
+  await page.locator('#fieldTrip').fill('Ока');
+  await page.evaluate(k => localStorage.setItem(k, 'чужой черновик'), KEY);
+  await page.evaluate(() => {
+    window.__full = false;
+    return saveData();
+  });
+  expect(await stored(page)).not.toBe(null);
+  await page.evaluate(() => startEdit(allEntries.find(e => e.id === 'ci_so')));
+  await page.locator('#cancelEditBtn').click();
+  await expect(page.locator('#fieldTrip')).toHaveValue('Ока');
+  await expectNoErrors(errors);
+});
+
+test('правка, открытая пока строится маршрут: сохранённый маршрут в форму не возвращается', async ({ page }) => {
+  const { errors } = await openApp(page);
+  await addTab(page);
+  await page.locator('.type-btn[data-type="route"]').click();
+  await page.locator('.type-btn[data-source="cities"]').click();
+  for (const city of ['Казань', 'Самара']) {
+    await page.locator('#routeCitySearch').fill(city);
+    await page.locator('#routeCitySuggest .suggest-item').first().click();
+  }
+  let answer;
+  const road = new Promise(done => (answer = done));
+  await page.route('**/router.project-osrm.org/**', async r => {
+    await road; // «Строим маршрут…», пока тест не отпустит
+    await r.fulfill({ status: 200, contentType: 'application/json', body: '{"code":"NoRoute"}' });
+  });
+  const before = await page.evaluate(() => allEntries.length);
+  await page.locator('#saveBtn').click();
+  await page.evaluate(() => startEdit(allEntries.find(e => e.id === 'ci_so')));
+  answer();
+  await expect.poll(() => page.evaluate(() => allEntries.length)).toBe(before + 1);
+  await expect.poll(() => stored(page)).toBe(null);
+  await page.evaluate(() => exitEditMode());
+  await expect(page.locator('#draftNote')).toBeHidden();
+  await expect(page.locator('#routeWaypointsList .waypoint-name')).toHaveCount(0);
+  await expectNoErrors(errors);
+});
+
+const track = name => ({
+  name,
+  mimeType: 'application/gpx+xml',
+  buffer: Buffer.from('<?xml version="1.0"?><gpx><trk><trkseg><trkpt lat="55.1" lon="37.1"/><trkpt lat="55.2" lon="37.2"/></trkseg></trk></gpx>')
+});
+async function draftWithTracks(page, names) {
+  await addTab(page);
+  await page.locator('.type-btn[data-type="route"]').click();
+  await page.locator('#gpxInput').setInputFiles(names.map(track));
+  await expect(page.locator('#fileDrop')).toContainText(names.length > 1 ? 'суммарно' : names[0]);
+  await reload(page);
+  await expect(page.locator('#draftNote')).toContainText(`выберите заново: ${names.join(', ')}`);
+}
+
+test('треки выбраны заново — строка больше не просит; выбраны не все — называет остальные', async ({ page }) => {
+  const { errors } = await openApp(page);
+  await draftWithTracks(page, ['a.gpx', 'b.gpx']);
+  const note = page.locator('#draftNoteText');
+  await page.locator('#gpxInput').setInputFiles([track('a.gpx')]);
+  await expect(note).toContainText('Ещё не выбраны: b.gpx');
+  await reload(page); // невыбранный не забыт
+  await expect(note).toContainText('a.gpx, b.gpx');
+  await page.locator('#gpxInput').setInputFiles([track('a.gpx'), track('b.gpx')]);
+  await expect(note).toHaveText('Это черновик — запись ещё не сохранена.');
+  await page.locator('#gpxInput').setInputFiles([track('другой.gpx')]);
+  await expect(note).toHaveText('Это черновик — запись ещё не сохранена.');
+  await expectNoErrors(errors);
+});
+
+test('новая запись с карты или из поиска не просит треки прежнего черновика', async ({ page }) => {
+  const { errors } = await openApp(page);
+  await draftWithTracks(page, ['a.gpx']);
+  await page.evaluate(() => prefillCityForm('Казань', L.latLng(55.79, 49.12), 'Russia'));
+  await expect(page.locator('#draftNote')).toBeHidden();
+  await expect.poll(async () => (await stored(page)) || '').toContain('Казань');
+  expect(await stored(page)).not.toContain('a.gpx');
+  await reload(page);
+  await expect(page.locator('#draftNote')).toBeVisible();
+  await expect(page.locator('#draftNote')).not.toContainText('a.gpx');
+  await expectNoErrors(errors);
+});
+
 // ---------- точки остановок (F52) ----------
 const route = (id, trip, pts, extra) => ({
   id,

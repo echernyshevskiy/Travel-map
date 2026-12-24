@@ -496,6 +496,7 @@ async function saveData() {
         noteDataChanged();
         renderBackupReminder();
         recordChangelog();
+        addDraftAfterDataSaved();
         afterLocalSave(syncChanged);
         return true;
       }
@@ -526,6 +527,7 @@ async function saveData() {
     noteDataChanged();
     renderBackupReminder();
     recordChangelog();
+    addDraftAfterDataSaved();
     afterLocalSave(syncChanged);
     return true;
   } catch (e) {

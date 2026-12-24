@@ -94,7 +94,7 @@ document.getElementById('gpxInput').addEventListener('change', e => {
 });
 
 function updateFileDropSummary(failedCount) {
-  addDraftTouch();
+  addDraftFilesChosen();
   const drop = document.getElementById('fileDrop');
   if (pendingGpxList.length === 0) {
     drop.textContent = 'Не удалось прочитать выбранные файлы';
@@ -726,7 +726,8 @@ function exitEditMode({ fresh = false } = {}) {
   document.getElementById('fieldSeason').value = ''; // «Не указан»: без месяца сезон не угадываем (v3.22)
   updateFormMoreSummary();
   // после правки — обратно к черновику новой записи; fresh — форму сейчас заполнят заново
-  if (wasEditing && !fresh) addDraftUnstash();
+  if (fresh) addDraftForget();
+  else if (wasEditing) addDraftUnstash();
 }
 
 // После добавления новой записи форма намеренно оставляет год, месяц, даты, цель,

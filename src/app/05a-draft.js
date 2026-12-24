@@ -44,14 +44,22 @@ let addDraftOwn = null; // строка, записанная или восст�
 let addDraftFrozen = false; // сохранение не удалось — очищенная форма не затирает черновик
 let addDraftRestoring = false;
 let addDraftStashed = null; // черновик, отложенный на время правки
-let addDraftLostFiles = []; // имена треков из восстановленного черновика
+let addDraftFiles = []; // имена треков из восстановленного черновика
 
 const draftField = id => document.getElementById(id);
+
+// какие треки из черновика ещё не выбраны заново: выбор заменяет прежний список,
+// поэтому из выбранных только часть — остальные называем; выбраны другие — не просим
+function addDraftMissingFiles() {
+  if (!pendingGpxList.length) return addDraftFiles;
+  const have = new Set(pendingGpxList.map(g => g.fileName));
+  return addDraftFiles.some(f => have.has(f)) ? addDraftFiles.filter(f => !have.has(f)) : [];
+}
 
 function addDraftCollect() {
   const fields = {};
   ADD_DRAFT_TEXT.concat(ADD_DRAFT_REST).forEach(id => (fields[id] = draftField(id).value));
-  const files = pendingGpxList.length ? pendingGpxList.map(g => g.fileName) : addDraftLostFiles;
+  const files = pendingGpxList.length ? pendingGpxList.map(g => g.fileName).concat(addDraftMissingFiles()) : addDraftFiles;
   const meaningful =
     ADD_DRAFT_TEXT.some(id => fields[id].trim()) ||
     !!pendingLatLng ||
@@ -129,32 +137,60 @@ function addDraftAfterSave(saved) {
   clearTimeout(addDraftTimer);
   addDraftTimer = null;
   addDraftFrozen = !saved;
+  // пока шло сохранение («Строим маршрут…»), могли открыть правку: отложенное —
+  // это та самая запись, и после правки возвращать её нельзя
+  addDraftStashed = null;
   if (!saved) return;
   addDraftRemoveOwn();
-  addDraftLostFiles = [];
+  addDraftFiles = [];
   addDraftNote(false);
+}
+// записи сохранились (любым действием): вместе с ними и та, чьё сохранение не
+// удалось, — её черновик больше не нужен, а набранное после сбоя снова пишем
+function addDraftAfterDataSaved() {
+  if (!addDraftFrozen) return;
+  addDraftFrozen = false;
+  addDraftRemoveOwn();
+  addDraftTouch();
 }
 
 // начали править запись: форму займут её значения — черновик откладываем
 function addDraftStash() {
   if (READ_ONLY) return;
   addDraftFlush();
-  addDraftStashed = addDraftFrozen ? null : addDraftCollect();
+  addDraftStashed = addDraftCollect(); // после сбоя в форме только набранное позже
   addDraftNote(false);
 }
 function addDraftUnstash() {
   const draft = addDraftStashed;
   addDraftStashed = null;
-  if (draft) addDraftApply(draft);
+  if (!draft) return;
+  addDraftApply(draft);
+  // пока шла правка, заморозка могла сняться — на диске пусто, записать заново
+  if (prefGet(ADD_DRAFT_KEY) === null) addDraftWrite();
 }
 
 function addDraftNote(on) {
   const box = draftField('draftNote');
   box.hidden = !on;
   if (!on) return;
-  const lost = !pendingGpxList.length && addDraftLostFiles.length;
-  draftField('draftNoteText').textContent =
-    'Это черновик — запись ещё не сохранена.' + (lost ? ` Файлы треков в нём не хранятся, выберите заново: ${addDraftLostFiles.join(', ')}.` : '');
+  const missing = addDraftMissingFiles().join(', ');
+  const files = !missing
+    ? ''
+    : pendingGpxList.length
+      ? ` Ещё не выбраны: ${missing} — выберите все файлы разом.`
+      : ` Файлы треков в нём не хранятся, выберите заново: ${missing}.`;
+  draftField('draftNoteText').textContent = 'Это черновик — запись ещё не сохранена.' + files;
+}
+// выбрали треки — просьба в строке могла устареть
+function addDraftFilesChosen() {
+  if (!draftField('draftNote').hidden) addDraftNote(true);
+  addDraftTouch();
+}
+// начинают новую запись (с карты, из поиска, очистка): прежнее к ней не относится
+function addDraftForget() {
+  addDraftFiles = [];
+  addDraftNote(false);
 }
 
 // разбор сохранённого: всё проверяем — строка в хранилище могла испортиться
@@ -223,7 +259,7 @@ function addDraftApply(d) {
     renderCityCountryAsk();
     draftField('fieldAlsoCountry').checked = d.alsoCountry !== false;
     updateFormMoreSummary();
-    addDraftLostFiles = d.files;
+    addDraftFiles = d.files;
     addDraftNote(true);
   } finally {
     addDraftRestoring = false;
@@ -254,9 +290,8 @@ function addDraftDiscard() {
   addDraftStashed = null;
   addDraftFrozen = false;
   addDraftOwn = null;
-  addDraftLostFiles = [];
   prefRemove(ADD_DRAFT_KEY);
-  addDraftNote(false);
+  addDraftForget();
 }
 // пустая форма «Добавить»: то, что не сбрасывает выход из правки, — здесь
 function addDraftResetForm() {
