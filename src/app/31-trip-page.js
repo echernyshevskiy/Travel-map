@@ -64,7 +64,7 @@ function showShareLink(url) {
 // Ссылка на поездку при запуске (после applyTripFromUrl, которая ставит фильтр): открыть
 // её страницу. Обновление страницы (F5) страницу не открывает — иначе активный фильтр
 // по поездке «выскакивал» бы окном при каждой перезагрузке. Неизвестное название —
-// тихо остаёмся на карте, а лишнее из адреса убираем.
+// убираем лишнее из адреса и говорим, что такой поездки нет (v3.51).
 function openTripPageFromUrl() {
   const hash = window.location.hash;
   if (!hash.startsWith('#trip=')) return;
@@ -76,12 +76,31 @@ function openTripPageFromUrl() {
   }
   if (!name || !allEntries.some(e => e.trip === name)) {
     history.replaceState(history.state, '', window.location.pathname + window.location.search);
+    showTripMissing();
     return;
   }
   const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
   if (nav && nav.type === 'reload') return;
   openTripPage(name);
 }
+// Ссылка устарела (поездку переименовали или убрали): сообщение с кнопкой «Все поездки».
+// Держится, пока не закроют, — 2,6 с обычного сообщения мало, чтобы нажать.
+function showTripMissing() {
+  const box = document.getElementById('tripMissing');
+  box.hidden = false;
+}
+(function setupTripMissing() {
+  const box = document.getElementById('tripMissing');
+  if (!box) return;
+  document.getElementById('tripMissingAll').addEventListener('click', () => {
+    box.hidden = true;
+    if (mnavOn()) mnavShow('trips');
+    else sideTabShow('trips', { remember: false });
+  });
+  document.getElementById('tripMissingClose').addEventListener('click', () => {
+    box.hidden = true;
+  });
+})();
 // «Вперёд» в браузере вернулся на запись со страницей поездки, а окно закрыто —
 // открываем его снова. Слушатель стоит раньше учёта шагов (32a-dialogs.js) и гасит
 // событие для него: шаг у записи уже есть. «Назад» закрывает окно учёт шагов сам.
@@ -454,7 +473,8 @@ function renderTripPage() {
     </div>
     ${meta.narrative ? `<div class="tp-intro">${escapeHtml(meta.narrative)}</div>` : ''}
     ${tripStatsHtml(stats)}
-    ${stops.length ? `<div class="tp-section">Маршрут · ${stops.length} ${stops.length === 1 ? 'остановка' : stops.length < 5 ? 'остановки' : 'остановок'}</div>${stopsHtml}` : ''}
+    ${s.cities > distinctCityKeys(getAllCityVisits(s.entries.filter(e => e.type === 'city' && e.status !== 'wishlist'))).size ? '<p class="tp-count-note">Города — вместе с точками на маршрутах.</p>' : ''}
+    ${stops.length ? `<div class="tp-section">Маршрут · ${stops.length} ${stops.length === 1 ? 'остановка' : stops.length < 5 ? 'остановки' : 'остановок'}${s.entries.length > stops.length ? ' · отметки стран не в счёт' : ''}</div>${stopsHtml}` : ''}
   `;
 
   // «Показать на карте» — выбрать поездку фильтром; «История» — слайды (v3.19: вход из «Поездок»)

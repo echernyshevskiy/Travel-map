@@ -3,7 +3,6 @@ import {
   buildTripList,
   tripMetaLine,
   filterTrips,
-  placesWord,
   tripYearsLabel,
   orderStopsByDate,
   tripHasOwnPrefix,
@@ -56,16 +55,13 @@ describe('buildTripList — карточки «Поездок» (v3.19)', () => 
 
 describe('подписи и поиск', () => {
   it('строка под названием', () => {
-    expect(tripMetaLine({ years: '2023', places: 12, countries: 3 })).toBe('2023 · 12 мест · 3 страны');
-    expect(tripMetaLine({ years: '2023', places: 1, countries: 0 })).toBe('2023 · 1 место');
-    expect(tripMetaLine({ years: '2028', places: 2, countries: 0, planned: true })).toBe('2028 · 2 места · в планах');
+    expect(tripMetaLine({ years: '2023', places: 12, countries: 3 })).toBe('2023 · 12 записей · 3 страны');
+    expect(tripMetaLine({ years: '2023', places: 1, countries: 0 })).toBe('2023 · 1 запись');
+    expect(tripMetaLine({ years: '2028', places: 2, countries: 0, planned: true })).toBe('2028 · 2 записи · в планах');
     // год уже на оттиске — в строке не повторяется (v3.35); диапазон лет остаётся; год в названии — тоже
-    expect(tripMetaLine({ name: 'Грузия', years: '2023', stampYear: '2023', places: 12, countries: 3 })).toBe('12 мест · 3 страны');
-    expect(tripMetaLine({ name: 'Грузия', years: '2022–2023', stampYear: '2023', places: 3, countries: 0 })).toBe('2022–2023 · 3 места');
-    expect(tripMetaLine({ name: 'Поход 2023', years: '2023', stampYear: '2022', places: 1, countries: 0 })).toBe('1 место');
-  });
-  it('склонение «мест»', () => {
-    expect([1, 2, 5, 11, 21, 22].map(placesWord)).toEqual(['место', 'места', 'мест', 'мест', 'место', 'места']);
+    expect(tripMetaLine({ name: 'Грузия', years: '2023', stampYear: '2023', places: 12, countries: 3 })).toBe('12 записей · 3 страны');
+    expect(tripMetaLine({ name: 'Грузия', years: '2022–2023', stampYear: '2023', places: 3, countries: 0 })).toBe('2022–2023 · 3 записи');
+    expect(tripMetaLine({ name: 'Поход 2023', years: '2023', stampYear: '2022', places: 1, countries: 0 })).toBe('1 запись');
   });
   it('годы строкой', () => {
     expect(tripYearsLabel([2023, 2021, 2023])).toBe('2021–2023');

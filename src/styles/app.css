@@ -10557,3 +10557,47 @@ body:not(.mnav) .home-ask {
   bottom: auto;
   width: min(460px, calc(100% - 150px));
 }
+
+/* ---------- v3.51: тексты, пустые экраны, подсказки ---------- */
+.waypoint-where {
+  display: block;
+  font-size: var(--fs-1);
+  color: var(--text-dim);
+}
+.tp-count-note {
+  margin: -4px 20px 10px;
+  font-size: var(--fs-1);
+  color: var(--text-dim);
+}
+.legend-keys li[hidden] {
+  display: none;
+}
+/* Ctrl+K в поле поиска — только на компьютере; пока поле пустое и без курсора */
+.search-kbd {
+  display: none;
+}
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  .search-field input:not(:focus):placeholder-shown ~ .search-kbd {
+    display: block;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 5px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-family: var(--font-figures);
+    font-size: var(--fs-1);
+    color: var(--text-dim);
+    pointer-events: none;
+  }
+  .search-field input:not(:focus):placeholder-shown {
+    padding-right: 62px !important;
+  }
+}
+#sidebar > .filter-apply[hidden] {
+  display: none !important;
+}
+#globeArcsBtn[aria-disabled='true'] {
+  color: var(--text-dim);
+}

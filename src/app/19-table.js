@@ -213,7 +213,7 @@ function renderTable() {
   const tbody = document.getElementById('entriesTableBody');
   tbody.innerHTML = '';
   if (visible.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="12" style="color:var(--text-dim);white-space:normal;">Нет записей под текущие фильтры.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="12" style="color:var(--text-dim);white-space:normal;">${allEntries.length ? 'Нет записей под текущие фильтры.' : 'Записей пока нет.'}</td></tr>`;
     updateBulkBar();
     return;
   }
@@ -237,8 +237,8 @@ function renderTable() {
             .filter(Boolean)
             .join(' · ')
         : '—';
-    // в обозначениях приложения круг — город, квадрат — страна (v3.50)
-    const dotShape = entry.type === 'city' ? 'border-radius:50%' : 'border-radius:2px';
+    // в обозначениях приложения круг — город, квадрат — страна, ромб — маршрут (v3.51)
+    const dotShape = entry.type === 'city' ? 'border-radius:50%' : entry.type === 'route' ? 'transform:rotate(45deg)' : 'border-radius:2px';
     rows.push(`<tr data-row-id="${escapeAttr(entry.id)}">
       <td>${READ_ONLY ? '' : `<label class="row-check"><input type="checkbox" class="row-checkbox" aria-label="Выбрать: ${escapeAttr(entry.name || '')}" ${selectedIds.has(entry.id) ? 'checked' : ''}></label>`}</td>
       <td><span style="display:inline-block;width:9px;height:9px;${dotShape};background:${entry.color};margin-right:6px;"></span>${typeLabel}</td>

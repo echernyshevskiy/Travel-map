@@ -166,8 +166,8 @@ test('версия для друзей: легенда — для зрителя
   // пока видна плашка первого захода, легенда спрятана (v3.23) — закрываем её
   await page.locator('.map-welcome-close').click();
   await expandLegend(page);
-  await expect(page.locator('#legendPlanText')).toHaveText(/В планах автора/);
-  await expect(page.locator('#legendHomeText')).toHaveText(/Дом автора/);
+  await expect(page.locator('#legendPlanText')).toHaveText(/В планах друга/);
+  await expect(page.locator('#legendHomeText')).toHaveText(/Дом друга/);
   await expect(page.locator('#legendBody')).not.toContainText('RO');
   await page.click('#legendSourcesBtn');
   await expect(page.locator('#legendVersion')).toContainText('-RO');

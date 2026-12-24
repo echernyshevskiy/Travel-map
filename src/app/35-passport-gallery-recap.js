@@ -368,8 +368,19 @@ function renderRecap() {
   const sel = document.getElementById('recapYear');
   const year = parseInt(sel.value, 10);
   const body = document.getElementById('recapBody');
+  // без года делиться нечем: выбор года и картинки спрятаны (v3.51)
+  document.querySelector('#recapModal .recap-share').hidden = !year;
+  document.getElementById('recapYear').hidden = !year;
   if (!year) {
-    body.innerHTML = `<div class="hint recap-empty">Нет данных с указанным годом.</div>`;
+    body.innerHTML = `<div class="hint recap-empty">Пока нет отметок с годом — итоги года появятся здесь.</div>${
+      READ_ONLY ? '' : '<button type="button" class="save-btn u-mt8" id="recapAdd">Добавить отметку</button>'
+    }`;
+    const add = document.getElementById('recapAdd');
+    if (add)
+      add.addEventListener('click', () => {
+        document.getElementById('recapModal').style.display = 'none';
+        openAddFromEmpty();
+      });
     return;
   }
   const r = computeRecap(year);

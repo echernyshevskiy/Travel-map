@@ -47,11 +47,11 @@ test('английское имя страны из импорта в списк
   await expectNoErrors(errors);
 });
 
-test('легенда: без перелётов переключатель неактивен и говорит об этом; строки об отсутствующем бледнее', async ({ page }) => {
+test('легенда: без перелётов строки о них нет, переключатель неактивен; строки об отсутствующем бледнее', async ({ page }) => {
   const entries = [{ ...base, id: 'c', type: 'city', name: 'Рим', countryKey: 'Italy', year: 2023, month: 5, lat: 41.9, lng: 12.5 }];
   const { errors } = await openApp(page, { entries });
   await expect(page.locator('#legendFlightsToggle')).toBeDisabled();
-  await expect(page.locator('#legendFlightsText')).toHaveText('Перелётов пока нет');
+  await expect(page.locator('#legend [data-lg="flight"]')).toHaveAttribute('hidden', '');
   await expect(page.locator('#legend [data-lg="heart"]')).toHaveClass(/lg-absent/);
   await expect(page.locator('#legend [data-lg="plan"]')).toHaveClass(/lg-absent/);
   await expect(page.locator('#legend [data-lg="straight"]')).toHaveClass(/lg-absent/);
@@ -173,8 +173,8 @@ test('год в строке «Поездок» не повторяется, е�
     same: tripMetaLine({ name: 'Грузия', years: '2023', stampYear: '2023', places: 3, countries: 1 }),
     range: tripMetaLine({ name: 'Грузия', years: '2022–2023', stampYear: '2023', places: 3, countries: 1 })
   }));
-  expect(r.same).toBe('3 места · 1 страна');
-  expect(r.range).toBe('2022–2023 · 3 места · 1 страна');
+  expect(r.same).toBe('3 записи · 1 страна');
+  expect(r.range).toBe('2022–2023 · 3 записи · 1 страна');
   await expectNoErrors(errors);
 });
 

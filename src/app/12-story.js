@@ -121,7 +121,7 @@ function openTripStory(tripName) {
       <div class="story-card" role="article" tabindex="0" data-entry-id="${e.id}" ${point ? `data-lat="${point[0] /* html-ok: координаты — числа */}" data-lng="${point[1] /* html-ok: координаты — числа */}"` : ''}>
         ${photo ? `<img src="${escapeAttr(safeUrl(photo))}" class="story-card-img" loading="lazy" data-photo>` : storyStampHtml(e, i, flag)}
         <div class="story-card-body">
-          <div class="story-card-step">Остановка ${i + 1} из ${entries.length} · ${typeLabel}</div>
+          <div class="story-card-step">Запись ${i + 1} из ${entries.length} · ${typeLabel}</div>
           <h3>${flag ? flag + ' ' : ''}${escapeHtml(e.name)}</h3>
           <div class="story-card-meta">${metaLine([escapeHtml(whenLabel(e)), purposeLabel(e.purpose), e.season ? seasonLabel(e.season) : null]) /* html-ok: части экранированы или наши подписи */}</div>
           ${e.type === 'route' ? `<div class="story-card-meta" style="margin-top:4px;">${formatKm(e.distanceKm)}${e.isEstimated ? ' (по прямой)' : ''}</div>` : ''}

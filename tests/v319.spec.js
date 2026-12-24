@@ -148,7 +148,7 @@ test('карточка поездки открывает страницу; на 
   await expect(label).toBeVisible();
   await expect(label).toContainText('Поездка:');
   await expect(label).toContainText(TRIP);
-  await expect(label).toContainText('2 места');
+  await expect(label).toContainText('2 записи');
   await expect(page).toHaveURL(/#trip=/);
   // ярлык стоит над лентой лет и не наезжает на неё
   const lb = await box(label);

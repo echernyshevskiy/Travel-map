@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.50
+  Версия: v3.51
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -172,7 +172,7 @@ window.addEventListener('unhandledrejection', function(e){
          меню шапки, на телефоне — те же пункты строками под подзаголовками в «Ещё». Порядок пунктов
          в разметке — порядок в обоих местах. -->
     <div class="header-menu-wrap" id="summaryMenuWrap">
-      <button type="button" id="openSummaryMenu" class="header-btn header-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="summaryMenu">Итоги ▾</button>
+      <button type="button" id="openSummaryMenu" class="header-btn header-menu-btn" aria-expanded="false" aria-controls="summaryMenu">Итоги ▾</button>
       <div class="header-menu" id="summaryMenu" style="display:none;">
         <!-- «Статистика» — только в «Ещё» на телефоне (v3.27): тот же вид, что «Список» → «Статистика»; на компьютере — вкладка панели -->
         <button type="button" id="openStatsBtn" class="header-menu-item">Статистика</button>
@@ -186,7 +186,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
     <div class="header-menu-wrap" id="mediaMenuWrap">
-      <button type="button" id="openMediaMenu" class="header-btn header-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="mediaMenu">Фото и игры ▾</button>
+      <button type="button" id="openMediaMenu" class="header-btn header-menu-btn" aria-expanded="false" aria-controls="mediaMenu">Фото и игры ▾</button>
       <div class="header-menu" id="mediaMenu" style="display:none;">
         <button type="button" id="openGalleryBtn" class="header-menu-item">Фотогалерея</button>
         <button type="button" id="openDiaryBtn" class="header-menu-item">Дневник</button>
@@ -196,7 +196,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
     </div>
     <div class="header-menu-wrap" id="dataMenuWrap">
-      <button type="button" id="openDataMenu" class="header-btn header-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="dataMenu">Данные ▾</button>
+      <button type="button" id="openDataMenu" class="header-btn header-menu-btn" aria-expanded="false" aria-controls="dataMenu">Данные ▾</button>
       <div class="header-menu" id="dataMenu" style="display:none;">
         <!-- v3.39: напоминание о копии — первой строкой, только когда пора (ставит renderBackupReminder) -->
         <button type="button" id="backupNudgeBtn" class="header-menu-item backup-nudge" hidden><span class="backup-nudge-text"></span></button>
@@ -342,7 +342,7 @@ window.addEventListener('unhandledrejection', function(e){
           <label>Точки маршрута</label>
           <div id="editWaypointsList"></div>
           <button type="button" class="cancel-edit u-mt8" id="addWaypointBtn" aria-pressed="false">+ Добавить точку</button>
-          <div class="search-wrap">
+          <div class="search-wrap" id="editWaypointSearchWrap" hidden>
             <input type="text" id="editWaypointSearch" placeholder="Заменить выбранную точку — введите город…" autocomplete="off">
             <div class="suggest-box" id="editWaypointSuggest" style="display:none;"></div>
           </div>
@@ -694,7 +694,7 @@ window.addEventListener('unhandledrejection', function(e){
           <div class="stat-row"><span>Морей</span><b id="statSeasF">0</b></div>
           <div class="stat-row"><span>Океанов на берегу</span><b id="statOceansF">0</b></div>
           <p class="stat-note">Море засчитывается, если город не дальше 20 км от берега; океан — только по своему берегу, не через моря.</p>
-          <div class="stat-row"><span>Самая дальняя точка<small class="stat-sub">от дома: <span id="statHomeF"></span></small></span><b id="statFarthestF">—</b></div>
+          <div class="stat-row"><span>Самая дальняя точка<small class="stat-sub">от дома: <span id="statHomeF"></span> <button type="button" class="link-btn" id="statSetHome" hidden>Указать дом</button></small></span><b id="statFarthestF">—</b></div>
         </section>
         <section class="stat-block" aria-labelledby="sbTimeT">
           <h3 class="stat-block-title" id="sbTimeT">Время в пути</h3>
@@ -765,9 +765,10 @@ window.addEventListener('unhandledrejection', function(e){
       <!-- без свёртываемого заголовка (v3.35): поле поиска всегда на виду -->
       <h2 class="sr-only">Поиск</h2>
       <div class="search-wrap" id="globalSearchWrap">
-        <!-- крестик стоит по высоте поля, а не поля вместе с подсказкой в потоке (v3.50) -->
+        <!-- крестик стоит по высоте поля, а не поля вместе с подсказкой в потоке (v3.51) -->
         <div class="search-field">
-          <input type="text" id="globalSearch" aria-label="Поиск по записям, странам и городам" placeholder="Записи, страна или город мира…" autocomplete="off" style="padding-right:32px;">
+          <input type="text" id="globalSearch" aria-label="Поиск по записям, странам и городам" placeholder="Записи, страна или город мира…" autocomplete="off" style="padding-right:32px;" title="Перейти к поиску: Ctrl+K или /" aria-keyshortcuts="Control+K /">
+          <kbd class="search-kbd" aria-hidden="true">Ctrl+K</kbd>
           <button id="clearSearchBtn" title="Очистить поиск" aria-label="Очистить поиск" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:var(--fs-4);display:none;">✕</button>
         </div>
         <div class="suggest-box world-suggest" id="worldSuggest" style="display:none;"></div>
@@ -819,6 +820,13 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="home-ask-actions">
         <button type="button" class="save-btn u-mt0" id="homeDoubleRemove">Снять отметку</button>
         <button type="button" class="cancel-edit u-mt0" id="homeDoubleKeep">Оставить</button>
+      </div>
+    </div>
+    <div class="home-ask" id="tripMissing" role="status" hidden>
+      <div class="home-ask-text"><b>Такой поездки на карте нет</b><span class="u-dim"> Возможно, ссылка устарела.</span></div>
+      <div class="home-ask-actions">
+        <button type="button" class="save-btn u-mt0" id="tripMissingAll">Все поездки</button>
+        <button type="button" class="cancel-edit u-mt0" id="tripMissingClose">Закрыть</button>
       </div>
     </div>
     <div class="home-ask" id="homeAsk" role="group" aria-labelledby="homeAskTitle" hidden>
@@ -1178,7 +1186,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.50</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.51</span></p>
     </div>
   </div>
 </div>

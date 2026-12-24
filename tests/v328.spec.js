@@ -289,8 +289,6 @@ test('версия для друзей: переключатель перелё�
   // плашка первого захода прячет легенду — этот зритель её уже закрывал
   await page.addInitScript(() => localStorage.setItem('travel-map-friend-welcome', 'done'));
   const { errors } = await openApp(page, { build: 'friends' });
-  await openLegend(page);
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('header .stats')).toHaveCount(0);
   // перелёт (выдуманный) появляется у друга после загрузки — тоже в группе перелётов
   const add = () =>
@@ -311,15 +309,17 @@ test('версия для друзей: переключатель перелё�
       rebuildAll();
     });
   await add();
+  await openLegend(page); // строка перелётов появляется вместе с первым перелётом (v3.51)
+  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => [map.hasLayer(flightsLayer), map.hasLayer(layers.fx1)])).toEqual([true, true]);
   await toggle(page).click();
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
   expect(await page.evaluate(() => [map.hasLayer(flightsLayer), map.hasLayer(layers.fx1)])).toEqual([false, false]);
   await page.reload();
   await page.waitForFunction(() => !!window.__travelMap);
+  await add();
   await openLegend(page);
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
-  await add();
   expect(await page.evaluate(() => [map.hasLayer(flightsLayer), flightsLayer.hasLayer(layers.fx1), map.hasLayer(layers.fx1)])).toEqual([false, true, false]);
   await toggle(page).click();
   expect(await page.evaluate(() => map.hasLayer(layers.fx1))).toBe(true);

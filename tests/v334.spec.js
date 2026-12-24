@@ -235,7 +235,7 @@ test('версия для друзей: подписи в третьем лиц�
   await page.addInitScript(() => localStorage.setItem('travel-map-friend-welcome', 'done'));
   const { errors } = await openApp(page, { build: 'friends', friendsHtml: out });
   await openStats(page, info);
-  await expect(page.locator('#seasonTitle')).toContainText('в скольких годах автор ездил в этом месяце');
+  await expect(page.locator('#seasonTitle')).toContainText('в скольких годах друг ездил в этом месяце');
   await expect(page.locator('#seasonTitle')).not.toContainText('вы ');
   expect((await bars(page)).map(x => x.title)).toEqual([
     '2019 · 1 страна, из них 1 новая',
