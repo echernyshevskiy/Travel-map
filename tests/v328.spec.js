@@ -107,6 +107,9 @@ test.describe('шапка без счётчиков «Всего»', () => {
 test.describe('переключатель перелётов в легенде', () => {
   test('прячет и возвращает дуги и точки аэропортов, помнит выбор после перезагрузки', async ({ page }, info) => {
     const { errors } = await openApp(page, { entries: withFlights() });
+    // с v3.53 точки остановок видны только при приближении
+    const zoomIn = () => page.evaluate(() => map.setZoom(6, { animate: false }));
+    await zoomIn();
     await openLegend(page);
     const btn = page.getByRole('button', { name: 'Показывать перелёты' });
     await expect(btn).toHaveAttribute('aria-pressed', 'true');
@@ -134,6 +137,7 @@ test.describe('переключатель перелётов в легенде',
 
     await page.reload();
     await page.waitForFunction(() => !!window.__travelMap);
+    await zoomIn();
     await openLegend(page);
     await expect(btn).toHaveAttribute('aria-pressed', 'false');
     expect(await mapState(page)).toMatchObject({ group: false, f1: false, f2: false, ground: true, flightStops: 0 });

@@ -10602,3 +10602,37 @@ body:not(.mnav) .home-ask {
 #globeArcsBtn[aria-disabled='true'] {
   color: var(--text-dim);
 }
+
+/* Черновик новой записи (v3.53): спокойная строка над формой */
+.draft-note {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 3px;
+  font-size: var(--fs-3);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.draft-note[hidden] {
+  display: none;
+}
+/* Мелкие кнопки на телефоне (v3.53): зона нажатия — не меньше 40 px, вид прежний */
+@media (max-width: 768px), (pointer: coarse) {
+  #draftClearBtn,
+  #raceAddBtn,
+  .run-toggle button,
+  .tp-stop-name {
+    position: relative;
+  }
+  #draftClearBtn::after,
+  #raceAddBtn::after,
+  .run-toggle button::after,
+  .tp-stop-name::after {
+    content: '';
+    position: absolute;
+    inset: -11px 0;
+  }
+  .run-toggle {
+    overflow: visible;
+  }
+}

@@ -496,6 +496,7 @@ async function saveData() {
         noteDataChanged();
         renderBackupReminder();
         recordChangelog();
+        addDraftAfterDataSaved();
         afterLocalSave(syncChanged);
         return true;
       }
@@ -503,12 +504,15 @@ async function saveData() {
       console.warn('Хранилище окружения недоступно — пишем в браузер:', err && err.message);
     }
   }
+  let addDraft = null; // черновик (v3.53), уступивший место записям
   try {
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, payload);
     } catch (full) {
       // хранилище переполнено: освобождаем место за счёт кэша геокодера и
       // пробуем ещё раз
+      addDraft = prefGet(ADD_DRAFT_KEY);
+      prefRemove(ADD_DRAFT_KEY);
       try {
         localStorage.removeItem(GEO_CACHE_KEY);
         geoCacheMem = null;
@@ -517,14 +521,18 @@ async function saveData() {
         /* нечего чистить */
       }
       localStorage.setItem(LOCAL_STORAGE_KEY, payload);
+      if (addDraft) prefSet(ADD_DRAFT_KEY, addDraft);
       console.warn('Хранилище было переполнено — кэш геокодера очищен');
     }
     noteDataChanged();
     renderBackupReminder();
     recordChangelog();
+    addDraftAfterDataSaved();
     afterLocalSave(syncChanged);
     return true;
   } catch (e) {
+    // не сохранилось — черновик вернуть, если он поместится
+    if (addDraft) prefSet(ADD_DRAFT_KEY, addDraft);
     toast(
       'Не удалось сохранить: браузер не даёт записать данные — возможно, кончилось место. Правки пропадут после перезагрузки — скачайте их: «Ещё» → «Настройки» → «Скачать копию данных»'
     );

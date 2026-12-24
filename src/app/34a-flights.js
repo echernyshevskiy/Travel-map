@@ -144,6 +144,7 @@ function setupAirportField(side) {
   input.addEventListener('blur', () => setTimeout(() => (box.style.display = 'none'), 150));
 }
 function renderFlightPicked() {
+  addDraftTouch();
   ['from', 'to'].forEach(side => {
     const el = document.getElementById(side === 'from' ? 'flightFromPicked' : 'flightToPicked');
     const a = flightPick[side];

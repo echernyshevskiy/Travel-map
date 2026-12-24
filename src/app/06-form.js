@@ -743,6 +743,7 @@ function addRouteWaypoint(m) {
 }
 
 function renderRouteWaypoints() {
+  addDraftTouch();
   const container = document.getElementById('routeWaypointsList');
   if (routeWaypoints.length === 0) {
     container.innerHTML = '';
@@ -1157,7 +1158,7 @@ async function lookupPlaceHere(latlng, key) {
     if (add) {
       add.addEventListener('click', () => {
         map.closePopup();
-        exitEditMode();
+        exitEditMode({ fresh: true });
         const typeBtn = document.querySelector('.type-btn[data-type="city"]');
         if (typeBtn) typeBtn.click();
         pendingLatLng = latlng;
@@ -1221,7 +1222,7 @@ async function handleCountryPopupAction(act, key, latlng) {
     return;
   } // обрабатывается отдельно, попап не закрываем
   // город или маршрут — открываем форму, подставив страну и место клика
-  exitEditMode();
+  exitEditMode({ fresh: true });
   // переключаем тип через саму кнопку — она уже умеет показывать нужные поля
   const typeBtn = document.querySelector(`.type-btn[data-type="${act === 'city' ? 'city' : 'route'}"]`);
   if (typeBtn) typeBtn.click();
