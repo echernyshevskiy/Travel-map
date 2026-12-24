@@ -83,6 +83,7 @@ test('пустая карта: «Год», таблица, фильтры и «�
 
   await expect(page.locator('#filterActiveRow')).toHaveText('Фильтровать пока нечего');
   await expect(page.locator('#filterApplyBtn')).toBeHidden();
+  await expect(page.locator('#filterSummarySection .filter-summary')).toBeHidden();
 
   await showTrips(page);
   await page.locator('#tripsView [data-trips-add]').click();
@@ -167,3 +168,15 @@ test('у друзей поиск не предлагает искать новы
   expect(text).not.toMatch(/[Аа]втор(?!ск)/);
   await expectNoErrors(errors);
 });
+
+for (const build of ['edit', 'friends']) {
+  test(`${build}: подписи поиска обещают только то, что он ищет`, async ({ page }) => {
+    const { errors } = await (build === 'friends' ? openFriends(page) : openApp(page));
+    const input = page.locator('#globalSearch');
+    const friends = build === 'friends';
+    await expect(input).toHaveAttribute('placeholder', friends ? 'Найти место на карте…' : 'Записи, страна или город мира…');
+    await expect(input).toHaveAttribute('aria-label', friends ? 'Поиск по записям карты' : 'Поиск по записям, странам и городам');
+    await expect(page.locator('#worldSuggest')).toHaveAttribute('aria-label', friends ? 'Найденные записи' : 'Найденные записи и места');
+    await expectNoErrors(errors);
+  });
+}

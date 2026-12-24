@@ -73,6 +73,12 @@ function applyReadOnlyUI() {
   if (homeText) homeText.textContent = 'Дом друга — синяя заливка';
   const seasonNote = document.getElementById('seasonTitleNote');
   if (seasonNote) seasonNote.textContent = '— в скольких годах друг ездил в этом месяце';
+  // поиск у друзей — только по записям карты, и поле не обещает большего (v3.51)
+  const search = document.getElementById('globalSearch');
+  if (search) {
+    search.placeholder = 'Найти место на карте…';
+    search.setAttribute('aria-label', 'Поиск по записям карты');
+  }
   if (!/только просмотр/i.test(document.title)) document.title += ' · только просмотр';
 }
 

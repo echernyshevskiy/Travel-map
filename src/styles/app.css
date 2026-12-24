@@ -10595,6 +10595,7 @@ body:not(.mnav) .home-ask {
     padding-right: 62px !important;
   }
 }
+.filter-summary[hidden],
 #sidebar > .filter-apply[hidden] {
   display: none !important;
 }
