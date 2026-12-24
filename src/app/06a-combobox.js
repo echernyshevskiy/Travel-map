@@ -60,4 +60,4 @@ function comboboxSummary(box, options) {
 }
 wireCombobox('countrySearch', 'countrySuggest', 'Подходящие страны');
 wireCombobox('citySearch', 'citySuggest', 'Подходящие города');
-wireCombobox('globalSearch', 'worldSuggest', 'Найденные записи и места');
+wireCombobox('globalSearch', 'worldSuggest', READ_ONLY ? 'Найденные записи' : 'Найденные записи и места');

@@ -225,7 +225,9 @@ function renderFilterBars(visibleCount) {
     const hint = allEntries.length ? 'Выбранное появится здесь — снять можно крестиком' : 'Фильтровать пока нечего';
     row.innerHTML = tripChip || chips ? tripChip + chips : `<span class="filter-active-empty">${hint}</span>`;
   }
-  // без записей «Показать на карте» нечего показывать (v3.51)
+  // без записей нет ни счётчика с его местом, ни «Показать на карте» (v3.51)
+  const summary = document.querySelector('#filterSummarySection .filter-summary');
+  if (summary) summary.hidden = !allEntries.length;
   const apply = document.getElementById('filterApply');
   if (apply) apply.hidden = !allEntries.length;
   const bar = document.getElementById('mapFilterBar');
