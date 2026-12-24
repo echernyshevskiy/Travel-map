@@ -181,6 +181,15 @@ function buildActivityBreakdownHtml(byActivity) {
 }
 
 // ---------- save ----------
+// новый маршрут по городам ждёт сервис дорог (v3.54): второе «Сохранить» дало бы дубль
+let routeSaving = false;
+// кнопка формы «Добавить»; в правке у неё своя подпись — не трогаем
+function syncSaveBtn() {
+  if (editingId) return;
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = routeSaving;
+  btn.textContent = routeSaving ? 'Строим маршрут…' : 'Сохранить';
+}
 document.getElementById('fieldYear').value = new Date().getFullYear();
 
 document.getElementById('fieldActivity').addEventListener('change', updateHikingDaysVisibility);
@@ -425,13 +434,17 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
         return;
       }
 
-      const saveBtn = document.getElementById('saveBtn');
-      const originalBtnText = saveBtn.textContent;
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Строим маршрут…';
-      const roadRoute = await fetchRoadRoute(routeWaypoints);
-      saveBtn.disabled = false;
-      saveBtn.textContent = originalBtnText;
+      // всё для записи берём из формы до ожидания: потом в ней может быть уже другое
+      const sent = JSON.parse(JSON.stringify(addDraftCollect()));
+      const round = addFormRound;
+      const waypoints = sent.waypoints;
+      // у маршрута по городам дни в пути вводит только человек (v3.48); один день не записываем
+      const days = activity === 'hiking' ? parseInt(document.getElementById('fieldTrackDays').value) || 1 : 1;
+      routeSaving = true;
+      syncSaveBtn();
+      const roadRoute = await fetchRoadRoute(waypoints);
+      routeSaving = false;
+      syncSaveBtn();
 
       let coords, distanceKm, isEstimated;
       if (roadRoute) {
@@ -439,15 +452,15 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
         distanceKm = roadRoute.distanceKm;
         isEstimated = false;
       } else {
-        coords = routeWaypoints.map(w => [w.lat, w.lng]);
+        coords = waypoints.map(w => [w.lat, w.lng]);
         distanceKm = trackDistanceKm(coords);
         isEstimated = true;
       }
 
-      const autoName = `${routeWaypoints[0].name} — ${routeWaypoints[routeWaypoints.length - 1].name}`;
-      const routeWaypointsForSuggest = routeWaypoints.slice();
-      // у маршрута по городам дни в пути вводит только человек (v3.48); один день не записываем
-      const days = activity === 'hiking' ? parseInt(document.getElementById('fieldTrackDays').value) || 1 : 1;
+      const autoName = `${waypoints[0].name} — ${waypoints[waypoints.length - 1].name}`;
+      addDraftRelease(sent, round);
+      // за время ожидания могли добавиться другие записи — номер берём сейчас
+      const from = allEntries.length;
       allEntries.push({
         id: genId(),
         trackDays: days > 1 ? days : undefined,
@@ -475,23 +488,20 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
         maxElevation: null,
         durationMin: null,
         profile: null,
-        waypointNames: routeWaypoints.map(w => w.name),
-        waypointCoords: routeWaypoints.map(w => [w.lat, w.lng]),
-        waypointCountryKeys: routeWaypoints.map(w => w.countryKey || null),
+        waypointNames: waypoints.map(w => w.name),
+        waypointCoords: waypoints.map(w => [w.lat, w.lng]),
+        waypointCountryKeys: waypoints.map(w => w.countryKey || null),
         isEstimated
       });
-      routeWaypoints = [];
-      renderRouteWaypoints();
-      markNewEntriesHidden(entriesBefore, hideFromFriends);
-      resetEntryFormFields();
+      markNewEntriesHidden(from, hideFromFriends, formDates);
       const saved = await saveData();
-      addDraftAfterSave(saved);
+      addDraftAfterRouteSave(saved, sent);
       rebuildAll();
       if (saved) {
-        const text = entrySavedText(allEntries[entriesBefore]);
-        showAddedToast(entriesBefore, isEstimated ? `${text} прямой линией: сервис дорог недоступен` : `${text} по дорогам`);
+        const text = entrySavedText(allEntries[from]);
+        showAddedToast(from, isEstimated ? `${text} прямой линией: сервис дорог недоступен` : `${text} по дорогам`);
       }
-      suggestMissingCountriesForWaypoints(routeWaypointsForSuggest);
+      suggestMissingCountriesForWaypoints(waypoints);
       return;
     }
 
@@ -688,14 +698,13 @@ function exitEditMode({ fresh = false } = {}) {
   editingId = null;
   editDirty = false;
   routeDraft = null;
-  document.getElementById('saveBtn').disabled = false;
   clearCitySelection();
   clearCountrySelection();
   setTypeLocked(false);
   document.getElementById('routeSourceBlock').style.display = '';
   document.getElementById('cancelEditBtn').style.display = 'none';
   document.getElementById('editDeleteBtn').hidden = true;
-  document.getElementById('saveBtn').textContent = 'Сохранить';
+  syncSaveBtn();
   setFormMoreOpen(false);
   resetEntryFormFields();
   document.getElementById('fieldActivity').value = 'hiking';
@@ -744,9 +753,8 @@ function resetEntryFormFields() {
 }
 // флаг «не показывать друзьям» — на все записи, созданные этим сохранением
 // (GPX может дать сразу несколько маршрутов)
-function markNewEntriesHidden(fromIndex, hidden) {
+function markNewEntriesHidden(fromIndex, hidden, d = readFormDates()) {
   // точные даты из формы — новым записям, у которых нет своих (у GPX — из трека)
-  const d = readFormDates();
   if (d.dateFrom)
     for (let i = fromIndex; i < allEntries.length; i++) {
       if (!allEntries[i].dateFrom) applyDates(allEntries[i], d);
