@@ -45,6 +45,7 @@ let addDraftFrozen = false; // сохранение не удалось — оч
 let addDraftRestoring = false;
 let addDraftStashed = null; // черновик, отложенный на время правки
 let addDraftFiles = []; // имена треков из восстановленного черновика
+let addFormRound = 0; // растёт, когда форму заняла уже другая новая запись
 
 const draftField = id => document.getElementById(id);
 
@@ -60,17 +61,8 @@ function addDraftCollect() {
   const fields = {};
   ADD_DRAFT_TEXT.concat(ADD_DRAFT_REST).forEach(id => (fields[id] = draftField(id).value));
   const files = pendingGpxList.length ? pendingGpxList.map(g => g.fileName).concat(addDraftMissingFiles()) : addDraftFiles;
-  const meaningful =
-    ADD_DRAFT_TEXT.some(id => fields[id].trim()) ||
-    !!pendingLatLng ||
-    !!pendingCountryKey ||
-    routeWaypoints.length > 0 ||
-    !!flightPick.from ||
-    !!flightPick.to ||
-    files.length > 0;
-  if (!meaningful) return null;
   const tag = document.querySelector('#citySelectedTag .selected-tag span');
-  return {
+  const draft = {
     v: 1,
     type: currentType,
     status: currentStatus,
@@ -96,6 +88,19 @@ function addDraftCollect() {
     flight: { from: flightPick.from, to: flightPick.to },
     files
   };
+  return addDraftMeaningful(draft) ? draft : null;
+}
+// есть ли в черновике что-то, кроме умолчаний
+function addDraftMeaningful(d) {
+  return (
+    ADD_DRAFT_TEXT.some(id => d.fields[id].trim()) ||
+    !!d.city ||
+    !!d.country ||
+    d.waypoints.length > 0 ||
+    !!d.flight.from ||
+    !!d.flight.to ||
+    d.files.length > 0
+  );
 }
 
 // убрать из хранилища только своё: черновик другой вкладки не трогаем
@@ -145,6 +150,77 @@ function addDraftAfterSave(saved) {
   addDraftFiles = [];
   addDraftNote(false);
 }
+// ---------- маршрут по городам: пока ждём дороги (v3.54) ----------
+// За эти секунды в форме могли открыть правку, начать новую запись или поменять
+// точки. Поэтому убираем только то, что ушло в запись и осталось как было.
+const ADD_ENTRY_TEXT = ['fieldName', 'fieldPhoto', 'fieldInstagram', 'fieldMapLink', 'fieldDocLink', 'fieldNotes', 'fieldTrip'];
+const addDraftSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// что осталось от черновика d после сохранения sent; пусто — null
+function addDraftLeft(d, sent) {
+  if (!d) return null;
+  const fields = { ...d.fields };
+  ADD_DRAFT_TEXT.forEach(id => {
+    if (fields[id] === sent.fields[id]) fields[id] = '';
+  });
+  if (fields.fieldColor === sent.fields.fieldColor) fields.fieldColor = DEFAULT_COLOR[d.type];
+  const left = {
+    ...d,
+    fields,
+    hidden: d.hidden && !sent.hidden,
+    city: addDraftSame(d.city, sent.city) ? null : d.city,
+    country: d.country === sent.country ? null : d.country,
+    waypoints: addDraftSame(d.waypoints, sent.waypoints) ? [] : d.waypoints,
+    flight: addDraftSame(d.flight, sent.flight) ? { from: null, to: null } : d.flight,
+    files: addDraftSame(d.files, sent.files) ? [] : d.files
+  };
+  return addDraftMeaningful(left) ? left : null;
+}
+
+// ответ пришёл: очистить сохранённое в форме, а во время правки — в отложенном черновике
+function addDraftRelease(sent, round) {
+  const sameEntry = round === addFormRound; // нет — поля уже другой новой записи
+  if (addDraftSame(routeWaypoints, sent.waypoints)) {
+    routeWaypoints = [];
+    renderRouteWaypoints();
+  }
+  if (editingId) {
+    if (sameEntry) addDraftStashed = addDraftLeft(addDraftStashed, sent);
+    else if (addDraftStashed && addDraftSame(addDraftStashed.waypoints, sent.waypoints)) addDraftStashed.waypoints = [];
+    return;
+  }
+  if (!sameEntry) return;
+  ADD_ENTRY_TEXT.forEach(id => {
+    if (draftField(id).value === sent.fields[id]) draftField(id).value = '';
+  });
+  if (sent.hidden) draftField('fieldHidden').checked = false;
+  if (draftField('fieldColor').value === sent.fields.fieldColor) setFieldColor(DEFAULT_COLOR[currentType]);
+  updateFormMoreSummary();
+}
+
+// то же, что addDraftAfterSave, но набранное за время ожидания не пропадает
+function addDraftAfterRouteSave(saved, sent) {
+  clearTimeout(addDraftTimer);
+  addDraftTimer = null;
+  addDraftFrozen = !saved;
+  if (!saved) {
+    // на диске — несохранённая запись, что бы ни набрали в форме после нажатия
+    const disk = prefGet(ADD_DRAFT_KEY);
+    const raw = JSON.stringify(sent);
+    if ((disk === null || disk === addDraftOwn) && prefSet(ADD_DRAFT_KEY, raw)) addDraftOwn = raw;
+    return;
+  }
+  addDraftRemoveOwn();
+  addDraftFiles = [];
+  addDraftNote(false);
+  if (!editingId) {
+    if (addDraftLeft(addDraftCollect(), sent)) addDraftWrite();
+  } else if (addDraftStashed) {
+    const raw = JSON.stringify(addDraftStashed);
+    if (prefSet(ADD_DRAFT_KEY, raw)) addDraftOwn = raw;
+  }
+}
+
 // записи сохранились (любым действием): вместе с ними и та, чьё сохранение не
 // удалось, — её черновик больше не нужен, а набранное после сбоя снова пишем
 function addDraftAfterDataSaved() {
@@ -189,6 +265,7 @@ function addDraftFilesChosen() {
 }
 // начинают новую запись (с карты, из поиска, очистка): прежнее к ней не относится
 function addDraftForget() {
+  addFormRound++;
   addDraftFiles = [];
   addDraftNote(false);
 }
