@@ -166,7 +166,8 @@ function renderWorldSuggest(q, online) {
   // подсказке повторяли бы его. Пока список на виду, в подсказке — число и справочник мира.
   const inList = listIsShown();
   if (inList) own.top = [];
-  const showWorld = worldOpen || mine === 0 || !!(online && online.length);
+  // у друзей поиск только по записям карты: новые места добавляет автор (v3.51)
+  const showWorld = !READ_ONLY && (worldOpen || mine === 0 || !!(online && online.length));
   // короткая подсказка «в списке ниже» раздвигает список, а не лежит поверх него (v3.50)
   box.classList.toggle('ws-inflow', inList && !showWorld);
   box.style.visibility = '';
@@ -179,8 +180,10 @@ function renderWorldSuggest(q, online) {
     html += `<div class="suggest-item ws-item ws-own" data-ws="${worldResults.length - 1}">${flag /* html-ok: флаг из справочника */} ${escapeHtml(e.name)}<span class="ws-sub">${escapeHtml(sub)}</span></div>`;
   });
   if (!showWorld) {
-    worldResults.push({ kind: 'world' });
-    html += `<div class="suggest-item ws-item ws-world" data-ws="${worldResults.length - 1}">Найти новое место…<span class="ws-sub">страны и города мира</span></div>`;
+    if (!READ_ONLY) {
+      worldResults.push({ kind: 'world' });
+      html += `<div class="suggest-item ws-item ws-world" data-ws="${worldResults.length - 1}">Найти новое место…<span class="ws-sub">страны и города мира</span></div>`;
+    }
     // остальные свои — в списке под полем; эта строка последней, она нужна реже
     if (!inList && mine > own.top.length) {
       worldResults.push({ kind: 'list' });
@@ -224,7 +227,7 @@ function renderWorldSuggest(q, online) {
 // при наборе — только встроенный справочник (см. offerOnlineSearch)
 async function updateWorldSuggest(q, online) {
   const seq = ++worldSuggestSeq;
-  suggestOnline.world = online || normSearch(q).length < 3 ? null : () => updateWorldSuggest(q, true);
+  suggestOnline.world = READ_ONLY || online || normSearch(q).length < 3 ? null : () => updateWorldSuggest(q, true);
   renderWorldSuggest(q, null);
   if (!online || navigator.onLine === false) return;
   const box = document.getElementById('worldSuggest');
@@ -255,7 +258,7 @@ function showSearchPin(c) {
     <div class="cpop-flag">${c.countryKey ? countryFlag(c.countryKey) || '' : uiIcon('pin')}</div>
     <b class="cpop-name">${escapeHtml(c.name)}</b>
     <div class="cpop-status">${escapeHtml([c.region, ru, c.capital ? 'столица' : '', c.pop ? popText(c.pop) + ' жителей' : ''].filter(Boolean).join(' · '))}</div>
-    ${visitedYears.length ? `<div class="cpop-status">${READ_ONLY ? 'Автор был здесь' : 'Вы были здесь'}: ${visitedYears.join(', ')}</div>` : own.length ? `<div class="cpop-status">В планах</div>` : ''}
+    ${visitedYears.length ? `<div class="cpop-status">${READ_ONLY ? 'Друг был здесь' : 'Вы были здесь'}: ${visitedYears.join(', ')}</div>` : own.length ? `<div class="cpop-status">В планах</div>` : ''}
     ${info.lang ? `<div class="cpop-status" style="font-size:var(--fs-1);">${escapeHtml(['язык: ' + info.lang, info.currency ? 'валюта: ' + info.currency : ''].filter(Boolean).join(' · '))}</div>` : ''}
     ${
       READ_ONLY

@@ -54,7 +54,7 @@ function renderTripsView() {
     if (!list.length) {
       html = READ_ONLY
         ? `<p class="trips-empty">Поездок пока нет.</p>`
-        : `<p class="trips-empty">Поездок пока нет. Впишите одно и то же название в поле «Поездка» у нескольких записей — и они соберутся здесь в поездку со своей страницей и историей.</p>`;
+        : `<p class="trips-empty">Поездок пока нет. Впишите одно и то же название в поле «Поездка» у нескольких записей — и они соберутся здесь в поездку со своей страницей и историей.</p><button type="button" class="save-btn" data-trips-add>Добавить отметку с поездкой</button>`;
     } else {
       search =
         list.length >= TRIP_SEARCH_FROM
@@ -213,7 +213,7 @@ function renderFilterBars(visibleCount) {
   const trip = activeTrips.size === 1 ? [...activeTrips][0] : null;
   const info = trip ? tripInfo(trip) : null;
   const places = info ? info.places : 0;
-  const placesTxt = escapeHtml(places + ' ' + placesWord(places));
+  const placesTxt = escapeHtml(places + ' ' + countWord(places, 'entry'));
   const tripHtml = trip
     ? `<span class="mf-trip"><button type="button" class="mf-trip-open" data-mf-open aria-label="Поездка «${escapeAttr(trip)}», ${placesTxt} — открыть страницу поездки">${tripHasOwnPrefix(trip) ? '' : '<span class="mf-trip-k">Поездка:</span> '}<b>${escapeHtml(trip)}</b> <span class="mf-trip-n">· ${placesTxt}</span></button><button type="button" class="mf-x" data-mf-trip-x aria-label="Снять поездку «${escapeAttr(trip)}»" title="Снять поездку">✕</button></span>`
     : '';
@@ -222,8 +222,12 @@ function renderFilterBars(visibleCount) {
   const row = document.getElementById('filterActiveRow');
   if (row) {
     const tripChip = trip ? filterChipHtml(`поездка «${trip}»`, 'trip', ' mf-chip-trip') : '';
-    row.innerHTML = tripChip || chips ? tripChip + chips : `<span class="filter-active-empty">Выбранное появится здесь — снять можно крестиком</span>`;
+    const hint = allEntries.length ? 'Выбранное появится здесь — снять можно крестиком' : 'Фильтровать пока нечего';
+    row.innerHTML = tripChip || chips ? tripChip + chips : `<span class="filter-active-empty">${hint}</span>`;
   }
+  // без записей «Показать на карте» нечего показывать (v3.51)
+  const apply = document.getElementById('filterApply');
+  if (apply) apply.hidden = !allEntries.length;
   const bar = document.getElementById('mapFilterBar');
   const wrap = document.getElementById('mapWrap');
   if (!bar || !wrap) return;
@@ -256,10 +260,26 @@ function renderFilterBars(visibleCount) {
   wrap.style.setProperty('--mf-h', bar.offsetHeight + 6 + 'px');
 }
 
+// из пустых «Поездок»: форма добавления, «Подробнее» раскрыто, курсор в поле «Поездка» (v3.51)
+function openAddWithTrip() {
+  leaveEditMode();
+  mnavShow('add');
+  setFormMoreOpen(true);
+  setTimeout(
+    () => {
+      const input = document.getElementById('fieldTrip');
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: 'center' });
+    },
+    mnavOn() ? 280 : 0
+  );
+}
+
 (function setupTripsView() {
   const root = document.getElementById('tripsView');
   if (root) {
     root.addEventListener('click', e => {
+      if (e.target.closest('[data-trips-add]')) return openAddWithTrip();
       const b = e.target.closest('.trip-tile');
       if (!b) return;
       markCurrentTrip(b.dataset.trip);

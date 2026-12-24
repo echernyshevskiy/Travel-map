@@ -62,7 +62,7 @@ async function friendsFacts(page) {
 }
 
 test.describe('FF2: имя автора — из настроек основной версии в версию для друзей', () => {
-  test('поле пустое — у друзей всё как раньше, «автор»; имя задано — в шапке, на плашке и в паспорте', async ({ page }, info) => {
+  test('поле пустое — у друзей всё как раньше, «друг»; имя задано — в шапке, на плашке и в паспорте', async ({ page }, info) => {
     test.setTimeout(90000);
     // основная версия: имя вписано в настройках и сохранено в файле данных
     const { errors } = await openApp(page);
@@ -90,7 +90,7 @@ test.describe('FF2: имя автора — из настроек основно
     expect(f2.author).toBeNull();
     expect(f2.h1).not.toContain('·');
     expect(f2.plate).toBe('Карта друга');
-    expect(f2.homeLabel).toBe('Дом автора, Россия');
+    expect(f2.homeLabel).toBe('Дом друга, Россия');
     await expectNoErrors(o2.errors);
     await p2.close();
 
@@ -116,7 +116,7 @@ test.describe('FF2: имя автора — из настроек основно
     await expectNoErrors(o3.errors);
   });
 
-  test('имя стёрто — у друзей снова «автор»; разметка из имени не исполняется', async ({ page }, info) => {
+  test('имя стёрто — у друзей снова «друг»; разметка из имени не исполняется', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'достаточно одной раскладки');
     const { errors } = await openApp(page);
     const input = await authorField(page, info);

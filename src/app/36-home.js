@@ -37,7 +37,7 @@ function renderHomeRegion() {
 // Как дом назван на экране. У друзей — только страна (v3.33, FF3): город дома
 // не показывается ни в подписях, ни в статистике, ни в паспорте.
 function homeShownName() {
-  return READ_ONLY ? COUNTRY_RU[HOME_COUNTRY_KEY] || 'дом автора' : HAS_HOME ? HOME_LOCATION.name : 'не указан';
+  return READ_ONLY ? COUNTRY_RU[HOME_COUNTRY_KEY] || 'дом друга' : HAS_HOME ? HOME_LOCATION.name : 'не указан';
 }
 
 // ---------- настройка «Дом» (B6) ----------
@@ -128,6 +128,12 @@ document.getElementById('homeDoubleKeep').addEventListener('click', () => {
     box = document.getElementById('homeSuggest'),
     reset = document.getElementById('homeResetBtn');
   reset.hidden = !HAS_HOME; // убирать нечего, пока дома нет
+  btn.textContent = HAS_HOME ? 'Изменить дом' : 'Указать дом';
+  const statSet = document.getElementById('statSetHome');
+  if (statSet) {
+    statSet.hidden = HAS_HOME;
+    statSet.addEventListener('click', openHomeSettings);
+  }
   let found = [];
   btn.addEventListener('click', () => {
     editor.hidden = !editor.hidden;

@@ -57,6 +57,6 @@ export function friendsMapTitle(name) {
 // Подпись значка дома у друзей: города нет (FF3), страна — по желанию
 export function friendsHomeLabel(name, country) {
   const n = cleanAuthorName(name);
-  const base = n ? `Дом · ${n}` : 'Дом автора';
+  const base = n ? `Дом · ${n}` : 'Дом друга';
   return country ? `${base}, ${country}` : base;
 }

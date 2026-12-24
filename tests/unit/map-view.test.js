@@ -168,7 +168,7 @@ describe('quizGapNote — почему в «Где я был» меньше ст
     );
   });
   it('в версии для друзей — страны автора', () => {
-    expect(quizGapNote({ total: 3, inQuiz: 2, missing: [{ name: 'Косово', reason: 'excluded' }], whose: 'автора' })).toMatch(/^Из 3 стран автора здесь 2:/);
+    expect(quizGapNote({ total: 3, inQuiz: 2, missing: [{ name: 'Косово', reason: 'excluded' }], whose: 'друга' })).toMatch(/^Из 3 стран друга здесь 2:/);
   });
 });
 

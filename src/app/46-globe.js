@@ -1371,8 +1371,21 @@ document.addEventListener('keydown', e => {
   globeStopFlight();
   act();
 });
-document.getElementById('globeArcsBtn').addEventListener('click', () => globeSetArcs(!globeArcsOn));
-globeSetArcs(globeArcsOn);
+// дуги идут из дома: пока его нет, кнопка выключена и на нажатие объясняет причину (v3.51)
+(function setupGlobeArcs() {
+  const b = document.getElementById('globeArcsBtn');
+  if (HAS_HOME) globeSetArcs(globeArcsOn);
+  else {
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-disabled', 'true');
+    b.title = 'Дуги идут из дома — сначала укажите дом';
+  }
+  b.addEventListener('click', () => {
+    if (!HAS_HOME) toast(READ_ONLY ? 'Дуги идут из дома, а он не указан' : 'Дуги идут из дома. Укажите дом: «Ещё» → «Дом»');
+    else globeSetArcs(!globeArcsOn);
+  });
+})();
 // режимы, которым нужна плоская карта: «указать точку на карте» и квиз «Где это?»
 ['placeCityBtn', 'placeCountryBtn'].forEach(id => {
   const b = document.getElementById(id);

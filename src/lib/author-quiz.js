@@ -80,7 +80,7 @@ export function buildAuthorQuiz({ entries, homeKey, countries, cities, extraPoin
     const all = [...set].filter(k => byKey.has(k)).map(k => byKey.get(k).name);
     questions.push({
       kind: 'year',
-      text: own ? `В какой стране вы были в ${year} году?` : `В какой стране автор был в ${year} году?`,
+      text: own ? `В какой стране вы были в ${year} году?` : `В какой стране друг был в ${year} году?`,
       options: shuffled([answer.name, ...shuffled(near, rnd).slice(0, 3)], rnd),
       answer: answer.name,
       note: `${year}: ${all.slice(0, 6).join(', ')}${all.length > 6 ? ` и ещё ${all.length - 6}` : ''}`
@@ -89,7 +89,7 @@ export function buildAuthorQuiz({ entries, homeKey, countries, cities, extraPoin
 
   const ask = (name, countryKey) => {
     const where = byKey.has(countryKey) ? ` (${byKey.get(countryKey).name})` : '';
-    return own ? `Были ли вы в городе ${name}${where}?` : `Был ли автор в городе ${name}${where}?`;
+    return own ? `Были ли вы в городе ${name}${where}?` : `Был ли друг в городе ${name}${where}?`;
   };
   const yes = shuffled([...myCities.values()], rnd).slice(0, 10);
   yes.forEach(c => {

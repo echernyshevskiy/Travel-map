@@ -25,7 +25,7 @@ describe('travelerProfile', () => {
     expect(travelerProfile(list, { continentOf }).text).toMatch(/вам/);
     const p = travelerProfile(list, { continentOf, thirdPerson: true });
     expect(p.id).toBe('mountain');
-    expect(p.text).toMatch(/автору/);
+    expect(p.text).toMatch(/другу/);
     expect(p.text).not.toMatch(/(^|\s)(вам|вы|Вам|Вы)(\s|$)/);
   });
   it('много стран и континентов — «Коллекционер стран»', () => {

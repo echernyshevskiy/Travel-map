@@ -1,12 +1,9 @@
 // Просмотр «Поездки» (v3.19): какие поездки есть, в каком порядке их показать,
 // что написать на карточке и как искать по названию. Без DOM — unit/trips.test.js.
 
-import { normSearch, countWord, pluralRu } from './format.js';
+import { normSearch, countWord } from './format.js';
 
 // «место / места / мест» — записи поездки на карте (страны, города, маршруты)
-export function placesWord(n) {
-  return pluralRu(n, ['место', 'места', 'мест']);
-}
 
 // Когда была запись: год, месяц и день, если они есть. Нужно только для
 // порядка «от новых к старым», поэтому неизвестный месяц — начало года.
@@ -130,12 +127,12 @@ export function buildTripList(entries, meta, countriesOf) {
   return list.sort((a, b) => b.last - a.last || a.name.localeCompare(b.name, 'ru'));
 }
 
-// Строка под названием: «12 мест · 3 страны» (год — на оттиске; у поездки на несколько лет — «2022–2023 · …»). Ноль стран не пишем.
+// Строка под названием: «12 записей · 3 страны» (год — на оттиске; у поездки на несколько лет — «2022–2023 · …»). Ноль стран не пишем.
 export function tripMetaLine(t) {
   const parts = [];
   // год не повторяется (v3.35): он уже на оттиске слева, а у «Поход 2023» — ещё и в названии
   if (t.years && t.years !== t.stampYear && !(t.name && t.name.includes(t.years))) parts.push(t.years);
-  parts.push(`${t.places} ${placesWord(t.places)}`);
+  parts.push(`${t.places} ${countWord(t.places, 'entry')}`);
   if (t.countries > 0) parts.push(`${t.countries} ${countWord(t.countries, 'country')}`);
   if (t.planned) parts.push('в планах');
   return parts.join(' · ');

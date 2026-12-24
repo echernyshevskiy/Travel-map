@@ -117,7 +117,6 @@ import {
   buildTripList,
   tripMetaLine,
   filterTrips,
-  placesWord,
   TRIP_SEARCH_FROM,
   tripHasOwnPrefix,
   orderStopsByDate,

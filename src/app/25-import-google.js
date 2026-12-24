@@ -651,6 +651,8 @@ function renderEditWaypoints() {
   }
   field.style.display = 'block';
   document.getElementById('addWaypointBtn').setAttribute('aria-pressed', String(editWaypointAdding));
+  // поле ввода — только когда ясно, что оно меняет: выбрана точка (✎) или добавляется новая (v3.51)
+  document.getElementById('editWaypointSearchWrap').hidden = !editWaypointAdding && editWaypointIndex < 0;
   document.getElementById('editWaypointSearch').placeholder = editWaypointAdding
     ? 'Новая точка в конец — введите город…'
     : 'Заменить выбранную точку — введите город…';
@@ -659,11 +661,13 @@ function renderEditWaypoints() {
       const c = entry.waypointCoords && entry.waypointCoords[i];
       const key = entry.waypointCountryKeys && entry.waypointCountryKeys[i];
       const flag = key ? countryFlag(key) : '';
-      const coordText = c && c[0] != null ? `${c[0].toFixed(2)}, ${c[1].toFixed(2)}` : 'координат нет';
+      // под названием — регион и страна из встроенных справочников, без сети; не знаем — пусто (v3.51)
+      const region = c && c[0] != null && key === 'Russia' ? regionForPoint(c[0], c[1], key) : null;
+      const where = [region && region.name, key ? COUNTRY_RU[key] : ''].filter(Boolean).join(', ');
       return `<div class="waypoint-row${i === editWaypointIndex ? ' wp-editing' : ''}">
       <span class="waypoint-index">${i + 1}</span>
       <span class="waypoint-name">${flag ? flag + ' ' : ''}${escapeHtml(name)}
-        <span style="display:block;font-family:var(--font-figures);font-size:var(--fs-1);color:var(--text-dim);">${coordText}</span>
+        ${where ? `<span class="waypoint-where">${escapeHtml(where)}</span>` : ''}
       </span>
       <div class="waypoint-actions">
         <button data-wp-up="${i}" title="Выше" aria-label="Выше" ${i === 0 ? 'disabled' : ''}>↑</button>

@@ -30,7 +30,7 @@ export function quizGapNote({ total, inQuiz, missing, whose = 'ваших' }) {
     if (!groups.has(why)) groups.set(why, []);
     groups.get(why).push(m.name);
   });
-  const of = whose === 'автора' ? `${total} стран автора` : `${total} ${whose} стран`;
+  const of = whose === 'друга' ? `${total} стран друга` : `${total} ${whose} стран`;
   const why = [...groups].map(([text, names]) => `${names.join(', ')} — ${text}`).join('; ');
   return `Из ${of} здесь ${inQuiz}: ${why}.`;
 }

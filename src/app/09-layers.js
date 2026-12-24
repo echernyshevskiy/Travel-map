@@ -637,7 +637,7 @@ function updateLegendPresence() {
   if (!b || !t) return;
   b.disabled = absent;
   b.closest('li').classList.toggle('lg-absent', absent);
-  t.textContent = absent ? 'Перелётов пока нет' : 'Перелёт — точки по дуге';
+  b.closest('li').hidden = absent; // о том, чего нет, легенда не говорит (v3.51)
   if (typeof syncFlightsToggle === 'function') syncFlightsToggle();
 }
 // чипы всех групп фильтров — при перестройке и после снятия фильтра ярлыком (v3.19)

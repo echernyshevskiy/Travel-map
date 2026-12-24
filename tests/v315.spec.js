@@ -194,7 +194,7 @@ test('версия для друзей: русский заголовок, бе�
     ].join('\n');
   });
   expect(extra.match(OWNER)).toBeNull();
-  expect(extra).toContain('Автор был здесь');
+  expect(extra).toContain('Друг был здесь');
   await expectNoErrors(errors);
 });
 

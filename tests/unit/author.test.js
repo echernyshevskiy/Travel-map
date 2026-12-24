@@ -50,9 +50,9 @@ describe('подписи версии для друзей', () => {
     expect(friendsMapTitle('')).toBe('Карта друга');
     expect(friendsMapTitle(undefined)).toBe('Карта друга');
   });
-  it('дом без города: «Дом автора» или «Дом · Имя», страна по желанию', () => {
-    expect(friendsHomeLabel('')).toBe('Дом автора');
-    expect(friendsHomeLabel('', 'Россия')).toBe('Дом автора, Россия');
+  it('дом без города: «Дом друга» или «Дом · Имя», страна по желанию', () => {
+    expect(friendsHomeLabel('')).toBe('Дом друга');
+    expect(friendsHomeLabel('', 'Россия')).toBe('Дом друга, Россия');
     expect(friendsHomeLabel('Тестовый Автор', 'Россия')).toBe('Дом · Тестовый Автор, Россия');
   });
 });

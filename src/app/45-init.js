@@ -68,11 +68,11 @@ function applyReadOnlyUI() {
   }
   // легенда — для зрителя: «хочу посетить» и «дом» здесь чужие (v3.20)
   const planText = document.getElementById('legendPlanText');
-  if (planText) planText.textContent = 'В планах автора — штрих без заливки';
+  if (planText) planText.textContent = 'В планах друга — штрих без заливки';
   const homeText = document.getElementById('legendHomeText');
-  if (homeText) homeText.textContent = 'Дом автора — синяя заливка';
+  if (homeText) homeText.textContent = 'Дом друга — синяя заливка';
   const seasonNote = document.getElementById('seasonTitleNote');
-  if (seasonNote) seasonNote.textContent = '— в скольких годах автор ездил в этом месяце';
+  if (seasonNote) seasonNote.textContent = '— в скольких годах друг ездил в этом месяце';
   if (!/только просмотр/i.test(document.title)) document.title += ' · только просмотр';
 }
 

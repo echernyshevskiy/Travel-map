@@ -91,8 +91,11 @@ test.describe('подсказки для экранного диктора', () 
 
   test('поиск в версии для друзей', async ({ page }, info) => {
     const { errors } = await openApp(page, { build: 'friends' });
+    // v3.51: у друзей в подсказке только свои записи; пока отфильтрованный список на виду, строк в ней нет
     if (isPhone(info)) await page.click('[data-mtab-btn="list"]');
-    await checkCombobox(page, '#globalSearch', '#worldSuggest', 'Лиссаб');
+    await page.fill('#globalSearch', 'Казань');
+    await expect(page.locator('#worldSuggest .ws-head')).toHaveText('Записи на карте: 1 — в списке ниже');
+    await expect(page.locator('#worldSuggest [role="option"]')).toHaveCount(0);
     await expectNoErrors(errors);
   });
 });

@@ -189,7 +189,7 @@ test.describe('FF5, FF8: квиз про автора', () => {
     await expect(page.locator('[data-qmode="author"]')).toHaveAttribute('aria-pressed', 'true');
     await page.click('#quizStartBtn');
     const q = await page.evaluate(() => quizState.queue[0]);
-    expect(q.text).toMatch(/автор/);
+    expect(q.text).toMatch(/друг/);
     const all = await page.evaluate(() => JSON.stringify(quizState.queue));
     expect(all).not.toContain('СЕКРЕТ');
     expect(all).not.toContain('Тайный город');

@@ -6,7 +6,7 @@
 // 5. Паспорт — перелистнули, разворот с начала.
 // 6. Значок «Проверка данных» — ржавый только для новых замечаний.
 // 7. Умолчания формы маршрута — нейтральные, сохранённые записи не меняются.
-// 8. Версия для друзей: квиз «Где был автор» первым; остановки без фото — штамп.
+// 8. Версия для друзей: квиз «Где был друг» первым; остановки без фото — штамп.
 // 9. Картинка итогов — индикатор при смене вида, названия стран целиком.
 // 10. Подвкладки статистики — намёк на прокрутку, «Свернуть всё» отдельной строкой.
 const { test, expect } = require('@playwright/test');
@@ -399,7 +399,7 @@ test('новый маршрут: по умолчанию не «Бег», ист
 });
 
 // ---------- 8. версия для друзей ----------
-test('друзья: квиз «Где был автор» — первым и выбран; остановки без фото — штамп с номером', async ({ page }, info) => {
+test('друзья: квиз «Где был друг» — первым и выбран; остановки без фото — штамп с номером', async ({ page }, info) => {
   const { errors } = await open(page, info, { build: 'friends' });
   await page.evaluate(() => document.getElementById('openQuizBtn').click());
   // v3.41: у друзей первым выбран режим вопросов об авторе; наборы стран — у остальных режимов
@@ -407,7 +407,7 @@ test('друзья: квиз «Где был автор» — первым и в
   await page.locator('[data-qmode="flag"]').click();
   const first = page.locator('#quizBody [data-qset]').first();
   await expect(first).toHaveAttribute('data-qset', 'visited');
-  await expect(first).toContainText('Где был автор');
+  await expect(first).toContainText('Где был друг');
   await expect(first).toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(() => closeQuiz());
   await page.evaluate(() => openTripStory('Кавказ 2023'));

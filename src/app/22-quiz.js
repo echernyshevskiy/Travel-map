@@ -64,9 +64,7 @@ const QUIZ_FLAG_LOOKALIKES = [
   ['Haiti', 'Liechtenstein']
 ];
 // вопросы про путешествия автора — у друзей первыми, в своей карте последними
-const QUIZ_AUTHOR_MODE = READ_ONLY
-  ? { title: 'Где был автор?', sub: 'Вопросы о путешествиях автора' }
-  : { title: 'Где я был?', sub: 'Вопросы по вашим записям' };
+const QUIZ_AUTHOR_MODE = READ_ONLY ? { title: 'Где был друг?', sub: 'Вопросы о путешествиях друга' } : { title: 'Где я был?', sub: 'Вопросы по вашим записям' };
 const QUIZ_MODES = {
   ...(READ_ONLY ? { author: QUIZ_AUTHOR_MODE } : {}),
   flag: { title: 'Флаг → страна', sub: 'Чей это флаг?' },
@@ -78,8 +76,8 @@ const QUIZ_MODES = {
 };
 const QUIZ_REGION_SETS = [
   ['all', 'Все регионы'],
-  ['visited', READ_ONLY ? 'Где был автор' : 'Где я был'],
-  ['unvisited', READ_ONLY ? 'Где автор не был' : 'Ещё не был']
+  ['visited', READ_ONLY ? 'Где был друг' : 'Где я был'],
+  ['unvisited', READ_ONLY ? 'Где друг не был' : 'Ещё не был']
 ];
 const isMapMode = mode => mode === 'map' || mode === 'ruregion';
 // регионы, где были: по всем посещённым записям, без учёта фильтров карты
@@ -130,8 +128,8 @@ const QUIZ_SETS_ALL = [
   ['Южная Америка', 'Южная Америка'],
   ['Австралия и Океания', 'Океания'],
   // в версии для друзей «мои» — это страны автора карты
-  ['visited', READ_ONLY ? 'Где был автор' : 'Где я был'],
-  ['planned', READ_ONLY ? 'Планы автора' : 'Мои планы']
+  ['visited', READ_ONLY ? 'Где был друг' : 'Где я был'],
+  ['planned', READ_ONLY ? 'Планы друга' : 'Мои планы']
 ];
 // В версии для друзей квиз — прежде всего про автора карты (v3.21): «Где был автор»
 // стоит первым и выбран по умолчанию, а не прячется в конце после частей света.
@@ -207,7 +205,7 @@ function quizVisitedGapNote(mode) {
   const visited = quizVisitedKeys();
   const pool = new Set(quizPool(mode, 'visited'));
   const missing = [...visited].filter(k => !pool.has(k)).map(k => ({ name: COUNTRY_RU[k] || k, reason: quizGapReason(mode, k) }));
-  return quizGapNote({ total: visited.size, inQuiz: pool.size, missing, whose: READ_ONLY ? 'автора' : 'ваших' });
+  return quizGapNote({ total: visited.size, inQuiz: pool.size, missing, whose: READ_ONLY ? 'друга' : 'ваших' });
 }
 function quizPlannedKeys() {
   return new Set(allEntries.filter(e => e.type === 'country' && e.status === 'wishlist' && e.countryKey).map(e => e.countryKey));
@@ -279,13 +277,13 @@ function quizTravelNote(k) {
     try {
       const places = computeRuRegions(allEntries.filter(e => e.status !== 'wishlist')).visited.get(k);
       return places
-        ? `${READ_ONLY ? 'Автор был здесь' : 'Вы были здесь'}: ${[...places].slice(0, 5).join(', ')}${places.size > 5 ? ' и ещё ' + (places.size - 5) : ''}`
+        ? `${READ_ONLY ? 'Друг был здесь' : 'Вы были здесь'}: ${[...places].slice(0, 5).join(', ')}${places.size > 5 ? ' и ещё ' + (places.size - 5) : ''}`
         : '';
     } catch (e) {
       return '';
     }
   }
-  if (k === HOME_COUNTRY_KEY) return READ_ONLY ? 'Дом автора' : 'Ваш дом';
+  if (k === HOME_COUNTRY_KEY) return READ_ONLY ? 'Дом друга' : 'Ваш дом';
   const own = allEntries.filter(e => e.type === 'country' && e.countryKey === k);
   const years = [
     ...new Set(
@@ -295,8 +293,8 @@ function quizTravelNote(k) {
         .filter(Boolean)
     )
   ].sort((a, b) => a - b);
-  if (years.length) return `${READ_ONLY ? 'Автор был здесь' : 'Вы были здесь'}: ${years.join(', ')}`;
-  if (own.some(e => e.status === 'wishlist')) return READ_ONLY ? 'В планах автора' : 'В ваших планах';
+  if (years.length) return `${READ_ONLY ? 'Друг был здесь' : 'Вы были здесь'}: ${years.join(', ')}`;
+  if (own.some(e => e.status === 'wishlist')) return READ_ONLY ? 'В планах друга' : 'В ваших планах';
   return '';
 }
 const quizRecordKey = (mode, format, set) => `${mode}|${format}|${set}`;
