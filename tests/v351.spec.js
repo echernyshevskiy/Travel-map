@@ -115,10 +115,13 @@ for (const build of ['edit', 'friends']) {
       'title',
       'Библиотека интерактивных карт'
     );
-    await press(page, 'openTableBtn');
-    const route = page.locator('#entriesTableBody tr[data-row-id="rt_city"] td:nth-child(2) span');
-    await expect(route).toHaveAttribute('style', /rotate\(45deg\)/);
-    await press(page, 'closeTableModal');
+    // у друзей таблицы отметок нет (v3.55)
+    if (build === 'edit') {
+      await press(page, 'openTableBtn');
+      const route = page.locator('#entriesTableBody tr[data-row-id="rt_city"] td:nth-child(2) span');
+      await expect(route).toHaveAttribute('style', /rotate\(45deg\)/);
+      await press(page, 'closeTableModal');
+    }
     if (!isPhone(info)) await expect(page.locator('.search-kbd')).toBeVisible();
     else await expect(page.locator('.search-kbd')).toBeHidden();
     await expectNoErrors(errors);

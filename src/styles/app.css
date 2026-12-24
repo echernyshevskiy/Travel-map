@@ -7611,6 +7611,52 @@ body.mnav:not(.tl-expanded) .tl-state {
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
+.quiz-summary {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-4);
+  text-align: left;
+  cursor: pointer;
+}
+.quiz-summary-act {
+  color: var(--amber-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* раскрытые формат и набор — над «Начать», со своей прокруткой в низком окне */
+.quiz-opts {
+  max-height: 38vh;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+.quiz-mistake {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+}
+.quiz-onmap {
+  flex: none;
+  min-height: 44px;
+}
+body.quiz-look .map-glance,
+body.quiz-look .map-welcome,
+body.quiz-look .map-controls {
+  display: none !important;
+}
 .quiz-progress {
   display: flex;
   justify-content: space-between;
@@ -8013,6 +8059,8 @@ body.mnav #scrollTopBtn {
 body.mnav #moreActionsSlot .header-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  /* пункты ряда одной высоты (v3.55): иначе линии двух столбцов шли на разной высоте */
+  align-items: stretch;
   column-gap: 18px;
   row-gap: 0;
   width: 100%;
@@ -8180,9 +8228,29 @@ body.mnav #moreActionsSlot #themeToggleBtn {
 body.mnav #moreActionsSlot #openTipsBtn {
   order: 38;
 }
-/* версия для друзей (v3.36): «Таблица отметок» стоит в «Итогах» — группа «Данные» из одного пункта убрана */
-body.mnav.friends-view #moreActionsSlot #openTableBtn {
-  order: 18;
+/* версия для друзей (v3.55): сразу — пять главных пунктов, под «Показать всё» — остальные */
+body.friends-view:not(.friend-more-open) .friend-extra {
+  display: none !important;
+}
+body.mnav.friends-view #moreActionsSlot #openRecapBtn {
+  grid-column: 1 / -1;
+}
+body.mnav.friends-view #moreActionsSlot #friendMoreBtn {
+  order: 26;
+  grid-column: 1 / -1;
+  justify-content: center;
+  min-height: 48px;
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+/* #sidebar — чтобы перебить порядок, заданный этим пунктам по одному */
+body.mnav.friends-view #sidebar #moreActionsSlot .friend-extra {
+  order: 27;
+}
+.friend-more-btn {
+  min-height: 44px;
+  color: var(--amber-ink);
+  font-weight: 600;
 }
 /* «Подсказки» (v3.36): карточки с номером, как главы атласа */
 .tips-panel {

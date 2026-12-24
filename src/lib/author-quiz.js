@@ -6,6 +6,7 @@
 
 // меньше посещённых записей — режима нет: вопросы повторялись бы
 export const AUTHOR_QUIZ_MIN = 5;
+const SAME_PLACE_KM = 60;
 
 const norm = s =>
   String(s || '')
@@ -60,6 +61,8 @@ export function buildAuthorQuiz({ entries, homeKey, countries, cities, extraPoin
     if (e.type === 'city' && e.lat != null) {
       const id = norm(e.name) + '|' + (e.countryKey || '');
       if (!myCities.has(id)) myCities.set(id, { name: e.name, countryKey: e.countryKey, lat: e.lat, lng: e.lng, years: new Set() });
+      // два разных места с одним названием в одной стране — «на карте» показывать нечего
+      else if (km([e.lat, e.lng], [myCities.get(id).lat, myCities.get(id).lng]) > SAME_PLACE_KM) myCities.get(id).ambiguous = true;
       if (e.year) myCities.get(id).years.add(e.year);
     }
   }
@@ -80,6 +83,7 @@ export function buildAuthorQuiz({ entries, homeKey, countries, cities, extraPoin
     const all = [...set].filter(k => byKey.has(k)).map(k => byKey.get(k).name);
     questions.push({
       kind: 'year',
+      place: { countryKey: answer.key },
       text: own ? `В какой стране вы были в ${year} году?` : `В какой стране друг был в ${year} году?`,
       options: shuffled([answer.name, ...shuffled(near, rnd).slice(0, 3)], rnd),
       answer: answer.name,
@@ -96,6 +100,7 @@ export function buildAuthorQuiz({ entries, homeKey, countries, cities, extraPoin
     const years = [...c.years].sort((a, b) => a - b);
     questions.push({
       kind: 'city',
+      place: c.ambiguous ? null : { name: c.name, lat: c.lat, lng: c.lng },
       text: ask(c.name, c.countryKey),
       options: ['Да', 'Нет'],
       answer: 'Да',
@@ -114,7 +119,16 @@ export function buildAuthorQuiz({ entries, homeKey, countries, cities, extraPoin
     if (!near.length) continue;
     const c = shuffled(near, rnd)[0];
     used.add(c.name);
-    questions.push({ kind: 'city', text: ask(c.name, c.countryKey), options: ['Да', 'Нет'], answer: 'Нет', note: 'Нет, этого города на карте нет' });
+    const twin = cities.some(o => o.name === c.name && o.countryKey === c.countryKey && km([o.lat, o.lng], [c.lat, c.lng]) > SAME_PLACE_KM);
+    const place = twin ? null : { name: c.name, lat: c.lat, lng: c.lng };
+    questions.push({
+      kind: 'city',
+      place,
+      text: ask(c.name, c.countryKey),
+      options: ['Да', 'Нет'],
+      answer: 'Нет',
+      note: 'Нет, этого города на карте нет'
+    });
   }
   return questions.length >= AUTHOR_QUIZ_MIN ? shuffled(questions, rnd) : [];
 }

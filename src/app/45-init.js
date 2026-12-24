@@ -1,4 +1,32 @@
 // ---------- init ----------
+// «Показать всё» у друзей (v3.55): на компьютере — в меню «Итоги», на телефоне — в «Ещё».
+// «Бег» переезжает к свёрнутым пунктам, чтобы кнопка была одна. Открыто, пока открыта страница
+const FRIEND_MORE_IDS = ['openCompareBtn', 'openCalendarBtn', 'openMilestonesBtn', 'openCollectionsBtn', 'openTravelerBtn', 'openRunningBtn', 'openDiaryBtn'];
+function setupFriendMore() {
+  const menu = document.getElementById('summaryMenu');
+  const first = document.getElementById(FRIEND_MORE_IDS[0]);
+  if (!menu || !first) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'friendMoreBtn';
+  toggle.className = 'header-menu-item friend-more-btn';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = 'Показать всё';
+  menu.insertBefore(toggle, first);
+  FRIEND_MORE_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('friend-extra');
+    menu.appendChild(el);
+  });
+  toggle.addEventListener('click', e => {
+    e.stopPropagation(); // выпадающее меню не закрывается
+    const open = document.body.classList.toggle('friend-more-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Свернуть' : 'Показать всё';
+  });
+}
+
 // в read-only сборке эти элементы всегда скрыты — редактирование недоступно
 // в принципе, поэтому даже форма добавления/импорт/массовые действия не нужны
 function applyReadOnlyUI() {
@@ -15,16 +43,15 @@ function applyReadOnlyUI() {
   // журнал правок ведётся в браузере автора — у друзей он всегда пустой
   const changelogBtn = document.getElementById('openChangelogBtn');
   if (changelogBtn) changelogBtn.style.display = 'none';
-  // у зрителя в «Данных» остаётся один пункт — «Таблица отметок» (v3.36): переносим его
-  // в «Итоги», а группу и меню «Данные» убираем
+  // меню «Ещё» у зрителя (v3.55, решение владельца): сразу — рассказ о поездках, остальное
+  // под «Показать всё»; таблицы отметок и картинки для сторис о чужих поездках нет.
+  // Без таблицы группа и меню «Данные» пусты — убираются
   document.body.classList.add('friends-view');
-  const tableBtn = document.getElementById('openTableBtn');
-  const summaryMenu = document.getElementById('summaryMenu');
-  if (tableBtn && summaryMenu) summaryMenu.appendChild(tableBtn);
-  ['dataMenuWrap', 'moreGroupData'].forEach(id => {
+  ['dataMenuWrap', 'moreGroupData', 'openTableBtn', 'exportSnapshotBtn'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.remove();
   });
+  setupFriendMore();
   const diaryBtn = document.getElementById('openDiaryBtn');
   if (diaryBtn && !BAKED_ENTRIES.some(e => e.notes && !e.hidden)) diaryBtn.style.display = 'none';
   const bulkBar = document.getElementById('bulkBar');

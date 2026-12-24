@@ -52,14 +52,13 @@ test('«Подсказки» в «Ещё»: шесть карточек, стр�
   await expectNoErrors(errors);
 });
 
-test('друзья: «Как смотреть эту карту» возвращает приветствие; «Данные» нет, «Таблица» — в «Итогах»', async ({ page }, info) => {
+test('друзья: «Как смотреть эту карту» возвращает приветствие; «Данные» и «Таблицы отметок» нет', async ({ page }, info) => {
   const { errors } = await open(page, info, { build: 'friends' });
   await expect(page.locator('#mapWelcome')).toBeVisible();
   await page.locator('#mapWelcome .map-welcome-close').click();
   await expect(page.locator('#mapWelcome')).toBeHidden();
-  // группы и меню «Данные» нет; «Таблица отметок» стоит в «Итогах»
-  await expect(page.locator('#dataMenuWrap, #moreGroupData')).toHaveCount(0);
-  await expect(page.locator('#summaryMenu #openTableBtn')).toHaveCount(1);
+  // группы и меню «Данные» нет; «Таблицу отметок» у друзей убрали (v3.55)
+  await expect(page.locator('#dataMenuWrap, #moreGroupData, #openTableBtn')).toHaveCount(0);
   await moreTab(page, info);
   await expect(page.locator('#openTipsBtn')).toHaveAttribute('title', 'Как смотреть эту карту');
   await expect(page.locator('#openTipsBtn .theme-label')).toHaveText('Как смотреть эту карту');
@@ -183,6 +182,7 @@ test('квиз: «Начать» на виду в низком окне, наб�
   };
   expect(await inView()).toBe(true);
   // набор помнится для каждого режима отдельно
+  await page.click('#quizOptsBtn'); // v3.55: формат и набор свёрнуты в строку
   await page.click('[data-qset="Азия"]');
   await page.click('[data-qmode="capital"]');
   await page.click('[data-qset="Африка"]');
