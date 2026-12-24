@@ -618,6 +618,7 @@ function startEdit(entry, where, at) {
       listScroll: document.getElementById('entryList').scrollTop
     };
   }
+  if (!editingId) addDraftStash();
   editingId = entry.id;
   routeDraft = null; // точки — с записи, а не из прежней правки
   document.getElementById('saveBtn').disabled = false;

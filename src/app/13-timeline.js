@@ -467,7 +467,22 @@ function routeStopsCitiesShown(cities) {
     byName.delete(key);
   });
 }
+// На обзоре мира и Европы точки остановок в кружки не собираются и забивают карту
+// (v3.53, F52): видны с масштаба ROUTE_STOPS_ZOOM. Выбрана поездка — видны всегда:
+// в отборе только её маршруты. Линии и отметки городов не зависят от масштаба.
+const ROUTE_STOPS_ZOOM = 5;
+function syncRouteStopsZoom() {
+  const on = map.getZoom() >= ROUTE_STOPS_ZOOM || activeTrips.size > 0;
+  [
+    [routeStopsLayer, map],
+    [flightStopsLayer, flightsLayer]
+  ].forEach(([layer, parent]) => {
+    if (on !== parent.hasLayer(layer)) parent[on ? 'addLayer' : 'removeLayer'](layer);
+  });
+}
+map.on('zoomend', syncRouteStopsZoom);
 function updateRouteStops() {
+  syncRouteStopsZoom();
   const shown = allEntries.filter(e => timelineIncludes(e) && passesFilter(e));
   routeStopsReset(new Set(shown.filter(e => e.type === 'city').map(cityStopKey)));
   routeStopsAdd(shown.filter(e => e.type === 'route'));

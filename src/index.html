@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Карта путешествий
-  Версия: v3.52
+  Версия: v3.53
   Дата сборки: 2026-10-12
   История версий смотрите в переписке с Claude.
 -->
@@ -244,6 +244,11 @@ window.addEventListener('unhandledrejection', function(e){
 
     <div class="section" id="addEntrySection" data-mtab="add">
       <h2 class="sr-only">Добавить отметку</h2>
+      <!-- черновик новой записи (v3.53, 05a-draft.js) -->
+      <div class="draft-note" id="draftNote" role="status" hidden>
+        <span id="draftNoteText"></span>
+        <button type="button" class="link-btn" id="draftClearBtn">Очистить черновик</button>
+      </div>
       <!-- переключатели — группы кнопок, названные своей подписью (v3.32): раньше подпись
            «Статус» доставалась первому полю ниже — диктор читал «Статус, Страна» -->
       <label id="typeLabel">Тип</label>
@@ -1186,7 +1191,7 @@ window.addEventListener('unhandledrejection', function(e){
         <li>Регионы России — © <a class="u-inherit-color" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)</li>
         <li>Подложки карты — подписаны в правом нижнем углу карты</li>
       </ul>
-      <p class="sources-version">Версия <span id="legendVersion">v3.52</span></p>
+      <p class="sources-version">Версия <span id="legendVersion">v3.53</span></p>
     </div>
   </div>
 </div>

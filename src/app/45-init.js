@@ -508,6 +508,11 @@ const onlyOneCard = () => !!window.matchMedia && window.matchMedia('(max-width:7
     logError('запуск: страница поездки из ссылки', err);
   }
   try {
+    addDraftRestore();
+  } catch (err) {
+    logError('запуск: черновик', err);
+  }
+  try {
     renderBackupReminder();
   } catch (err) {
     logError('запуск: напоминание о копии', err);

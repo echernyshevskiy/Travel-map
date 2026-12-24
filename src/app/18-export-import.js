@@ -247,6 +247,11 @@ document.getElementById('importInput').addEventListener('change', e => {
       const saved = await saveData();
       pendingBulkChanges = 0; // сохранение не удалось — не копим на следующее
       rebuildAll();
+      // замена всех данных — и недописанная запись уходит вместе со старыми
+      if (saved && replace) {
+        addDraftResetForm();
+        addDraftDiscard();
+      }
       if (saved) toast(replace ? 'Данные заменены' : 'Данные добавлены');
     } catch (err) {
       toast('Файл не читается: он повреждён или это не резервная копия карты (.json)');

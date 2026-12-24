@@ -94,6 +94,7 @@ document.getElementById('gpxInput').addEventListener('change', e => {
 });
 
 function updateFileDropSummary(failedCount) {
+  addDraftTouch();
   const drop = document.getElementById('fileDrop');
   if (pendingGpxList.length === 0) {
     drop.textContent = 'Не удалось прочитать выбранные файлы';
@@ -393,6 +394,8 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     return;
   }
 
+  // черновик новой записи (v3.53) уходит только после удачного сохранения
+  addDraftBeforeSave();
   if (currentType === 'route') {
     const activity = document.getElementById('fieldActivity').value;
 
@@ -410,6 +413,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
       markNewEntriesHidden(entriesBefore, hideFromFriends);
       resetEntryFormFields();
       const saved = await saveData();
+      addDraftAfterSave(saved);
       rebuildAll();
       if (saved) showAddedToast(entriesBefore, `${entrySavedText(r.entry)}, ${Math.round(r.entry.distanceKm).toLocaleString('ru-RU')} км`);
       return;
@@ -481,6 +485,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
       markNewEntriesHidden(entriesBefore, hideFromFriends);
       resetEntryFormFields();
       const saved = await saveData();
+      addDraftAfterSave(saved);
       rebuildAll();
       if (saved) {
         const text = entrySavedText(allEntries[entriesBefore]);
@@ -541,6 +546,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
     markNewEntriesHidden(entriesBefore, hideFromFriends);
     resetEntryFormFields();
     const saved = await saveData();
+    addDraftAfterSave(saved);
     rebuildAll();
     if (saved) showAddedToast(entriesBefore, addedCount === 1 ? entrySavedText(allEntries[entriesBefore]) : `Добавлено маршрутов: ${addedCount}`);
     return;
@@ -621,6 +627,7 @@ document.getElementById('saveBtn').addEventListener('click', async ev => {
   resetEntryFormFields();
 
   const saved = await saveData();
+  addDraftAfterSave(saved);
   rebuildAll();
   if (saved) {
     const withCountry = countryAsk && countryAsk.entry ? `, и страна ${COUNTRY_RU[countryAsk.key] || countryAsk.key}` : '';
@@ -676,7 +683,8 @@ function leaveEditMode() {
 // отмены. Раньше после сохранения форма оставляла год, цель, компанию и сезон
 // исправленной записи, а также её страну и место — и они молча уходили в
 // следующую новую запись (поля свёрнуты под «Подробнее»).
-function exitEditMode() {
+function exitEditMode({ fresh = false } = {}) {
+  const wasEditing = !!editingId;
   editingId = null;
   editDirty = false;
   routeDraft = null;
@@ -717,6 +725,8 @@ function exitEditMode() {
   updateCommunityVisibility();
   document.getElementById('fieldSeason').value = ''; // «Не указан»: без месяца сезон не угадываем (v3.22)
   updateFormMoreSummary();
+  // после правки — обратно к черновику новой записи; fresh — форму сейчас заполнят заново
+  if (wasEditing && !fresh) addDraftUnstash();
 }
 
 // После добавления новой записи форма намеренно оставляет год, месяц, даты, цель,
